@@ -13,7 +13,6 @@ export async function messageHandler(ctx: any) {
   if (ctx.update.message.chat.type === 'private') {
     ctx.reply('Бот працює лише в чаті.');
   } else {
-    console.log(isForward(ctx) || !(await isAdmin(ctx)));
     if (!isForward(ctx)) {
       if (!(await isAdmin(ctx))) {
         if (ctx.update.message.text !== undefined) {
@@ -34,7 +33,7 @@ export async function messageHandler(ctx: any) {
                 console.log(
                   `Author: ${JSON.stringify(ctx.from)}\nText: \n${
                     ctx.message.text
-                  }\n\nRemoved for this: ${pattern[i]}`
+                  }\nRemoved for this: ${pattern[i]}`
                 );
               } catch (error) {}
               break;
@@ -44,7 +43,7 @@ export async function messageHandler(ctx: any) {
       }
       if (ctx.update.message.sticker !== undefined) {
         // stickerHandler();
-        console.log(ctx.update.message.sticker.set_name); // this here to check the name in future
+        // console.log(ctx.update.message.sticker.set_name); // this here to check the name in future
         if (ctx.message.sticker.set_name === 'totallynormalvideostickers') {
           deleteMessage(ctx.chat.id, ctx.update.message.message_id);
         }
