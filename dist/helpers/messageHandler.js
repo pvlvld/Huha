@@ -39,7 +39,6 @@ async function messageHandler(ctx) {
         ctx.reply('Бот працює лише в чаті.');
     }
     else {
-        console.log((0, isForward_1.isForward)(ctx) || !(await (0, isAdmin_1.isAdmin)(ctx)));
         if (!(0, isForward_1.isForward)(ctx)) {
             if (!(await (0, isAdmin_1.isAdmin)(ctx))) {
                 if (ctx.update.message.text !== undefined) {
@@ -54,7 +53,7 @@ async function messageHandler(ctx) {
                             try {
                                 await (0, sendMessage_1.sendMessage)(ctx, 'Тут спілкуються українською.');
                                 (0, deleteMessage_1.deleteMessage)(ctx.chat.id, ctx.update.message.message_id);
-                                console.log(`Author: ${JSON.stringify(ctx.from)}\nText: \n${ctx.message.text}\n\nRemoved for this: ${pattern[i]}`);
+                                console.log(`Author: ${JSON.stringify(ctx.from)}\nText: \n${ctx.message.text}\nRemoved for this: ${pattern[i]}`);
                             }
                             catch (error) { }
                             break;
@@ -64,7 +63,7 @@ async function messageHandler(ctx) {
             }
             if (ctx.update.message.sticker !== undefined) {
                 // stickerHandler();
-                console.log(ctx.update.message.sticker.set_name); // this here to check the name in future
+                // console.log(ctx.update.message.sticker.set_name); // this here to check the name in future
                 if (ctx.message.sticker.set_name === 'totallynormalvideostickers') {
                     (0, deleteMessage_1.deleteMessage)(ctx.chat.id, ctx.update.message.message_id);
                 }
