@@ -8,9 +8,8 @@ export async function isAdmin(ctx: any) {
       resolve(true);
     }
     if (
-      ctx.update.message.sender_chat !== undefined &&
-      ctx.update.message.forward_from_chat.id ===
-        ctx.update.message.sender_chat.id
+      ctx.message.sender_chat !== undefined &&
+      ctx.message.forward_from_chat.id === ctx.message.sender_chat.id
     ) {
       resolve(true);
     }
