@@ -18,6 +18,7 @@ bot.launch({
 });
 
 async function hear(ctx: any) {
+  // console.log(ctx.message);
   try {
     messageHandler(ctx);
   } catch (error) {

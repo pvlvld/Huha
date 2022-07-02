@@ -39,6 +39,7 @@ bot_1.bot.launch({
     allowedUpdates: ['edited_message', 'message', 'chat_member'],
 });
 async function hear(ctx) {
+    // console.log(ctx.message);
     try {
         (0, messageHandler_1.messageHandler)(ctx);
     }

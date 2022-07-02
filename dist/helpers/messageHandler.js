@@ -41,19 +41,19 @@ async function messageHandler(ctx) {
     else {
         if (!(0, isForward_1.isForward)(ctx)) {
             if (!(await (0, isAdmin_1.isAdmin)(ctx))) {
-                if (ctx.update.message.text !== undefined) {
+                if (ctx.message.text !== undefined ||
+                    ctx.message.caption !== undefined) {
                     // textHandler();
-                    ctx.update.message.text = ctx.update.message.text.toLowerCase();
+                    const text = (ctx.message.text || ctx.message.caption).toLowerCase();
                     for (let i = 0; i < pattern.length; i++) {
-                        if (ctx.update.message.text.indexOf(pattern[i]) !== -1) {
-                            if (pattern[i] === 'ее ' &&
-                                ctx.update.message.text.indexOf('еее') == 1) {
+                        if (text.indexOf(pattern[i]) !== -1) {
+                            if (pattern[i] === 'ее ' && text.indexOf('еее') == 1) {
                                 break;
                             }
                             try {
                                 await (0, sendMessage_1.sendMessage)(ctx, 'Тут спілкуються українською.');
                                 (0, deleteMessage_1.deleteMessage)(ctx.chat.id, ctx.update.message.message_id);
-                                console.log(`Author: ${JSON.stringify(ctx.from)}\nText: \n${ctx.message.text}\nRemoved for this: ${pattern[i]}`);
+                                console.log(`Author: ${JSON.stringify(ctx.from)}\nText: \n${text}\nRemoved for this: ${pattern[i]}`);
                             }
                             catch (error) { }
                             break;
