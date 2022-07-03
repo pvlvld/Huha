@@ -104,7 +104,7 @@ async function messageHandler(ctx) {
                             try {
                                 await (0, sendMessage_1.sendMessage)(ctx, 'Тут спілкуються українською.');
                                 (0, deleteMessage_1.deleteMessage)(ctx.chat.id, ctx.message.message_id);
-                                console.log(`Author: ${JSON.stringify(ctx.from)}\nText: \n${text}\nRemoved for this: ${pattern[i]}`);
+                                console.log(`Chat: ${ctx.chat.id} | Author: ${JSON.stringify(ctx.from)}\nText: \n${text}\nRemoved for this: ${pattern[i]}`);
                             }
                             catch (error) { }
                             break;

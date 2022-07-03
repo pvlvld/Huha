@@ -82,7 +82,7 @@ export async function messageHandler(ctx: any) {
                 await sendMessage(ctx, 'Тут спілкуються українською.');
                 deleteMessage(ctx.chat.id, ctx.message.message_id);
                 console.log(
-                  `Author: ${JSON.stringify(
+                  `Chat: ${ctx.chat.id} | Author: ${JSON.stringify(
                     ctx.from
                   )}\nText: \n${text}\nRemoved for this: ${pattern[i]}`
                 );
