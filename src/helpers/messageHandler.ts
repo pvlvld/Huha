@@ -57,6 +57,8 @@ const BANNED_PACK = [
   'ne90e_memes_Mykola_2',
   'USSRsticker',
   'PriVetRus',
+  'smert_hohlam',
+  'f_z94qjz4uo_725418493_by_fStikBot',
 ];
 
 export async function messageHandler(ctx: any) {
