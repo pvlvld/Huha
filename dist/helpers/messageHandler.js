@@ -29,6 +29,7 @@ const sendMessage_1 = require("./sendMessage");
 const deleteMessage_1 = require("./deleteMessage");
 const isAdmin_1 = require("./isAdmin");
 const isForward_1 = require("./isForward");
+const isAllowedChat_1 = require("./isAllowedChat");
 const dotenv = __importStar(require("dotenv"));
 dotenv.config({ path: `./.env` });
 const pattern = ((_a = process.env.PATTERN) === null || _a === void 0 ? void 0 : _a.split(',')) || 'undefined';
@@ -90,7 +91,7 @@ async function messageHandler(ctx) {
         ctx.reply('Бот працює лише в чаті.');
     }
     else {
-        if (!(0, isForward_1.isForward)(ctx)) {
+        if (!(0, isForward_1.isForward)(ctx) && (await (0, isAllowedChat_1.isAllowedChat)(ctx))) {
             if (!(await (0, isAdmin_1.isAdmin)(ctx))) {
                 if (ctx.message.text !== undefined ||
                     ctx.message.caption !== undefined) {

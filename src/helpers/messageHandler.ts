@@ -2,6 +2,7 @@ import { sendMessage } from './sendMessage';
 import { deleteMessage } from './deleteMessage';
 import { isAdmin } from './isAdmin';
 import { isForward } from './isForward';
+import { isAllowedChat } from './isAllowedChat';
 import * as dotenv from 'dotenv';
 dotenv.config({ path: `./.env` });
 
@@ -65,7 +66,7 @@ export async function messageHandler(ctx: any) {
   if (ctx.chat.type === 'private') {
     ctx.reply('Бот працює лише в чаті.');
   } else {
-    if (!isForward(ctx)) {
+    if (!isForward(ctx) && (await isAllowedChat(ctx))) {
       if (!(await isAdmin(ctx))) {
         if (
           ctx.message.text !== undefined ||
