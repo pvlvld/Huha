@@ -9,9 +9,10 @@ export async function isAdmin(ctx: any) {
     }
     if (
       ctx.message.sender_chat !== undefined &&
+      ctx.message.forward_from_chat !== undefined &&
       ctx.message.forward_from_chat.id === ctx.message.sender_chat.id
     ) {
-      resolve(true);
+      // resolve(true);
     }
     ctx
       .getChatAdministrators()
