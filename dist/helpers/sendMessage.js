@@ -52,13 +52,8 @@ function sendMessage(ctx, text, selfDestruct) {
                         })];
                 case 1:
                     message = _a.sent();
-                    try {
-                        if (selfDestruct === true) {
-                            setTimeout(deleteMessage_1.deleteMessage, 30000, message.chat.id, message.message_id);
-                        }
-                    }
-                    catch (error) {
-                        console.log(error);
+                    if (selfDestruct === true) {
+                        setTimeout(deleteMessage_1.deleteMessage, 30000, message.chat.id, message.message_id);
                     }
                     _a.label = 2;
                 case 2: return [3 /*break*/, 4];

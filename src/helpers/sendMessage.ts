@@ -3,7 +3,7 @@ import { deleteMessage } from './deleteMessage';
 
 export async function sendMessage(
   ctx: Context,
-  text: any,
+  text: string,
   selfDestruct: boolean = true
 ) {
   try {
@@ -11,12 +11,9 @@ export async function sendMessage(
       const message = await ctx.reply(text, {
         reply_to_message_id: ctx.message.message_id,
       });
-      try {
-        if (selfDestruct === true) {
-          setTimeout(deleteMessage, 30000, message.chat.id, message.message_id);
-        }
-      } catch (error) {
-        console.log(error);
+      
+      if (selfDestruct === true) {
+        setTimeout(deleteMessage, 30000, message.chat.id, message.message_id);
       }
     }
   } catch (error) {

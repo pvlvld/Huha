@@ -1,6 +1,3 @@
-import { isForward } from './isForward';
-// import { bot } from './isForward';
-
 export async function isAdmin(ctx: any) {
   return new Promise((resolve, reject) => {
     if (ctx.from.id === ctx.chat.id) resolve(true);
