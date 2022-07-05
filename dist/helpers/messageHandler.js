@@ -121,6 +121,7 @@ var BANNED_PACK = [
     'PriVetRus',
     'smert_hohlam',
     'f_z94qjz4uo_725418493_by_fStikBot',
+    'THEOFFICESTICKERS1',
 ];
 function messageHandler(ctx) {
     return __awaiter(this, void 0, void 0, function () {
@@ -143,9 +144,8 @@ function messageHandler(ctx) {
                     return [4 /*yield*/, (0, isAdmin_1.isAdmin)(ctx)];
                 case 4:
                     if (!!(_b.sent())) return [3 /*break*/, 11];
-                    if (!(ctx.message.text !== undefined ||
-                        ctx.message.caption !== undefined)) return [3 /*break*/, 11];
-                    text = (ctx.message.text || ctx.message.caption).toLowerCase();
+                    if (!(ctx.msg.text !== undefined || ctx.msg.caption !== undefined)) return [3 /*break*/, 11];
+                    text = (ctx.msg.text || ctx.msg.caption).toLowerCase();
                     i = 0;
                     _b.label = 5;
                 case 5:
@@ -160,7 +160,7 @@ function messageHandler(ctx) {
                     return [4 /*yield*/, (0, sendMessage_1.sendMessage)(ctx, 'Тут спілкуються українською.')];
                 case 7:
                     _b.sent();
-                    (0, deleteMessage_1.deleteMessage)(ctx.chat.id, ctx.message.message_id);
+                    (0, deleteMessage_1.deleteMessage)(ctx.chat.id, ctx.msg.message_id);
                     console.log("Chat: ".concat(ctx.chat.id, " | Author: ").concat(JSON.stringify(ctx.from), "\nText: \n").concat(text, "\nRemoved for this: ").concat(pattern[i]));
                     return [3 /*break*/, 9];
                 case 8:
@@ -171,13 +171,13 @@ function messageHandler(ctx) {
                     i++;
                     return [3 /*break*/, 5];
                 case 11:
-                    if (ctx.message.sticker !== undefined) {
+                    if (ctx.msg.sticker !== undefined) {
                         // stickerHandler();
-                        // console.log(ctx.message.sticker.set_name); // this here to check the name in future
-                        if (BANNED_PACK.indexOf(ctx.message.sticker.set_name) !== -1) {
-                            (0, deleteMessage_1.deleteMessage)(ctx.chat.id, ctx.message.message_id);
+                        // console.log(ctx.msg.sticker.set_name); // this here to check the name in future
+                        if (BANNED_PACK.indexOf(ctx.msg.sticker.set_name) !== -1) {
+                            (0, deleteMessage_1.deleteMessage)(ctx.chat.id, ctx.msg.message_id);
                         }
-                        if (ctx.message.animation !== undefined) {
+                        if (ctx.msg.animation !== undefined) {
                             // gifHandler();
                         }
                     }

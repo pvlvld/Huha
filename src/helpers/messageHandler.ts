@@ -60,6 +60,7 @@ const BANNED_PACK = [
   'PriVetRus',
   'smert_hohlam',
   'f_z94qjz4uo_725418493_by_fStikBot',
+  'THEOFFICESTICKERS1',
 ];
 
 export async function messageHandler(ctx: any) {
@@ -68,12 +69,9 @@ export async function messageHandler(ctx: any) {
   } else {
     if (!isForward(ctx) && (await isAllowedChat(ctx))) {
       if (!(await isAdmin(ctx))) {
-        if (
-          ctx.message.text !== undefined ||
-          ctx.message.caption !== undefined
-        ) {
+        if (ctx.msg.text !== undefined || ctx.msg.caption !== undefined) {
           // textHandler();
-          const text = (ctx.message.text || ctx.message.caption).toLowerCase();
+          const text = (ctx.msg.text || ctx.msg.caption).toLowerCase();
           for (let i = 0; i < pattern.length; i++) {
             if (text.indexOf(pattern[i]) !== -1) {
               if (pattern[i] === 'ее ' && text.indexOf('еее')! == 1) {
@@ -81,7 +79,7 @@ export async function messageHandler(ctx: any) {
               }
               try {
                 await sendMessage(ctx, 'Тут спілкуються українською.');
-                deleteMessage(ctx.chat.id, ctx.message.message_id);
+                deleteMessage(ctx.chat.id, ctx.msg.message_id);
                 console.log(
                   `Chat: ${ctx.chat.id} | Author: ${JSON.stringify(
                     ctx.from
@@ -93,13 +91,13 @@ export async function messageHandler(ctx: any) {
           }
         }
       }
-      if (ctx.message.sticker !== undefined) {
+      if (ctx.msg.sticker !== undefined) {
         // stickerHandler();
-        // console.log(ctx.message.sticker.set_name); // this here to check the name in future
-        if (BANNED_PACK.indexOf(ctx.message.sticker.set_name) !== -1) {
-          deleteMessage(ctx.chat.id, ctx.message.message_id);
+        // console.log(ctx.msg.sticker.set_name); // this here to check the name in future
+        if (BANNED_PACK.indexOf(ctx.msg.sticker.set_name) !== -1) {
+          deleteMessage(ctx.chat.id, ctx.msg.message_id);
         }
-        if (ctx.message.animation !== undefined) {
+        if (ctx.msg.animation !== undefined) {
           // gifHandler();
         }
       }

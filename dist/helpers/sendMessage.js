@@ -46,7 +46,7 @@ function sendMessage(ctx, text, selfDestruct) {
             switch (_a.label) {
                 case 0:
                     _a.trys.push([0, 3, , 4]);
-                    if (!(ctx.message !== undefined && ctx.chat !== undefined)) return [3 /*break*/, 2];
+                    if (!(ctx.message && ctx.chat)) return [3 /*break*/, 2];
                     return [4 /*yield*/, ctx.reply(text, {
                             reply_to_message_id: ctx.message.message_id,
                         })];

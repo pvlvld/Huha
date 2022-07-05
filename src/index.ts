@@ -11,17 +11,13 @@ process.on('uncaughtException', function (err) {
 });
 // TEMP
 
-bot.on('message', (ctx) => hear(ctx));
-
-bot.launch({
-  allowedUpdates: ['edited_message', 'message', 'chat_member'],
-});
-
-async function hear(ctx: any) {
-  // console.log(ctx.message);
+bot.on('message', async (ctx) => {
+  console.log(ctx.message);
   try {
     messageHandler(ctx);
   } catch (error) {
     console.error(error);
   }
-}
+});
+
+bot.start();

@@ -70,21 +70,16 @@ process.on('uncaughtException', function (err) {
     console.log('Node NOT Exiting...');
 });
 // TEMP
-bot_1.bot.on('message', function (ctx) { return hear(ctx); });
-bot_1.bot.launch({
-    allowedUpdates: ['edited_message', 'message', 'chat_member'],
-});
-function hear(ctx) {
-    return __awaiter(this, void 0, void 0, function () {
-        return __generator(this, function (_a) {
-            // console.log(ctx.message);
-            try {
-                (0, messageHandler_1.messageHandler)(ctx);
-            }
-            catch (error) {
-                console.error(error);
-            }
-            return [2 /*return*/];
-        });
+bot_1.bot.on('message', function (ctx) { return __awaiter(void 0, void 0, void 0, function () {
+    return __generator(this, function (_a) {
+        console.log(ctx.message);
+        try {
+            (0, messageHandler_1.messageHandler)(ctx);
+        }
+        catch (error) {
+            console.error(error);
+        }
+        return [2 /*return*/];
     });
-}
+}); });
+bot_1.bot.start();

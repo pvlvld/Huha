@@ -1,4 +1,4 @@
-import { Context } from 'telegraf';
+import { Context } from 'grammy';
 import { deleteMessage } from './deleteMessage';
 
 export async function sendMessage(
@@ -7,11 +7,11 @@ export async function sendMessage(
   selfDestruct: boolean = true
 ) {
   try {
-    if (ctx.message !== undefined && ctx.chat !== undefined) {
+    if (ctx.message && ctx.chat) {
       const message = await ctx.reply(text, {
         reply_to_message_id: ctx.message.message_id,
       });
-      
+
       if (selfDestruct === true) {
         setTimeout(deleteMessage, 30000, message.chat.id, message.message_id);
       }

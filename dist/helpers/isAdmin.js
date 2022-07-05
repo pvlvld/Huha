@@ -41,21 +41,23 @@ function isAdmin(ctx) {
     return __awaiter(this, void 0, void 0, function () {
         return __generator(this, function (_a) {
             return [2 /*return*/, new Promise(function (resolve, reject) {
-                    if (ctx.from.id === ctx.chat.id)
+                    var _a, _b, _c, _d;
+                    if (((_a = ctx.from) === null || _a === void 0 ? void 0 : _a.id) === ((_b = ctx.chat) === null || _b === void 0 ? void 0 : _b.id))
                         resolve(true);
-                    if (ctx.from.username === 'GroupAnonymousBot') {
+                    if (((_c = ctx.from) === null || _c === void 0 ? void 0 : _c.username) === 'GroupAnonymousBot') {
                         resolve(true);
                     }
-                    if (ctx.message.sender_chat !== undefined &&
-                        ctx.message.forward_from_chat !== undefined &&
-                        ctx.message.forward_from_chat.id === ctx.message.sender_chat.id) {
+                    if (((_d = ctx.msg) === null || _d === void 0 ? void 0 : _d.sender_chat) !== undefined &&
+                        ctx.msg.forward_from_chat !== undefined &&
+                        ctx.msg.forward_from_chat.id === ctx.msg.sender_chat.id) {
                         resolve(true);
                     }
                     ctx
                         .getChatAdministrators()
                         .then(function (users) {
                         users.forEach(function (user) {
-                            if (user.user.id === ctx.message.from.id) {
+                            var _a;
+                            if (user.user.id === ((_a = ctx.from) === null || _a === void 0 ? void 0 : _a.id)) {
                                 resolve(true);
                             }
                         });
