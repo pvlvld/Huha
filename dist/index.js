@@ -72,7 +72,6 @@ process.on('uncaughtException', function (err) {
 // TEMP
 bot_1.bot.on('message', function (ctx) { return __awaiter(void 0, void 0, void 0, function () {
     return __generator(this, function (_a) {
-        console.log(ctx.message);
         try {
             (0, messageHandler_1.messageHandler)(ctx);
         }

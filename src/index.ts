@@ -12,7 +12,6 @@ process.on('uncaughtException', function (err) {
 // TEMP
 
 bot.on('message', async (ctx) => {
-  console.log(ctx.message);
   try {
     messageHandler(ctx);
   } catch (error) {
