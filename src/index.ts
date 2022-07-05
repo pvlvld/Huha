@@ -11,6 +11,11 @@ process.on('uncaughtException', function (err) {
 });
 // TEMP
 
+bot.hears('!C', (ctx) => {
+  console.log(ctx.chat);
+  ctx.deleteMessage();
+});
+
 bot.on('message', async (ctx) => {
   try {
     messageHandler(ctx);
