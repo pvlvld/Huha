@@ -42,7 +42,9 @@ function deleteMessage(chat_id, message_id) {
     return __awaiter(this, void 0, void 0, function () {
         return __generator(this, function (_a) {
             try {
-                bot_1.bot.api.deleteMessage(chat_id, message_id);
+                bot_1.bot.api.deleteMessage(chat_id, message_id).catch(function (err) {
+                    console.error('The message has already been deleted.');
+                });
             }
             catch (error) {
                 console.error(error);
