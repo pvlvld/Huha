@@ -24,9 +24,9 @@ var __importStar = (this && this.__importStar) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.bot = void 0;
-const telegraf_1 = require("telegraf");
-const dotenv = __importStar(require("dotenv"));
-dotenv.config({ path: `./.env` });
+var telegraf_1 = require("telegraf");
+var dotenv = __importStar(require("dotenv"));
+dotenv.config({ path: "./.env" });
 if (process.env.BOT_TOKEN === undefined)
     throw new Error('Token required');
 exports.bot = new telegraf_1.Telegraf(process.env.BOT_TOKEN);
