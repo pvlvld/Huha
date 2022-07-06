@@ -60,7 +60,6 @@ const BANNED_PACK = [
   'PriVetRus',
   'smert_hohlam',
   'f_z94qjz4uo_725418493_by_fStikBot',
-  'THEOFFICESTICKERS1',
 ];
 
 export async function messageHandler(ctx: any) {

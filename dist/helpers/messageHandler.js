@@ -121,7 +121,6 @@ var BANNED_PACK = [
     'PriVetRus',
     'smert_hohlam',
     'f_z94qjz4uo_725418493_by_fStikBot',
-    'THEOFFICESTICKERS1',
 ];
 function messageHandler(ctx) {
     return __awaiter(this, void 0, void 0, function () {
