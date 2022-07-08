@@ -111,8 +111,11 @@ export async function messageHandler(ctx: Context) {
     return;
   }
 
-  if (ctx.msg?.forward_from_chat?.title) {
-    const title = ctx.msg.forward_from_chat.title.toLowerCase();
+  if (
+    ctx.msg?.forward_from_chat?.type !== 'private' &&
+    ctx.msg?.forward_from_chat?.title
+  ) {
+    const title = ctx.msg?.forward_from_chat.title.toLowerCase();
     for (let i = 0; i < BANNED_GROUP.length; i++) {
       if (title.indexOf(BANNED_GROUP[i]) !== -1) {
         ctx.deleteMessage();
