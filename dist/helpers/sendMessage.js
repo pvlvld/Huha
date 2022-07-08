@@ -41,28 +41,29 @@ var deleteMessage_1 = require("./deleteMessage");
 function sendMessage(ctx, text, selfDestruct) {
     if (selfDestruct === void 0) { selfDestruct = true; }
     return __awaiter(this, void 0, void 0, function () {
-        var message, error_1;
+        var reply;
         return __generator(this, function (_a) {
-            switch (_a.label) {
-                case 0:
-                    _a.trys.push([0, 3, , 4]);
-                    if (!(ctx.message && ctx.chat)) return [3 /*break*/, 2];
-                    return [4 /*yield*/, ctx.reply(text, {
-                            reply_to_message_id: ctx.message.message_id,
-                        })];
-                case 1:
-                    message = _a.sent();
-                    if (selfDestruct === true) {
-                        setTimeout(deleteMessage_1.deleteMessage, 30000, message.chat.id, message.message_id);
+            try {
+                if (!ctx.message || !ctx.chat)
+                    return [2 /*return*/];
+                reply = ctx
+                    .reply(text, {
+                    reply_to_message_id: ctx.message.message_id,
+                })
+                    .catch(function () {
+                    console.error('The target message has already been deleted.');
+                });
+                reply.then(function (r) {
+                    if (selfDestruct === true && r.chat !== undefined) {
+                        setTimeout(deleteMessage_1.deleteMessage, 30000, r.chat.id, r.message_id);
                     }
-                    _a.label = 2;
-                case 2: return [3 /*break*/, 4];
-                case 3:
-                    error_1 = _a.sent();
-                    console.log(error_1);
-                    return [3 /*break*/, 4];
-                case 4: return [2 /*return*/];
+                });
+                return [2 /*return*/, reply];
             }
+            catch (error) {
+                console.error(error);
+            }
+            return [2 /*return*/];
         });
     });
 }

@@ -70,10 +70,13 @@ process.on('uncaughtException', function (err) {
     console.log('Node NOT Exiting...');
 });
 // TEMP
-bot_1.bot.hears('!C', function (ctx) {
-    console.log(ctx.chat);
-    ctx.deleteMessage();
-});
+bot_1.bot.hears('!C', function (ctx) { return __awaiter(void 0, void 0, void 0, function () {
+    return __generator(this, function (_a) {
+        console.log(ctx.chat);
+        ctx.deleteMessage();
+        return [2 /*return*/];
+    });
+}); });
 bot_1.bot.on('message', function (ctx) { return __awaiter(void 0, void 0, void 0, function () {
     return __generator(this, function (_a) {
         try {

@@ -1,5 +1,5 @@
+import { Context } from 'grammy';
 import { sendMessage } from './sendMessage';
-import { deleteMessage } from './deleteMessage';
 import { isAdmin } from './isAdmin';
 import { isForward } from './isForward';
 import { isAllowedChat } from './isAllowedChat';
@@ -9,97 +9,102 @@ dotenv.config({ path: `./.env` });
 const pattern = process.env.PATTERN?.split(',') || 'undefined';
 
 if (pattern === 'undefined') throw new Error('ruspig pattern undefined');
-
+//both move to the db ↑↓
+//only in lowercase
 const BANNED_PACK = [
   'totallynormalvideostickers',
-  'Hoholsoset_by_fStikBot',
-  'Xohlisosyt_by_fStikBot',
-  'HohlyPidorasy',
+  'hoholsoset_by_fstikbot',
+  'xohlisosyt_by_fstikbot',
+  'hohlypidorasy',
   'salodlzslava',
-  'Hoholssss_by_fStikBot',
+  'hoholssss_by_fstikbot',
   'gruz200ukr',
-  'Kaakookool',
-  'HEROYAMSALO',
-  'ArestovichNapizdel_by_fStikBot',
-  'Ksksosowsodi_by_fStikBot',
-  'f_vvyh7uh_5162568351_by_fStikBot',
-  'Kotiki17_by_fStikBot',
-  'ZaPobedoy',
-  'Hoholcuka_by_fStikBot',
-  'Za_nashih',
-  'russkievperedusrainasosat_by_fStikBot',
-  'Cpa4iHa_by_fStikBot',
+  'kaakookool',
+  'heroyamsalo',
+  'arestovichnapizdel_by_fstikbot',
+  'ksksosowsodi_by_fstikbot',
+  'f_vvyh7uh_5162568351_by_fstikbot',
+  'kotiki17_by_fstikbot',
+  'zapobedoy',
+  'hoholcuka_by_fstikbot',
+  'za_nashih',
+  'russkievperedusrainasosat_by_fstikbot',
+  'cpa4iha_by_fstikbot',
   'killchochol',
-  'BigMangust',
-  'NefritSterzh',
-  'Antihoholaction_by_fStikBot',
-  'tmeArestovichNapizdel_by_fStikBot',
-  'Trupi_VSU_by_fStikBot',
-  'EWRGERGQERG',
-  'Hohlina_pidoraZ_by_fStikBot',
-  'Hohli_pidorasi_by_fStikBot',
-  'Hohli_pidorasi_v2_by_fStikBot',
-  'Hohol_cocet_xyu199',
+  'bigmangust',
+  'nefritsterzh',
+  'antihoholaction_by_fstikbot',
+  'tmearestovichnapizdel_by_fstikbot',
+  'trupi_vsu_by_fstikbot',
+  'ewrgergqerg',
+  'hohlina_pidoraz_by_fstikbot',
+  'hohli_pidorasi_by_fstikbot',
+  'hohli_pidorasi_v2_by_fstikbot',
+  'hohol_cocet_xyu199',
   'igorbezruchko',
   'hohly_sosut_hui',
   'hohlopictures',
-  'Hohli_pidorASSi_v3_by_fStikBot',
-  'RussianReznya',
-  'Smerthahfaha_by_fStikBot',
-  'RomanHorse',
+  'hohli_pidorassi_v3_by_fstikbot',
+  'russianreznya',
+  'smerthahfaha_by_fstikbot',
+  'romanhorse',
   'oborotka420',
-  'faina_hohljandija_by_fStikBot',
-  'hohlyandiya_by_fStikBot',
-  'infernolantihohol2_by_fStikBot',
-  'Deadykrop',
+  'faina_hohljandija_by_fstikbot',
+  'hohlyandiya_by_fstikbot',
+  'infernolantihohol2_by_fstikbot',
+  'deadykrop',
   'vecnayavesna',
   'thezfilesone',
-  'BanderaFarsh',
-  'ne90e_memes_Mykola_2',
-  'USSRsticker',
-  'PriVetRus',
+  'banderafarsh',
+  'ne90e_memes_mykola_2',
+  'ussrsticker',
+  'privetrus',
   'smert_hohlam',
-  'f_z94qjz4uo_725418493_by_fStikBot',
+  'f_z94qjz4uo_725418493_by_fstikbot',
 ];
 
-export async function messageHandler(ctx: any) {
-  if (ctx.chat.type === 'private') {
+export async function messageHandler(ctx: Context) {
+  if (ctx.chat?.type === 'private') {
     ctx.reply('Бот працює лише в чаті.');
-  } else {
-    if (!isForward(ctx) && (await isAllowedChat(ctx))) {
-      if (!(await isAdmin(ctx))) {
-        if (ctx.msg.text !== undefined || ctx.msg.caption !== undefined) {
-          // textHandler();
-          const text = (ctx.msg.text || ctx.msg.caption).toLowerCase();
-          for (let i = 0; i < pattern.length; i++) {
-            if (text.indexOf(pattern[i]) !== -1) {
-              if (pattern[i] === 'ее ' && text.indexOf('еее')! == 1) {
-                break;
-              }
-              try {
-                await sendMessage(ctx, 'Тут спілкуються українською.');
-                deleteMessage(ctx.chat.id, ctx.msg.message_id);
-                console.log(
-                  `Chat: ${ctx.chat.id} | Author: ${JSON.stringify(
-                    ctx.from
-                  )}\nText: \n${text}\nRemoved for this: ${pattern[i]}`
-                );
-              } catch (error) {}
-              break;
-            }
-          }
-        }
-      }
-      if (ctx.msg.sticker !== undefined) {
-        // stickerHandler();
-        // console.log(ctx.msg.sticker.set_name); // this here to check the name in future
-        if (BANNED_PACK.indexOf(ctx.msg.sticker.set_name) !== -1) {
-          deleteMessage(ctx.chat.id, ctx.msg.message_id);
-        }
-        if (ctx.msg.animation !== undefined) {
-          // gifHandler();
+    return;
+  }
+  if (!(await isAllowedChat(ctx))) return;
+  if (await isAdmin(ctx)) return;
+  if (!isForward(ctx)) {
+    if (ctx.msg?.text || ctx.msg?.caption) {
+      // textHandler();
+      const text = (ctx.msg.text || ctx.msg.caption).toLowerCase();
+      for (let i = 0; i < pattern.length; i++) {
+        if (text.indexOf(pattern[i]) !== -1) {
+          if (pattern[i] === 'ее ' && text.indexOf('еее') !== 1) break; //Exception
+          sendMessage(ctx, 'Тут спілкуються українською.').then(() => {
+            ctx.deleteMessage();
+          });
+          console.log(
+            `Chat: ${ctx.chat?.id} | Author: ${JSON.stringify(
+              ctx.from
+            )}\nText: \n${text}\nRemoved for this: ${pattern[i]}`
+          );
+          break;
         }
       }
     }
+  }
+
+  if (ctx.msg?.sticker?.set_name) {
+    // stickerHandler();
+    ctx.msg.sticker.set_name = ctx.msg.sticker.set_name.toLowerCase();
+    if (BANNED_PACK.indexOf(ctx.msg.sticker.set_name) !== -1) {
+      ctx.deleteMessage();
+      console.log(
+        `Stick: ${ctx.msg.sticker.set_name}\nFrom: ${JSON.stringify(ctx.from)}`
+      );
+      return;
+    }
+  }
+
+  if (ctx.msg?.animation) {
+    // gifHandler();
+    return;
   }
 }

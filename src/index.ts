@@ -11,7 +11,7 @@ process.on('uncaughtException', function (err) {
 });
 // TEMP
 
-bot.hears('!C', (ctx) => {
+bot.hears('!C', async (ctx) => {
   console.log(ctx.chat);
   ctx.deleteMessage();
 });

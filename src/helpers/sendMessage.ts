@@ -7,16 +7,21 @@ export async function sendMessage(
   selfDestruct: boolean = true
 ) {
   try {
-    if (ctx.message && ctx.chat) {
-      const message = await ctx.reply(text, {
+    if (!ctx.message || !ctx.chat) return;
+    const reply = ctx
+      .reply(text, {
         reply_to_message_id: ctx.message.message_id,
+      })
+      .catch(() => {
+        console.error('The target message has already been deleted.');
       });
-
-      if (selfDestruct === true) {
-        setTimeout(deleteMessage, 30000, message.chat.id, message.message_id);
+    reply.then((r: any) => {
+      if (selfDestruct === true && r.chat !== undefined) {
+        setTimeout(deleteMessage, 30000, r.chat.id, r.message_id);
       }
-    }
+    });
+    return reply;
   } catch (error) {
-    console.log(error);
+    console.error(error);
   }
 }

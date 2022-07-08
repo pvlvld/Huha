@@ -62,7 +62,6 @@ var _a;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.messageHandler = void 0;
 var sendMessage_1 = require("./sendMessage");
-var deleteMessage_1 = require("./deleteMessage");
 var isAdmin_1 = require("./isAdmin");
 var isForward_1 = require("./isForward");
 var isAllowedChat_1 = require("./isAllowedChat");
@@ -71,117 +70,108 @@ dotenv.config({ path: "./.env" });
 var pattern = ((_a = process.env.PATTERN) === null || _a === void 0 ? void 0 : _a.split(',')) || 'undefined';
 if (pattern === 'undefined')
     throw new Error('ruspig pattern undefined');
+//both move to the db ↑↓
+//only in lowercase
 var BANNED_PACK = [
     'totallynormalvideostickers',
-    'Hoholsoset_by_fStikBot',
-    'Xohlisosyt_by_fStikBot',
-    'HohlyPidorasy',
+    'hoholsoset_by_fstikbot',
+    'xohlisosyt_by_fstikbot',
+    'hohlypidorasy',
     'salodlzslava',
-    'Hoholssss_by_fStikBot',
+    'hoholssss_by_fstikbot',
     'gruz200ukr',
-    'Kaakookool',
-    'HEROYAMSALO',
-    'ArestovichNapizdel_by_fStikBot',
-    'Ksksosowsodi_by_fStikBot',
-    'f_vvyh7uh_5162568351_by_fStikBot',
-    'Kotiki17_by_fStikBot',
-    'ZaPobedoy',
-    'Hoholcuka_by_fStikBot',
-    'Za_nashih',
-    'russkievperedusrainasosat_by_fStikBot',
-    'Cpa4iHa_by_fStikBot',
+    'kaakookool',
+    'heroyamsalo',
+    'arestovichnapizdel_by_fstikbot',
+    'ksksosowsodi_by_fstikbot',
+    'f_vvyh7uh_5162568351_by_fstikbot',
+    'kotiki17_by_fstikbot',
+    'zapobedoy',
+    'hoholcuka_by_fstikbot',
+    'za_nashih',
+    'russkievperedusrainasosat_by_fstikbot',
+    'cpa4iha_by_fstikbot',
     'killchochol',
-    'BigMangust',
-    'NefritSterzh',
-    'Antihoholaction_by_fStikBot',
-    'tmeArestovichNapizdel_by_fStikBot',
-    'Trupi_VSU_by_fStikBot',
-    'EWRGERGQERG',
-    'Hohlina_pidoraZ_by_fStikBot',
-    'Hohli_pidorasi_by_fStikBot',
-    'Hohli_pidorasi_v2_by_fStikBot',
-    'Hohol_cocet_xyu199',
+    'bigmangust',
+    'nefritsterzh',
+    'antihoholaction_by_fstikbot',
+    'tmearestovichnapizdel_by_fstikbot',
+    'trupi_vsu_by_fstikbot',
+    'ewrgergqerg',
+    'hohlina_pidoraz_by_fstikbot',
+    'hohli_pidorasi_by_fstikbot',
+    'hohli_pidorasi_v2_by_fstikbot',
+    'hohol_cocet_xyu199',
     'igorbezruchko',
     'hohly_sosut_hui',
     'hohlopictures',
-    'Hohli_pidorASSi_v3_by_fStikBot',
-    'RussianReznya',
-    'Smerthahfaha_by_fStikBot',
-    'RomanHorse',
+    'hohli_pidorassi_v3_by_fstikbot',
+    'russianreznya',
+    'smerthahfaha_by_fstikbot',
+    'romanhorse',
     'oborotka420',
-    'faina_hohljandija_by_fStikBot',
-    'hohlyandiya_by_fStikBot',
-    'infernolantihohol2_by_fStikBot',
-    'Deadykrop',
+    'faina_hohljandija_by_fstikbot',
+    'hohlyandiya_by_fstikbot',
+    'infernolantihohol2_by_fstikbot',
+    'deadykrop',
     'vecnayavesna',
     'thezfilesone',
-    'BanderaFarsh',
-    'ne90e_memes_Mykola_2',
-    'USSRsticker',
-    'PriVetRus',
+    'banderafarsh',
+    'ne90e_memes_mykola_2',
+    'ussrsticker',
+    'privetrus',
     'smert_hohlam',
-    'f_z94qjz4uo_725418493_by_fStikBot',
+    'f_z94qjz4uo_725418493_by_fstikbot',
 ];
 function messageHandler(ctx) {
+    var _a, _b, _c, _d, _e, _f, _g;
     return __awaiter(this, void 0, void 0, function () {
-        var _a, text, i, error_1;
-        return __generator(this, function (_b) {
-            switch (_b.label) {
+        var text, i;
+        return __generator(this, function (_h) {
+            switch (_h.label) {
                 case 0:
-                    if (!(ctx.chat.type === 'private')) return [3 /*break*/, 1];
-                    ctx.reply('Бот працює лише в чаті.');
-                    return [3 /*break*/, 12];
-                case 1:
-                    _a = !(0, isForward_1.isForward)(ctx);
-                    if (!_a) return [3 /*break*/, 3];
+                    if (((_a = ctx.chat) === null || _a === void 0 ? void 0 : _a.type) === 'private') {
+                        ctx.reply('Бот працює лише в чаті.');
+                        return [2 /*return*/];
+                    }
                     return [4 /*yield*/, (0, isAllowedChat_1.isAllowedChat)(ctx)];
-                case 2:
-                    _a = (_b.sent());
-                    _b.label = 3;
-                case 3:
-                    if (!_a) return [3 /*break*/, 12];
+                case 1:
+                    if (!(_h.sent()))
+                        return [2 /*return*/];
                     return [4 /*yield*/, (0, isAdmin_1.isAdmin)(ctx)];
-                case 4:
-                    if (!!(_b.sent())) return [3 /*break*/, 11];
-                    if (!(ctx.msg.text !== undefined || ctx.msg.caption !== undefined)) return [3 /*break*/, 11];
-                    text = (ctx.msg.text || ctx.msg.caption).toLowerCase();
-                    i = 0;
-                    _b.label = 5;
-                case 5:
-                    if (!(i < pattern.length)) return [3 /*break*/, 11];
-                    if (!(text.indexOf(pattern[i]) !== -1)) return [3 /*break*/, 10];
-                    if (pattern[i] === 'ее ' && text.indexOf('еее') == 1) {
-                        return [3 /*break*/, 11];
+                case 2:
+                    if (_h.sent())
+                        return [2 /*return*/];
+                    if (!(0, isForward_1.isForward)(ctx)) {
+                        if (((_b = ctx.msg) === null || _b === void 0 ? void 0 : _b.text) || ((_c = ctx.msg) === null || _c === void 0 ? void 0 : _c.caption)) {
+                            text = (ctx.msg.text || ctx.msg.caption).toLowerCase();
+                            for (i = 0; i < pattern.length; i++) {
+                                if (text.indexOf(pattern[i]) !== -1) {
+                                    if (pattern[i] === 'ее ' && text.indexOf('еее') !== 1)
+                                        break; //Exception
+                                    (0, sendMessage_1.sendMessage)(ctx, 'Тут спілкуються українською.').then(function () {
+                                        ctx.deleteMessage();
+                                    });
+                                    console.log("Chat: ".concat((_d = ctx.chat) === null || _d === void 0 ? void 0 : _d.id, " | Author: ").concat(JSON.stringify(ctx.from), "\nText: \n").concat(text, "\nRemoved for this: ").concat(pattern[i]));
+                                    break;
+                                }
+                            }
+                        }
                     }
-                    _b.label = 6;
-                case 6:
-                    _b.trys.push([6, 8, , 9]);
-                    return [4 /*yield*/, (0, sendMessage_1.sendMessage)(ctx, 'Тут спілкуються українською.')];
-                case 7:
-                    _b.sent();
-                    (0, deleteMessage_1.deleteMessage)(ctx.chat.id, ctx.msg.message_id);
-                    console.log("Chat: ".concat(ctx.chat.id, " | Author: ").concat(JSON.stringify(ctx.from), "\nText: \n").concat(text, "\nRemoved for this: ").concat(pattern[i]));
-                    return [3 /*break*/, 9];
-                case 8:
-                    error_1 = _b.sent();
-                    return [3 /*break*/, 9];
-                case 9: return [3 /*break*/, 11];
-                case 10:
-                    i++;
-                    return [3 /*break*/, 5];
-                case 11:
-                    if (ctx.msg.sticker !== undefined) {
+                    if ((_f = (_e = ctx.msg) === null || _e === void 0 ? void 0 : _e.sticker) === null || _f === void 0 ? void 0 : _f.set_name) {
                         // stickerHandler();
-                        // console.log(ctx.msg.sticker.set_name); // this here to check the name in future
+                        ctx.msg.sticker.set_name = ctx.msg.sticker.set_name.toLowerCase();
                         if (BANNED_PACK.indexOf(ctx.msg.sticker.set_name) !== -1) {
-                            (0, deleteMessage_1.deleteMessage)(ctx.chat.id, ctx.msg.message_id);
-                        }
-                        if (ctx.msg.animation !== undefined) {
-                            // gifHandler();
+                            ctx.deleteMessage();
+                            console.log("Stick: ".concat(ctx.msg.sticker.set_name, "\nFrom: ").concat(JSON.stringify(ctx.from)));
+                            return [2 /*return*/];
                         }
                     }
-                    _b.label = 12;
-                case 12: return [2 /*return*/];
+                    if ((_g = ctx.msg) === null || _g === void 0 ? void 0 : _g.animation) {
+                        // gifHandler();
+                        return [2 /*return*/];
+                    }
+                    return [2 /*return*/];
             }
         });
     });
