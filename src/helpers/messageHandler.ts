@@ -63,6 +63,8 @@ const BANNED_PACK = [
   'f_z94qjz4uo_725418493_by_fstikbot',
 ];
 
+const BANNED_GROUP = ['труха'];
+
 export async function messageHandler(ctx: Context) {
   if (ctx.chat?.type === 'private') {
     ctx.reply('Бот працює лише в чаті.');
@@ -73,7 +75,8 @@ export async function messageHandler(ctx: Context) {
   if (!isForward(ctx)) {
     if (ctx.msg?.text || ctx.msg?.caption) {
       // textHandler();
-      const text = (ctx.msg.text || ctx.msg.caption).toLowerCase();
+      const text = (ctx.msg.text || ctx.msg.caption)?.toLowerCase();
+      if (!text) return;
       for (let i = 0; i < pattern.length; i++) {
         if (text.indexOf(pattern[i]) !== -1) {
           if (pattern[i] === 'ее ' && text.indexOf('еее') !== 1) break; //Exception
@@ -105,6 +108,17 @@ export async function messageHandler(ctx: Context) {
 
   if (ctx.msg?.animation) {
     // gifHandler();
+    return;
+  }
+
+  if (ctx.msg?.forward_from_chat?.title) {
+    const title = ctx.msg.forward_from_chat.title.toLowerCase();
+    for (let i = 0; i < BANNED_GROUP.length; i++) {
+      if (title.indexOf(BANNED_GROUP[i]) !== -1) {
+        ctx.deleteMessage();
+        break;
+      }
+    }
     return;
   }
 }

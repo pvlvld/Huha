@@ -123,12 +123,13 @@ var BANNED_PACK = [
     'smert_hohlam',
     'f_z94qjz4uo_725418493_by_fstikbot',
 ];
+var BANNED_GROUP = ['труха'];
 function messageHandler(ctx) {
-    var _a, _b, _c, _d, _e, _f, _g;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k;
     return __awaiter(this, void 0, void 0, function () {
-        var text, i;
-        return __generator(this, function (_h) {
-            switch (_h.label) {
+        var text, i, title, i;
+        return __generator(this, function (_l) {
+            switch (_l.label) {
                 case 0:
                     if (((_a = ctx.chat) === null || _a === void 0 ? void 0 : _a.type) === 'private') {
                         ctx.reply('Бот працює лише в чаті.');
@@ -136,15 +137,17 @@ function messageHandler(ctx) {
                     }
                     return [4 /*yield*/, (0, isAllowedChat_1.isAllowedChat)(ctx)];
                 case 1:
-                    if (!(_h.sent()))
+                    if (!(_l.sent()))
                         return [2 /*return*/];
                     return [4 /*yield*/, (0, isAdmin_1.isAdmin)(ctx)];
                 case 2:
-                    if (_h.sent())
+                    if (_l.sent())
                         return [2 /*return*/];
                     if (!(0, isForward_1.isForward)(ctx)) {
                         if (((_b = ctx.msg) === null || _b === void 0 ? void 0 : _b.text) || ((_c = ctx.msg) === null || _c === void 0 ? void 0 : _c.caption)) {
-                            text = (ctx.msg.text || ctx.msg.caption).toLowerCase();
+                            text = (_d = (ctx.msg.text || ctx.msg.caption)) === null || _d === void 0 ? void 0 : _d.toLowerCase();
+                            if (!text)
+                                return [2 /*return*/];
                             for (i = 0; i < pattern.length; i++) {
                                 if (text.indexOf(pattern[i]) !== -1) {
                                     if (pattern[i] === 'ее ' && text.indexOf('еее') !== 1)
@@ -152,13 +155,13 @@ function messageHandler(ctx) {
                                     (0, sendMessage_1.sendMessage)(ctx, 'Тут спілкуються українською.').then(function () {
                                         ctx.deleteMessage();
                                     });
-                                    console.log("Chat: ".concat((_d = ctx.chat) === null || _d === void 0 ? void 0 : _d.id, " | Author: ").concat(JSON.stringify(ctx.from), "\nText: \n").concat(text, "\nRemoved for this: ").concat(pattern[i]));
+                                    console.log("Chat: ".concat((_e = ctx.chat) === null || _e === void 0 ? void 0 : _e.id, " | Author: ").concat(JSON.stringify(ctx.from), "\nText: \n").concat(text, "\nRemoved for this: ").concat(pattern[i]));
                                     break;
                                 }
                             }
                         }
                     }
-                    if ((_f = (_e = ctx.msg) === null || _e === void 0 ? void 0 : _e.sticker) === null || _f === void 0 ? void 0 : _f.set_name) {
+                    if ((_g = (_f = ctx.msg) === null || _f === void 0 ? void 0 : _f.sticker) === null || _g === void 0 ? void 0 : _g.set_name) {
                         // stickerHandler();
                         ctx.msg.sticker.set_name = ctx.msg.sticker.set_name.toLowerCase();
                         if (BANNED_PACK.indexOf(ctx.msg.sticker.set_name) !== -1) {
@@ -167,8 +170,18 @@ function messageHandler(ctx) {
                             return [2 /*return*/];
                         }
                     }
-                    if ((_g = ctx.msg) === null || _g === void 0 ? void 0 : _g.animation) {
+                    if ((_h = ctx.msg) === null || _h === void 0 ? void 0 : _h.animation) {
                         // gifHandler();
+                        return [2 /*return*/];
+                    }
+                    if ((_k = (_j = ctx.msg) === null || _j === void 0 ? void 0 : _j.forward_from_chat) === null || _k === void 0 ? void 0 : _k.title) {
+                        title = ctx.msg.forward_from_chat.title.toLowerCase();
+                        for (i = 0; i < BANNED_GROUP.length; i++) {
+                            if (title.indexOf(BANNED_GROUP[i]) !== -1) {
+                                ctx.deleteMessage();
+                                break;
+                            }
+                        }
                         return [2 /*return*/];
                     }
                     return [2 /*return*/];
