@@ -63,7 +63,7 @@ function isAdmin(ctx) {
                         });
                         resolve(false);
                     })
-                        .catch(reject);
+                        .catch(function (err) { return console.log(err); });
                 })];
         });
     });
