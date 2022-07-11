@@ -13,6 +13,7 @@ if (pattern === 'undefined') throw new Error('ruspig pattern undefined');
 //only in lowercase
 const BANNED_PACK = [
   'totallynormalvideostickers',
+  'privetrus',
   'hoholsoset_by_fstikbot',
   'xohlisosyt_by_fstikbot',
   'hohlypidorasy',
@@ -58,7 +59,6 @@ const BANNED_PACK = [
   'banderafarsh',
   'ne90e_memes_mykola_2',
   'ussrsticker',
-  'privetrus',
   'smert_hohlam',
   'f_z94qjz4uo_725418493_by_fstikbot',
 ];
@@ -80,6 +80,7 @@ export async function messageHandler(ctx: Context) {
       for (let i = 0; i < pattern.length; i++) {
         if (text.indexOf(pattern[i]) !== -1) {
           if (pattern[i] === 'ее ' && text.indexOf('еее') !== 1) break; //Exception
+          if (pattern[i] === 'ии ' && text.indexOf('иии') !== 1) break; //Exception
           sendMessage(ctx, 'Тут спілкуються українською.').then(() => {
             ctx.deleteMessage();
           });

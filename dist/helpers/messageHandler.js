@@ -74,6 +74,7 @@ if (pattern === 'undefined')
 //only in lowercase
 var BANNED_PACK = [
     'totallynormalvideostickers',
+    'privetrus',
     'hoholsoset_by_fstikbot',
     'xohlisosyt_by_fstikbot',
     'hohlypidorasy',
@@ -119,7 +120,6 @@ var BANNED_PACK = [
     'banderafarsh',
     'ne90e_memes_mykola_2',
     'ussrsticker',
-    'privetrus',
     'smert_hohlam',
     'f_z94qjz4uo_725418493_by_fstikbot',
 ];
@@ -151,6 +151,8 @@ function messageHandler(ctx) {
                             for (i = 0; i < pattern.length; i++) {
                                 if (text.indexOf(pattern[i]) !== -1) {
                                     if (pattern[i] === 'ее ' && text.indexOf('еее') !== 1)
+                                        break; //Exception
+                                    if (pattern[i] === 'ии ' && text.indexOf('иии') !== 1)
                                         break; //Exception
                                     (0, sendMessage_1.sendMessage)(ctx, 'Тут спілкуються українською.').then(function () {
                                         ctx.deleteMessage();
