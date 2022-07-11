@@ -23,6 +23,9 @@ export async function isAdmin(ctx: Context) {
         });
         resolve(false);
       })
-      .catch((err) => console.log(err));
+      .catch((err) => {
+        console.log(err);
+        resolve(false);
+      });
   });
 }
