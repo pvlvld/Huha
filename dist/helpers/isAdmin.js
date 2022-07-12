@@ -35,8 +35,12 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
         if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
     }
 };
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.isAdmin = void 0;
+var cache_1 = __importDefault(require("./cache"));
 function isAdmin(ctx) {
     var _a, _b, _c, _d, _e;
     return __awaiter(this, void 0, void 0, function () {
@@ -75,13 +79,19 @@ function isAdmin(ctx) {
 }
 exports.isAdmin = isAdmin;
 function getAdmins(ctx) {
+    var _a;
     return __awaiter(this, void 0, void 0, function () {
-        var admins;
-        return __generator(this, function (_a) {
-            switch (_a.label) {
-                case 0: return [4 /*yield*/, ctx.getChatAdministrators()];
-                case 1:
-                    admins = _a.sent();
+        var key, admins;
+        return __generator(this, function (_b) {
+            switch (_b.label) {
+                case 0:
+                    key = "".concat((_a = ctx.chat) === null || _a === void 0 ? void 0 : _a.id, "_admins");
+                    if (!cache_1.default.has(key)) return [3 /*break*/, 1];
+                    return [2 /*return*/, cache_1.default.get(key)];
+                case 1: return [4 /*yield*/, ctx.getChatAdministrators()];
+                case 2:
+                    admins = _b.sent();
+                    cache_1.default.set(key, admins);
                     return [2 /*return*/, admins];
             }
         });

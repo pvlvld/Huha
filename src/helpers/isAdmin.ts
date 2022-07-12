@@ -1,4 +1,5 @@
 import { Context } from 'grammy';
+import Cache from './cache';
 
 export async function isAdmin(ctx: Context) {
   if (ctx.from?.id === ctx.chat?.id) return true;
@@ -22,6 +23,12 @@ export async function isAdmin(ctx: Context) {
 }
 
 async function getAdmins(ctx: Context) {
-  const admins = await ctx.getChatAdministrators();
-  return admins;
+  const key = `${ctx.chat?.id}_admins`;
+  if (Cache.has(key)) {
+    return Cache.get(key);
+  } else {
+    let admins = await ctx.getChatAdministrators();
+    Cache.set(key, admins);
+    return admins;
+  }
 }
