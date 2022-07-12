@@ -35,35 +35,44 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
         if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
     }
 };
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.sendMessage = void 0;
 var deleteMessage_1 = require("./deleteMessage");
+var cache_1 = __importDefault(require("./cache"));
 function sendMessage(ctx, text, selfDestruct) {
+    var _a, _b;
     if (selfDestruct === void 0) { selfDestruct = true; }
     return __awaiter(this, void 0, void 0, function () {
-        var reply;
-        return __generator(this, function (_a) {
-            try {
-                if (!ctx.message || !ctx.chat)
-                    return [2 /*return*/];
-                reply = ctx
-                    .reply(text, {
-                    reply_to_message_id: ctx.message.message_id,
-                })
-                    .catch(function () {
-                    console.error('The target message has already been deleted.');
-                });
-                reply.then(function (r) {
-                    if (selfDestruct === true && r.chat !== undefined) {
-                        setTimeout(deleteMessage_1.deleteMessage, 30000, r.chat.id, r.message_id);
+        var reply, error_1;
+        return __generator(this, function (_c) {
+            switch (_c.label) {
+                case 0:
+                    _c.trys.push([0, 2, , 3]);
+                    if (!ctx.message || !ctx.chat)
+                        return [2 /*return*/];
+                    if (cache_1.default.has("".concat((_a = ctx.chat) === null || _a === void 0 ? void 0 : _a.id, "_sendMessageLimit")))
+                        return [2 /*return*/];
+                    return [4 /*yield*/, ctx.reply(text, {
+                            reply_to_message_id: ctx.message.message_id,
+                        })];
+                case 1:
+                    reply = _c.sent();
+                    if (selfDestruct === true && reply.chat) {
+                        setTimeout(deleteMessage_1.deleteMessage, 30000, reply.chat.id, reply.message_id);
                     }
-                });
-                return [2 /*return*/, reply];
+                    return [2 /*return*/, reply];
+                case 2:
+                    error_1 = _c.sent();
+                    console.error(error_1.error_code);
+                    if (error_1.error_code == 429) {
+                        cache_1.default.set("".concat((_b = ctx.chat) === null || _b === void 0 ? void 0 : _b.id, "_sendMessageLimit"), true, 10);
+                    }
+                    return [2 /*return*/];
+                case 3: return [2 /*return*/];
             }
-            catch (error) {
-                console.error(error);
-            }
-            return [2 /*return*/];
         });
     });
 }
