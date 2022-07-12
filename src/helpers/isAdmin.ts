@@ -22,12 +22,12 @@ export async function isAdmin(ctx: Context) {
   return false;
 }
 
-async function getAdmins(ctx: Context) {
+async function getAdmins(ctx: Context): Promise<any> {
   const key = `${ctx.chat?.id}_admins`;
   if (Cache.has(key)) {
     return Cache.get(key);
   } else {
-    let admins = await ctx.getChatAdministrators();
+    const admins = await ctx.getChatAdministrators();
     Cache.set(key, admins);
     return admins;
   }
