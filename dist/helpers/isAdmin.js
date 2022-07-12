@@ -38,37 +38,52 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.isAdmin = void 0;
 function isAdmin(ctx) {
+    var _a, _b, _c, _d, _e;
     return __awaiter(this, void 0, void 0, function () {
-        return __generator(this, function (_a) {
-            return [2 /*return*/, new Promise(function (resolve, reject) {
-                    var _a, _b, _c, _d;
+        var admins, i, error_1;
+        return __generator(this, function (_f) {
+            switch (_f.label) {
+                case 0:
                     if (((_a = ctx.from) === null || _a === void 0 ? void 0 : _a.id) === ((_b = ctx.chat) === null || _b === void 0 ? void 0 : _b.id))
-                        resolve(true);
-                    if (((_c = ctx.from) === null || _c === void 0 ? void 0 : _c.username) === 'GroupAnonymousBot') {
-                        resolve(true);
-                    }
+                        return [2 /*return*/, true];
+                    if (((_c = ctx.from) === null || _c === void 0 ? void 0 : _c.username) === 'GroupAnonymousBot')
+                        return [2 /*return*/, true];
                     if (((_d = ctx.msg) === null || _d === void 0 ? void 0 : _d.sender_chat) !== undefined &&
                         ctx.msg.forward_from_chat !== undefined &&
                         ctx.msg.forward_from_chat.id === ctx.msg.sender_chat.id) {
-                        resolve(true);
+                        return [2 /*return*/, true];
                     }
-                    ctx
-                        .getChatAdministrators()
-                        .then(function (users) {
-                        users.forEach(function (user) {
-                            var _a;
-                            if (user.user.id === ((_a = ctx.from) === null || _a === void 0 ? void 0 : _a.id)) {
-                                resolve(true);
-                            }
-                        });
-                        resolve(false);
-                    })
-                        .catch(function (err) {
-                        console.log(err);
-                        resolve(false);
-                    });
-                })];
+                    _f.label = 1;
+                case 1:
+                    _f.trys.push([1, 3, , 4]);
+                    return [4 /*yield*/, getAdmins(ctx)];
+                case 2:
+                    admins = _f.sent();
+                    for (i = 0; i < admins.length; i++) {
+                        if (admins[i].user.id === ((_e = ctx.from) === null || _e === void 0 ? void 0 : _e.id))
+                            return [2 /*return*/, true];
+                    }
+                    return [3 /*break*/, 4];
+                case 3:
+                    error_1 = _f.sent();
+                    console.error("isAdmin\n".concat(error_1));
+                    return [3 /*break*/, 4];
+                case 4: return [2 /*return*/, false];
+            }
         });
     });
 }
 exports.isAdmin = isAdmin;
+function getAdmins(ctx) {
+    return __awaiter(this, void 0, void 0, function () {
+        var admins;
+        return __generator(this, function (_a) {
+            switch (_a.label) {
+                case 0: return [4 /*yield*/, ctx.getChatAdministrators()];
+                case 1:
+                    admins = _a.sent();
+                    return [2 /*return*/, admins];
+            }
+        });
+    });
+}
