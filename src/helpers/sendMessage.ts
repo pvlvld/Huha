@@ -1,7 +1,6 @@
 import { Context } from 'grammy';
 import { deleteMessage } from './deleteMessage';
 import Cache from './cache';
-import { createCipheriv } from 'crypto';
 
 export async function sendMessage(
   ctx: Context,
