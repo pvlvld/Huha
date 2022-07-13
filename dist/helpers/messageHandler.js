@@ -144,7 +144,7 @@ function messageHandler(ctx) {
                     if (_p.sent())
                         return [2 /*return*/];
                     if (!(0, isForward_1.isForward)(ctx)) {
-                        if (((_b = ctx.msg) === null || _b === void 0 ? void 0 : _b.text) || ((_c = ctx.msg) === null || _c === void 0 ? void 0 : _c.caption)) {
+                        if (!!((_b = ctx.msg) === null || _b === void 0 ? void 0 : _b.text) || !!((_c = ctx.msg) === null || _c === void 0 ? void 0 : _c.caption)) {
                             text = (_d = (ctx.msg.text || ctx.msg.caption)) === null || _d === void 0 ? void 0 : _d.toLowerCase();
                             if (!text)
                                 return [2 /*return*/];
@@ -163,7 +163,7 @@ function messageHandler(ctx) {
                             }
                         }
                     }
-                    if ((_g = (_f = ctx.msg) === null || _f === void 0 ? void 0 : _f.sticker) === null || _g === void 0 ? void 0 : _g.set_name) {
+                    if (!!((_g = (_f = ctx.msg) === null || _f === void 0 ? void 0 : _f.sticker) === null || _g === void 0 ? void 0 : _g.set_name)) {
                         // stickerHandler();
                         ctx.msg.sticker.set_name = ctx.msg.sticker.set_name.toLowerCase();
                         if (BANNED_PACK.indexOf(ctx.msg.sticker.set_name) !== -1) {
@@ -172,12 +172,12 @@ function messageHandler(ctx) {
                             return [2 /*return*/];
                         }
                     }
-                    if ((_h = ctx.msg) === null || _h === void 0 ? void 0 : _h.animation) {
+                    if (!!((_h = ctx.msg) === null || _h === void 0 ? void 0 : _h.animation)) {
                         // gifHandler();
                         return [2 /*return*/];
                     }
                     if (((_k = (_j = ctx.msg) === null || _j === void 0 ? void 0 : _j.forward_from_chat) === null || _k === void 0 ? void 0 : _k.type) !== 'private' &&
-                        ((_m = (_l = ctx.msg) === null || _l === void 0 ? void 0 : _l.forward_from_chat) === null || _m === void 0 ? void 0 : _m.title)) {
+                        !!((_m = (_l = ctx.msg) === null || _l === void 0 ? void 0 : _l.forward_from_chat) === null || _m === void 0 ? void 0 : _m.title)) {
                         title = (_o = ctx.msg) === null || _o === void 0 ? void 0 : _o.forward_from_chat.title.toLowerCase();
                         for (i = 0; i < BANNED_GROUP.length; i++) {
                             if (title.indexOf(BANNED_GROUP[i]) !== -1) {

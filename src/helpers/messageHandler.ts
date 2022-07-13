@@ -73,7 +73,7 @@ export async function messageHandler(ctx: Context) {
   if (!(await isAllowedChat(ctx))) return;
   if (await isAdmin(ctx)) return;
   if (!isForward(ctx)) {
-    if (ctx.msg?.text || ctx.msg?.caption) {
+    if (!!ctx.msg?.text || !!ctx.msg?.caption) {
       // textHandler();
       const text = (ctx.msg.text || ctx.msg.caption)?.toLowerCase();
       if (!text) return;
@@ -95,7 +95,7 @@ export async function messageHandler(ctx: Context) {
     }
   }
 
-  if (ctx.msg?.sticker?.set_name) {
+  if (!!ctx.msg?.sticker?.set_name) {
     // stickerHandler();
     ctx.msg.sticker.set_name = ctx.msg.sticker.set_name.toLowerCase();
     if (BANNED_PACK.indexOf(ctx.msg.sticker.set_name) !== -1) {
@@ -107,14 +107,14 @@ export async function messageHandler(ctx: Context) {
     }
   }
 
-  if (ctx.msg?.animation) {
+  if (!!ctx.msg?.animation) {
     // gifHandler();
     return;
   }
 
   if (
     ctx.msg?.forward_from_chat?.type !== 'private' &&
-    ctx.msg?.forward_from_chat?.title
+    !!ctx.msg?.forward_from_chat?.title
   ) {
     const title = ctx.msg?.forward_from_chat.title.toLowerCase();
     for (let i = 0; i < BANNED_GROUP.length; i++) {

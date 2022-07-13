@@ -60,13 +60,13 @@ function sendMessage(ctx, text, selfDestruct) {
                         })];
                 case 1:
                     reply = _c.sent();
-                    if (selfDestruct === true && reply.chat) {
+                    if (selfDestruct === true && !!reply.chat) {
                         setTimeout(deleteMessage_1.deleteMessage, 30000, reply.chat.id, reply.message_id);
                     }
                     return [2 /*return*/, reply];
                 case 2:
                     error_1 = _c.sent();
-                    console.error(error_1.error_code);
+                    console.error(error_1);
                     if (error_1.error_code == 429) {
                         cache_1.default.set("".concat((_b = ctx.chat) === null || _b === void 0 ? void 0 : _b.id, "_sendMessageLimit"), true, 10);
                     }

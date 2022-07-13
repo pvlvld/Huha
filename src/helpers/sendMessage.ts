@@ -14,12 +14,12 @@ export async function sendMessage(
       reply_to_message_id: ctx.message.message_id,
     });
 
-    if (selfDestruct === true && reply.chat) {
+    if (selfDestruct === true && !!reply.chat) {
       setTimeout(deleteMessage, 30000, reply.chat.id, reply.message_id);
     }
     return reply;
   } catch (error: any) {
-    console.error(error.error_code);
+    console.error(error);
     if (error.error_code == 429) {
       Cache.set(`${ctx.chat?.id}_sendMessageLimit`, true, 10);
     }
