@@ -4,6 +4,7 @@ import * as dotenv from 'dotenv';
 import { isReply } from './helpers/isReply';
 import { deleteMessage } from './helpers/deleteMessage';
 import { isAdmin } from './helpers/isAdmin';
+import { sendSocialLinks } from './commands/sendSocialLinks';
 dotenv.config({ path: `./.env` });
 
 const alias = '!';
@@ -23,6 +24,10 @@ function getCommandRegExp(command: string): RegExp {
 bot.hears(getCommandRegExp('c'), async (ctx) => {
   console.log(ctx.chat);
   ctx.deleteMessage();
+});
+
+bot.hears(getCommandRegExp('s'), async (ctx) => {
+  sendSocialLinks(ctx);
 });
 
 bot.hears(getCommandRegExp('d'), async (ctx: any) => {

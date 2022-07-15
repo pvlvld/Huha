@@ -65,6 +65,7 @@ var dotenv = __importStar(require("dotenv"));
 var isReply_1 = require("./helpers/isReply");
 var deleteMessage_1 = require("./helpers/deleteMessage");
 var isAdmin_1 = require("./helpers/isAdmin");
+var sendSocialLinks_1 = require("./commands/sendSocialLinks");
 dotenv.config({ path: "./.env" });
 var alias = '!';
 // TEMP
@@ -81,6 +82,12 @@ bot_1.bot.hears(getCommandRegExp('c'), function (ctx) { return __awaiter(void 0,
     return __generator(this, function (_a) {
         console.log(ctx.chat);
         ctx.deleteMessage();
+        return [2 /*return*/];
+    });
+}); });
+bot_1.bot.hears(getCommandRegExp('s'), function (ctx) { return __awaiter(void 0, void 0, void 0, function () {
+    return __generator(this, function (_a) {
+        (0, sendSocialLinks_1.sendSocialLinks)(ctx);
         return [2 /*return*/];
     });
 }); });
