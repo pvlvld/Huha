@@ -25,11 +25,11 @@ bot.hears(getCommandRegExp('c'), async (ctx) => {
   ctx.deleteMessage();
 });
 
-bot.hears(getCommandRegExp('d'), async (ctx) => {
+bot.hears(getCommandRegExp('d'), async (ctx: any) => {
   if (!(await isAdmin(ctx))) return;
   if (!isReply(ctx)) return;
   ctx.deleteMessage();
-  deleteMessage(ctx.chat.id, ctx.msg.reply_to_message?.message_id);
+  deleteMessage(ctx.chat.id, ctx.msg.reply_to_message.message_id);
 });
 
 bot.on('message', async (ctx) => {

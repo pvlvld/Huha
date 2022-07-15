@@ -85,17 +85,16 @@ bot_1.bot.hears(getCommandRegExp('c'), function (ctx) { return __awaiter(void 0,
     });
 }); });
 bot_1.bot.hears(getCommandRegExp('d'), function (ctx) { return __awaiter(void 0, void 0, void 0, function () {
-    var _a;
-    return __generator(this, function (_b) {
-        switch (_b.label) {
+    return __generator(this, function (_a) {
+        switch (_a.label) {
             case 0: return [4 /*yield*/, (0, isAdmin_1.isAdmin)(ctx)];
             case 1:
-                if (!(_b.sent()))
+                if (!(_a.sent()))
                     return [2 /*return*/];
                 if (!(0, isReply_1.isReply)(ctx))
                     return [2 /*return*/];
                 ctx.deleteMessage();
-                (0, deleteMessage_1.deleteMessage)(ctx.chat.id, (_a = ctx.msg.reply_to_message) === null || _a === void 0 ? void 0 : _a.message_id);
+                (0, deleteMessage_1.deleteMessage)(ctx.chat.id, ctx.msg.reply_to_message.message_id);
                 return [2 /*return*/];
         }
     });
