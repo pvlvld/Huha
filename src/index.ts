@@ -3,6 +3,7 @@ import { messageHandler } from './helpers/messageHandler';
 import * as dotenv from 'dotenv';
 import { isReply } from './helpers/isReply';
 import { deleteMessage } from './helpers/deleteMessage';
+import { isAdmin } from './helpers/isAdmin';
 dotenv.config({ path: `./.env` });
 
 const alias = '!';
@@ -24,7 +25,8 @@ bot.hears(getCommandRegExp('c'), async (ctx) => {
   ctx.deleteMessage();
 });
 
-bot.hears(getCommandRegExp('d'), (ctx) => {
+bot.hears(getCommandRegExp('d'), async (ctx) => {
+  if (!(await isAdmin(ctx))) return;
   if (!isReply(ctx)) return;
   ctx.deleteMessage();
   deleteMessage(ctx.chat.id, ctx.msg.reply_to_message?.message_id);
