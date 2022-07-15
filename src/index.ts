@@ -1,6 +1,8 @@
 import { bot } from './helpers/bot';
 import { messageHandler } from './helpers/messageHandler';
 import * as dotenv from 'dotenv';
+import { isReply } from './helpers/isReply';
+import { deleteMessage } from './helpers/deleteMessage';
 dotenv.config({ path: `./.env` });
 
 const alias = '!';
@@ -20,6 +22,12 @@ function getCommandRegExp(command: string): RegExp {
 bot.hears(getCommandRegExp('c'), async (ctx) => {
   console.log(ctx.chat);
   ctx.deleteMessage();
+});
+
+bot.hears(getCommandRegExp('d'), (ctx) => {
+  if (!isReply(ctx)) return;
+  ctx.deleteMessage();
+  deleteMessage(ctx.chat.id, ctx.msg.reply_to_message?.message_id);
 });
 
 bot.on('message', async (ctx) => {

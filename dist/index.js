@@ -62,6 +62,8 @@ Object.defineProperty(exports, "__esModule", { value: true });
 var bot_1 = require("./helpers/bot");
 var messageHandler_1 = require("./helpers/messageHandler");
 var dotenv = __importStar(require("dotenv"));
+var isReply_1 = require("./helpers/isReply");
+var deleteMessage_1 = require("./helpers/deleteMessage");
 dotenv.config({ path: "./.env" });
 var alias = '!';
 // TEMP
@@ -81,6 +83,13 @@ bot_1.bot.hears(getCommandRegExp('c'), function (ctx) { return __awaiter(void 0,
         return [2 /*return*/];
     });
 }); });
+bot_1.bot.hears(getCommandRegExp('d'), function (ctx) {
+    var _a;
+    if (!(0, isReply_1.isReply)(ctx))
+        return;
+    ctx.deleteMessage();
+    (0, deleteMessage_1.deleteMessage)(ctx.chat.id, (_a = ctx.msg.reply_to_message) === null || _a === void 0 ? void 0 : _a.message_id);
+});
 bot_1.bot.on('message', function (ctx) { return __awaiter(void 0, void 0, void 0, function () {
     return __generator(this, function (_a) {
         try {
