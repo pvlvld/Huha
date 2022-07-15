@@ -63,6 +63,7 @@ var bot_1 = require("./helpers/bot");
 var messageHandler_1 = require("./helpers/messageHandler");
 var dotenv = __importStar(require("dotenv"));
 dotenv.config({ path: "./.env" });
+var alias = '!';
 // TEMP
 // Do use Cluster! (and write good code 🥴)
 process.on('uncaughtException', function (err) {
@@ -70,7 +71,10 @@ process.on('uncaughtException', function (err) {
     console.log('Node NOT Exiting...');
 });
 // TEMP
-bot_1.bot.hears('!C', function (ctx) { return __awaiter(void 0, void 0, void 0, function () {
+function getCommandRegExp(command) {
+    return new RegExp("^(".concat(alias).concat(command, ")$"), 'i');
+}
+bot_1.bot.hears(getCommandRegExp('c'), function (ctx) { return __awaiter(void 0, void 0, void 0, function () {
     return __generator(this, function (_a) {
         console.log(ctx.chat);
         ctx.deleteMessage();

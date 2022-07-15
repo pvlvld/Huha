@@ -3,6 +3,8 @@ import { messageHandler } from './helpers/messageHandler';
 import * as dotenv from 'dotenv';
 dotenv.config({ path: `./.env` });
 
+const alias = '!';
+
 // TEMP
 // Do use Cluster! (and write good code 🥴)
 process.on('uncaughtException', function (err) {
@@ -11,7 +13,11 @@ process.on('uncaughtException', function (err) {
 });
 // TEMP
 
-bot.hears('!C', async (ctx) => {
+function getCommandRegExp(command: string): RegExp {
+  return new RegExp(`^(${alias}${command})$`, 'i');
+}
+
+bot.hears(getCommandRegExp('c'), async (ctx) => {
   console.log(ctx.chat);
   ctx.deleteMessage();
 });
