@@ -125,12 +125,14 @@ var BANNED_PACK = [
     'stepanbanderaoun_by_fstikbot',
 ];
 var BANNED_GROUP = ['труха'];
+var BANNED_FILE_EXT = ['.exe', '.apk'];
+var isIllegalFileExt = new RegExp('.(apk|exe)$', 'i');
 function messageHandler(ctx) {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q;
     return __awaiter(this, void 0, void 0, function () {
-        var text, i, title, i;
-        return __generator(this, function (_p) {
-            switch (_p.label) {
+        var text, i, currentFileName, i, title, i;
+        return __generator(this, function (_r) {
+            switch (_r.label) {
                 case 0:
                     if (((_a = ctx.chat) === null || _a === void 0 ? void 0 : _a.type) === 'private') {
                         ctx.reply('Бот працює лише в чаті.');
@@ -138,11 +140,11 @@ function messageHandler(ctx) {
                     }
                     return [4 /*yield*/, (0, isAllowedChat_1.isAllowedChat)(ctx)];
                 case 1:
-                    if (!(_p.sent()))
+                    if (!(_r.sent()))
                         return [2 /*return*/];
                     return [4 /*yield*/, (0, isAdmin_1.isAdmin)(ctx)];
                 case 2:
-                    if (_p.sent())
+                    if (_r.sent())
                         return [2 /*return*/];
                     if (!(0, isForward_1.isForward)(ctx)) {
                         if (!!((_b = ctx.msg) === null || _b === void 0 ? void 0 : _b.text) || !!((_c = ctx.msg) === null || _c === void 0 ? void 0 : _c.caption)) {
@@ -165,7 +167,6 @@ function messageHandler(ctx) {
                         }
                     }
                     if (!!((_g = (_f = ctx.msg) === null || _f === void 0 ? void 0 : _f.sticker) === null || _g === void 0 ? void 0 : _g.set_name)) {
-                        console.log(ctx.msg.sticker.set_name);
                         // stickerHandler();
                         ctx.msg.sticker.set_name = ctx.msg.sticker.set_name.toLowerCase();
                         if (BANNED_PACK.indexOf(ctx.msg.sticker.set_name) !== -1) {
@@ -178,9 +179,18 @@ function messageHandler(ctx) {
                         // gifHandler();
                         return [2 /*return*/];
                     }
-                    if (((_k = (_j = ctx.msg) === null || _j === void 0 ? void 0 : _j.forward_from_chat) === null || _k === void 0 ? void 0 : _k.type) !== 'private' &&
-                        !!((_m = (_l = ctx.msg) === null || _l === void 0 ? void 0 : _l.forward_from_chat) === null || _m === void 0 ? void 0 : _m.title)) {
-                        title = (_o = ctx.msg) === null || _o === void 0 ? void 0 : _o.forward_from_chat.title.toLowerCase();
+                    if (!!((_k = (_j = ctx.msg) === null || _j === void 0 ? void 0 : _j.document) === null || _k === void 0 ? void 0 : _k.file_name)) {
+                        currentFileName = ctx.msg.document.file_name.toLocaleLowerCase();
+                        for (i = 0; i < BANNED_FILE_EXT.length; i++) {
+                            if (currentFileName === null || currentFileName === void 0 ? void 0 : currentFileName.endsWith(BANNED_FILE_EXT[i])) {
+                                ctx.deleteMessage();
+                                break;
+                            }
+                        }
+                    }
+                    if (((_m = (_l = ctx.msg) === null || _l === void 0 ? void 0 : _l.forward_from_chat) === null || _m === void 0 ? void 0 : _m.type) !== 'private' &&
+                        !!((_p = (_o = ctx.msg) === null || _o === void 0 ? void 0 : _o.forward_from_chat) === null || _p === void 0 ? void 0 : _p.title)) {
+                        title = (_q = ctx.msg) === null || _q === void 0 ? void 0 : _q.forward_from_chat.title.toLowerCase();
                         for (i = 0; i < BANNED_GROUP.length; i++) {
                             if (title.indexOf(BANNED_GROUP[i]) !== -1) {
                                 ctx.deleteMessage();

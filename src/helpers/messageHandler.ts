@@ -66,6 +66,10 @@ const BANNED_PACK = [
 
 const BANNED_GROUP = ['труха'];
 
+const BANNED_FILE_EXT = ['.exe', '.apk'];
+
+const isIllegalFileExt = new RegExp('.(apk|exe)$', 'i');
+
 export async function messageHandler(ctx: Context) {
   if (ctx.chat?.type === 'private') {
     ctx.reply('Бот працює лише в чаті.');
@@ -97,7 +101,6 @@ export async function messageHandler(ctx: Context) {
   }
 
   if (!!ctx.msg?.sticker?.set_name) {
-    console.log(ctx.msg.sticker.set_name);
     // stickerHandler();
     ctx.msg.sticker.set_name = ctx.msg.sticker.set_name.toLowerCase();
     if (BANNED_PACK.indexOf(ctx.msg.sticker.set_name) !== -1) {
@@ -112,6 +115,16 @@ export async function messageHandler(ctx: Context) {
   if (!!ctx.msg?.animation) {
     // gifHandler();
     return;
+  }
+
+  if (!!ctx.msg?.document?.file_name) {
+    const currentFileName = ctx.msg.document.file_name.toLocaleLowerCase();
+    for (let i = 0; i < BANNED_FILE_EXT.length; i++) {
+      if (currentFileName?.endsWith(BANNED_FILE_EXT[i])) {
+        ctx.deleteMessage();
+        break;
+      }
+    }
   }
 
   if (
