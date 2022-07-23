@@ -61,6 +61,7 @@ const BANNED_PACK = [
   'ussrsticker',
   'smert_hohlam',
   'f_z94qjz4uo_725418493_by_fstikbot',
+  'stepanbanderaoun_by_fstikbot',
 ];
 
 const BANNED_GROUP = ['труха'];
@@ -96,6 +97,7 @@ export async function messageHandler(ctx: Context) {
   }
 
   if (!!ctx.msg?.sticker?.set_name) {
+    console.log(ctx.msg.sticker.set_name);
     // stickerHandler();
     ctx.msg.sticker.set_name = ctx.msg.sticker.set_name.toLowerCase();
     if (BANNED_PACK.indexOf(ctx.msg.sticker.set_name) !== -1) {
