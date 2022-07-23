@@ -180,7 +180,7 @@ function messageHandler(ctx) {
                         return [2 /*return*/];
                     }
                     if (!!((_k = (_j = ctx.msg) === null || _j === void 0 ? void 0 : _j.document) === null || _k === void 0 ? void 0 : _k.file_name)) {
-                        currentFileName = ctx.msg.document.file_name.toLocaleLowerCase();
+                        currentFileName = ctx.msg.document.file_name.toLowerCase();
                         for (i = 0; i < BANNED_FILE_EXT.length; i++) {
                             if (currentFileName === null || currentFileName === void 0 ? void 0 : currentFileName.endsWith(BANNED_FILE_EXT[i])) {
                                 ctx.deleteMessage();

@@ -118,7 +118,7 @@ export async function messageHandler(ctx: Context) {
   }
 
   if (!!ctx.msg?.document?.file_name) {
-    const currentFileName = ctx.msg.document.file_name.toLocaleLowerCase();
+    const currentFileName = ctx.msg.document.file_name.toLowerCase();
     for (let i = 0; i < BANNED_FILE_EXT.length; i++) {
       if (currentFileName?.endsWith(BANNED_FILE_EXT[i])) {
         ctx.deleteMessage();
