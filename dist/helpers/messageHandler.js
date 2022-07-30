@@ -158,7 +158,9 @@ function messageHandler(ctx) {
                                     if (pattern[i] === 'ии ' && text.indexOf('иии') !== 1)
                                         break; //Exception
                                     (0, sendMessage_1.sendMessage)(ctx, 'Тут спілкуються українською.').then(function () {
-                                        ctx.deleteMessage();
+                                        ctx.deleteMessage().catch(function (error) {
+                                            console.error(error);
+                                        });
                                     });
                                     console.log("Chat: ".concat((_e = ctx.chat) === null || _e === void 0 ? void 0 : _e.id, " | Author: ").concat(JSON.stringify(ctx.from), "\nText: \n").concat(text, "\nRemoved for this: ").concat(pattern[i]));
                                     break;

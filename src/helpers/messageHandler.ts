@@ -87,7 +87,9 @@ export async function messageHandler(ctx: Context) {
           if (pattern[i] === 'ее ' && text.indexOf('еее') !== 1) break; //Exception
           if (pattern[i] === 'ии ' && text.indexOf('иии') !== 1) break; //Exception
           sendMessage(ctx, 'Тут спілкуються українською.').then(() => {
-            ctx.deleteMessage();
+            ctx.deleteMessage().catch((error) => {
+              console.error(error);
+            });
           });
           console.log(
             `Chat: ${ctx.chat?.id} | Author: ${JSON.stringify(
