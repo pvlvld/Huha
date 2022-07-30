@@ -119,4 +119,4 @@ bot_1.bot.on('message', function (ctx) { return __awaiter(void 0, void 0, void 0
         return [2 /*return*/];
     });
 }); });
-bot_1.bot.start();
+bot_1.bot.start({ drop_pending_updates: true });
