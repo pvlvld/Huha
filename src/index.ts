@@ -8,6 +8,7 @@ import { sendSocialLinks } from './commands/sendSocialLinks';
 dotenv.config({ path: `./.env` });
 
 const alias = '!';
+const UpdateLifetimeMs = 60000; // 1 min
 
 // TEMP
 // Do use Cluster! (and write good code 🥴)
