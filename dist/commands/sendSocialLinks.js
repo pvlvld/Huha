@@ -42,8 +42,9 @@ var bot_1 = require("../helpers/bot");
 var deleteMessage_1 = require("../helpers/deleteMessage");
 var menu = new menu_1.Menu('my-menu-identifier')
     .url('Instagram', 'instagram.com/young_and_b1/?hl=ua')
-    .url('TikTok', 'tiktok.com/@hochugratisia_2/?lang=ua')
     .url('Twitter', 'twitter.com/drochilka_/?lang=ua')
+    .row()
+    .url('TikTok', 'tiktok.com/@hochugratisia_2/?lang=ua')
     .url('YouTube', 'youtube.com/channel/UCZzvzG4dKzPO5tVC8itNDaQ?hl=ua&persist_hl=1');
 bot_1.bot.use(menu);
 function sendSocialLinks(ctx) {
@@ -52,7 +53,7 @@ function sendSocialLinks(ctx) {
         var reply;
         return __generator(this, function (_c) {
             switch (_c.label) {
-                case 0: return [4 /*yield*/, ctx.api.sendPhoto(Number((_a = ctx.chat) === null || _a === void 0 ? void 0 : _a.id), 'AgACAgIAAx0CX86n9AACCmxi0dOBpdZrUNQcV9V2CNdDj9NCjgACXcAxGw3AkUoT3tb-_AIVsgEAAwIAA3kAAykE', { reply_markup: menu, reply_to_message_id: (_b = ctx.message) === null || _b === void 0 ? void 0 : _b.message_id })];
+                case 0: return [4 /*yield*/, ctx.api.sendPhoto(Number((_a = ctx.chat) === null || _a === void 0 ? void 0 : _a.id), 'AgACAgIAAxkBAAIJZmLpj91uklV4Ls4HCI92MWp8bsZWAAJawDEbDcCRSv6tFMMaFci7AQADAgADeQADKQQ', { reply_markup: menu, reply_to_message_id: (_b = ctx.message) === null || _b === void 0 ? void 0 : _b.message_id })];
                 case 1:
                     reply = _c.sent();
                     ctx.deleteMessage();
