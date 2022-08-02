@@ -5,6 +5,7 @@ import { isReply } from './helpers/isReply';
 import { deleteMessage } from './helpers/deleteMessage';
 import { isAdmin } from './helpers/isAdmin';
 import { sendSocialLinks } from './commands/sendSocialLinks';
+import { sendMessage } from './helpers/sendMessage';
 dotenv.config({ path: `./.env` });
 
 const alias = '!';
@@ -24,6 +25,11 @@ function getCommandRegExp(command: string): RegExp {
 
 bot.hears(getCommandRegExp('c'), async (ctx) => {
   console.log(ctx.chat);
+  ctx.deleteMessage();
+});
+
+bot.hears(getCommandRegExp('tg'), async (ctx) => {
+  await sendMessage(ctx, 'Українізувати тг -> t.me/setlanguage/uk', false);
   ctx.deleteMessage();
 });
 

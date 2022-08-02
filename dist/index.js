@@ -66,6 +66,7 @@ var isReply_1 = require("./helpers/isReply");
 var deleteMessage_1 = require("./helpers/deleteMessage");
 var isAdmin_1 = require("./helpers/isAdmin");
 var sendSocialLinks_1 = require("./commands/sendSocialLinks");
+var sendMessage_1 = require("./helpers/sendMessage");
 dotenv.config({ path: "./.env" });
 var alias = '!';
 var UpdateLifetimeMs = 60000; // 1 min
@@ -84,6 +85,17 @@ bot_1.bot.hears(getCommandRegExp('c'), function (ctx) { return __awaiter(void 0,
         console.log(ctx.chat);
         ctx.deleteMessage();
         return [2 /*return*/];
+    });
+}); });
+bot_1.bot.hears(getCommandRegExp('tg'), function (ctx) { return __awaiter(void 0, void 0, void 0, function () {
+    return __generator(this, function (_a) {
+        switch (_a.label) {
+            case 0: return [4 /*yield*/, (0, sendMessage_1.sendMessage)(ctx, 'Українізувати тг -> t.me/setlanguage/uk', false)];
+            case 1:
+                _a.sent();
+                ctx.deleteMessage();
+                return [2 /*return*/];
+        }
     });
 }); });
 bot_1.bot.hears(getCommandRegExp('s'), function (ctx) { return __awaiter(void 0, void 0, void 0, function () {
