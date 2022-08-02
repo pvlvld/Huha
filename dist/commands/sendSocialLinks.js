@@ -47,18 +47,31 @@ var menu = new menu_1.Menu('my-menu-identifier')
     .url('TikTok', 'tiktok.com/@hochugratisia_2/?lang=ua')
     .url('YouTube', 'youtube.com/channel/UCZzvzG4dKzPO5tVC8itNDaQ?hl=ua&persist_hl=1');
 bot_1.bot.use(menu);
+var img = 'AgACAgIAAxkBAAOfYumUMxxEqikyD_76DBc8-2nOaJ0AAsW9MRtca1FLcqFq_YThK4sBAAMCAAN5AAMpBA';
 function sendSocialLinks(ctx) {
     var _a, _b;
     return __awaiter(this, void 0, void 0, function () {
-        var reply;
+        var reply, error_1;
         return __generator(this, function (_c) {
             switch (_c.label) {
-                case 0: return [4 /*yield*/, ctx.api.sendPhoto(Number((_a = ctx.chat) === null || _a === void 0 ? void 0 : _a.id), 'AgACAgIAAxkBAAIJZmLpj91uklV4Ls4HCI92MWp8bsZWAAJawDEbDcCRSv6tFMMaFci7AQADAgADeQADKQQ', { reply_markup: menu, reply_to_message_id: (_b = ctx.message) === null || _b === void 0 ? void 0 : _b.message_id })];
+                case 0:
+                    _c.trys.push([0, 2, 3, 4]);
+                    return [4 /*yield*/, ctx.api.sendPhoto(Number((_a = ctx.chat) === null || _a === void 0 ? void 0 : _a.id), img, {
+                            reply_markup: menu,
+                            reply_to_message_id: (_b = ctx.message) === null || _b === void 0 ? void 0 : _b.message_id,
+                        })];
                 case 1:
                     reply = _c.sent();
-                    ctx.deleteMessage();
                     setTimeout(deleteMessage_1.deleteMessage, 60000, reply.chat.id, reply.message_id);
-                    return [2 /*return*/];
+                    return [3 /*break*/, 4];
+                case 2:
+                    error_1 = _c.sent();
+                    console.error(error_1);
+                    return [3 /*break*/, 4];
+                case 3:
+                    ctx.deleteMessage();
+                    return [7 /*endfinally*/];
+                case 4: return [2 /*return*/];
             }
         });
     });
