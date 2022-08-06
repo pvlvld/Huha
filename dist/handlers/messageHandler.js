@@ -1,27 +1,4 @@
 "use strict";
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
-var __importStar = (this && this.__importStar) || function (mod) {
-    if (mod && mod.__esModule) return mod;
-    var result = {};
-    if (mod != null) for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
-    __setModuleDefault(result, mod);
-    return result;
-};
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -58,148 +35,51 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
         if (op[0] & 5) throw op[1]; return { value: op[0] ? op[1] : void 0, done: true };
     }
 };
-var _a;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.messageHandler = void 0;
-var sendMessage_1 = require("./sendMessage");
-var isAdmin_1 = require("./isAdmin");
-var isForward_1 = require("./isForward");
-var isAllowedChat_1 = require("./isAllowedChat");
-var dotenv = __importStar(require("dotenv"));
-dotenv.config({ path: "./.env" });
-var pattern = ((_a = process.env.PATTERN) === null || _a === void 0 ? void 0 : _a.split(',')) || 'undefined';
-if (pattern === 'undefined')
-    throw new Error('ruspig pattern undefined');
-//both move to the db ↑↓
-//only in lowercase
-var BANNED_PACK = [
-    'totallynormalvideostickers',
-    'privetrus',
-    'hoholsoset_by_fstikbot',
-    'xohlisosyt_by_fstikbot',
-    'hohlypidorasy',
-    'salodlzslava',
-    'hoholssss_by_fstikbot',
-    'gruz200ukr',
-    'kaakookool',
-    'heroyamsalo',
-    'arestovichnapizdel_by_fstikbot',
-    'ksksosowsodi_by_fstikbot',
-    'f_vvyh7uh_5162568351_by_fstikbot',
-    'kotiki17_by_fstikbot',
-    'zapobedoy',
-    'hoholcuka_by_fstikbot',
-    'za_nashih',
-    'russkievperedusrainasosat_by_fstikbot',
-    'cpa4iha_by_fstikbot',
-    'killchochol',
-    'bigmangust',
-    'nefritsterzh',
-    'antihoholaction_by_fstikbot',
-    'tmearestovichnapizdel_by_fstikbot',
-    'trupi_vsu_by_fstikbot',
-    'ewrgergqerg',
-    'hohlina_pidoraz_by_fstikbot',
-    'hohli_pidorasi_by_fstikbot',
-    'hohli_pidorasi_v2_by_fstikbot',
-    'hohol_cocet_xyu199',
-    'igorbezruchko',
-    'hohly_sosut_hui',
-    'hohlopictures',
-    'hohli_pidorassi_v3_by_fstikbot',
-    'russianreznya',
-    'smerthahfaha_by_fstikbot',
-    'romanhorse',
-    'oborotka420',
-    'faina_hohljandija_by_fstikbot',
-    'hohlyandiya_by_fstikbot',
-    'infernolantihohol2_by_fstikbot',
-    'deadykrop',
-    'vecnayavesna',
-    'thezfilesone',
-    'banderafarsh',
-    'ne90e_memes_mykola_2',
-    'ussrsticker',
-    'smert_hohlam',
-    'f_z94qjz4uo_725418493_by_fstikbot',
-    'stepanbanderaoun_by_fstikbot',
-];
-var BANNED_GROUP = ['труха'];
-var BANNED_FILE_EXT = ['.exe', '.apk'];
-var isIllegalFileExt = new RegExp('.(apk|exe)$', 'i');
+var isAdmin_1 = require("../helpers//isAdmin");
+var isForward_1 = require("../helpers//isForward");
+var isAllowedChat_1 = require("../helpers/isAllowedChat");
+var stickerHandler_1 = require("./stickerHandler");
+var fileHandler_1 = require("./fileHandler");
+var forwardHandler_1 = require("./forwardHandler");
+var textHandler_1 = require("./textHandler");
 function messageHandler(ctx) {
-    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m, _o, _p, _q;
+    var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m;
     return __awaiter(this, void 0, void 0, function () {
-        var text, i, currentFileName, i, title, i;
-        return __generator(this, function (_r) {
-            switch (_r.label) {
+        return __generator(this, function (_o) {
+            switch (_o.label) {
                 case 0:
                     if (((_a = ctx.chat) === null || _a === void 0 ? void 0 : _a.type) === 'private') {
-                        ctx.reply('Бот працює лише в чаті.');
+                        ctx.reply('По всім питанням -> @pvlvld');
                         return [2 /*return*/];
                     }
                     return [4 /*yield*/, (0, isAllowedChat_1.isAllowedChat)(ctx)];
                 case 1:
-                    if (!(_r.sent()))
+                    if (!(_o.sent()))
                         return [2 /*return*/];
                     return [4 /*yield*/, (0, isAdmin_1.isAdmin)(ctx)];
                 case 2:
-                    if (_r.sent())
+                    if (_o.sent())
                         return [2 /*return*/];
                     if (!(0, isForward_1.isForward)(ctx)) {
                         if (!!((_b = ctx.msg) === null || _b === void 0 ? void 0 : _b.text) || !!((_c = ctx.msg) === null || _c === void 0 ? void 0 : _c.caption)) {
-                            text = (_d = (ctx.msg.text || ctx.msg.caption)) === null || _d === void 0 ? void 0 : _d.toLowerCase();
-                            if (!text)
-                                return [2 /*return*/];
-                            for (i = 0; i < pattern.length; i++) {
-                                if (text.indexOf(pattern[i]) !== -1) {
-                                    if (pattern[i] === 'ее ' && text.indexOf('еее') !== 1)
-                                        break; //Exception
-                                    if (pattern[i] === 'ии ' && text.indexOf('иии') !== 1)
-                                        break; //Exception
-                                    (0, sendMessage_1.sendMessage)(ctx, 'Тут спілкуються українською.').then(function () {
-                                        ctx.deleteMessage().catch(function (error) {
-                                            console.error(error);
-                                        });
-                                    });
-                                    console.log("Chat: ".concat((_e = ctx.chat) === null || _e === void 0 ? void 0 : _e.id, " | Author: ").concat(JSON.stringify(ctx.from), "\nText: \n").concat(text, "\nRemoved for this: ").concat(pattern[i]));
-                                    break;
-                                }
-                            }
+                            (0, textHandler_1.textHandler)(ctx);
                         }
                     }
-                    if (!!((_g = (_f = ctx.msg) === null || _f === void 0 ? void 0 : _f.sticker) === null || _g === void 0 ? void 0 : _g.set_name)) {
-                        // stickerHandler();
-                        ctx.msg.sticker.set_name = ctx.msg.sticker.set_name.toLowerCase();
-                        if (BANNED_PACK.indexOf(ctx.msg.sticker.set_name) !== -1) {
-                            ctx.deleteMessage();
-                            console.log("Stick: ".concat(ctx.msg.sticker.set_name, "\nFrom: ").concat(JSON.stringify(ctx.from)));
-                            return [2 /*return*/];
-                        }
+                    if (!!((_e = (_d = ctx.msg) === null || _d === void 0 ? void 0 : _d.sticker) === null || _e === void 0 ? void 0 : _e.set_name)) {
+                        (0, stickerHandler_1.stickerHandler)(ctx);
                     }
-                    if (!!((_h = ctx.msg) === null || _h === void 0 ? void 0 : _h.animation)) {
+                    if (!!((_f = ctx.msg) === null || _f === void 0 ? void 0 : _f.animation)) {
                         // gifHandler();
                         return [2 /*return*/];
                     }
-                    if (!!((_k = (_j = ctx.msg) === null || _j === void 0 ? void 0 : _j.document) === null || _k === void 0 ? void 0 : _k.file_name)) {
-                        currentFileName = ctx.msg.document.file_name.toLowerCase();
-                        for (i = 0; i < BANNED_FILE_EXT.length; i++) {
-                            if (currentFileName === null || currentFileName === void 0 ? void 0 : currentFileName.endsWith(BANNED_FILE_EXT[i])) {
-                                ctx.deleteMessage();
-                                break;
-                            }
-                        }
+                    if (!!((_h = (_g = ctx.msg) === null || _g === void 0 ? void 0 : _g.document) === null || _h === void 0 ? void 0 : _h.file_name)) {
+                        (0, fileHandler_1.fileHandler)(ctx);
                     }
-                    if (((_m = (_l = ctx.msg) === null || _l === void 0 ? void 0 : _l.forward_from_chat) === null || _m === void 0 ? void 0 : _m.type) !== 'private' &&
-                        !!((_p = (_o = ctx.msg) === null || _o === void 0 ? void 0 : _o.forward_from_chat) === null || _p === void 0 ? void 0 : _p.title)) {
-                        title = (_q = ctx.msg) === null || _q === void 0 ? void 0 : _q.forward_from_chat.title.toLowerCase();
-                        for (i = 0; i < BANNED_GROUP.length; i++) {
-                            if (title.indexOf(BANNED_GROUP[i]) !== -1) {
-                                ctx.deleteMessage();
-                                break;
-                            }
-                        }
-                        return [2 /*return*/];
+                    if (((_k = (_j = ctx.msg) === null || _j === void 0 ? void 0 : _j.forward_from_chat) === null || _k === void 0 ? void 0 : _k.type) !== 'private' &&
+                        !!((_m = (_l = ctx.msg) === null || _l === void 0 ? void 0 : _l.forward_from_chat) === null || _m === void 0 ? void 0 : _m.title)) {
+                        (0, forwardHandler_1.forwardHandler)(ctx);
                     }
                     return [2 /*return*/];
             }
