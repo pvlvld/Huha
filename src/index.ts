@@ -1,5 +1,5 @@
 import { bot } from './helpers/bot';
-import { messageHandler } from './helpers/messageHandler';
+import { messageHandler } from './handlers/messageHandler';
 import * as dotenv from 'dotenv';
 import { isReply } from './helpers/isReply';
 import { deleteMessage } from './helpers/deleteMessage';
@@ -10,13 +10,12 @@ dotenv.config({ path: `./.env` });
 
 const alias = '!';
 
-// TEMP
-// Do use Cluster! (and write good code 🥴)
+// TODO:
+// - Do use Cluster! (and write good code 🥴)
 process.on('uncaughtException', function (err) {
   console.error(err);
   console.log('Node NOT Exiting...');
 });
-// TEMP
 
 function getCommandRegExp(command: string): RegExp {
   return new RegExp(`^(${alias}${command})$`, 'i');

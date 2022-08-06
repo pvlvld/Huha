@@ -60,7 +60,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 var bot_1 = require("./helpers/bot");
-var messageHandler_1 = require("./helpers/messageHandler");
+var messageHandler_1 = require("./handlers/messageHandler");
 var dotenv = __importStar(require("dotenv"));
 var isReply_1 = require("./helpers/isReply");
 var deleteMessage_1 = require("./helpers/deleteMessage");
@@ -69,13 +69,12 @@ var sendSocialLinks_1 = require("./commands/sendSocialLinks");
 var sendMessage_1 = require("./helpers/sendMessage");
 dotenv.config({ path: "./.env" });
 var alias = '!';
-// TEMP
-// Do use Cluster! (and write good code 🥴)
+// TODO:
+// - Do use Cluster! (and write good code 🥴)
 process.on('uncaughtException', function (err) {
     console.error(err);
     console.log('Node NOT Exiting...');
 });
-// TEMP
 function getCommandRegExp(command) {
     return new RegExp("^(".concat(alias).concat(command, ")$"), 'i');
 }
