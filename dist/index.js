@@ -69,7 +69,6 @@ var sendSocialLinks_1 = require("./commands/sendSocialLinks");
 var sendMessage_1 = require("./helpers/sendMessage");
 dotenv.config({ path: "./.env" });
 var alias = '!';
-var UpdateLifetimeMs = 60000; // 1 min
 // TEMP
 // Do use Cluster! (and write good code 🥴)
 process.on('uncaughtException', function (err) {
@@ -100,6 +99,8 @@ bot_1.bot.hears(getCommandRegExp('tg'), function (ctx) { return __awaiter(void 0
 }); });
 bot_1.bot.hears(getCommandRegExp('s'), function (ctx) { return __awaiter(void 0, void 0, void 0, function () {
     return __generator(this, function (_a) {
+        if (ctx.chat.id !== -1001610224897)
+            return [2 /*return*/]; //чек чи це група Поліни. Тимчасовий костиль.
         (0, sendSocialLinks_1.sendSocialLinks)(ctx);
         return [2 /*return*/];
     });
@@ -120,8 +121,7 @@ bot_1.bot.hears(getCommandRegExp('d'), function (ctx) { return __awaiter(void 0,
     });
 }); });
 bot_1.bot.on('message', function (ctx) { return __awaiter(void 0, void 0, void 0, function () {
-    var _a;
-    return __generator(this, function (_b) {
+    return __generator(this, function (_a) {
         try {
             (0, messageHandler_1.messageHandler)(ctx);
         }

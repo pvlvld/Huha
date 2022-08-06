@@ -9,7 +9,6 @@ import { sendMessage } from './helpers/sendMessage';
 dotenv.config({ path: `./.env` });
 
 const alias = '!';
-const UpdateLifetimeMs = 60000; // 1 min
 
 // TEMP
 // Do use Cluster! (and write good code 🥴)
@@ -34,6 +33,7 @@ bot.hears(getCommandRegExp('tg'), async (ctx) => {
 });
 
 bot.hears(getCommandRegExp('s'), async (ctx) => {
+  if (ctx.chat.id !== -1001610224897) return; //чек чи це група Поліни. Тимчасовий костиль.
   sendSocialLinks(ctx);
 });
 
