@@ -44,6 +44,7 @@ var stickerHandler_1 = require("./stickerHandler");
 var fileHandler_1 = require("./fileHandler");
 var forwardHandler_1 = require("./forwardHandler");
 var textHandler_1 = require("./textHandler");
+var gifHandler_1 = require("./gifHandler");
 function messageHandler(ctx) {
     var _a, _b, _c, _d, _e, _f, _g, _h, _j, _k, _l, _m;
     return __awaiter(this, void 0, void 0, function () {
@@ -71,7 +72,7 @@ function messageHandler(ctx) {
                         (0, stickerHandler_1.stickerHandler)(ctx);
                     }
                     if (!!((_f = ctx.msg) === null || _f === void 0 ? void 0 : _f.animation)) {
-                        // gifHandler();
+                        (0, gifHandler_1.gifHandler)(ctx);
                         return [2 /*return*/];
                     }
                     if (!!((_h = (_g = ctx.msg) === null || _g === void 0 ? void 0 : _g.document) === null || _h === void 0 ? void 0 : _h.file_name)) {

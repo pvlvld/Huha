@@ -6,6 +6,7 @@ import { stickerHandler } from './stickerHandler';
 import { fileHandler } from './fileHandler';
 import { forwardHandler } from './forwardHandler';
 import { textHandler } from './textHandler';
+import { gifHandler } from './gifHandler';
 
 export async function messageHandler(ctx: Context) {
   if (ctx.chat?.type === 'private') {
@@ -26,7 +27,7 @@ export async function messageHandler(ctx: Context) {
   }
 
   if (!!ctx.msg?.animation) {
-    // gifHandler();
+    gifHandler(ctx);
     return;
   }
 
