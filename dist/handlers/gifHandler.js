@@ -2,7 +2,46 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.gifHandler = void 0;
 //TODO: move to DB
-var RESTRICTED_GIF_LIST = ['AgADpQsAAjTEQVM'];
+// ruzzian GIFs
+var RESTRICTED_GIF_LIST = [
+    'AgADqAcAAmExGEs',
+    'AgADXwYAAr3sIEo',
+    'AgADsBAAAvjNuUg',
+    'AgADLh4AAkg6sEk',
+    'AgADHQkAAna1uFI',
+    'AgADCCQAApoBmEo',
+    'AgADFx4AAkwQEEk',
+    'AgADRQkAAhKfMUo',
+    'AgADWxgAAr1aUEs',
+    'AgADbAMAArg_tVI',
+    'AgADIgMAAsCtvVI',
+    'AgADQhcAAmCzAUs',
+    'AgADaxkAAgc9EEs',
+    'AgADhBYAAuXQ8Ug',
+    'AgADRwcAAonzKUo',
+    'AgAD6gkAAp5wCEs',
+    'AgADXRcAAq45oEo',
+    'AgAD2wEAArGryws',
+    'AgADNwkAAm40kEs',
+    'AgADowoAAtqT4Us',
+    'AgAD3gIAAoIWLVM',
+    'AgADfBEAApPKMUg',
+    'AgADLhkAAsWg4Es',
+    'AgADGQwAAl9-GVE',
+    'AgADlwEAAhC8yEQ',
+    'AgADXwIAAl6sUEo',
+    'AgADtAIAAuyfZVE',
+    'AgADugQAAu7L6Ek',
+    'AgADohcAAsMhoEo',
+    'AgADCRQAAirbgUo',
+    'AgADmxsAAiF4wEg',
+    'AgADhxcAAi8oIUg',
+    'AgADgxcAAi8oIUg',
+    'AgAD8wcAAoflGEk',
+    'AgADThsAAptJ6Eo',
+    'AgADtBsAAhud6Uk',
+    'AgADFgwAAsZHyUg',
+];
 function gifHandler(ctx) {
     var _a, _b, _c, _d, _e, _f, _g, _h;
     if (process.env.DEBUG === 'true') {

@@ -1,7 +1,46 @@
 import { Context } from 'grammy';
 
 //TODO: move to DB
-const RESTRICTED_GIF_LIST = ['AgADpQsAAjTEQVM'];
+// ruzzian GIFs
+const RESTRICTED_GIF_LIST = [
+  'AgADqAcAAmExGEs',
+  'AgADXwYAAr3sIEo',
+  'AgADsBAAAvjNuUg',
+  'AgADLh4AAkg6sEk',
+  'AgADHQkAAna1uFI',
+  'AgADCCQAApoBmEo',
+  'AgADFx4AAkwQEEk',
+  'AgADRQkAAhKfMUo',
+  'AgADWxgAAr1aUEs',
+  'AgADbAMAArg_tVI',
+  'AgADIgMAAsCtvVI',
+  'AgADQhcAAmCzAUs',
+  'AgADaxkAAgc9EEs',
+  'AgADhBYAAuXQ8Ug',
+  'AgADRwcAAonzKUo',
+  'AgAD6gkAAp5wCEs',
+  'AgADXRcAAq45oEo',
+  'AgAD2wEAArGryws',
+  'AgADNwkAAm40kEs',
+  'AgADowoAAtqT4Us',
+  'AgAD3gIAAoIWLVM',
+  'AgADfBEAApPKMUg',
+  'AgADLhkAAsWg4Es',
+  'AgADGQwAAl9-GVE',
+  'AgADlwEAAhC8yEQ',
+  'AgADXwIAAl6sUEo',
+  'AgADtAIAAuyfZVE',
+  'AgADugQAAu7L6Ek',
+  'AgADohcAAsMhoEo',
+  'AgADCRQAAirbgUo',
+  'AgADmxsAAiF4wEg',
+  'AgADhxcAAi8oIUg',
+  'AgADgxcAAi8oIUg',
+  'AgAD8wcAAoflGEk',
+  'AgADThsAAptJ6Eo',
+  'AgADtBsAAhud6Uk',
+  'AgADFgwAAsZHyUg',
+];
 
 export function gifHandler(ctx: Context) {
   if (process.env.DEBUG === 'true') {
