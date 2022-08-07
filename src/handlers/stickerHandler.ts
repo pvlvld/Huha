@@ -53,9 +53,18 @@ const RESTRICTED_STICKER_SETS = [
   'smert_hohlam',
   'f_z94qjz4uo_725418493_by_fstikbot',
   'stepanbanderaoun_by_fstikbot',
+  'g30liejld_1001423957942_by_quotlybot',
 ];
 
 export function stickerHandler(ctx: Context) {
+  if (process.env.DEBUG === 'true') {
+    console.debug(
+      `STICKER SET: ${ctx.msg?.sticker?.set_name?.toLowerCase()}\nFromID: ${
+        ctx.from?.id
+      } username: ${ctx.from?.username}`
+    );
+  }
+
   if (ctx.msg?.sticker?.set_name === undefined) return;
   const stickerSetName = ctx.msg.sticker.set_name.toLowerCase();
 

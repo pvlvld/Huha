@@ -54,10 +54,14 @@ var RESTRICTED_STICKER_SETS = [
     'smert_hohlam',
     'f_z94qjz4uo_725418493_by_fstikbot',
     'stepanbanderaoun_by_fstikbot',
+    'g30liejld_1001423957942_by_quotlybot',
 ];
 function stickerHandler(ctx) {
-    var _a, _b;
-    if (((_b = (_a = ctx.msg) === null || _a === void 0 ? void 0 : _a.sticker) === null || _b === void 0 ? void 0 : _b.set_name) === undefined)
+    var _a, _b, _c, _d, _e, _f, _g;
+    if (process.env.DEBUG === 'true') {
+        console.debug("STICKER SET: ".concat((_c = (_b = (_a = ctx.msg) === null || _a === void 0 ? void 0 : _a.sticker) === null || _b === void 0 ? void 0 : _b.set_name) === null || _c === void 0 ? void 0 : _c.toLowerCase(), "\nFromID: ").concat((_d = ctx.from) === null || _d === void 0 ? void 0 : _d.id, " username: ").concat((_e = ctx.from) === null || _e === void 0 ? void 0 : _e.username));
+    }
+    if (((_g = (_f = ctx.msg) === null || _f === void 0 ? void 0 : _f.sticker) === null || _g === void 0 ? void 0 : _g.set_name) === undefined)
         return;
     var stickerSetName = ctx.msg.sticker.set_name.toLowerCase();
     if (RESTRICTED_STICKER_SETS.indexOf(stickerSetName) !== -1) {
