@@ -1,12 +1,10 @@
 import { bot } from './helpers/bot';
 import { messageHandler } from './handlers/messageHandler';
-import * as dotenv from 'dotenv';
 import { isReply } from './helpers/isReply';
 import { deleteMessage } from './helpers/deleteMessage';
 import { isAdmin } from './helpers/isAdmin';
 import { sendSocialLinks } from './commands/sendSocialLinks';
 import { sendMessage } from './helpers/sendMessage';
-dotenv.config({ path: `./.env` });
 
 const alias = '!';
 

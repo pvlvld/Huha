@@ -1,7 +1,5 @@
 import { Context } from 'grammy';
 import { sendMessage } from '../helpers//sendMessage';
-import * as dotenv from 'dotenv';
-dotenv.config({ path: `./.env` });
 
 if (process.env.PATTERN === undefined)
   throw new Error('ruspig pattern must be defined');
