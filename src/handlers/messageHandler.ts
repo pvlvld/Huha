@@ -13,7 +13,7 @@ export async function messageHandler(ctx: Context) {
     ctx.reply('По всім питанням -> @pvlvld');
     return;
   }
-  if (!(await isAllowedChat(ctx))) return;
+  // if (!(await isAllowedChat(ctx))) return;
   if (await isAdmin(ctx)) return;
 
   if (!isForward(ctx)) {

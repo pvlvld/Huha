@@ -39,7 +39,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.messageHandler = void 0;
 var isAdmin_1 = require("../helpers//isAdmin");
 var isForward_1 = require("../helpers//isForward");
-var isAllowedChat_1 = require("../helpers/isAllowedChat");
 var stickerHandler_1 = require("./stickerHandler");
 var fileHandler_1 = require("./fileHandler");
 var forwardHandler_1 = require("./forwardHandler");
@@ -55,12 +54,9 @@ function messageHandler(ctx) {
                         ctx.reply('По всім питанням -> @pvlvld');
                         return [2 /*return*/];
                     }
-                    return [4 /*yield*/, (0, isAllowedChat_1.isAllowedChat)(ctx)];
-                case 1:
-                    if (!(_o.sent()))
-                        return [2 /*return*/];
                     return [4 /*yield*/, (0, isAdmin_1.isAdmin)(ctx)];
-                case 2:
+                case 1:
+                    // if (!(await isAllowedChat(ctx))) return;
                     if (_o.sent())
                         return [2 /*return*/];
                     if (!(0, isForward_1.isForward)(ctx)) {
