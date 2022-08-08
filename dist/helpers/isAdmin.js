@@ -42,11 +42,11 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.isAdmin = void 0;
 var cache_1 = __importDefault(require("./cache"));
 function isAdmin(ctx) {
-    var _a, _b, _c, _d, _e, _f, _g;
+    var _a, _b, _c, _d, _e, _f, _g, _h;
     return __awaiter(this, void 0, void 0, function () {
         var admins, i, error_1;
-        return __generator(this, function (_h) {
-            switch (_h.label) {
+        return __generator(this, function (_j) {
+            switch (_j.label) {
                 case 0:
                     if (!!((_a = ctx.from) === null || _a === void 0 ? void 0 : _a.id) && !!((_b = ctx.chat) === null || _b === void 0 ? void 0 : _b.id) && ((_c = ctx.from) === null || _c === void 0 ? void 0 : _c.id) === ((_d = ctx.chat) === null || _d === void 0 ? void 0 : _d.id))
                         return [2 /*return*/, true];
@@ -56,19 +56,19 @@ function isAdmin(ctx) {
                         !!ctx.msg.forward_from_chat &&
                         ctx.msg.forward_from_chat.id === ctx.msg.sender_chat.id)
                         return [2 /*return*/, true];
-                    _h.label = 1;
+                    _j.label = 1;
                 case 1:
-                    _h.trys.push([1, 3, , 4]);
+                    _j.trys.push([1, 3, , 4]);
                     return [4 /*yield*/, getAdmins(ctx)];
                 case 2:
-                    admins = _h.sent();
+                    admins = _j.sent();
                     for (i = 0; i < admins.length; i++) {
-                        if (admins[i].user.id === ((_g = ctx.from) === null || _g === void 0 ? void 0 : _g.id))
+                        if (admins[i].user.id === ((_h = ctx.from) === null || _h === void 0 ? void 0 : _h.id))
                             return [2 /*return*/, true];
                     }
                     return [3 /*break*/, 4];
                 case 3:
-                    error_1 = _h.sent();
+                    error_1 = _j.sent();
                     console.error("isAdmin\n".concat(error_1));
                     return [3 /*break*/, 4];
                 case 4: return [2 /*return*/, false];

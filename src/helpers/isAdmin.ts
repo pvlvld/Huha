@@ -11,7 +11,6 @@ export async function isAdmin(ctx: Context) {
     ctx.msg.forward_from_chat.id === ctx.msg.sender_chat.id
   )
     return true;
-
   try {
     const admins = await getAdmins(ctx);
     for (let i = 0; i < admins.length; i++) {
