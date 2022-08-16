@@ -2,11 +2,15 @@
   "name": "my_bot",
   "version": "1.0.0",
   "description": "",
-  "main": "dist/index.js",
+  "main": "build/index.js",
   "type": "commonjs",
   "scripts": {
-    "start": "node dist/index.js",
-    "dev": "nodemon dist/index.js"
+    "start": "node build/index.js",
+    "build": "npm run make-build-directory && npm run copy-resources && npm run compile",
+    "make-build-directory": "mkdir build\\UI\\img",
+    "copy-resources": "cp --recursive ./src/UI/img/ ./build/UI/img/",
+    "compile": "tsc",
+    "dev": "nodemon build/index.js"
   },
   "keywords": [],
   "author": "",
