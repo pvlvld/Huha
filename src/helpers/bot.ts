@@ -3,7 +3,8 @@ import { ignoreOldMessages } from '../middlewares/ignoreOldMessages';
 import * as dotenv from 'dotenv';
 dotenv.config({ path: `./.env` });
 
-if (process.env.BOT_TOKEN === undefined) throw new Error('Token required');
+if (process.env.BOT_TOKEN === undefined || process.env.BOT_TOKEN === '')
+  throw new Error('Token required');
 
 const bot = new Bot(process.env.BOT_TOKEN);
 
