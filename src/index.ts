@@ -3,7 +3,7 @@ import { messageHandler } from './handlers/messageHandler';
 import { isReply } from './helpers/isReply';
 import { deleteMessage } from './helpers/deleteMessage';
 import { isAdmin } from './helpers/isAdmin';
-import { sendSocialLinks } from './commands/sendSocialLinks';
+import { sendMenuWithImg } from './commands/sendSocialLinks';
 import { sendMessage } from './helpers/sendMessage';
 
 const alias = '!';
@@ -30,8 +30,8 @@ bot.hears(getCommandRegExp('tg'), async (ctx) => {
 });
 
 bot.hears(getCommandRegExp('s'), async (ctx) => {
-  if (ctx.chat.id !== -1001610224897) return; //чек чи це група Поліни. Тимчасовий костиль.
-  sendSocialLinks(ctx);
+  // if (ctx.chat.id !== -1001610224897) return; //чек чи це група Поліни. Тимчасовий костиль.
+  sendMenuWithImg(ctx);
 });
 
 bot.hears(getCommandRegExp('d'), async (ctx: any) => {
