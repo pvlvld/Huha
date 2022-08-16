@@ -15,7 +15,7 @@ export async function sendMessage(
     });
 
     if (selfDestruct === true && !!reply.chat) {
-      setTimeout(deleteMessage, 30000, reply.chat.id, reply.message_id);
+      setTimeout(deleteMessage, 60000, reply.chat.id, reply.message_id);
     }
     return reply;
   } catch (error: any) {
