@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node build/index.js",
     "build": "npm run make-build-directory && npm run copy-resources && npm run compile",
-    "make-build-directory": "mkdir build\\UI\\img",
+    "make-build-directory": "mkdir -p build/{UI/{img,menus/polina},commands,handlers,helpers,middlewares,utils}",
     "copy-resources": "cp --recursive ./src/UI/img/ ./build/UI/img/",
     "compile": "tsc",
     "dev": "nodemon build/index.js"
