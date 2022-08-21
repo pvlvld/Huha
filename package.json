@@ -6,7 +6,7 @@
   "type": "commonjs",
   "scripts": {
     "start": "node build/index.js",
-    "build": "npm run make-build-directory && npm run copy-resources && npm run compile",
+    "build": "npm run make-build-directory && npm run compile",
     "make-build-directory": "mkdir -p build/{UI/{img,menus/polina},commands,handlers,helpers,middlewares,utils}",
     "copy-resources": "cp --recursive ./src/UI/img/ ./build/UI/img/",
     "compile": "tsc",
