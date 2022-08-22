@@ -5,6 +5,7 @@ import { deleteMessage } from './helpers/deleteMessage';
 import { isAdmin } from './helpers/isAdmin';
 import { sendMenuWithImg } from './commands/sendSocialLinks';
 import { sendMessage } from './helpers/sendMessage';
+import { newChatMemberHandler } from './handlers/newChatMemberHandler';
 
 const alias = '!';
 
@@ -40,6 +41,8 @@ bot.hears(getCommandRegExp('d'), async (ctx: any) => {
   ctx.deleteMessage();
   deleteMessage(ctx.chat.id, ctx.msg.reply_to_message.message_id);
 });
+
+bot.on(':new_chat_members', async (ctx) => newChatMemberHandler(ctx));
 
 bot.on('message', async (ctx) => {
   try {
