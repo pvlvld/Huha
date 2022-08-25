@@ -4,7 +4,8 @@ import { sendMessage } from '../helpers//sendMessage';
 if (process.env.PATTERN === undefined)
   throw new Error('ruspig pattern must be defined');
 
-const pattern = process.env.PATTERN?.split(',');
+const pattern = process.env.PATTERN?.split('|');
+console.log(pattern);
 
 export function textHandler(ctx: Context) {
   if (ctx.msg === undefined) return;
