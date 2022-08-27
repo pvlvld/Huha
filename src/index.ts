@@ -7,7 +7,7 @@ import { sendMenuWithImg } from './commands/sendSocialLinks';
 import { sendMessage } from './helpers/sendMessage';
 import { newChatMemberHandler } from './handlers/newChatMemberHandler';
 
-const alias = '!';
+const is_debug = !!process.env.DEBUG || process.argv.includes('DEBUG');
 
 // TODO:
 // - Do use Cluster! (and write good code 🥴)
@@ -16,7 +16,9 @@ process.on('uncaughtException', function (err) {
   console.log('Node NOT Exiting...');
 });
 
-if (process.env.DEBUG === 'true') {
+const alias = '!';
+
+if (is_debug) {
   bot.use(async (ctx, next) => {
     const start = +new Date();
     await next();
