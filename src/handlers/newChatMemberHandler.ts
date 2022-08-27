@@ -1,5 +1,6 @@
 import { Context } from 'grammy';
-import { sendMessage } from '../helpers//sendMessage';
+import { insertTemplate } from '../helpers/insertTemplate';
+import { getClickableUsername } from './getClickableUsername';
 
 type message = string;
 
@@ -9,18 +10,26 @@ type ChatWelcomeMessage = { [chat_id: number]: message };
 // chat_id: message
 const CHAT_WELCOME_MESSAGES: ChatWelcomeMessage = {
   '-1234567890123': 'Hello Username!', //example
-  '-1001607378932': '',
+  '-1001607378932': `Hello, %USERNAME%\! Read rules and have fun!`,
 };
 
-function getChatWelcomeMessage(chat_id: number): string {
-  return CHAT_WELCOME_MESSAGES[chat_id];
+function getChatWelcomeMessage(chat_id: number): message {
+  const CHAT_WELCOME_MESSAGE = CHAT_WELCOME_MESSAGES[chat_id];
+  return CHAT_WELCOME_MESSAGE;
 }
 
-export function newChatMemberHandler(ctx: Context) {
+export async function newChatMemberHandler(ctx: Context) {
   if (ctx.chat === undefined) return;
 
-  const WELCOME_MESSAGE = getChatWelcomeMessage(ctx.chat.id);
-  if (WELCOME_MESSAGE === undefined || WELCOME_MESSAGE === '') return;
+  const WELCOME_MESSAGE = insertTemplate(
+    getChatWelcomeMessage(ctx.chat.id),
+    ctx
+  );
 
-  sendMessage(ctx, WELCOME_MESSAGE);
+  if (!WELCOME_MESSAGE) return;
+
+  ctx.reply(WELCOME_MESSAGE, {
+    reply_to_message_id: ctx.msg?.message_id,
+    parse_mode: 'Markdown',
+  });
 }
