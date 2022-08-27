@@ -9,16 +9,6 @@ if (process.env.BOT_TOKEN === undefined || process.env.BOT_TOKEN === '')
 
 const bot = new Bot(process.env.BOT_TOKEN);
 
-if (process.env.DEBUG === 'true') {
-  bot.use(async (ctx, next) => {
-    const start = +new Date();
-    await next();
-    const ms = +new Date() - start;
-    console.debug('Response time: %sms', ms);
-    console.debug(next.name);
-  });
-}
-
 bot.use(ignoreOldMessages);
 
 bot.use(POLINA_SOCIAL_LINKS);

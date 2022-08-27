@@ -16,6 +16,15 @@ process.on('uncaughtException', function (err) {
   console.log('Node NOT Exiting...');
 });
 
+if (process.env.DEBUG === 'true') {
+  bot.use(async (ctx, next) => {
+    const start = +new Date();
+    await next();
+    const ms = +new Date() - start;
+    console.log('Response time: %sms', ms);
+  });
+}
+
 function getCommandRegExp(command: string): RegExp {
   return new RegExp(`^(${alias}${command})$`, 'i');
 }
