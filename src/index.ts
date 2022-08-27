@@ -7,8 +7,6 @@ import { sendMenuWithImg } from './commands/sendSocialLinks';
 import { sendMessage } from './helpers/sendMessage';
 import { newChatMemberHandler } from './handlers/newChatMemberHandler';
 
-const is_debug = !!process.env.DEBUG || process.argv.includes('DEBUG');
-
 // TODO:
 // - Do use Cluster! (and write good code 🥴)
 process.on('uncaughtException', function (err) {
@@ -17,15 +15,6 @@ process.on('uncaughtException', function (err) {
 });
 
 const alias = '!';
-
-if (is_debug) {
-  bot.use(async (ctx, next) => {
-    const start = +new Date();
-    await next();
-    const ms = +new Date() - start;
-    console.log('Response time: %sms', ms);
-  });
-}
 
 function getCommandRegExp(command: string): RegExp {
   return new RegExp(`^(${alias}${command})$`, 'i');
