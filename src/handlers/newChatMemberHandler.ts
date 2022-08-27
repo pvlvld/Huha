@@ -1,17 +1,10 @@
 import { Context } from 'grammy';
+import { CHAT_WELCOME_MESSAGES } from '../consts/chatWelcomeMesages';
 import { insertTemplate } from '../helpers/insertTemplate';
-import { getClickableUsername } from './getClickableUsername';
 
 type message = string;
 
-type ChatWelcomeMessage = { [chat_id: number]: message };
-
 // TODO: implement possibility to use menus
-// chat_id: message
-const CHAT_WELCOME_MESSAGES: ChatWelcomeMessage = {
-  '-1234567890123': 'Hello Username!', //example
-  '-1001607378932': `Hello, %USERNAME%\! Read rules and have fun!`,
-};
 
 function getChatWelcomeMessage(chat_id: number): message {
   const CHAT_WELCOME_MESSAGE = CHAT_WELCOME_MESSAGES[chat_id];
