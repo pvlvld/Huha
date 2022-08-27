@@ -10,7 +10,7 @@ if (process.env.BOT_TOKEN === undefined || process.env.BOT_TOKEN === '')
 
 const bot = new Bot(process.env.BOT_TOKEN);
 
-if (is_debug) {
+if (is_debug()) {
   bot.use(async (ctx, next) => {
     const start = +new Date();
     await next();
