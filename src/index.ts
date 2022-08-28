@@ -1,16 +1,14 @@
 import { bot } from './helpers/bot';
 import { messageHandler } from './handlers/messageHandler';
-import { isReply } from './helpers/isReply';
-import { deleteMessage } from './helpers/deleteMessage';
-import { isAdmin } from './helpers/isAdmin';
 import { sendMenuWithImg } from './commands/sendSocialLinks';
 import { newChatMemberHandler } from './handlers/newChatMemberHandler';
 import { getCommandRegExp } from './helpers/getCommandRegExp';
 import { logChatInfo } from './commands/logChatInfo';
 import { getUkrainianTelegramLang } from './commands/getUaTelegramLang';
+import { deleteMessage } from './commands/deleteMessage';
 
 // TODO:
-// - Do use Cluster! (and write good code 🥴)
+// - Do use Cluster! (and write good code)
 process.on('uncaughtException', function (err) {
   console.error(err);
   console.log('Node NOT Exiting...');
@@ -21,16 +19,10 @@ bot.hears(getCommandRegExp('c'), async (ctx) => logChatInfo(ctx));
 bot.hears(getCommandRegExp('tg'), async (ctx) => getUkrainianTelegramLang(ctx));
 
 bot.hears(getCommandRegExp('s'), async (ctx) => {
-  // if (ctx.chat.id !== -1001610224897) return; //чек чи це група Поліни. Тимчасовий костиль.
   sendMenuWithImg(ctx);
 });
 
-bot.hears(getCommandRegExp('d'), async (ctx: any) => {
-  if (!(await isAdmin(ctx))) return;
-  if (!isReply(ctx)) return;
-  ctx.deleteMessage();
-  deleteMessage(ctx.chat.id, ctx.msg.reply_to_message.message_id);
-});
+bot.hears(getCommandRegExp('d'), async (ctx: any) => deleteMessage(ctx));
 
 bot.on(':new_chat_members', async (ctx) => newChatMemberHandler(ctx));
 
