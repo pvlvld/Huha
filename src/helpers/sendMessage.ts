@@ -1,5 +1,4 @@
 import { Context } from 'grammy';
-import { deleteMessage } from './deleteMessage';
 import Cache from './cache';
 
 export async function sendMessage(
@@ -15,7 +14,9 @@ export async function sendMessage(
     });
 
     if (selfDestruct === true && !!reply.chat) {
-      setTimeout(deleteMessage, 60000, reply.chat.id, reply.message_id);
+      setTimeout(() => {
+        ctx.api.deleteMessage(reply.chat.id, reply.message_id);
+      }, 60000);
     }
     return reply;
   } catch (error: any) {
