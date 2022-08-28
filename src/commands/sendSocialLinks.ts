@@ -1,26 +1,22 @@
-import { Context } from 'grammy';
-import { deleteMessage } from '../helpers/deleteMessage';
+import { Context, InputFile } from 'grammy';
 import { POLINA_SOCIAL_LINKS } from '../UI/menus/polina/polinaSocialLinks';
-
-// console.log(path.join(__dirname, '../UI/img/-1001610224897/polina_eye.jpg'));
-// const imgfs = fs.readFile(
-//   path.join(__dirname, '../UI/img/-1001610224897/polina_eye.jpg')
-// );
 
 const img =
   'AgACAgIAAxkBAAOfYumUMxxEqikyD_76DBc8-2nOaJ0AAsW9MRtca1FLcqFq_YThK4sBAAMCAAN5AAMpBA';
 
+// new InputFile(path.join(__dirname, '../UI/img/img/polina/polina_eye.jpg'))
+
 export async function sendMenuWithImg(ctx: Context) {
+  ctx.deleteMessage();
   try {
     const reply = await ctx.api.sendPhoto(Number(ctx.chat?.id), img, {
       reply_markup: POLINA_SOCIAL_LINKS,
       reply_to_message_id: ctx.message?.message_id,
     });
-
-    setTimeout(deleteMessage, 60000, reply.chat.id, reply.message_id);
+    setTimeout(() => {
+      ctx.api.deleteMessage(reply.chat.id, reply.message_id);
+    }, 60000);
   } catch (error) {
     console.error(error);
-  } finally {
-    ctx.deleteMessage();
   }
 }
