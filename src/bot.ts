@@ -43,6 +43,14 @@ bot.hears(getCommandRegExp('d'), async (ctx: any) => deleteMessage(ctx));
 
 bot.on(':new_chat_members', async (ctx) => newChatMemberHandler(ctx));
 
+bot.on('edited_message', async (ctx) => {
+  try {
+    messageHandler(ctx);
+  } catch (error) {
+    console.error(error);
+  }
+});
+
 bot.on('message', async (ctx) => {
   try {
     messageHandler(ctx);
