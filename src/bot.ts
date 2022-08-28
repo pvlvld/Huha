@@ -36,6 +36,7 @@ bot.hears(getCommandRegExp('c'), async (ctx) => logChatInfo(ctx));
 bot.hears(getCommandRegExp('tg'), async (ctx) => getUkrainianTelegramLang(ctx));
 
 bot.hears(getCommandRegExp('s'), async (ctx) => {
+  if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
   sendMenuWithImg(ctx);
 });
 
