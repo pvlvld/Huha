@@ -2,11 +2,9 @@ import { Context } from 'grammy';
 import { CHAT_WELCOME_MESSAGES } from '../consts/chatWelcomeMesages';
 import { insertTemplate } from '../helpers/insertTemplate';
 
-type message = string;
-
 // TODO: implement possibility to use menus
 
-function getChatWelcomeMessage(chat_id: number): message {
+function getChatWelcomeMessage(chat_id: number): string {
   const CHAT_WELCOME_MESSAGE = CHAT_WELCOME_MESSAGES[chat_id];
   return CHAT_WELCOME_MESSAGE;
 }
