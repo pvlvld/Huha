@@ -4,10 +4,10 @@ import { isReply } from './helpers/isReply';
 import { deleteMessage } from './helpers/deleteMessage';
 import { isAdmin } from './helpers/isAdmin';
 import { sendMenuWithImg } from './commands/sendSocialLinks';
-import { sendMessage } from './helpers/sendMessage';
 import { newChatMemberHandler } from './handlers/newChatMemberHandler';
 import { getCommandRegExp } from './helpers/getCommandRegExp';
 import { logChatInfo } from './commands/logChatInfo';
+import { getUkrainianTelegramLang } from './commands/getUaTelegramLang';
 
 // TODO:
 // - Do use Cluster! (and write good code 🥴)
@@ -18,10 +18,7 @@ process.on('uncaughtException', function (err) {
 
 bot.hears(getCommandRegExp('c'), async (ctx) => logChatInfo(ctx));
 
-bot.hears(getCommandRegExp('tg'), async (ctx) => {
-  await sendMessage(ctx, 'Українізувати тг -> t.me/setlanguage/uk', false);
-  ctx.deleteMessage();
-});
+bot.hears(getCommandRegExp('tg'), async (ctx) => getUkrainianTelegramLang(ctx));
 
 bot.hears(getCommandRegExp('s'), async (ctx) => {
   // if (ctx.chat.id !== -1001610224897) return; //чек чи це група Поліни. Тимчасовий костиль.
