@@ -1,4 +1,4 @@
-import { bot } from './bot';
+import { bot } from '../bot';
 
 export async function deleteMessage(chat_id: number, message_id: number) {
   try {
