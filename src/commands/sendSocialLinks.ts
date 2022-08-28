@@ -1,7 +1,5 @@
 import { Context } from 'grammy';
 import { deleteMessage } from '../helpers/deleteMessage';
-import * as fs from 'node:fs/promises';
-import path from 'node:path';
 import { POLINA_SOCIAL_LINKS } from '../UI/menus/polina/polinaSocialLinks';
 
 // console.log(path.join(__dirname, '../UI/img/-1001610224897/polina_eye.jpg'));

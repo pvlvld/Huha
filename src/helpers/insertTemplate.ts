@@ -2,7 +2,6 @@ import { Context } from 'grammy';
 import { TEMPLATE_MAP } from './../consts/templateMap';
 
 // Not an optimal solution (bad at all). Can work a lot faster with a long string.
-// Some problem with typing, so for now using @ts-ignore
 
 // https://github.com/microsoft/TypeScript/issues/37663
 type Fn = (...args: unknown[]) => unknown;
@@ -25,4 +24,3 @@ export function insertTemplate(message: string, ctx: Context): string {
 
   return messageWithInsertedTemplate;
 }
-/* @ts-ignore */

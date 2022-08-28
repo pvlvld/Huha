@@ -1,7 +1,6 @@
 import { Context } from 'grammy';
 import { isAdmin } from '../helpers//isAdmin';
 import { isForward } from '../helpers//isForward';
-// import { isAllowedChat } from '../helpers/isAllowedChat';
 import { stickerHandler } from './stickerHandler';
 import { fileHandler } from './fileHandler';
 import { forwardHandler } from './forwardHandler';
