@@ -1,9 +1,17 @@
+import * as dotenv from 'dotenv';
+dotenv.config({ path: `./.env` });
+
 import { Bot } from 'grammy';
 import { ignoreOldMessages } from '../middlewares/ignoreOldMessages';
-import * as dotenv from 'dotenv';
 import { POLINA_SOCIAL_LINKS } from '../UI/menus/polina/polinaSocialLinks';
 import { is_debug } from '../consts/const';
-dotenv.config({ path: `./.env` });
+import { getCommandRegExp } from './getCommandRegExp';
+import { logChatInfo } from '../commands/logChatInfo';
+import { getUkrainianTelegramLang } from '../commands/getUaTelegramLang';
+import { sendMenuWithImg } from '../commands/sendSocialLinks';
+import { deleteMessage } from '../commands/deleteMessage';
+import { newChatMemberHandler } from '../handlers/newChatMemberHandler';
+import { messageHandler } from '../handlers/messageHandler';
 
 if (process.env.BOT_TOKEN === undefined || process.env.BOT_TOKEN === '')
   throw new Error('Token required');
@@ -22,5 +30,25 @@ if (is_debug()) {
 bot.use(ignoreOldMessages);
 
 bot.use(POLINA_SOCIAL_LINKS);
+
+bot.hears(getCommandRegExp('c'), async (ctx) => logChatInfo(ctx));
+
+bot.hears(getCommandRegExp('tg'), async (ctx) => getUkrainianTelegramLang(ctx));
+
+bot.hears(getCommandRegExp('s'), async (ctx) => {
+  sendMenuWithImg(ctx);
+});
+
+bot.hears(getCommandRegExp('d'), async (ctx: any) => deleteMessage(ctx));
+
+bot.on(':new_chat_members', async (ctx) => newChatMemberHandler(ctx));
+
+bot.on('message', async (ctx) => {
+  try {
+    messageHandler(ctx);
+  } catch (error) {
+    console.error(error);
+  }
+});
 
 export { bot };
