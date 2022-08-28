@@ -7,6 +7,7 @@ import { sendMenuWithImg } from './commands/sendSocialLinks';
 import { sendMessage } from './helpers/sendMessage';
 import { newChatMemberHandler } from './handlers/newChatMemberHandler';
 import { getCommandRegExp } from './helpers/getCommandRegExp';
+import { logChatInfo } from './commands/logChatInfo';
 
 // TODO:
 // - Do use Cluster! (and write good code 🥴)
@@ -15,10 +16,7 @@ process.on('uncaughtException', function (err) {
   console.log('Node NOT Exiting...');
 });
 
-bot.hears(getCommandRegExp('c'), async (ctx) => {
-  console.log(ctx.chat);
-  ctx.deleteMessage();
-});
+bot.hears(getCommandRegExp('c'), async (ctx) => logChatInfo(ctx));
 
 bot.hears(getCommandRegExp('tg'), async (ctx) => {
   await sendMessage(ctx, 'Українізувати тг -> t.me/setlanguage/uk', false);
