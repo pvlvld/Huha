@@ -6,6 +6,7 @@ import { isAdmin } from './helpers/isAdmin';
 import { sendMenuWithImg } from './commands/sendSocialLinks';
 import { sendMessage } from './helpers/sendMessage';
 import { newChatMemberHandler } from './handlers/newChatMemberHandler';
+import { alias } from './consts/const';
 
 // TODO:
 // - Do use Cluster! (and write good code 🥴)
@@ -13,8 +14,6 @@ process.on('uncaughtException', function (err) {
   console.error(err);
   console.log('Node NOT Exiting...');
 });
-
-const alias = '!';
 
 function getCommandRegExp(command: string): RegExp {
   return new RegExp(`^(${alias}${command})$`, 'i');
