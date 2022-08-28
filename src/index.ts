@@ -1,4 +1,4 @@
-import { bot } from './helpers/bot';
+import { bot } from './bot';
 
 // TODO:
 // - Do use Cluster! (and write good code)
