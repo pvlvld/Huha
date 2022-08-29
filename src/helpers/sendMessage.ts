@@ -1,4 +1,5 @@
 import { Context } from 'grammy';
+import { DEFAULT_TTL } from '../consts/const';
 import Cache from './cache';
 
 export async function sendMessage(
@@ -16,7 +17,7 @@ export async function sendMessage(
     if (selfDestruct === true && !!reply.chat) {
       setTimeout(() => {
         ctx.api.deleteMessage(reply.chat.id, reply.message_id);
-      }, 60000);
+      }, DEFAULT_TTL);
     }
     return reply;
   } catch (error: any) {

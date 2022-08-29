@@ -1,4 +1,5 @@
-import { Context, InputFile } from 'grammy';
+import { Context } from 'grammy';
+import { DEFAULT_TTL } from '../consts/const';
 import { POLINA_SOCIAL_LINKS } from '../UI/menus/polina/polinaSocialLinks';
 
 const img =
@@ -15,7 +16,7 @@ export async function sendMenuWithImg(ctx: Context) {
     });
     setTimeout(() => {
       ctx.api.deleteMessage(reply.chat.id, reply.message_id);
-    }, 60000);
+    }, DEFAULT_TTL);
   } catch (error) {
     console.error(error);
   }
