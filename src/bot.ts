@@ -12,6 +12,7 @@ import { sendMenuWithImg } from './commands/sendSocialLinks';
 import { deleteMessage } from './commands/deleteMessage';
 import { newChatMemberHandler } from './handlers/newChatMemberHandler';
 import { messageHandler } from './handlers/messageHandler';
+import { responseTimeLog } from './middlewares/responseTimeLog';
 
 if (process.env.BOT_TOKEN === undefined || process.env.BOT_TOKEN === '')
   throw new Error('Token required');
@@ -19,12 +20,7 @@ if (process.env.BOT_TOKEN === undefined || process.env.BOT_TOKEN === '')
 const bot = new Bot(process.env.BOT_TOKEN);
 
 if (IS_DEBUG()) {
-  bot.use(async (ctx, next) => {
-    const start = +new Date();
-    await next();
-    const ms = +new Date() - start;
-    console.log('Response time: %sms', ms);
-  });
+  bot.use(responseTimeLog);
 }
 
 bot.use(ignoreOldMessages);
