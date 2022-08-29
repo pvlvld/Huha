@@ -43,16 +43,8 @@ function getDeleteReason(
   restricted_pattern: string,
   reply: string = DEFAULT_REPLY
 ) {
-  const messageCorrection = REASON_MAP[restricted_pattern];
-
-  if (!messageCorrection) return '';
-  return `\n\nВ українській мові немає "${restricted_pattern.trim()}" -> "${messageCorrection}"`;
+  if (!PATTERNS_TO_EXTEND_REASON.includes(restricted_pattern)) return '';
+  return `\n\nВ українській мові немає "${restricted_pattern}"`;
 }
 
-const REASON_MAP: { [key: string]: string } = {
-  ' и ': 'і',
-  э: 'є',
-  ' с ': 'з',
-  тся: 'ться',
-  ' к ': 'до',
-};
+const PATTERNS_TO_EXTEND_REASON = [' и ', 'э', ' c ', 'тся', ' к ', 'ы', 'ё'];
