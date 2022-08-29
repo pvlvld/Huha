@@ -1,5 +1,5 @@
 import { Context } from 'grammy';
-import { TEMPLATE_MAP } from './../consts/templateMap';
+import { TEMPLATE_MAP } from '../consts/templateMap';
 
 // Not an optimal solution (bad at all). Can work a lot faster with a long string.
 
@@ -13,7 +13,7 @@ function getValue<
   return typeof valueOrFn === 'function' ? valueOrFn(ctx) : valueOrFn;
 }
 
-export function insertTemplate(message: string, ctx: Context): string {
+export function insertMessageTemplate(message: string, ctx: Context): string {
   let messageWithInsertedTemplate = message;
   for (let template in TEMPLATE_MAP) {
     messageWithInsertedTemplate = messageWithInsertedTemplate.replaceAll(
