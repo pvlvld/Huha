@@ -1,4 +1,4 @@
-import { getClickableUsername } from '../handlers/getClickableUsername';
+import { getClickableUsername } from '../helpers/getClickableUsername';
 
 type TemplateMap = {
   [template: string]: string | ((...args: any[]) => string);
