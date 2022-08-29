@@ -23,7 +23,7 @@ export async function sendMessage(
   } catch (error: any) {
     console.error(error);
     if (error.error_code == 429) {
-      Cache.set(`${ctx.chat?.id}_sendMessageLimit`, true, 10);
+      Cache.set(`${ctx.chat?.id}_sendMessageLimit`, true, 120);
     }
     return;
   }
