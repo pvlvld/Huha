@@ -1,5 +1,5 @@
 import { Context } from 'grammy';
-import Cache from './cache';
+import Cache from '../utils/cache';
 
 export async function isAdmin(ctx: Context) {
   if (!!ctx.from?.id && !!ctx.chat?.id && ctx.from?.id === ctx.chat?.id)

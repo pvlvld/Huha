@@ -1,6 +1,6 @@
 import { Context } from 'grammy';
 import { DEFAULT_TTL } from '../consts/const';
-import Cache from './cache';
+import Cache from '../utils/cache';
 
 export async function sendMessage(
   ctx: Context,
