@@ -3,5 +3,5 @@ export const IS_DEBUG = (): boolean =>
 
 export const ALIAS = '!';
 
-// Time To Live
+/** Time To Live in ms. */
 export const DEFAULT_TTL = 60000;
