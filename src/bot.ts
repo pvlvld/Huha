@@ -19,14 +19,17 @@ if (process.env.BOT_TOKEN === undefined || process.env.BOT_TOKEN === '')
 
 const bot = new Bot(process.env.BOT_TOKEN);
 
+// middlewares
 if (IS_DEBUG()) {
   bot.use(responseTimeLog);
 }
 
 bot.use(ignoreOldMessages);
 
+// menus
 bot.use(POLINA_SOCIAL_LINKS);
 
+// commands
 bot.hears(getCommandRegExp('c'), async (ctx) => logChatInfo(ctx));
 
 bot.hears(getCommandRegExp('tg'), async (ctx) => getUkrainianTelegramLang(ctx));
@@ -38,6 +41,7 @@ bot.hears(getCommandRegExp('s'), async (ctx) => {
 
 bot.hears(getCommandRegExp('d'), async (ctx: any) => deleteMessage(ctx));
 
+// handlers
 bot.on(':new_chat_members', async (ctx) => newChatMemberHandler(ctx));
 
 bot.on('edited_message', async (ctx) => {
