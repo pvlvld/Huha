@@ -4,7 +4,7 @@ dotenv.config({ path: `./.env` });
 import { Bot } from 'grammy';
 import { ignoreOldMessages } from './middlewares/ignoreOldMessages';
 import { POLINA_SOCIAL_LINKS } from './UI/menus/polina/polinaSocialLinks';
-import { is_debug } from './consts/const';
+import { IS_DEBUG } from './consts/const';
 import { getCommandRegExp } from './helpers/getCommandRegExp';
 import { logChatInfo } from './commands/logChatInfo';
 import { getUkrainianTelegramLang } from './commands/getUaTelegramLang';
@@ -18,7 +18,7 @@ if (process.env.BOT_TOKEN === undefined || process.env.BOT_TOKEN === '')
 
 const bot = new Bot(process.env.BOT_TOKEN);
 
-if (is_debug()) {
+if (IS_DEBUG()) {
   bot.use(async (ctx, next) => {
     const start = +new Date();
     await next();
