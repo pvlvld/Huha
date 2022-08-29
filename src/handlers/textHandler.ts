@@ -46,7 +46,7 @@ function getDeleteReason(
   const messageCorrection = REASON_MAP[restricted_pattern];
 
   if (!messageCorrection) return '';
-  return `\n\n"${restricted_pattern.trim()}" -> "${messageCorrection}"`;
+  return `\n\nВ українській мові немає "${restricted_pattern.trim()}" -> "${messageCorrection}"`;
 }
 
 const REASON_MAP: { [key: string]: string } = {
