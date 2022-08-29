@@ -11,15 +11,12 @@ function getChatWelcomeMessage(chat_id: number): string {
 
 export async function newChatMemberHandler(ctx: Context) {
   if (ctx.chat === undefined) return;
+  const RAW_WELCOME_MESSAGE = getChatWelcomeMessage(ctx.chat.id);
 
-  const WELCOME_MESSAGE = insertTemplate(
-    getChatWelcomeMessage(ctx.chat.id),
-    ctx
-  );
+  if (!RAW_WELCOME_MESSAGE) return;
+  const FORMATTED_WELCOME_MESSAGE = insertTemplate(RAW_WELCOME_MESSAGE, ctx);
 
-  if (!WELCOME_MESSAGE) return;
-
-  ctx.reply(WELCOME_MESSAGE, {
+  ctx.reply(FORMATTED_WELCOME_MESSAGE, {
     reply_to_message_id: ctx.msg?.message_id,
     parse_mode: 'Markdown',
   });
