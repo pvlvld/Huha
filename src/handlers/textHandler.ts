@@ -47,4 +47,13 @@ function getDeleteReason(
   return `\n\nВ українській мові немає "${restricted_pattern}"`;
 }
 
-const PATTERNS_TO_EXTEND_REASON = [' и ', 'э', ' c ', 'тся', ' к ', 'ы', 'ё'];
+const PATTERNS_TO_EXTEND_REASON = [
+  ' и ',
+  'э',
+  ' c ',
+  'тся',
+  ' к ',
+  'ы',
+  'ё',
+  ' к ',
+];
