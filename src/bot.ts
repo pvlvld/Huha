@@ -13,11 +13,13 @@ import { deleteMessage } from './commands/deleteMessage';
 import { newChatMemberHandler } from './handlers/newChatMemberHandler';
 import { messageHandler } from './handlers/messageHandler';
 import { responseTimeLog } from './middlewares/responseTimeLog';
+import { MyBot } from './consts/types';
 
 if (process.env.BOT_TOKEN === undefined || process.env.BOT_TOKEN === '')
   throw new Error('Token required');
 
-const bot = new Bot(process.env.BOT_TOKEN);
+const bot = new Bot(process.env.BOT_TOKEN) as MyBot;
+bot.daddy = 100000000;
 
 // middlewares
 if (IS_DEBUG()) {
