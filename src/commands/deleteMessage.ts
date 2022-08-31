@@ -1,13 +1,17 @@
 import { Context } from 'grammy';
 import { isAdmin } from '../helpers/isAdmin';
 import { isReply } from '../helpers/isReply';
-
-export async function deleteMessage(ctx: Context) {
+/**
+ * If message_id is not specified, the message that was answered by the command will be deleted.
+ */
+export async function deleteMessage(ctx: Context, message_id?: number) {
   ctx.deleteMessage();
 
   if (!(await isAdmin(ctx))) return;
   if (!isReply(ctx)) return;
   if (!ctx.msg?.chat.id || !ctx.msg?.reply_to_message?.message_id) return;
-
-  ctx.api.deleteMessage(ctx.msg.chat.id, ctx.msg.reply_to_message.message_id);
+  ctx.api.deleteMessage(
+    ctx.msg.chat.id,
+    message_id || ctx.msg.reply_to_message.message_id
+  );
 }
