@@ -42,8 +42,4 @@ export async function messageHandler(ctx: Context) {
   ) {
     forwardHandler(ctx);
   }
-
-  if (!!ctx.msg?.new_chat_members) {
-    newChatMemberHandler(ctx);
-  }
 }
