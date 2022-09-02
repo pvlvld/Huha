@@ -22,8 +22,12 @@ export async function textHandler(ctx: Context) {
   let reply = DEFAULT_REPLY;
   for (let i = 0; i < PATTERN.length; i++) {
     if (messageText.indexOf(PATTERN[i]) !== -1) {
-      if (PATTERN[i] === 'ее ' && messageText.indexOf('еее') !== 1) break; //Exception
-      if (PATTERN[i] === 'ии ' && messageText.indexOf('иии') !== 1) break; //Exception
+      if (
+        PATTERN[i] === ('ее ' || 'ии ') &&
+        messageText.indexOf('еее' || 'иии') !== -1
+      )
+        break; //Exception
+      // if (PATTERN[i] === 'ии ' && messageText.indexOf('иии') !== 1) break; //Exception
 
       const IS_CONTAIN_UK_LETTERS = messageText.includes('і' || 'ї');
       if (IS_CONTAIN_UK_LETTERS) reply += getDeleteReason(PATTERN[i]);
