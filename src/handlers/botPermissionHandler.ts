@@ -1,5 +1,8 @@
 import { Chat, ChatMember, ChatMemberAdministrator } from '@grammyjs/types';
+import { InputFile } from 'grammy';
+import path from 'path';
 import { bot } from '../bot';
+import { errorHandler } from './errorHandler';
 
 // TODO:
 // 1. cache permissions onchange (?)
@@ -10,20 +13,32 @@ if (process.env.BOT_ID === undefined || process.env.BOT_ID === '')
 const BOT_ID = Number(process.env.BOT_ID);
 
 export async function botPermissionHandler(chat: Chat) {
-  const BOT_INFO: ChatMemberAdministrator | ChatMember =
-    await bot.api.getChatMember(chat.id, BOT_ID);
+  if (!chat) return;
+  const BOT_INFO: ChatMemberAdministrator | ChatMember | void = await bot.api
+    .getChatMember(chat.id, BOT_ID)
+    .catch((error) => errorHandler(error));
+  if (!BOT_INFO) return;
+
   if (BOT_INFO.status === 'member') {
-    await bot.api.sendMessage(chat.id, 'Бот має бути адміністратором.');
-    bot.api.leaveChat(chat.id);
-    return;
-  }
-  //@ts-expect-error
-  if (BOT_INFO.can_delete_messages === false) {
-    await bot.api.sendMessage(
+    await bot.api.sendAnimation(
       chat.id,
-      'Боту потрібні права на видалення повідомлень.'
+      new InputFile(path.join(__dirname, '../UI/gif/how_to_add_bot.mp4')),
+      { caption: 'Бот має бути адміністратором.' }
     );
     bot.api.leaveChat(chat.id);
     return;
+  }
+
+  if (
+    BOT_INFO.status === 'administrator' &&
+    BOT_INFO.can_delete_messages === false
+  ) {
+    await bot.api.sendAnimation(
+      chat.id,
+      new InputFile(path.join(__dirname, '../UI/gif/how_to_add_bot.mp4')),
+      { caption: 'Боту потрібні права на видалення повідомлень.' }
+    );
+
+    bot.api.leaveChat(chat.id);
   }
 }
