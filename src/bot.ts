@@ -66,4 +66,8 @@ bot.on('message', async (ctx) => {
   }
 });
 
+bot.on('my_chat_member', async (ctx) => {
+  botPermissionHandler(ctx.chat);
+});
+
 export { bot };
