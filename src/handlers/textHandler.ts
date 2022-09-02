@@ -1,6 +1,7 @@
 import { IS_DEBUG } from './../consts/const';
 import { Context } from 'grammy';
 import { sendMessage } from '../helpers//sendMessage';
+import { deleteMessage } from '../commands/deleteMessage';
 
 if (process.env.PATTERN === undefined)
   throw new Error('ruspig PATTERN must be defined');
@@ -43,7 +44,7 @@ function getDeleteReason(
   restricted_pattern: string,
   reply: string = DEFAULT_REPLY
 ) {
-  if (!PATTERNS_TO_EXTEND_REASON.includes(restricted_pattern)) return '';
+  if (PATTERNS_TO_EXTEND_REASON.includes(restricted_pattern)) return '';
   return `\n\nВ українській мові немає "${restricted_pattern}"`;
 }
 
