@@ -14,6 +14,8 @@ import { newChatMemberHandler } from './handlers/newChatMemberHandler';
 import { messageHandler } from './handlers/messageHandler';
 import { responseTimeLog } from './middlewares/responseTimeLog';
 import { MyBot } from './consts/types';
+import { forwardHandler } from './handlers/forwardHandler';
+import { botPermissionHandler } from './handlers/botPermissionHandler';
 
 if (process.env.BOT_TOKEN === undefined || process.env.BOT_TOKEN === '')
   throw new Error('Token required');
@@ -53,6 +55,8 @@ bot.on('edited_message', async (ctx) => {
     console.error(error);
   }
 });
+
+bot.on('msg:forward_date', async (ctx) => forwardHandler(ctx));
 
 bot.on('message', async (ctx) => {
   try {
