@@ -2,11 +2,13 @@
 import { ApiError } from '@grammyjs/types';
 import { Context } from 'grammy';
 import { bot } from '../bot';
+import { botPermissionHandler } from './botPermissionHandler';
 
 export async function errorHandler(error: ApiError | string, ctx: Context) {
   let errorLogMessage = getErrorLogMessage(error, ctx);
   if (!errorLogMessage) return;
 
+  botPermissionHandler(ctx.chat);
   console.log(errorLogMessage);
   bot.api.sendMessage(bot.daddy, errorLogMessage);
 }
