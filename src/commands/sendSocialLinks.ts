@@ -8,7 +8,6 @@ const img =
 // new InputFile(path.join(__dirname, '../UI/img/img/polina/polina_eye.jpg'))
 
 export async function sendMenuWithImg(ctx: Context) {
-  ctx.deleteMessage();
   try {
     const reply = await ctx.api.sendPhoto(Number(ctx.chat?.id), img, {
       reply_markup: POLINA_SOCIAL_LINKS,
@@ -17,6 +16,7 @@ export async function sendMenuWithImg(ctx: Context) {
     setTimeout(() => {
       ctx.api.deleteMessage(reply.chat.id, reply.message_id);
     }, DEFAULT_TTL);
+    ctx.deleteMessage();
   } catch (error) {
     console.error(error);
   }
