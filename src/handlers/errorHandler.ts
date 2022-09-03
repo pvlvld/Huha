@@ -22,7 +22,7 @@ function getErrorLogMessage(error: ApiError | string, ctx?: Context) {
       // @ts-expect-error | Property 'title' does not exist on type 'private'.
       `${ctx.chat?.title}
       @${ctx.chat?.type !== 'group' ? ctx.chat?.username : '-'}
-      ID: ${ctx.chat?.id}}`;
+      ID: ${ctx.chat?.id}\n`;
   }
 
   errorLogMessage +=
