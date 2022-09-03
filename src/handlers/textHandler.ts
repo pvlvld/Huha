@@ -28,7 +28,6 @@ export async function textHandler(ctx: Context) {
         messageText.indexOf('еее' || 'иии') !== -1
       )
         break; //Exception
-      // if (PATTERN[i] === 'ии ' && messageText.indexOf('иии') !== 1) break; //Exception
 
       const IS_CONTAIN_UK_LETTERS = messageText.includes('і' || 'ї');
       if (IS_CONTAIN_UK_LETTERS) reply += getDeleteReason(PATTERN[i]);
@@ -49,7 +48,7 @@ function getDeleteReason(
   restricted_pattern: string,
   reply: string = DEFAULT_REPLY
 ) {
-  if (PATTERNS_TO_EXTEND_REASON.includes(restricted_pattern)) return '';
+  if (!PATTERNS_TO_EXTEND_REASON.includes(restricted_pattern)) return '';
   return `\n\nВ українській мові немає "${restricted_pattern}"`;
 }
 
