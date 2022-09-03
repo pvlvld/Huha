@@ -30,7 +30,7 @@
     "@types/dotenv": "^8.2.0",
     "@types/node": "^18.7.13",
     "benchmark": "^2.1.4",
-    "nodemon": "^1.19.4",
+    "nodemon": "^2.0.19",
     "typescript": "^4.8.2"
   }
 }
