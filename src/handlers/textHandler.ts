@@ -29,7 +29,7 @@ export async function textHandler(ctx: Context) {
         PATTERN[i] === ('ее ' || 'ии ') &&
         messageText.indexOf('еее' || 'иии') !== -1
       )
-        break; //Exception
+        continue; //Exception
 
       const IS_CONTAIN_UK_LETTERS = UK_LETTERS.some(
         (letter) => messageText.indexOf(letter) !== -1
