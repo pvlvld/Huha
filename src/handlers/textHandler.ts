@@ -12,6 +12,8 @@ if (IS_DEBUG()) {
   console.log(PATTERN);
 }
 
+const UK_LETTERS = ['і', 'ї', 'є'];
+
 const DEFAULT_REPLY = 'Тут спілкуються українською.';
 
 export async function textHandler(ctx: Context) {
@@ -29,7 +31,9 @@ export async function textHandler(ctx: Context) {
       )
         break; //Exception
 
-      const IS_CONTAIN_UK_LETTERS = messageText.includes('і' || 'ї');
+      const IS_CONTAIN_UK_LETTERS = UK_LETTERS.some(
+        (letter) => messageText.indexOf(letter) !== -1
+      );
       if (IS_CONTAIN_UK_LETTERS) reply += getDeleteReason(PATTERN[i]);
       await sendMessage(ctx, reply);
       deleteMessage(ctx).catch((err) => errorHandler(err, ctx));
@@ -44,10 +48,7 @@ export async function textHandler(ctx: Context) {
   }
 }
 
-function getDeleteReason(
-  restricted_pattern: string,
-  reply: string = DEFAULT_REPLY
-) {
+function getDeleteReason(restricted_pattern: string) {
   if (!PATTERNS_TO_EXTEND_REASON.includes(restricted_pattern)) return '';
   return `\n\nВ українській мові немає "${restricted_pattern}"`;
 }
