@@ -49,7 +49,7 @@ export async function textHandler(ctx: Context) {
 }
 
 function getDeleteReason(restricted_pattern: string) {
-  if (!PATTERNS_TO_EXTEND_REASON.includes(restricted_pattern)) return '';
+  if (!PATTERNS_TO_EXTEND_REASON.indexOf(restricted_pattern)) return '';
   return `\n\nВ українській мові немає "${restricted_pattern}"`;
 }
 
