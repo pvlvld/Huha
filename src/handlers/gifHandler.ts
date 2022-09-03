@@ -1,4 +1,5 @@
 import { Context } from 'grammy';
+import { errorHandler } from './errorHandler';
 
 //TODO: move to DB
 // ruzzian GIFs
@@ -53,7 +54,7 @@ export function gifHandler(ctx: Context) {
   const gifId = ctx.msg?.document?.file_unique_id;
 
   if (RESTRICTED_GIF_LIST.indexOf(gifId) !== -1) {
-    ctx.deleteMessage();
+    ctx.deleteMessage().catch((err) => errorHandler(err, ctx));
     console.log(`Restricted GIF\nFrom: ${JSON.stringify(ctx.from)}`);
     return;
   }

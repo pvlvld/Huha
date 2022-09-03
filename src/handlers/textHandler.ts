@@ -2,6 +2,7 @@ import { IS_DEBUG } from './../consts/const';
 import { Context } from 'grammy';
 import { sendMessage } from '../helpers//sendMessage';
 import { deleteMessage } from '../commands/deleteMessage';
+import { errorHandler } from './errorHandler';
 
 if (process.env.PATTERN === undefined)
   throw new Error('ruspig PATTERN must be defined');
@@ -32,7 +33,7 @@ export async function textHandler(ctx: Context) {
       const IS_CONTAIN_UK_LETTERS = messageText.includes('і' || 'ї');
       if (IS_CONTAIN_UK_LETTERS) reply += getDeleteReason(PATTERN[i]);
       await sendMessage(ctx, reply);
-      deleteMessage(ctx);
+      deleteMessage(ctx).catch((err) => errorHandler(err, ctx));
 
       console.log(
         `Chat: ${ctx.chat?.id} | Author: ${JSON.stringify(

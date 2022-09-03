@@ -1,5 +1,6 @@
 import { Context } from 'grammy';
 import { isDataView } from 'util/types';
+import { errorHandler } from './errorHandler';
 
 //only in lowercase
 //TODO:
@@ -106,7 +107,7 @@ export async function forwardHandler(ctx: Context) {
   const title = ctx.msg.forward_from_chat.title.toLowerCase();
   for (let i = 0; i < RESTRICTED_GROUPS_NAME.length; i++) {
     if (title.indexOf(RESTRICTED_GROUPS_NAME[i]) !== -1) {
-      ctx.deleteMessage();
+      ctx.deleteMessage().catch((err) => errorHandler(err, ctx));
       return;
     }
   }
@@ -114,7 +115,7 @@ export async function forwardHandler(ctx: Context) {
   const chat_id = ctx.msg.forward_from_chat.id;
   for (let i = 0; i < RESTRICTED_GROUPS_ID.length; i++) {
     if (RESTRICTED_GROUPS_ID.indexOf(chat_id) !== -1) {
-      ctx.deleteMessage();
+      ctx.deleteMessage().catch((err) => errorHandler(err, ctx));
       return;
     }
   }

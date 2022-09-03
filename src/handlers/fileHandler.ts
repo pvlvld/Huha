@@ -1,4 +1,5 @@
 import { Context } from 'grammy';
+import { errorHandler } from './errorHandler';
 
 //only in lowercase
 //TODO: move to DB
@@ -10,7 +11,7 @@ export function fileHandler(ctx: Context) {
 
   for (let i = 0; i < RESTRICTED_FILE_EXT.length; i++) {
     if (currentFileName?.endsWith(RESTRICTED_FILE_EXT[i])) {
-      ctx.deleteMessage();
+      ctx.deleteMessage().catch((err) => errorHandler(err, ctx));
       break;
     }
   }

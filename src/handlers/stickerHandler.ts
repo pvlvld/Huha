@@ -1,4 +1,5 @@
 import { Context } from 'grammy';
+import { errorHandler } from './errorHandler';
 
 //only in lowercase
 //TODO: move to DB
@@ -69,7 +70,7 @@ export function stickerHandler(ctx: Context) {
   const stickerSetName = ctx.msg.sticker.set_name.toLowerCase();
 
   if (RESTRICTED_STICKER_SETS.indexOf(stickerSetName) !== -1) {
-    ctx.deleteMessage();
+    ctx.deleteMessage().catch((err) => errorHandler(err, ctx));
     console.log(`Stick: ${stickerSetName}\nFrom: ${JSON.stringify(ctx.from)}`);
     return;
   }
