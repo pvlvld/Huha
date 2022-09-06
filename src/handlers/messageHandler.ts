@@ -6,7 +6,6 @@ import { fileHandler } from './fileHandler';
 import { forwardHandler } from './forwardHandler';
 import { textHandler } from './textHandler';
 import { gifHandler } from './gifHandler';
-import { newChatMemberHandler } from './newChatMemberHandler';
 
 export async function messageHandler(ctx: Context) {
   if (ctx.chat?.type === 'private') {
