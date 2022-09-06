@@ -11,10 +11,12 @@ export async function sendMessage(
   try {
     if (!ctx.message || !ctx.chat) return;
     if (Cache.has(`${ctx.chat?.id}_sendMessageLimit`)) return;
-    const reply = await ctx.reply(text, {
-      reply_to_message_id: ctx.message.message_id,
-    });
-
+    const reply = await ctx
+      .reply(text, {
+        reply_to_message_id: ctx.message.message_id,
+      })
+      .catch((err) => errorHandler(err));
+    if (!reply) return;
     if (selfDestruct === true && !!reply.chat) {
       setTimeout(() => {
         ctx.api

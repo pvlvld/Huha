@@ -1,4 +1,5 @@
 import { Context, NextFunction } from 'grammy';
+import { errorHandler } from '../handlers/errorHandler';
 
 const afterSeconds = 60;
 
@@ -10,6 +11,6 @@ export async function ignoreOldMessages(ctx: Context, next: NextFunction) {
   if (ctx.msg?.date === undefined) return next();
   const updateDateInSeconds = ctx.msg?.date;
   if (dateInSeconds() - updateDateInSeconds < afterSeconds) {
-    return next();
+    return next().catch((err) => errorHandler(err));
   }
 }

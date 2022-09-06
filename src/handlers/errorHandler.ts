@@ -10,7 +10,7 @@ export async function errorHandler(error: ApiError | string, ctx?: Context) {
     botPermissionHandler(ctx.chat);
   }
   console.log(errorLogMessage);
-  bot.api.sendMessage(bot.daddy, errorLogMessage);
+  bot.api.sendMessage(bot.daddy, errorLogMessage).catch(() => {});
 }
 
 function getErrorLogMessage(error: ApiError | string, ctx?: Context) {

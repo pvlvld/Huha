@@ -31,7 +31,7 @@ export async function textHandler(ctx: Context) {
       (letter) => messageText.indexOf(letter) !== -1
     );
     if (IS_CONTAIN_UK_LETTERS) reply += getDeleteReason(el);
-    await sendMessage(ctx, reply);
+    await sendMessage(ctx, reply).catch((err) => errorHandler(err, ctx));
     deleteMessage(ctx).catch((err) => errorHandler(err, ctx));
     console.log(
       `Chat: ${ctx.chat?.id} | Author: ${JSON.stringify(

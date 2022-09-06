@@ -1,4 +1,5 @@
 import { Context } from 'grammy';
+import { errorHandler } from '../handlers/errorHandler';
 import Cache from '../utils/cache';
 
 export async function isAdmin(ctx: Context) {
@@ -11,13 +12,10 @@ export async function isAdmin(ctx: Context) {
     ctx.msg.forward_from_chat.id === ctx.msg.sender_chat.id
   )
     return true;
-  try {
-    const admins = await getAdmins(ctx);
-    for (let i = 0; i < admins.length; i++) {
-      if (admins[i].user.id === ctx.from?.id) return true;
-    }
-  } catch (error) {
-    console.error(`isAdmin\n${error}`);
+  const admins = await getAdmins(ctx);
+  if (!admins) return false;
+  for (let i = 0; i < admins.length; i++) {
+    if (admins[i].user.id === ctx.from?.id) return true;
   }
   return false;
 }
@@ -27,8 +25,11 @@ async function getAdmins(ctx: Context): Promise<any> {
   if (Cache.has(key)) {
     return Cache.get(key);
   } else {
-    const admins = await ctx.getChatAdministrators();
+    const admins = await ctx
+      .getChatAdministrators()
+      .catch((err) => errorHandler(err));
     Cache.set(key, admins);
+    if (!admins) return undefined;
     return admins;
   }
 }

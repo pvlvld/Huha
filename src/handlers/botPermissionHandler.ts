@@ -20,12 +20,14 @@ export async function botPermissionHandler(chat: Chat) {
   if (!BOT_INFO) return;
 
   if (BOT_INFO.status === 'member') {
-    await bot.api.sendAnimation(
-      chat.id,
-      new InputFile(path.join(__dirname, '../UI/gif/how_to_add_bot.mp4')),
-      { caption: 'Бот має бути адміністратором.' }
-    );
-    bot.api.leaveChat(chat.id);
+    await bot.api
+      .sendAnimation(
+        chat.id,
+        new InputFile(path.join(__dirname, '../UI/gif/how_to_add_bot.mp4')),
+        { caption: 'Бот має бути адміністратором.' }
+      )
+      .catch((err) => errorHandler(err));
+    bot.api.leaveChat(chat.id).catch(() => {});
     return;
   }
 
@@ -33,12 +35,14 @@ export async function botPermissionHandler(chat: Chat) {
     BOT_INFO.status === 'administrator' &&
     BOT_INFO.can_delete_messages === false
   ) {
-    await bot.api.sendAnimation(
-      chat.id,
-      new InputFile(path.join(__dirname, '../UI/gif/how_to_add_bot.mp4')),
-      { caption: 'Боту потрібні права на видалення повідомлень.' }
-    );
+    await bot.api
+      .sendAnimation(
+        chat.id,
+        new InputFile(path.join(__dirname, '../UI/gif/how_to_add_bot.mp4')),
+        { caption: 'Боту потрібні права на видалення повідомлень.' }
+      )
+      .catch((err) => errorHandler(err));
 
-    bot.api.leaveChat(chat.id);
+    bot.api.leaveChat(chat.id).catch(() => {});
   }
 }

@@ -43,31 +43,17 @@ bot.hears(getCommandRegExp('s'), async (ctx) => {
   sendMenuWithImg(ctx);
 });
 
-bot.hears(getCommandRegExp('d'), async (ctx: any) => deleteMessage(ctx));
+bot.hears(getCommandRegExp('d'), async (ctx) => deleteMessage(ctx));
 
 // handlers
 bot.on(':new_chat_members', async (ctx) => newChatMemberHandler(ctx));
 
-bot.on('edited_message', async (ctx) => {
-  try {
-    messageHandler(ctx);
-  } catch (error) {
-    console.error(error);
-  }
-});
+bot.on('edited_message', async (ctx) => messageHandler(ctx));
 
 bot.on('msg:forward_date', async (ctx) => forwardHandler(ctx));
 
-bot.on('message', async (ctx) => {
-  try {
-    messageHandler(ctx);
-  } catch (error) {
-    console.error(error);
-  }
-});
+bot.on('message', async (ctx) => messageHandler(ctx));
 
-bot.on('my_chat_member', async (ctx) => {
-  botPermissionHandler(ctx.chat);
-});
+bot.on('my_chat_member', async (ctx) => botPermissionHandler(ctx.chat));
 
 export { bot };

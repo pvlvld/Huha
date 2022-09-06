@@ -9,7 +9,7 @@ import { gifHandler } from './gifHandler';
 
 export async function messageHandler(ctx: Context) {
   if (ctx.chat?.type === 'private') {
-    ctx.reply('По всім питанням -> @pvlvld');
+    ctx.reply('По всім питанням -> @pvlvld').catch(() => {});
     return;
   }
   // if (!(await isAllowedChat(ctx))) return;
