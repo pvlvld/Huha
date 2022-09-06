@@ -1,7 +1,14 @@
 import { bot } from './bot';
 
 // TODO:
-// - Do use Cluster! (and write good code)
+// Write good code!
+// Use worker threads(?)
+// Dockerize
+// migrate to AWS
+// DB: Mongo + Mongoose
+// user settings for chats
+// logging, tests(?)
+// admin panel site
 process.on('uncaughtException', function (err) {
   console.error(err);
   console.log('Node NOT Exiting...');
