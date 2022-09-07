@@ -17,34 +17,56 @@ const UK_LETTERS = ['і', 'ї', 'є'];
 const DEFAULT_REPLY = 'Тут спілкуються українською.';
 
 export async function textHandler(ctx: Context) {
-  if (!ctx.msg) return;
-  const messageText =
-    (ctx.msg.text || ctx.msg.caption)?.toLowerCase() || undefined;
+  const messageText = getUpdateText(ctx);
   if (!messageText) return;
-  let reply = DEFAULT_REPLY;
 
-  for (let el of PATTERN) {
-    if (messageText.indexOf(el) === -1) continue;
-    if (el === ('ее ' || 'ии ') && messageText.indexOf('еее' || 'иии') !== -1)
+  const included_pattern = getIncludedPattern(messageText, PATTERN);
+  if (!included_pattern) return;
+
+  let reply = DEFAULT_REPLY;
+  if (isContainUkLetters(messageText))
+    reply += getDeleteReason(included_pattern);
+
+  await sendMessage(ctx, reply).catch((err) => errorHandler(err, ctx));
+  deleteMessage(ctx).catch((err) => errorHandler(err, ctx));
+  log(ctx, messageText, included_pattern);
+}
+
+function getIncludedPattern(
+  messageText: string,
+  pattern: string[]
+): string | undefined {
+  for (let pattern_element of pattern) {
+    if (messageText.indexOf(pattern_element) === -1) continue;
+    if (
+      pattern_element === ('ее ' || 'ии ') &&
+      messageText.indexOf('еее' || 'иии') !== -1
+    )
       continue; //Exception
-    const IS_CONTAIN_UK_LETTERS = UK_LETTERS.some(
-      (letter) => messageText.indexOf(letter) !== -1
-    );
-    if (IS_CONTAIN_UK_LETTERS) reply += getDeleteReason(el);
-    await sendMessage(ctx, reply).catch((err) => errorHandler(err, ctx));
-    deleteMessage(ctx).catch((err) => errorHandler(err, ctx));
-    console.log(
-      `Chat: ${ctx.chat?.id} | Author: ${JSON.stringify(
-        ctx.from
-      )}\nText:\n${messageText}\nRemoved for this: ${el}`
-    );
-    break;
+    return pattern_element;
   }
+  return undefined;
+}
+
+function getUpdateText(ctx: Context) {
+  return (ctx.msg?.text || ctx.msg?.caption)?.toLowerCase() || undefined;
+}
+
+function isContainUkLetters(messageText: string) {
+  return UK_LETTERS.some((letter) => messageText.indexOf(letter) !== -1);
 }
 
 function getDeleteReason(restricted_pattern: string) {
   if (PATTERNS_TO_EXTEND_REASON.indexOf(restricted_pattern) == -1) return '';
   return `\n\nВ українській мові немає "${restricted_pattern}"`;
+}
+
+function log(ctx: Context, messageText: string, pattern_element: string) {
+  console.log(
+    `Chat: ${ctx.chat?.id} | Author: ${JSON.stringify(
+      ctx.from
+    )}\nText:\n${messageText}\nRemoved for this: ${pattern_element}`
+  );
 }
 
 const PATTERNS_TO_EXTEND_REASON = [
