@@ -12,15 +12,20 @@ export async function isAdmin(ctx: Context) {
     ctx.msg.forward_from_chat.id === ctx.msg.sender_chat.id
   )
     return true;
-  const admins = await getAdmins(ctx);
+  const admins = await getChatAdmins(ctx);
   if (!admins) return false;
   for (let i = 0; i < admins.length; i++) {
-    if (admins[i].user.id === ctx.from?.id) return true;
+    if (
+      admins[i].user.id === ctx.from?.id &&
+      admins[i].can_delete_messages === true
+    ) {
+      return true;
+    }
   }
   return false;
 }
 
-async function getAdmins(ctx: Context): Promise<any> {
+async function getChatAdmins(ctx: Context): Promise<any> {
   const key = `${ctx.chat?.id}_admins`;
   if (Cache.has(key)) {
     return Cache.get(key);
