@@ -56,14 +56,11 @@ async function isFromChatCreator(ctx: Context): Promise<boolean> {
 
 async function getChatAdmins(ctx: Context): Promise<any> {
   const key = `${ctx.chat?.id}_admins`;
-  if (Cache.has(key)) {
-    return Cache.get(key);
-  } else {
-    const admins = await ctx
-      .getChatAdministrators()
-      .catch((err) => errorHandler(err));
-    Cache.set(key, admins);
-    if (!admins) return undefined;
-    return admins;
-  }
+  if (Cache.has(key)) return Cache.get(key);
+  const admins = await ctx
+    .getChatAdministrators()
+    .catch((err) => errorHandler(err));
+  Cache.set(key, admins);
+  if (!admins) return undefined;
+  return admins;
 }
