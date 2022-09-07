@@ -1,5 +1,4 @@
 import { Context } from 'grammy';
-import { isDataView } from 'util/types';
 import { errorHandler } from './errorHandler';
 
 //only in lowercase
