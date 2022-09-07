@@ -39,8 +39,8 @@ function getIncludedPattern(
   for (let pattern_element of pattern) {
     if (messageText.indexOf(pattern_element) === -1) continue;
     if (
-      pattern_element === ('ее ' || 'ии ') &&
-      messageText.indexOf('еее' || 'иии') !== -1
+      (pattern_element === 'ии ' && messageText.indexOf('иии') !== -1) ||
+      (pattern_element === 'ее ' && messageText.indexOf('еее') !== -1)
     )
       continue; //Exception
     return pattern_element;
