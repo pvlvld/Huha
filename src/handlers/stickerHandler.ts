@@ -70,7 +70,7 @@ export function stickerHandler(ctx: Context) {
   const stickerSetName = ctx.msg.sticker.set_name.toLowerCase();
 
   if (RESTRICTED_STICKER_SETS.indexOf(stickerSetName) !== -1) {
-    ctx.deleteMessage().catch((err) => errorHandler(err, ctx));
+    ctx.deleteMessage().catch((err) => errorHandler(err, ctx.chat));
     console.log(`Stick: ${stickerSetName}\nFrom: ${JSON.stringify(ctx.from)}`);
     return;
   }

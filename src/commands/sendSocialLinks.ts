@@ -14,12 +14,12 @@ export async function sendMenuWithImg(ctx: Context) {
       reply_markup: POLINA_SOCIAL_LINKS,
       reply_to_message_id: ctx.message?.message_id,
     })
-    .catch((err) => errorHandler(err, ctx));
-  ctx.deleteMessage().catch((err) => errorHandler(err, ctx));
+    .catch((err) => errorHandler(err, ctx.chat));
+  ctx.deleteMessage().catch((err) => errorHandler(err, ctx.chat));
   if (!reply) return;
   setTimeout(() => {
     ctx.api
       .deleteMessage(reply.chat.id, reply.message_id)
-      .catch((err) => errorHandler(err, ctx));
+      .catch((err) => errorHandler(err, ctx.chat));
   }, DEFAULT_TTL);
 }

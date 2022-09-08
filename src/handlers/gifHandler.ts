@@ -54,7 +54,7 @@ export function gifHandler(ctx: Context) {
   const gifId = ctx.msg?.document?.file_unique_id;
 
   if (RESTRICTED_GIF_LIST.indexOf(gifId) !== -1) {
-    ctx.deleteMessage().catch((err) => errorHandler(err, ctx));
+    ctx.deleteMessage().catch((err) => errorHandler(err, ctx.chat));
     console.log(`Restricted GIF\nFrom: ${JSON.stringify(ctx.from)}`);
     return;
   }

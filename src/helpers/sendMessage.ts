@@ -21,7 +21,7 @@ export async function sendMessage(
       setTimeout(() => {
         ctx.api
           .deleteMessage(reply.chat.id, reply.message_id)
-          .catch((err) => errorHandler(err, ctx));
+          .catch((err) => errorHandler(err, ctx.chat));
       }, DEFAULT_TTL);
     }
     return reply;

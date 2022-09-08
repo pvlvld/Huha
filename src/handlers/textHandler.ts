@@ -27,8 +27,8 @@ export async function textHandler(ctx: Context) {
   if (isContainUkLetters(messageText))
     reply += getDeleteReason(included_pattern);
 
-  await sendMessage(ctx, reply).catch((err) => errorHandler(err, ctx));
-  deleteMessage(ctx).catch((err) => errorHandler(err, ctx));
+  await sendMessage(ctx, reply).catch((err) => errorHandler(err, ctx.chat));
+  deleteMessage(ctx).catch((err) => errorHandler(err, ctx.chat));
   log(ctx, messageText, included_pattern);
 }
 

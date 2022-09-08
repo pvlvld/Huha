@@ -6,7 +6,7 @@ import { isReply } from '../helpers/isReply';
  * If message_id is not specified, the message that was answered by the command will be deleted.
  */
 export async function deleteMessage(ctx: Context, message_id?: number) {
-  ctx.deleteMessage().catch((err) => errorHandler(err, ctx));
+  ctx.deleteMessage().catch((err) => errorHandler(err, ctx.chat));
 
   if (!(await isAdmin(ctx))) return;
   if (!isReply(ctx)) return;

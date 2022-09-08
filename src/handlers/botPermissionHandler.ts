@@ -16,7 +16,7 @@ export async function botPermissionHandler(chat: Chat) {
   if (!chat) return;
   const BOT_INFO: ChatMemberAdministrator | ChatMember | void = await bot.api
     .getChatMember(chat.id, BOT_ID)
-    .catch((error) => errorHandler(error));
+    .catch((error) => errorHandler(error, chat));
   if (!BOT_INFO) return;
 
   if (BOT_INFO.status === 'member') {
@@ -26,7 +26,7 @@ export async function botPermissionHandler(chat: Chat) {
         new InputFile(path.join(__dirname, '../UI/gif/how_to_add_bot.mp4')),
         { caption: 'Бот має бути адміністратором.' }
       )
-      .catch((err) => errorHandler(err));
+      .catch((err) => errorHandler(err, chat));
     bot.api.leaveChat(chat.id).catch(() => {});
     return;
   }
@@ -41,7 +41,7 @@ export async function botPermissionHandler(chat: Chat) {
         new InputFile(path.join(__dirname, '../UI/gif/how_to_add_bot.mp4')),
         { caption: 'Боту потрібні права на видалення повідомлень.' }
       )
-      .catch((err) => errorHandler(err));
+      .catch((err) => errorHandler(err, chat));
 
     bot.api.leaveChat(chat.id).catch(() => {});
   }
