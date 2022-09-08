@@ -8,6 +8,8 @@
     "module": "node16",
     "target": "ES5",
 
+    "alwaysStrict": false,
+    "noImplicitUseStrict": true,
     "rootDir": "src",
     "outDir": "build",
     "strict": true,
