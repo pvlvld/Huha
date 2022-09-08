@@ -72,7 +72,7 @@ function log(ctx: Context, messageText: string, pattern_element: string) {
 const PATTERNS_TO_EXTEND_REASON = [
   ' и ',
   'э',
-  ' c ',
+  ' с ',
   'тся',
   ' к ',
   'ы',
