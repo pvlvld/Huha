@@ -2,7 +2,6 @@ import { Chat, ChatMember, ChatMemberAdministrator } from '@grammyjs/types';
 import { InputFile } from 'grammy';
 import path from 'path';
 import { bot } from '../bot';
-import { errorHandler } from './errorHandler';
 
 // TODO:
 // 1. cache permissions onchange (?)
@@ -16,7 +15,7 @@ export async function botPermissionHandler(chat: Chat) {
   if (!chat) return;
   const BOT_INFO: ChatMemberAdministrator | ChatMember | void = await bot.api
     .getChatMember(chat.id, BOT_ID)
-    .catch((error) => errorHandler(error, chat));
+    .catch(() => {});
   if (!BOT_INFO) return;
 
   if (BOT_INFO.status === 'member') {
@@ -26,7 +25,7 @@ export async function botPermissionHandler(chat: Chat) {
         new InputFile(path.join(__dirname, '../UI/gif/how_to_add_bot.mp4')),
         { caption: 'Бот має бути адміністратором.' }
       )
-      .catch((err) => errorHandler(err, chat));
+      .catch(() => {});
     bot.api.leaveChat(chat.id).catch(() => {});
     return;
   }
@@ -41,8 +40,7 @@ export async function botPermissionHandler(chat: Chat) {
         new InputFile(path.join(__dirname, '../UI/gif/how_to_add_bot.mp4')),
         { caption: 'Боту потрібні права на видалення повідомлень.' }
       )
-      .catch((err) => errorHandler(err, chat));
-
+      .catch(() => {});
     bot.api.leaveChat(chat.id).catch(() => {});
   }
 }
