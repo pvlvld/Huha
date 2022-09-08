@@ -14,4 +14,12 @@ process.on('uncaughtException', function (err) {
   console.log('Node NOT Exiting...');
 });
 
-bot.start({ drop_pending_updates: true });
+bot.start({
+  drop_pending_updates: true,
+  allowed_updates: [
+    'message',
+    'my_chat_member',
+    'chat_member',
+    'edited_message',
+  ],
+});
