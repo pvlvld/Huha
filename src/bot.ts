@@ -46,6 +46,13 @@ bot.hears(getCommandRegExp('s'), async (ctx) => {
 bot.hears(getCommandRegExp('d'), async (ctx) => deleteMessage(ctx));
 
 // handlers
+bot.on('my_chat_member', async (ctx) => botPermissionHandler(ctx.chat));
+
+bot.on(':new_chat_members:me', async (ctx) => {
+  ctx.reply('Слава Україні!');
+  botPermissionHandler(ctx.chat);
+});
+
 bot.on(':new_chat_members', async (ctx) => newChatMemberHandler(ctx));
 
 bot.on('edited_message', async (ctx) => messageHandler(ctx));
@@ -53,7 +60,5 @@ bot.on('edited_message', async (ctx) => messageHandler(ctx));
 bot.on('msg:forward_date', async (ctx) => forwardHandler(ctx));
 
 bot.on('message', async (ctx) => messageHandler(ctx));
-
-bot.on('my_chat_member', async (ctx) => botPermissionHandler(ctx.chat));
 
 export { bot };
