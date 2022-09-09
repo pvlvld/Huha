@@ -17,15 +17,18 @@ function getErrorLogMessage(error: ApiError | string, chat?: Chat) {
   let errorLogMessage = '';
 
   if (chat) {
-    errorLogMessage = `${chat?.title}
-      @${chat?.type !== 'group' ? chat?.username : '-'}
-      ID: ${chat?.id}\n`;
+    errorLogMessage = `
+    Chat:
+      Title: ${chat?.title}
+      @${chat?.type !== 'group' ? chat?.username || '-' : '-'}
+      ID: ${chat?.id}
+  }\n\n`;
   }
 
   errorLogMessage +=
     typeof error === 'string'
-      ? `${error}`
-      : `Error code: ${error.error_code}\n${error.description}`;
+      ? `Error: ${error}`
+      : `Error code: ${error.error_code}\nError: ${error.description}`;
 
   return errorLogMessage;
 }
