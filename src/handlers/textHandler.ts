@@ -3,6 +3,7 @@ import { Context } from 'grammy';
 import { sendMessage } from '../helpers//sendMessage';
 import { deleteMessage } from '../commands/deleteMessage';
 import { errorHandler } from './errorHandler';
+import { bot } from '../bot';
 
 if (process.env.PATTERN === undefined)
   throw new Error('ruspig PATTERN must be defined');
@@ -62,11 +63,31 @@ function getDeleteReason(restricted_pattern: string) {
 }
 
 function log(ctx: Context, messageText: string, pattern_element: string) {
-  console.log(
-    `Chat: ${ctx.chat?.id} | Author: ${JSON.stringify(
-      ctx.from
-    )}\nText:\n${messageText}\nRemoved for this: ${pattern_element}`
-  );
+  if (ctx.chat?.type === 'private') return;
+
+  const log_message = `
+  Deleted Message:
+
+  Chat:
+    Title: ${ctx.chat?.title}
+    @${ctx.chat?.type !== 'group' ? ctx.chat?.username || '-' : '-'}
+    ID: ${ctx.chat?.id}
+
+  From:
+    Name: [${ctx.from?.first_name}${ctx.from?.last_name || ''}](tg://user?id=${
+    ctx.from?.id
+  })
+    Tag: @${ctx.from?.username || '-'}
+    ID: ${ctx.from?.id}
+
+  Message:
+    ${messageText}
+  Reason: ${pattern_element}`;
+
+  console.log(log_message);
+  bot.api.sendMessage(bot.daddy, prepareStringForMarkdown(log_message), {
+    parse_mode: 'Markdown',
+  });
 }
 
 const PATTERNS_TO_EXTEND_REASON = [
@@ -79,3 +100,13 @@ const PATTERNS_TO_EXTEND_REASON = [
   'ё',
   ' к ',
 ];
+
+function prepareStringForMarkdown(str: string): string {
+  return str.replace(/_/gi, '\\_');
+}
+// .replace(/-/gi, '\\-')
+// .replace('~', '\\~')
+// .replace(/`/gi, '\\`')
+// .replace(/\./g, '\\.')
+// .replace(/\</g, '\\<')
+// .replace(/\>/g, '\\>');
