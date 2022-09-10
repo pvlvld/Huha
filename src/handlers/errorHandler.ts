@@ -33,8 +33,7 @@ function getErrorLogMessage(
     Chat:
       Title: ${chat?.title}
       @${chat?.type !== 'group' ? chat?.username || '-' : '-'}
-      ID: ${chat?.id}
-  }\n\n`;
+      ID: ${chat?.id}\n\n`;
   }
 
   errorLogMessage +=
