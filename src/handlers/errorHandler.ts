@@ -2,8 +2,12 @@ import { ApiError, Chat } from '@grammyjs/types';
 import { bot } from '../bot';
 import { botPermissionHandler } from './botPermissionHandler';
 
-export async function errorHandler(error: ApiError | string, chat?: Chat) {
-  let errorLogMessage = getErrorLogMessage(error, chat);
+export async function errorHandler(
+  error: ApiError | string,
+  chat?: Chat,
+  callerFn_name?: String | undefined
+) {
+  let errorLogMessage = getErrorLogMessage(error, chat, callerFn_name);
   if (!errorLogMessage) return;
   if (chat) {
     botPermissionHandler(chat);
@@ -12,12 +16,20 @@ export async function errorHandler(error: ApiError | string, chat?: Chat) {
   bot.api.sendMessage(bot.daddy, errorLogMessage).catch(() => {});
 }
 
-function getErrorLogMessage(error: ApiError | string, chat?: Chat) {
+function getErrorLogMessage(
+  error: ApiError | string,
+  chat?: Chat,
+  callerFn_name?: String | undefined
+) {
   if (chat && chat?.type === 'private') return;
   let errorLogMessage = '';
 
+  if (callerFn_name) {
+    errorLogMessage += `Function: ${callerFn_name}`;
+  }
+
   if (chat) {
-    errorLogMessage = `
+    errorLogMessage += `
     Chat:
       Title: ${chat?.title}
       @${chat?.type !== 'group' ? chat?.username || '-' : '-'}
