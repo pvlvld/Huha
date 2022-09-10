@@ -58,8 +58,8 @@ function isContainUkLetters(messageText: string) {
 }
 
 function getDeleteReason(restricted_pattern: string) {
-  if (PATTERNS_TO_EXTEND_REASON.indexOf(restricted_pattern) == -1) return '';
-  return `\n\nВ українській мові немає «${restricted_pattern}»`;
+  if (!Object.hasOwn(PATTERNS_TO_EXTEND_REASON, restricted_pattern)) return '';
+  return `\n\nВ українській мові немає ${PATTERNS_TO_EXTEND_REASON[restricted_pattern]} «${restricted_pattern}»`;
 }
 
 function log(ctx: Context, messageText: string, pattern_element: string) {
@@ -90,16 +90,15 @@ function log(ctx: Context, messageText: string, pattern_element: string) {
   });
 }
 
-const PATTERNS_TO_EXTEND_REASON = [
-  ' и ',
-  'э',
-  ' с ',
-  'тся',
-  ' к ',
-  'ы',
-  'ё',
-  ' к ',
-];
+const PATTERNS_TO_EXTEND_REASON: any = {
+  ' и ': 'сполучника',
+  э: 'літери',
+  ' с ': 'прийменника',
+  тся: 'закінчення',
+  ' к ': 'сполучника',
+  ы: 'літери',
+  ё: 'літери',
+};
 
 function prepareStringForMarkdown(str: string): string {
   return str.replace(/_/gi, '\\_');
