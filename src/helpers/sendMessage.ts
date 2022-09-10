@@ -15,13 +15,13 @@ export async function sendMessage(
       .reply(text, {
         reply_to_message_id: ctx.message.message_id,
       })
-      .catch((err) => errorHandler(err));
+      .catch((err) => errorHandler(err, ctx.chat, sendMessage.name));
     if (!reply) return;
     if (selfDestruct === true && !!reply.chat) {
       setTimeout(() => {
         ctx.api
           .deleteMessage(reply.chat.id, reply.message_id)
-          .catch((err) => errorHandler(err, ctx.chat));
+          .catch((err) => errorHandler(err, ctx.chat, sendMessage.name));
       }, DEFAULT_TTL);
     }
     return reply;

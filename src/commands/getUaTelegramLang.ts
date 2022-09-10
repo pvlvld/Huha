@@ -7,6 +7,8 @@ export async function getUkrainianTelegramLang(ctx: Context) {
     ctx,
     'Українізувати тг -> t.me/setlanguage/uk',
     false
-  ).catch((err) => errorHandler(err, ctx.chat));
-  ctx.deleteMessage().catch((err) => errorHandler(err, ctx.chat));
+  ).catch((err) => errorHandler(err, ctx.chat, getUkrainianTelegramLang.name));
+  ctx
+    .deleteMessage()
+    .catch((err) => errorHandler(err, ctx.chat, getUkrainianTelegramLang.name));
 }

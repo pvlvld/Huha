@@ -11,7 +11,9 @@ export function fileHandler(ctx: Context) {
 
   for (let i = 0; i < RESTRICTED_FILE_EXT.length; i++) {
     if (currentFileName?.endsWith(RESTRICTED_FILE_EXT[i])) {
-      ctx.deleteMessage().catch((err) => errorHandler(err, ctx.chat));
+      ctx
+        .deleteMessage()
+        .catch((err) => errorHandler(err, ctx.chat, fileHandler.name));
       break;
     }
   }

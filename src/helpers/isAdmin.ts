@@ -59,7 +59,7 @@ async function getChatAdmins(ctx: Context): Promise<any> {
   if (Cache.has(key)) return Cache.get(key);
   const admins = await ctx
     .getChatAdministrators()
-    .catch((err) => errorHandler(err));
+    .catch((err) => errorHandler(err, undefined, getChatAdmins.name));
   Cache.set(key, admins);
   if (!admins) return undefined;
   return admins;
