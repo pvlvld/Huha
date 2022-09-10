@@ -59,7 +59,7 @@ function isContainUkLetters(messageText: string) {
 
 function getDeleteReason(restricted_pattern: string) {
   if (PATTERNS_TO_EXTEND_REASON.indexOf(restricted_pattern) == -1) return '';
-  return `\n\nВ українській мові немає "${restricted_pattern}"`;
+  return `\n\nВ українській мові немає «${restricted_pattern}»`;
 }
 
 function log(ctx: Context, messageText: string, pattern_element: string) {
