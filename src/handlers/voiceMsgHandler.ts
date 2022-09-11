@@ -7,7 +7,7 @@ import { errorHandler } from './errorHandler';
 // Move reply to DB
 // Use templates in reply
 
-const DEFAULT_REPLY = `В чаті заборонені голосові повідомлення. Ознайомся з [правилами чату](https://t.me/c/1610224897/172401).`;
+const DEFAULT_REPLY = `В чаті заборонені голосові повідомлення. Ознайомся з [правилами чату](https://t.me/c/1610224897/177061).`;
 
 export async function voiceMsgHandler(ctx: Context) {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
