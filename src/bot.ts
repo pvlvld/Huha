@@ -56,11 +56,16 @@ bot.on(':new_chat_members:me', async (ctx) => {
 
 bot.on(':new_chat_members', async (ctx) => newChatMemberHandler(ctx));
 
+// ignore channel posts
+bot.on('channel_post', () => {
+  return;
+});
+
 bot.on('edited_message', async (ctx) => messageHandler(ctx));
 
-bot.on('message:voice', async (ctx) => voiceMsgHandler(ctx));
-
 bot.on('msg:forward_date', async (ctx) => forwardHandler(ctx));
+
+bot.on('message:voice', async (ctx) => voiceMsgHandler(ctx));
 
 bot.on('message', async (ctx) => messageHandler(ctx));
 
