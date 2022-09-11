@@ -59,6 +59,12 @@ bot.on('edited_message', async (ctx) => messageHandler(ctx));
 
 bot.on('msg:forward_date', async (ctx) => forwardHandler(ctx));
 
+bot.on('message:voice', async (ctx) => {
+  if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
+  await ctx.reply('В чаті заборонені голосові повідомлення.');
+  ctx.deleteMessage();
+});
+
 bot.on('message', async (ctx) => messageHandler(ctx));
 
 export { bot };
