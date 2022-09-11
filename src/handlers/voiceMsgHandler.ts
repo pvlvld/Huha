@@ -1,4 +1,5 @@
 import { Context } from 'grammy';
+import { insertMessageTemplate } from '../helpers/insertMessageTemplates';
 import { isAdmin } from '../helpers/isAdmin';
 import { sendMessage } from '../helpers/sendMessage';
 import { errorHandler } from './errorHandler';
@@ -7,12 +8,12 @@ import { errorHandler } from './errorHandler';
 // Move reply to DB
 // Use templates in reply
 
-const DEFAULT_REPLY = `В чаті заборонені голосові повідомлення. Ознайомся з [правилами чату](https://t.me/c/1610224897/177061).`;
+const RAW_REPLY = `В чаті заборонені голосові повідомлення. Ознайомся з %POLINA_RULES%.`;
 
 export async function voiceMsgHandler(ctx: Context) {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
   if (await isAdmin(ctx)) return;
-  await sendMessage(ctx, DEFAULT_REPLY).catch((err) =>
+  await sendMessage(ctx, insertMessageTemplate(RAW_REPLY, ctx)).catch((err) =>
     errorHandler(err, ctx.chat, voiceMsgHandler.name)
   );
   ctx
