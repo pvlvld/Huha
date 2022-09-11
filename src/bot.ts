@@ -16,6 +16,7 @@ import { responseTimeLog } from './middlewares/responseTimeLog';
 import { MyBot } from './consts/types';
 import { forwardHandler } from './handlers/forwardHandler';
 import { botPermissionHandler } from './handlers/botPermissionHandler';
+import { voiceMsgHandler } from './handlers/voiceMsgHandler';
 
 if (process.env.BOT_TOKEN === undefined || process.env.BOT_TOKEN === '')
   throw new Error('Token required');
@@ -57,13 +58,9 @@ bot.on(':new_chat_members', async (ctx) => newChatMemberHandler(ctx));
 
 bot.on('edited_message', async (ctx) => messageHandler(ctx));
 
-bot.on('msg:forward_date', async (ctx) => forwardHandler(ctx));
+bot.on('message:voice', async (ctx) => voiceMsgHandler(ctx));
 
-bot.on('message:voice', async (ctx) => {
-  if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
-  await ctx.reply('В чаті заборонені голосові повідомлення.');
-  ctx.deleteMessage();
-});
+bot.on('msg:forward_date', async (ctx) => forwardHandler(ctx));
 
 bot.on('message', async (ctx) => messageHandler(ctx));
 
