@@ -14,6 +14,7 @@ export async function sendMessage(
     const reply = await ctx
       .reply(text, {
         reply_to_message_id: ctx.message.message_id,
+        parse_mode: 'Markdown',
       })
       .catch((err) => errorHandler(err, ctx.chat, sendMessage.name));
     if (!reply) return;
