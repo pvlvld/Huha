@@ -6,6 +6,8 @@ import { sendMessage } from '../helpers/sendMessage';
 
 // TODO:
 // - possibility to temporary ban user
+// - receive only needs for work data
+// - check bot ban permissions
 
 export async function banUser(ctx: Context) {
   if (!ctx.from?.id || !ctx.msg?.text || !ctx.chat?.id) return;
