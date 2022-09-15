@@ -4,6 +4,7 @@ import { sendMessage } from '../helpers//sendMessage';
 import { deleteMessage } from '../commands/deleteMessage';
 import { errorHandler } from './errorHandler';
 import { bot } from '../bot';
+import { prepareStringForMarkdown } from '../helpers/prepareStringForMarkdown';
 
 if (process.env.PATTERN === undefined)
   throw new Error('ruspig PATTERN must be defined');
@@ -103,13 +104,3 @@ const PATTERNS_TO_EXTEND_REASON: any = {
   ы: 'літери',
   ё: 'літери',
 };
-
-function prepareStringForMarkdown(str: string): string {
-  return str.replace(/_/gi, '\\_');
-}
-// .replace(/-/gi, '\\-')
-// .replace('~', '\\~')
-// .replace(/`/gi, '\\`')
-// .replace(/\./g, '\\.')
-// .replace(/\</g, '\\<')
-// .replace(/\>/g, '\\>');
