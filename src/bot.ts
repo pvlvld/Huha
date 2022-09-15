@@ -17,6 +17,7 @@ import { MyBot } from './consts/types';
 import { forwardHandler } from './handlers/forwardHandler';
 import { botPermissionHandler } from './handlers/botPermissionHandler';
 import { voiceMsgHandler } from './handlers/voiceMsgHandler';
+import { banUser } from './commands/banUser';
 
 if (process.env.BOT_TOKEN === undefined || process.env.BOT_TOKEN === '')
   throw new Error('Token required');
@@ -45,6 +46,12 @@ bot.hears(getCommandRegExp('s'), async (ctx) => {
 });
 
 bot.hears(getCommandRegExp('d'), async (ctx) => deleteMessage(ctx));
+
+bot.hears(getCommandRegExp('b'), async (ctx) => {
+  if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
+  await banUser(ctx);
+  ctx.deleteMessage();
+});
 
 // handlers
 bot.on('my_chat_member', async (ctx) => botPermissionHandler(ctx.chat));
