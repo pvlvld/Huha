@@ -1,0 +1,36 @@
+import { Context } from 'grammy';
+import { bot } from '../bot';
+import { errorHandler } from '../handlers/errorHandler';
+import { isAdmin } from '../helpers/isAdmin';
+import { sendMessage } from '../helpers/sendMessage';
+
+// TODO:
+// - possibility to temporary ban user
+
+export async function banUser(ctx: Context) {
+  if (!ctx.from?.id || !ctx.msg?.text || !ctx.chat?.id) return;
+  if (!(await isAdmin(ctx))) return; // it may use 'from_id' in future
+  const from_id = ctx.from.id;
+  const chat_id = ctx.chat.id;
+  const command = ctx.msg.text;
+  const target_id = parseTargetId(command);
+  if (!target_id) {
+    await sendMessage(
+      ctx,
+      `Не вдалося розпізнати ID.\nКоманда повинна мати формат: !b 123456..\nОтримати ID можна через бота:\n@Get_Channel_User_Telegram_ID_Bot`
+    );
+    return;
+  }
+  bot.api.banChatMember(chat_id, target_id).catch((error) => {
+    errorHandler(error);
+    sendMessage(
+      ctx,
+      `Не вдалося заблокувати вказаний ID.\nОтримати ID можна через бота:\n@Get_Channel_User_Telegram_ID_Bot`
+    );
+  });
+}
+
+function parseTargetId(command: string): number | undefined {
+  const cmd_elements: any[] = command.split(' ', 2);
+  return !isNaN(cmd_elements[1]) ? Number(cmd_elements[1]) : undefined;
+}
