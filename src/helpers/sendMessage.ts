@@ -2,6 +2,7 @@ import { Context } from 'grammy';
 import { DEFAULT_TTL } from '../consts/const';
 import { errorHandler } from '../handlers/errorHandler';
 import Cache from '../utils/cache';
+import { prepareStringForMarkdown } from './prepareStringForMarkdown';
 
 export async function sendMessage(
   ctx: Context,
@@ -11,6 +12,7 @@ export async function sendMessage(
   try {
     if (!ctx.message || !ctx.chat) return;
     if (Cache.has(`${ctx.chat?.id}_sendMessageLimit`)) return;
+    text = prepareStringForMarkdown(text);
     const reply = await ctx
       .reply(text, {
         reply_to_message_id: ctx.message.message_id,
