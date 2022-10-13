@@ -5,9 +5,9 @@
   "compileOnSave": true,
   "compilerOptions": {
     "lib": ["es2022"],
-    "module": "node16",
-    "target": "ES5",
-
+    "module": "CommonJS",
+    "target": "ES2022",
+    "removeComments": true,
     "alwaysStrict": false,
     "noImplicitUseStrict": true,
     "rootDir": "src",
