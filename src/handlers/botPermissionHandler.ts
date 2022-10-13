@@ -3,6 +3,9 @@ import { InputFile } from 'grammy';
 import path from 'path';
 import { bot } from '../bot';
 
+import * as dotenv from 'dotenv';
+dotenv.config({ path: `./.env` });
+
 // TODO:
 // 1. cache permissions onchange (?)
 
