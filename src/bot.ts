@@ -1,10 +1,7 @@
-import * as dotenv from 'dotenv';
-dotenv.config({ path: `./.env` });
-
 import { Bot } from 'grammy';
 import { ignoreOldMessages } from './middlewares/ignoreOldMessages';
 import { POLINA_SOCIAL_LINKS } from './UI/menus/polina/polinaSocialLinks';
-import { IS_DEBUG } from './consts/const';
+import { BOT_TOKEN, IS_DEBUG } from './consts/const';
 import { getCommandRegExp } from './helpers/getCommandRegExp';
 import { logChatInfo } from './commands/logChatInfo';
 import { getUkrainianTelegramLang } from './commands/getUaTelegramLang';
@@ -19,10 +16,7 @@ import { botPermissionHandler } from './handlers/botPermissionHandler';
 import { voiceMsgHandler } from './handlers/voiceMsgHandler';
 import { banUser } from './commands/banUser';
 
-if (process.env.BOT_TOKEN === undefined || process.env.BOT_TOKEN === '')
-  throw new Error('Token required');
-
-const bot = new Bot(process.env.BOT_TOKEN) as MyBot;
+const bot = new Bot(BOT_TOKEN) as MyBot;
 bot.daddy = 100000000;
 
 // middlewares
