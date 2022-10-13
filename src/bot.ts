@@ -67,6 +67,7 @@ bot.on('edited_message', async (ctx) => messageHandler(ctx));
 bot.on('msg:forward_date', async (ctx) => forwardHandler(ctx));
 
 bot.on('message:voice', async (ctx) => voiceMsgHandler(ctx));
+bot.on('message:video_note', async (ctx) => voiceMsgHandler(ctx));
 
 bot.on('message', async (ctx) => messageHandler(ctx));
 
