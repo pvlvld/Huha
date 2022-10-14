@@ -30,6 +30,8 @@ bot.use(ignoreOldMessages);
 bot.use(POLINA_SOCIAL_LINKS);
 
 // commands
+// bot.command(['help', 'start'], (ctx) => ctx.reply('test'));
+
 bot.hears(getCommandRegExp('c'), async (ctx) => logChatInfo(ctx));
 
 bot.hears(getCommandRegExp('tg'), async (ctx) => getUkrainianTelegramLang(ctx));
@@ -48,7 +50,17 @@ bot.hears(getCommandRegExp('b'), async (ctx) => {
 });
 
 // handlers
-bot.on('my_chat_member', async (ctx) => botPermissionHandler(ctx.chat));
+bot.on('my_chat_member', async (ctx) => {
+  botPermissionHandler(ctx.chat);
+
+  bot.api.sendMessage(
+    bot.daddy,
+    `New Chat:
+  Title: ${ctx.chat?.type !== 'private' ? ctx.chat?.title : '-'}
+  @${ctx.chat?.type !== 'group' ? ctx.chat?.username || '-' : '-'}
+  ID: ${ctx.chat?.id}\n\n`
+  );
+});
 
 bot.on(':new_chat_members:me', async (ctx) => {
   ctx.reply('Слава Україні!');
