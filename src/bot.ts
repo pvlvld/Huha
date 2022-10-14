@@ -64,7 +64,6 @@ bot.on('my_chat_member', async (ctx) => {
 
 bot.on(':new_chat_members:me', async (ctx) => {
   ctx.reply('Слава Україні!');
-  botPermissionHandler(ctx.chat);
 });
 
 bot.on(':new_chat_members', async (ctx) => newChatMemberHandler(ctx));
