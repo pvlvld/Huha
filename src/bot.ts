@@ -53,15 +53,23 @@ bot.hears(getCommandRegExp('b'), async (ctx) => {
 bot.on('my_chat_member', async (ctx) => {
   // tg API first adds bot as a member and then gives admin rights,
   // so we need to wait before checking
-  setTimeout(() => botPermissionHandler(ctx.chat), 1000);
+  setTimeout(async () => {
+    const BOT_INFO = await botPermissionHandler(ctx.chat);
 
-  bot.api.sendMessage(
-    bot.daddy,
-    `New Chat:
-  Title: ${ctx.chat?.type !== 'private' ? ctx.chat?.title : '-'}
-  @${ctx.chat?.type !== 'group' ? ctx.chat?.username || '-' : '-'}
-  ID: ${ctx.chat?.id}\n\n`
-  );
+    bot.api.sendMessage(
+      bot.daddy,
+      `New Chat:
+      Title: ${ctx.chat?.type !== 'private' ? ctx.chat?.title : '-'}
+      @${ctx.chat?.type !== 'group' ? ctx.chat?.username || '-' : '-'}
+      ID: ${ctx.chat?.id}\n
+      Status: ${BOT_INFO?.status || '-'}
+      Can delMsg: ${
+        BOT_INFO?.status == 'administrator'
+          ? BOT_INFO?.can_delete_messages
+          : '-'
+      }`
+    );
+  }, 1000);
 });
 
 bot.on(':new_chat_members:me', async (ctx) => {
