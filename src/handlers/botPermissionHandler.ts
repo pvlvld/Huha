@@ -15,10 +15,15 @@ if (process.env.BOT_ID === undefined || process.env.BOT_ID === '')
 const BOT_ID = Number(process.env.BOT_ID);
 
 export async function botPermissionHandler(chat: Chat) {
+  // setTimeout(botPermissionHandlerFunc, 1000, chat);
+}
+
+export async function botPermissionHandlerFunc(chat: Chat) {
   if (!chat) return;
   const BOT_INFO: ChatMemberAdministrator | ChatMember | void = await bot.api
     .getChatMember(chat.id, BOT_ID)
     .catch(() => {});
+  console.log(BOT_INFO);
   if (!BOT_INFO) return;
 
   if (BOT_INFO.status === 'member') {
