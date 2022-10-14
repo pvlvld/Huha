@@ -51,7 +51,9 @@ bot.hears(getCommandRegExp('b'), async (ctx) => {
 
 // handlers
 bot.on('my_chat_member', async (ctx) => {
-  botPermissionHandler(ctx.chat);
+  // tg API first adds bot as a member and then gives admin rights,
+  // so we need to wait before checking
+  setTimeout(() => botPermissionHandler(ctx.chat), 1000);
 
   bot.api.sendMessage(
     bot.daddy,
