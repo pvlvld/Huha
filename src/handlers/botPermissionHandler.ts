@@ -15,7 +15,9 @@ if (process.env.BOT_ID === undefined || process.env.BOT_ID === '')
 const BOT_ID = Number(process.env.BOT_ID);
 
 export async function botPermissionHandler(chat: Chat) {
-  // setTimeout(botPermissionHandlerFunc, 1000, chat);
+  // tg API first adds bot as a member and then gives admin rights,
+  // so we need to wait before checking
+  setTimeout(() => botPermissionHandlerFunc(chat), 1000);
 }
 
 export async function botPermissionHandlerFunc(chat: Chat) {
@@ -23,7 +25,7 @@ export async function botPermissionHandlerFunc(chat: Chat) {
   const BOT_INFO: ChatMemberAdministrator | ChatMember | void = await bot.api
     .getChatMember(chat.id, BOT_ID)
     .catch(() => {});
-  console.log(BOT_INFO);
+
   if (!BOT_INFO) return;
 
   if (BOT_INFO.status === 'member') {
