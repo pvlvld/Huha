@@ -15,6 +15,8 @@ import { forwardHandler } from './handlers/forwardHandler';
 import { botPermissionHandler } from './handlers/botPermissionHandler';
 import { voiceMsgHandler } from './handlers/voiceMsgHandler';
 import { banUser } from './commands/banUser';
+import { getChatOwner } from './helpers/getChatOwner';
+import { prepareStringForMarkdown } from './helpers/prepareStringForMarkdown';
 
 const bot = new Bot(BOT_TOKEN) as MyBot;
 bot.daddy = 100000000;
@@ -55,19 +57,34 @@ bot.on('my_chat_member', async (ctx) => {
   // so we need to wait before checking
   setTimeout(async () => {
     const BOT_INFO = await botPermissionHandler(ctx.chat);
+    const CHAT_OWNER = await getChatOwner(ctx);
 
     bot.api.sendMessage(
       bot.daddy,
-      `New Chat:
-      Title: ${ctx.chat?.type !== 'private' ? ctx.chat?.title : '-'}
-      @${ctx.chat?.type !== 'group' ? ctx.chat?.username || '-' : '-'}
-      ID: ${ctx.chat?.id}\n
+      prepareStringForMarkdown(
+        `
+        New Chat:
+
+        Title: ${ctx.chat?.type !== 'private' ? ctx.chat?.title : '-'}
+        @${ctx.chat?.type !== 'group' ? ctx.chat?.username || '-' : '-'}
+        ID: ${ctx.chat?.id}
+
+        Owner:
+        Name: [${CHAT_OWNER?.first_name} ${
+          CHAT_OWNER?.last_name || ''
+        }](tg://user?id=${CHAT_OWNER?.id})
+        Tag: @${CHAT_OWNER?.username || '-'}
+      
       Status: ${BOT_INFO?.status || '-'}
       Can delMsg: ${
         BOT_INFO?.status == 'administrator'
           ? BOT_INFO?.can_delete_messages
           : '-'
       }`
+      ),
+      {
+        parse_mode: 'Markdown',
+      }
     );
   }, 60000);
 });
