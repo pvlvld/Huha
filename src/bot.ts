@@ -69,7 +69,7 @@ bot.on('my_chat_member', async (ctx) => {
           : '-'
       }`
     );
-  }, 1000);
+  }, 60000);
 });
 
 bot.on(':new_chat_members:me', async (ctx) => {
