@@ -42,6 +42,6 @@ export async function messageHandler(ctx: Context) {
     ctx.msg?.forward_from_chat?.type !== 'private' &&
     !!ctx.msg?.forward_from_chat?.title
   ) {
-    forwardHandler(ctx);
+    forwardHandler(ctx.msg, ctx.chat);
   }
 }
