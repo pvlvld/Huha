@@ -1,7 +1,7 @@
 import { Context } from 'grammy';
 import { getChatAdmins } from './getChatAdmins';
 
-export async function isAdmin(ctx: Context): Promise<boolean> {
+export async function isFromAdmin(ctx: Context): Promise<boolean> {
   return (
     isFromThisChat(ctx) ||
     isForwardFromThisChat(ctx) ||
