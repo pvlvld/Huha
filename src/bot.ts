@@ -57,7 +57,7 @@ bot.on('my_chat_member', async (ctx) => {
   // so we need to wait before checking
   setTimeout(async () => {
     const BOT_INFO = await botPermissionHandler(ctx.chat);
-    const CHAT_OWNER = await getChatOwner(ctx);
+    const CHAT_OWNER = await getChatOwner(ctx.chat.id);
 
     bot.api.sendMessage(
       bot.daddy,
