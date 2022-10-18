@@ -1,3 +1,4 @@
+import { Message } from '@grammyjs/types';
 import { IS_DEBUG } from './../consts/const';
 import { Context } from 'grammy';
 import { sendMessage } from '../helpers//sendMessage';
@@ -19,7 +20,8 @@ const UK_LETTERS = ['і', 'ї', 'є'];
 const DEFAULT_REPLY = 'Тут спілкуються українською.';
 
 export async function textHandler(ctx: Context) {
-  const messageText = getUpdateText(ctx);
+  if (!ctx.msg || !ctx.chat) return;
+  const messageText = getMessageText(ctx.msg);
   if (!messageText) return;
 
   const included_pattern = getIncludedPattern(messageText, PATTERN);
@@ -29,7 +31,7 @@ export async function textHandler(ctx: Context) {
   if (isContainUkLetters(messageText))
     reply += getDeleteReason(included_pattern);
 
-  await sendMessage(ctx, reply).catch((err) =>
+  await sendMessage(ctx.msg, ctx.chat, reply).catch((err) =>
     errorHandler(err, ctx.chat, textHandler.name)
   );
   deleteMessage(ctx).catch((err) =>
@@ -54,8 +56,8 @@ function getIncludedPattern(
   return undefined;
 }
 
-function getUpdateText(ctx: Context) {
-  return (ctx.msg?.text || ctx.msg?.caption)?.toLowerCase() || undefined;
+function getMessageText(message: Message) {
+  return (message.text || message.caption)?.toLowerCase() || undefined;
 }
 
 function isContainUkLetters(messageText: string) {

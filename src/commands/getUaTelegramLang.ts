@@ -3,8 +3,10 @@ import { errorHandler } from '../handlers/errorHandler';
 import { sendMessage } from '../helpers/sendMessage';
 
 export async function getUkrainianTelegramLang(ctx: Context) {
+  if (!ctx.msg || !ctx.chat) return;
   await sendMessage(
-    ctx,
+    ctx.msg,
+    ctx.chat,
     'Українізувати тг -> t.me/setlanguage/uk',
     false
   ).catch((err) => errorHandler(err, ctx.chat, getUkrainianTelegramLang.name));

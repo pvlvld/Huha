@@ -12,10 +12,13 @@ const RAW_REPLY = `В чаті заборонені голосові повід�
 
 export async function voiceMsgHandler(ctx: Context) {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
+  if (!ctx.msg) return;
   if (await isAdmin(ctx)) return;
-  await sendMessage(ctx, insertMessageTemplate(RAW_REPLY, ctx)).catch((err) =>
-    errorHandler(err, ctx.chat, voiceMsgHandler.name)
-  );
+  await sendMessage(
+    ctx.msg,
+    ctx.chat,
+    insertMessageTemplate(RAW_REPLY, ctx)
+  ).catch((err) => errorHandler(err, ctx.chat, voiceMsgHandler.name));
   ctx
     .deleteMessage()
     .catch((error) => errorHandler(error, ctx.chat, voiceMsgHandler.name));
