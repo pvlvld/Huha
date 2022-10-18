@@ -1,4 +1,5 @@
-import { Context } from 'grammy';
+import { Message, Chat, User } from '@grammyjs/types';
+import { bot } from '../bot';
 import { errorHandler } from './errorHandler';
 
 //only in lowercase
@@ -57,23 +58,23 @@ const RESTRICTED_STICKER_SETS = [
   'g30liejld_1001423957942_by_quotlybot',
 ];
 
-export function stickerHandler(ctx: Context) {
+export function stickerHandler(message: Message, chat: Chat, from: User) {
   if (process.env.DEBUG === 'true') {
     console.debug(
-      `STICKER SET: ${ctx.msg?.sticker?.set_name?.toLowerCase()}\nFromID: ${
-        ctx.from?.id
-      } username: ${ctx.from?.username}`
+      `STICKER SET: ${message.sticker?.set_name?.toLowerCase()}\nFromID: ${
+        from.id
+      } username: ${from.username}`
     );
   }
 
-  if (ctx.msg?.sticker?.set_name === undefined) return;
-  const stickerSetName = ctx.msg.sticker.set_name.toLowerCase();
+  if (message.sticker?.set_name === undefined) return;
+  const stickerSetName = message.sticker.set_name.toLowerCase();
 
   if (RESTRICTED_STICKER_SETS.indexOf(stickerSetName) !== -1) {
-    ctx
-      .deleteMessage()
-      .catch((err) => errorHandler(err, ctx.chat, stickerHandler.name));
-    console.log(`Stick: ${stickerSetName}\nFrom: ${JSON.stringify(ctx.from)}`);
+    bot.api
+      .deleteMessage(chat.id, message.message_id)
+      .catch((err: any) => errorHandler(err, chat, stickerHandler.name));
+    console.log(`Stick: ${stickerSetName}\nFrom: ${JSON.stringify(from)}`);
     return;
   }
 }
