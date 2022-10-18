@@ -8,6 +8,8 @@ import { textHandler } from './textHandler';
 import { gifHandler } from './gifHandler';
 
 export async function messageHandler(ctx: Context) {
+  if (!ctx.msg) return;
+
   if (ctx.chat?.type === 'private') {
     ctx.reply('По всім питанням -> @pvlvld').catch(() => {});
     return;
@@ -15,7 +17,7 @@ export async function messageHandler(ctx: Context) {
   // if (!(await isAllowedChat(ctx))) return;
   if (await isAdmin(ctx)) return;
 
-  if (!isForward(ctx)) {
+  if (!isForward(ctx.msg)) {
     if (!!ctx.msg?.text || !!ctx.msg?.caption) {
       textHandler(ctx);
     }
