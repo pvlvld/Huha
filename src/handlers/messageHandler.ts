@@ -9,6 +9,7 @@ import { gifHandler } from './gifHandler';
 
 export async function messageHandler(ctx: Context) {
   if (!ctx.msg) return;
+  if (!ctx.chat) return;
 
   if (ctx.chat?.type === 'private') {
     ctx.reply('По всім питанням -> @pvlvld').catch(() => {});
@@ -34,7 +35,7 @@ export async function messageHandler(ctx: Context) {
   }
 
   if (!!ctx.msg?.document?.file_name) {
-    fileHandler(ctx);
+    fileHandler(ctx.msg, ctx.chat);
   }
 
   if (
