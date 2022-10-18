@@ -25,7 +25,8 @@ export async function messageHandler(ctx: Context) {
   }
 
   if (!!ctx.msg?.sticker?.set_name) {
-    stickerHandler(ctx);
+    if (!ctx.from) return;
+    stickerHandler(ctx.msg, ctx.chat, ctx.from);
     return;
   }
 
