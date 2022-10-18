@@ -1,7 +1,7 @@
 import { Context } from 'grammy';
 import { bot } from '../bot';
 import { errorHandler } from '../handlers/errorHandler';
-import { isAdmin } from '../helpers/isAdmin';
+import { isFromAdmin } from '../helpers/isFromAdmin';
 import { sendMessage } from '../helpers/sendMessage';
 
 // TODO:
@@ -11,7 +11,7 @@ import { sendMessage } from '../helpers/sendMessage';
 
 export async function banUser(ctx: Context) {
   if (!ctx.from?.id || !ctx.msg || !ctx.msg.text || !ctx.chat) return;
-  if (!(await isAdmin(ctx))) return; // it may use 'from_id' in future
+  if (!(await isFromAdmin(ctx.msg, ctx.chat, ctx.from))) return; // it may use 'from_id' in future
   const from_id = ctx.from.id;
   const chat_id = ctx.chat.id;
   const command = ctx.msg.text;

@@ -1,6 +1,6 @@
 import { Context } from 'grammy';
 import { insertMessageTemplate } from '../helpers/insertMessageTemplates';
-import { isAdmin } from '../helpers/isAdmin';
+import { isFromAdmin } from '../helpers/isFromAdmin';
 import { sendMessage } from '../helpers/sendMessage';
 import { errorHandler } from './errorHandler';
 
@@ -12,8 +12,8 @@ const RAW_REPLY = `В чаті заборонені голосові повід�
 
 export async function voiceMsgHandler(ctx: Context) {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
-  if (!ctx.msg) return;
-  if (await isAdmin(ctx)) return;
+  if (!ctx.msg || !ctx.from) return;
+  if (await isFromAdmin(ctx.msg, ctx.chat, ctx.from)) return;
   await sendMessage(
     ctx.msg,
     ctx.chat,

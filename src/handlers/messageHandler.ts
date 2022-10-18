@@ -1,5 +1,5 @@
 import { Context } from 'grammy';
-import { isAdmin } from '../helpers//isAdmin';
+import { isFromAdmin } from '../helpers/isFromAdmin';
 import { isForward } from '../helpers//isForward';
 import { stickerHandler } from './stickerHandler';
 import { fileHandler } from './fileHandler';
@@ -8,15 +8,14 @@ import { textHandler } from './textHandler';
 import { gifHandler } from './gifHandler';
 
 export async function messageHandler(ctx: Context) {
-  if (!ctx.msg) return;
-  if (!ctx.chat) return;
+  if (!ctx.msg || !ctx.chat || !ctx.from) return;
 
   if (ctx.chat?.type === 'private') {
     ctx.reply('По всім питанням -> @pvlvld').catch(() => {});
     return;
   }
   // if (!(await isAllowedChat(ctx))) return;
-  if (await isAdmin(ctx)) return;
+  if (await isFromAdmin(ctx.msg, ctx.chat, ctx.from)) return;
 
   if (!isForward(ctx.msg)) {
     if (!!ctx.msg?.text || !!ctx.msg?.caption) {
