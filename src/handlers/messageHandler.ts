@@ -30,7 +30,8 @@ export async function messageHandler(ctx: Context) {
   }
 
   if (!!ctx.msg?.animation) {
-    gifHandler(ctx);
+    if (!ctx.from) return;
+    gifHandler(ctx.msg, ctx.chat, ctx.from);
     return;
   }
 
