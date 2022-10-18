@@ -1,9 +1,7 @@
-import { Context } from 'grammy';
-import { errorHandler } from '../handlers/errorHandler';
+import { Chat, Message } from '@grammyjs/types';
+import { deleteMessage } from '../helpers/deleteMessage';
 
-export function logChatInfo(ctx: Context) {
-  ctx
-    .deleteMessage()
-    .catch((err) => errorHandler(err, ctx.chat, logChatInfo.name));
-  console.log(ctx.chat);
+export function logChatInfo(message: Message, chat: Chat) {
+  deleteMessage(chat.id, message.message_id);
+  console.log(chat);
 }
