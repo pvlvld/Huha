@@ -29,11 +29,18 @@ function isFromLinkedGroup(ctx: Context): boolean {
 }
 
 async function isFromAdminWithDelMsgPerm(ctx: Context): Promise<boolean> {
-  const admins = await getChatAdmins(ctx);
+  if (!ctx.chat) return false;
+  const admins = await getChatAdmins(ctx.chat.id);
   if (!admins) return false;
+
   for (let i = 0; i < admins.length; i++) {
+    if (admins[i].user.id === ctx.from?.id && admins[i].status === 'creator') {
+      return true;
+    }
+
     if (
       admins[i].user.id === ctx.from?.id &&
+      //@ts-expect-error
       admins[i].can_delete_messages === true
     ) {
       return true;
@@ -43,8 +50,10 @@ async function isFromAdminWithDelMsgPerm(ctx: Context): Promise<boolean> {
 }
 
 async function isFromChatCreator(ctx: Context): Promise<boolean> {
-  const admins = await getChatAdmins(ctx);
+  if (!ctx.chat) return false;
+  const admins = await getChatAdmins(ctx.chat.id);
   if (!admins) return false;
+
   for (let i = 0; i < admins.length; i++) {
     if (admins[i].user.id === ctx.from?.id && admins[i].status === 'creator') {
       return true;
