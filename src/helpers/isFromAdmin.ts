@@ -1,45 +1,52 @@
-import { Context } from 'grammy';
+import { Message, Chat, User } from '@grammyjs/types';
 import { getChatAdmins } from './getChatAdmins';
 
-export async function isFromAdmin(ctx: Context): Promise<boolean> {
+export async function isFromAdmin(
+  message: Message,
+  chat: Chat,
+  from: User
+): Promise<boolean> {
   return (
-    isFromThisChat(ctx) ||
-    isForwardFromThisChat(ctx) ||
-    isFromLinkedGroup(ctx) ||
-    (await isFromAdminWithDelMsgPerm(ctx)) ||
-    (await isFromChatCreator(ctx))
+    isFromThisChat(chat, from) ||
+    isForwardFromThisChat(message) ||
+    isFromLinkedGroup(from) ||
+    (await isFromAdminWithDelMsgPerm(chat, from)) ||
+    (await isFromChatCreator(chat, from))
   );
 }
 
-function isFromThisChat(ctx: Context): boolean {
-  if (!ctx.from?.id || !ctx.chat?.id) return false;
-  if (ctx.from.id === ctx.chat.id) return true;
+function isFromThisChat(chat: Chat, from: User): boolean {
+  if (!from?.id || !chat?.id) return false;
+  if (from.id === chat.id) return true;
   return false;
 }
 
-function isForwardFromThisChat(ctx: Context): boolean {
-  if (!ctx.msg?.sender_chat || !ctx.msg.forward_from_chat) return false;
-  if (ctx.msg.forward_from_chat.id === ctx.msg.sender_chat.id) return true;
+function isForwardFromThisChat(message: Message): boolean {
+  if (!message.sender_chat || !message.forward_from_chat) return false;
+  if (message.forward_from_chat.id === message.sender_chat.id) return true;
   return false;
 }
 
-function isFromLinkedGroup(ctx: Context): boolean {
-  if (ctx.from?.username === 'GroupAnonymousBot') return true;
+function isFromLinkedGroup(from: User): boolean {
+  if (from.username === 'GroupAnonymousBot') return true;
   return false;
 }
 
-async function isFromAdminWithDelMsgPerm(ctx: Context): Promise<boolean> {
-  if (!ctx.chat) return false;
-  const admins = await getChatAdmins(ctx.chat.id);
+async function isFromAdminWithDelMsgPerm(
+  chat: Chat,
+  from: User
+): Promise<boolean> {
+  if (!chat) return false;
+  const admins = await getChatAdmins(chat.id);
   if (!admins) return false;
 
   for (let i = 0; i < admins.length; i++) {
-    if (admins[i].user.id === ctx.from?.id && admins[i].status === 'creator') {
+    if (admins[i].user.id === from.id && admins[i].status === 'creator') {
       return true;
     }
 
     if (
-      admins[i].user.id === ctx.from?.id &&
+      admins[i].user.id === from?.id &&
       //@ts-expect-error
       admins[i].can_delete_messages === true
     ) {
@@ -49,13 +56,13 @@ async function isFromAdminWithDelMsgPerm(ctx: Context): Promise<boolean> {
   return false;
 }
 
-async function isFromChatCreator(ctx: Context): Promise<boolean> {
-  if (!ctx.chat) return false;
-  const admins = await getChatAdmins(ctx.chat.id);
+async function isFromChatCreator(chat: Chat, from: User): Promise<boolean> {
+  if (!chat) return false;
+  const admins = await getChatAdmins(chat.id);
   if (!admins) return false;
 
   for (let i = 0; i < admins.length; i++) {
-    if (admins[i].user.id === ctx.from?.id && admins[i].status === 'creator') {
+    if (admins[i].user.id === from?.id && admins[i].status === 'creator') {
       return true;
     }
   }
