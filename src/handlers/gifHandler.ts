@@ -1,4 +1,5 @@
-import { Context } from 'grammy';
+import { Chat, Message, User } from '@grammyjs/types';
+import { bot } from '../bot';
 import { errorHandler } from './errorHandler';
 
 //TODO: move to DB
@@ -43,21 +44,21 @@ const RESTRICTED_GIF_LIST = [
   'AgADFgwAAsZHyUg',
 ];
 
-export function gifHandler(ctx: Context) {
+export function gifHandler(message: Message, chat: Chat, from: User) {
   if (process.env.DEBUG === 'true') {
     console.debug(
-      `GIF ID: ${ctx.msg?.document?.file_unique_id}\nFromID: ${ctx.from?.id} username: ${ctx.from?.username}`
+      `GIF ID: ${message.document?.file_unique_id}\nFromID: ${from?.id} username: ${from?.username}`
     );
   }
 
-  if (ctx.msg?.document?.file_unique_id === undefined) return;
-  const gifId = ctx.msg?.document?.file_unique_id;
+  if (message.document?.file_unique_id === undefined) return;
+  const gifId = message.document?.file_unique_id;
 
   if (RESTRICTED_GIF_LIST.indexOf(gifId) !== -1) {
-    ctx
-      .deleteMessage()
-      .catch((err) => errorHandler(err, ctx.chat, gifHandler.name));
-    console.log(`Restricted GIF\nFrom: ${JSON.stringify(ctx.from)}`);
+    bot.api
+      .deleteMessage(chat.id, message.message_id)
+      .catch((err: any) => errorHandler(err, chat, gifHandler.name));
+    console.log(`Restricted GIF\nFrom: ${JSON.stringify(from)}`);
     return;
   }
 }
