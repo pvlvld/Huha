@@ -1,4 +1,6 @@
+import { Message, Chat } from '@grammyjs/types';
 import { Context } from 'grammy';
+import { bot } from '../bot';
 import { errorHandler } from './errorHandler';
 
 //only in lowercase
@@ -99,26 +101,26 @@ const RESTRICTED_GROUPS_ID = [
   4, // Нетленка
 ];
 
-export async function forwardHandler(ctx: Context) {
-  if (ctx.msg?.forward_from_chat?.type === 'private') return;
-  if (ctx.msg?.forward_from_chat?.title === undefined) return;
+export async function forwardHandler(message: Message, chat: Chat) {
+  if (message.forward_from_chat?.type === 'private') return;
+  if (message.forward_from_chat?.title === undefined) return;
 
-  const title = ctx.msg.forward_from_chat.title.toLowerCase();
+  const title = message.forward_from_chat.title.toLowerCase();
   for (let i = 0; i < RESTRICTED_GROUPS_NAME.length; i++) {
     if (title.indexOf(RESTRICTED_GROUPS_NAME[i]) !== -1) {
-      ctx
-        .deleteMessage()
-        .catch((err) => errorHandler(err, ctx.chat, forwardHandler.name));
+      bot.api
+        .deleteMessage(chat.id, message.message_id)
+        .catch((err: any) => errorHandler(err, chat, forwardHandler.name));
       return;
     }
   }
 
-  const chat_id = ctx.msg.forward_from_chat.id;
+  const chat_id = message.forward_from_chat.id;
   for (let i = 0; i < RESTRICTED_GROUPS_ID.length; i++) {
     if (RESTRICTED_GROUPS_ID.indexOf(chat_id) !== -1) {
-      ctx
-        .deleteMessage()
-        .catch((err) => errorHandler(err, ctx.chat, forwardHandler.name));
+      bot.api
+        .deleteMessage(chat.id, message.message_id)
+        .catch((err: any) => errorHandler(err, chat, forwardHandler.name));
       return;
     }
   }
