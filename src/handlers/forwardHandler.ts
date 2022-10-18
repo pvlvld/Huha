@@ -1,5 +1,4 @@
 import { Message, Chat } from '@grammyjs/types';
-import { Context } from 'grammy';
 import { bot } from '../bot';
 import { errorHandler } from './errorHandler';
 
