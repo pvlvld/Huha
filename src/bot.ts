@@ -47,7 +47,8 @@ bot.hears(getCommandRegExp('d'), async (ctx) => deleteMessage(ctx));
 
 bot.hears(getCommandRegExp('b'), async (ctx) => {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
-  await banUser(ctx);
+  if (!ctx.from) return;
+  await banUser(ctx.msg, ctx.chat, ctx.from);
   ctx.deleteMessage();
 });
 
