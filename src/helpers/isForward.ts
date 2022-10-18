@@ -1,3 +1,5 @@
-export function isForward(ctx: any) {
-  return !!ctx.msg.forward_date;
+import { Message } from '@grammyjs/types';
+
+export function isForward(message: Message) {
+  return !!message.forward_date;
 }
