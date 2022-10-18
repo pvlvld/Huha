@@ -1,16 +1,14 @@
-import { Context } from 'grammy';
+import { Message, Chat } from '@grammyjs/types';
 import { errorHandler } from '../handlers/errorHandler';
+import { deleteMessage } from '../helpers/deleteMessage';
 import { sendMessage } from '../helpers/sendMessage';
 
-export async function getUkrainianTelegramLang(ctx: Context) {
-  if (!ctx.msg || !ctx.chat) return;
+export async function getUkrainianTelegramLang(message: Message, chat: Chat) {
   await sendMessage(
-    ctx.msg,
-    ctx.chat,
+    message,
+    chat,
     'Українізувати тг -> t.me/setlanguage/uk',
     false
-  ).catch((err) => errorHandler(err, ctx.chat, getUkrainianTelegramLang.name));
-  ctx
-    .deleteMessage()
-    .catch((err) => errorHandler(err, ctx.chat, getUkrainianTelegramLang.name));
+  ).catch((err): any => errorHandler(err, chat, getUkrainianTelegramLang.name));
+  deleteMessage(chat.id, message.message_id);
 }
