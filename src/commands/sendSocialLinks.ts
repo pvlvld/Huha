@@ -1,6 +1,7 @@
-import { Context } from 'grammy';
+import { Message, Chat } from '@grammyjs/types';
+import { bot } from '../bot';
 import { DEFAULT_TTL } from '../consts/const';
-import { errorHandler } from '../handlers/errorHandler';
+import { deleteMessage } from '../helpers/deleteMessage';
 import { POLINA_SOCIAL_LINKS } from '../UI/menus/polina/polinaSocialLinks';
 
 const img =
@@ -8,20 +9,16 @@ const img =
 
 // new InputFile(path.join(__dirname, '../UI/img/img/polina/polina_eye.jpg'))
 
-export async function sendMenuWithImg(ctx: Context) {
-  const reply = await ctx.api
-    .sendPhoto(Number(ctx.chat?.id), img, {
+export async function sendMenuWithImg(message: Message, chat: Chat) {
+  const reply = await bot.api
+    .sendPhoto(chat.id, img, {
       reply_markup: POLINA_SOCIAL_LINKS,
-      reply_to_message_id: ctx.message?.message_id,
     })
-    .catch((err) => errorHandler(err, ctx.chat, sendMenuWithImg.name));
-  ctx
-    .deleteMessage()
-    .catch((err) => errorHandler(err, ctx.chat, sendMenuWithImg.name));
+    .catch((err) => console.error(err));
+
+  deleteMessage(chat.id, message.message_id);
   if (!reply) return;
   setTimeout(() => {
-    ctx.api
-      .deleteMessage(reply.chat.id, reply.message_id)
-      .catch((err) => errorHandler(err, ctx.chat, sendMenuWithImg.name));
+    deleteMessage(reply.chat.id, reply.message_id);
   }, DEFAULT_TTL);
 }
