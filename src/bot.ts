@@ -38,7 +38,7 @@ bot.hears(getCommandRegExp('tg'), async (ctx) =>
 
 bot.hears(getCommandRegExp('s'), async (ctx) => {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
-  sendMenuWithImg(ctx);
+  sendMenuWithImg(ctx.msg, ctx.chat);
 });
 
 bot.hears(getCommandRegExp('d'), async (ctx) => deleteMessage(ctx));
