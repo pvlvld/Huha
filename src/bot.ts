@@ -44,9 +44,9 @@ bot.hears(getCommandRegExp('polina_links'), async (ctx) => {
   sendMenuWithImg(ctx.msg, ctx.chat);
 });
 
-bot.hears(getCommandRegExp('d'), async (ctx) => deleteMessage(ctx));
+bot.hears(getCommandRegExp('del'), async (ctx) => deleteMessage(ctx));
 
-bot.hears(getCommandRegExp('b'), async (ctx) => {
+bot.hears(getCommandRegExp('ban'), async (ctx) => {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
   if (!ctx.from) return;
   await banUser(ctx.msg, ctx.chat, ctx.from);
