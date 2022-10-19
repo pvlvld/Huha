@@ -56,15 +56,23 @@ bot.hears(getCommandRegExp('ban'), async (ctx) => {
 // -TEST COMMAND
 
 bot.hears(getCommandRegExp('remove_keyboard'), async (ctx) => {
-  if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
+  // if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
   removeChatKeyboard(ctx);
 });
 
-bot.hears(getCommandRegExp('set_keyboard'), async (ctx) => {
-  if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
-  setChatKeyboard(ctx);
-});
+// bot.hears(getCommandRegExp('set_keyboard'), async (ctx) => {
+//   // if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
+//   setChatKeyboard(ctx);
+// });
 
+bot.hears('ПРИБРАТИ КЛЯТУ КНОПКУ', async (ctx) => {
+  // if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
+  removeChatKeyboard(ctx);
+});
+bot.hears('ПРИБРАТИ КЛЯТЕ МЕНЮ', async (ctx) => {
+  // if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
+  removeChatKeyboard(ctx);
+});
 // handlers
 bot.on('my_chat_member', async (ctx) => {
   // tg API first adds bot as a member and then gives admin rights,
