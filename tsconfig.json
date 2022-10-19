@@ -1,12 +1,13 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
-  "display": "Node 16",
+  "display": "Node 18",
 
   "compileOnSave": true,
   "compilerOptions": {
     "lib": ["es2022"],
     "module": "CommonJS",
     "target": "ES2022",
+
     "removeComments": true,
     "alwaysStrict": false,
     "noImplicitUseStrict": true,
