@@ -31,7 +31,9 @@ bot.use(ignoreOldMessages);
 // commands
 // bot.command(['help', 'start'], (ctx) => ctx.reply('test'));
 
-bot.hears(getCommandRegExp('c'), async (ctx) => logChatInfo(ctx.msg, ctx.chat));
+bot.hears(getCommandRegExp('chat_info'), async (ctx) =>
+  logChatInfo(ctx.msg, ctx.chat)
+);
 
 bot.hears(getCommandRegExp('tg'), async (ctx) =>
   getUkrainianTelegramLang(ctx.msg, ctx.chat)
