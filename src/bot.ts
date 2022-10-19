@@ -1,6 +1,5 @@
 import { Bot } from 'grammy';
 import { ignoreOldMessages } from './middlewares/ignoreOldMessages';
-import { POLINA_SOCIAL_LINKS } from './UI/menus/polina/polinaSocialLinks';
 import { BOT_TOKEN, IS_DEBUG } from './consts/const';
 import { getCommandRegExp } from './helpers/getCommandRegExp';
 import { logChatInfo } from './commands/logChatInfo';
@@ -27,9 +26,6 @@ if (IS_DEBUG()) {
 }
 
 bot.use(ignoreOldMessages);
-
-// menus
-bot.use(POLINA_SOCIAL_LINKS);
 
 // commands
 // bot.command(['help', 'start'], (ctx) => ctx.reply('test'));
