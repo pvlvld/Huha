@@ -16,6 +16,7 @@ import { voiceMsgHandler } from './handlers/voiceMsgHandler';
 import { banUser } from './commands/banUser';
 import { getChatOwner } from './helpers/getChatOwner';
 import { prepareStringForMarkdown } from './helpers/prepareStringForMarkdown';
+import { removeChatKeyboard, setChatKeyboard } from './commands/cleanChatMenu';
 
 const bot = new Bot(BOT_TOKEN) as MyBot;
 bot.daddy = 100000000;
@@ -48,6 +49,18 @@ bot.hears(getCommandRegExp('b'), async (ctx) => {
   if (!ctx.from) return;
   await banUser(ctx.msg, ctx.chat, ctx.from);
   ctx.deleteMessage();
+});
+
+// -TEST COMMAND
+
+bot.hears(getCommandRegExp('remove_keyboard'), async (ctx) => {
+  if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
+  removeChatKeyboard(ctx);
+});
+
+bot.hears(getCommandRegExp('set_keyboard'), async (ctx) => {
+  if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
+  setChatKeyboard(ctx);
 });
 
 // handlers
