@@ -1,7 +1,7 @@
+import { InlineKeyboard } from 'grammy';
 // TODO: move to DB
-import { Menu } from '@grammyjs/menu';
 
-export const POLINA_SOCIAL_LINKS = new Menu('my-menu-identifier')
+export const POLINA_SOCIAL_LINKS = new InlineKeyboard()
   .url('Instagram', 'instagram.com/young_and_b1/?hl=ua')
   .url('Twitter', 'twitter.com/drochilka_/?lang=ua')
   .row()
