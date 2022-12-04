@@ -11,7 +11,11 @@ export async function messageHandler(ctx: Context) {
   if (!ctx.msg || !ctx.chat || !ctx.from) return;
 
   if (ctx.chat?.type === 'private') {
-    ctx.reply('По всім питанням -> @pvlvld').catch(() => {});
+    ctx
+      .reply(
+        `По всім питанням -> @pvlvld\nОновлення -> @ua_cleaner\nДодати бота в чат -> http://t.me/ua_cleaner_bot?startgroup=botstart\nБот ігнорує адміністраторів з правом на видалення повідомлень.`
+      )
+      .catch(() => {});
     return;
   }
   // if (!(await isAllowedChat(ctx))) return;
