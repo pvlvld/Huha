@@ -4,8 +4,6 @@ import { webhookCallback } from 'grammy';
 import { ENV } from './consts/const';
 // TODO:
 // Write good code!
-// Update /start message
-// Pooling -> webhook
 // DB: PostgreSQL
 // user settings for chats
 // logging, tests(?)
