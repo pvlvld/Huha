@@ -17,6 +17,7 @@ import { banUser } from './commands/banUser';
 import { getChatOwner } from './helpers/getChatOwner';
 import { prepareStringForMarkdown } from './helpers/prepareStringForMarkdown';
 import { removeChatKeyboard, setChatKeyboard } from './commands/cleanChatMenu';
+import { muteUser } from './commands/muteUser';
 
 const bot = new Bot(BOT_TOKEN) as MyBot;
 bot.daddy = 100000000;
@@ -50,6 +51,13 @@ bot.hears(getCommandRegExp('ban'), async (ctx) => {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
   if (!ctx.from) return;
   await banUser(ctx.msg, ctx.chat, ctx.from);
+  ctx.deleteMessage();
+});
+
+bot.hears(getCommandRegExp('mute'), async (ctx) => {
+  if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
+  if (!ctx.from) return;
+  await muteUser(ctx.msg, ctx.chat, ctx.from);
   ctx.deleteMessage();
 });
 
