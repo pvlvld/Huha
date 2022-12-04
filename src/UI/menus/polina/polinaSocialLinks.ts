@@ -2,7 +2,7 @@ import { InlineKeyboard } from 'grammy';
 // TODO: move to DB
 
 export const POLINA_SOCIAL_LINKS = new InlineKeyboard()
-  .url('Instagram', 'instagram.com/young_and_b1/?hl=ua')
+  .url('Instagram', 'instagram.com/young_and_b3/?hl=ua')
   .url('Twitter', 'twitter.com/drochilka_/?lang=ua')
   .row()
   .url('TikTok', 'tiktok.com/@hochugratisia_2/?lang=ua')
