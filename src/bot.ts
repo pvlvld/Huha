@@ -77,6 +77,16 @@ bot.hears('ПРИБРАТИ КЛЯТУ КНОПКУ', async (ctx) => {
   // if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
   removeChatKeyboard(ctx);
 });
+
+bot.hears(getCommandRegExp('memory'), async (ctx) => {
+  ctx.reply(
+    `The script uses approximately ${
+      Math.round((process.memoryUsage().heapUsed / 1024 / 1024) * 100) / 100
+    } MB`
+  );
+  ctx.deleteMessage();
+});
+
 bot.hears('ПРИБРАТИ КЛЯТЕ МЕНЮ', async (ctx) => {
   // if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
   removeChatKeyboard(ctx);
