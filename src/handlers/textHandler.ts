@@ -25,7 +25,17 @@ export async function textHandler(ctx: Context) {
   if (!messageText) return;
 
   const included_pattern = getIncludedPattern(messageText, PATTERN);
-  if (!included_pattern) return;
+  if (!included_pattern) {
+    // exclusive check for Хочу гратия - Перехочеш!
+    if (ctx.chat?.id === -1001610224897) {
+      if (messageText.indexOf('.com/@hochuhratysya') !== -1) {
+        deleteMessage(ctx).catch((err) =>
+          errorHandler(err, ctx.chat, textHandler.name)
+        );
+      }
+    }
+    return;
+  }
 
   let reply = DEFAULT_REPLY;
   reply += getDeleteReason(included_pattern);
