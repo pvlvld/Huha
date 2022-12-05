@@ -28,8 +28,7 @@ export async function textHandler(ctx: Context) {
   if (!included_pattern) return;
 
   let reply = DEFAULT_REPLY;
-  if (isContainUkLetters(messageText))
-    reply += getDeleteReason(included_pattern);
+  reply += getDeleteReason(included_pattern);
 
   await sendMessage(ctx.msg, ctx.chat, reply).catch((err) =>
     errorHandler(err, ctx.chat, textHandler.name)
