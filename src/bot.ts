@@ -1,6 +1,6 @@
 import { Bot } from 'grammy';
 import { ignoreOldMessages } from './middlewares/ignoreOldMessages';
-import { BOT_TOKEN, IS_DEBUG } from './consts/const';
+import { BOT_TOKEN, IS_DEBUG, ENV } from './consts/const';
 import { getCommandRegExp } from './helpers/getCommandRegExp';
 import { logChatInfo } from './commands/logChatInfo';
 import { getUkrainianTelegramLang } from './commands/getUaTelegramLang';
@@ -18,6 +18,8 @@ import { getChatOwner } from './helpers/getChatOwner';
 import { prepareStringForMarkdown } from './helpers/prepareStringForMarkdown';
 import { removeChatKeyboard, setChatKeyboard } from './commands/cleanChatMenu';
 import { muteUser } from './commands/muteUser';
+import Cache from './utils/cache';
+import { isFromAdmin } from './helpers/isFromAdmin';
 
 const bot = new Bot(BOT_TOKEN) as MyBot;
 bot.daddy = 100000000;
@@ -43,6 +45,21 @@ bot.hears(getCommandRegExp('tg'), async (ctx) =>
 bot.hears(getCommandRegExp('polina_links'), async (ctx) => {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
   sendMenuWithImg(ctx.msg, ctx.chat);
+});
+
+bot.hears(getCommandRegExp('hraid'), async (ctx) => {
+  ctx.deleteMessage();
+
+  if (!ctx.msg || !ctx.chat || !ctx.from) return;
+  if (!(await isFromAdmin(ctx.msg, ctx.chat, ctx.from))) return;
+
+  if (Cache.get(`${ctx.chat.id}_raid_mode`) === true) {
+    Cache.set(`${ctx.chat.id}_raid_mode`, false, 0);
+    ctx.reply('Режим рейду вимкнено.');
+    return;
+  }
+  Cache.set(`${ctx.chat.id}_raid_mode`, true, 0);
+  ctx.reply('Увімкнено режим рейду.');
 });
 
 bot.hears(getCommandRegExp('del'), async (ctx) => deleteMessage(ctx));
