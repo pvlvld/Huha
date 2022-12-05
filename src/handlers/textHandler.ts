@@ -19,11 +19,14 @@ const UK_LETTERS = ['і', 'ї', 'є'];
 
 const DEFAULT_REPLY = 'Тут спілкуються українською.';
 
+function breakLineToSpaces(str: string) {
+  return str.replace(/(\r\n|\r|\n)/g, ' ');
+}
+
 export async function textHandler(ctx: Context) {
   if (!ctx.msg || !ctx.chat) return;
   const messageText = getMessageText(ctx.msg);
   if (!messageText) return;
-
   const included_pattern = getIncludedPattern(messageText, PATTERN);
   if (!included_pattern) {
     // exclusive check for Хочу гратия - Перехочеш!
