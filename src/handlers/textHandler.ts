@@ -11,9 +11,6 @@ if (process.env.PATTERN === undefined)
   throw new Error('ruspig PATTERN must be defined');
 
 const PATTERN = process.env.PATTERN?.split('|');
-if (IS_DEBUG()) {
-  console.log(PATTERN);
-}
 
 const UK_LETTERS = ['і', 'ї', 'є'];
 
