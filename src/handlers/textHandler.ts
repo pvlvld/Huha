@@ -40,11 +40,12 @@ export async function textHandler(ctx: Context) {
   if (!messageText) return;
   const messageTextArray = breakLineToSpaces(messageText).split(/,| /);
 
-  let included_pattern;
-  if (Cache.get(`${ctx.chat.id}_fullvocabulary_on`) === true) {
+  let included_pattern = getIncludedPattern_arr(messageTextArray);
+  if (
+    !included_pattern &&
+    Cache.get(`${ctx.chat.id}_fullvocabulary_on`) === true
+  ) {
     included_pattern = getIncludedPattern_trie(messageTextArray);
-  } else {
-    included_pattern = getIncludedPattern_arr(messageTextArray);
   }
 
   if (!included_pattern) {
