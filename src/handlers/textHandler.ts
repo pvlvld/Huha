@@ -93,7 +93,11 @@ export async function textHandler(ctx: Context) {
   }
 
   let reply = DEFAULT_REPLY;
-  reply += getDeleteReason(included_pattern);
+  if (ctx.chat.id === -1001669725265) {
+    reply += getDeleteReason('Тому що іди нахуй, от чому!'); // exclusive feature
+  } else {
+    reply += getDeleteReason(included_pattern);
+  }
 
   await sendMessage(ctx.msg, ctx.chat, reply).catch((err) =>
     errorHandler(err, ctx.chat, textHandler.name)
