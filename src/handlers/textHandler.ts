@@ -12,9 +12,9 @@ const Trie = require('../trie/trie-module');
 const trie = new Trie(getWords());
 
 if (
-  !!process.env.PATTERN_WORDS ||
-  !!process.env.PATTERN_LETTERS ||
-  !!process.env.PATTERN_ENDS
+  !process.env.PATTERN_WORDS ||
+  !process.env.PATTERN_LETTERS ||
+  !process.env.PATTERN_ENDS
 )
   throw new Error('ruspig PATTERN must be defined');
 
