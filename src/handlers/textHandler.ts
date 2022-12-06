@@ -9,31 +9,63 @@ import { getWords } from '../trie/getTrie';
 import Cache from '../utils/cache';
 const Trie = require('../trie/trie-module');
 
-let words = getWords();
-let trie = new Trie(words);
-words = [];
+const trie = new Trie(getWords());
 
-if (process.env.PATTERN_WORDS === undefined)
-  throw new Error('ruspig PATTERN must be defined');
-
-if (process.env.PATTERN_LETTERS === undefined)
-  throw new Error('ruspig PATTERN must be defined');
-
-if (process.env.PATTERN_ENDS === undefined)
+if (
+  !!process.env.PATTERN_WORDS ||
+  !!process.env.PATTERN_LETTERS ||
+  !!process.env.PATTERN_ENDS
+)
   throw new Error('ruspig PATTERN must be defined');
 
 const PATTERN_WORDS = process.env.PATTERN_WORDS?.split('|');
 const PATTERN_LETTERS = process.env.PATTERN_LETTERS?.split('|');
 const PATTERN_ENDS = process.env.PATTERN_ENDS?.split('|');
 
-const UK_LETTERS = ['і', 'ї', 'є'];
-
 const DEFAULT_REPLY = 'Тут спілкуються українською.';
 
+// Helpers
 function breakLineToSpaces(str: string) {
   return str.replace(/(\r\n|\r|\n)/g, ' ');
 }
 
+function getMessageText(message: Message) {
+  return (message.text || message.caption)?.toLowerCase() || undefined;
+}
+
+function getDeleteReason(restricted_pattern: string) {
+  return `\n\nПричина видалення: «${restricted_pattern}».`;
+}
+
+function log(ctx: Context, messageText: string, pattern_element: string) {
+  if (ctx.chat?.type === 'private') return;
+
+  const log_message = `
+  Deleted Message:
+
+  Chat:
+    Title: ${ctx.chat?.title}
+    @${ctx.chat?.type !== 'group' ? ctx.chat?.username || '-' : '-'}
+    ID: ${ctx.chat?.id}
+
+  From:
+    Name: [${ctx.from?.first_name}${ctx.from?.last_name || ''}](tg://user?id=${
+    ctx.from?.id
+  })
+    Tag: @${ctx.from?.username || '-'}
+    ID: ${ctx.from?.id}
+
+  Message:
+    ${messageText}
+  Reason: ${pattern_element}`;
+
+  console.log(log_message);
+  bot.api.sendMessage(bot.daddy, prepareStringForMarkdown(log_message), {
+    parse_mode: 'Markdown',
+  });
+}
+
+// Logic
 export async function textHandler(ctx: Context) {
   if (!ctx.msg || !ctx.chat) return;
   let messageText = getMessageText(ctx.msg);
@@ -121,44 +153,4 @@ function getIncludedPattern_trie(messageArray: string[]) {
   }
   console.timeEnd('Trie');
   return undefined;
-}
-
-function getMessageText(message: Message) {
-  return (message.text || message.caption)?.toLowerCase() || undefined;
-}
-
-function isContainUkLetters(messageText: string) {
-  return UK_LETTERS.some((letter) => messageText.indexOf(letter) !== -1);
-}
-
-function getDeleteReason(restricted_pattern: string) {
-  return `\n\nПричина видалення: «${restricted_pattern}».`;
-}
-
-function log(ctx: Context, messageText: string, pattern_element: string) {
-  if (ctx.chat?.type === 'private') return;
-
-  const log_message = `
-  Deleted Message:
-
-  Chat:
-    Title: ${ctx.chat?.title}
-    @${ctx.chat?.type !== 'group' ? ctx.chat?.username || '-' : '-'}
-    ID: ${ctx.chat?.id}
-
-  From:
-    Name: [${ctx.from?.first_name}${ctx.from?.last_name || ''}](tg://user?id=${
-    ctx.from?.id
-  })
-    Tag: @${ctx.from?.username || '-'}
-    ID: ${ctx.from?.id}
-
-  Message:
-    ${messageText}
-  Reason: ${pattern_element}`;
-
-  console.log(log_message);
-  bot.api.sendMessage(bot.daddy, prepareStringForMarkdown(log_message), {
-    parse_mode: 'Markdown',
-  });
 }
