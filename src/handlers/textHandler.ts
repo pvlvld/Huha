@@ -1,5 +1,4 @@
 import { Message } from '@grammyjs/types';
-import { IS_DEBUG } from './../consts/const';
 import { Context } from 'grammy';
 import { sendMessage } from '../helpers//sendMessage';
 import { deleteMessage } from '../commands/deleteMessage';
@@ -7,10 +6,18 @@ import { errorHandler } from './errorHandler';
 import { bot } from '../bot';
 import { prepareStringForMarkdown } from '../helpers/prepareStringForMarkdown';
 
-if (process.env.PATTERN === undefined)
+if (process.env.PATTERN_WORDS === undefined)
   throw new Error('ruspig PATTERN must be defined');
 
-const PATTERN = process.env.PATTERN?.split('|');
+if (process.env.PATTERN_LETTERS === undefined)
+  throw new Error('ruspig PATTERN must be defined');
+
+if (process.env.PATTERN_ENDS === undefined)
+  throw new Error('ruspig PATTERN must be defined');
+
+const PATTERN_WORDS = process.env.PATTERN_WORDS?.split('|');
+const PATTERN_LETTERS = process.env.PATTERN_LETTERS?.split('|');
+const PATTERN_ENDS = process.env.PATTERN_ENDS?.split('|');
 
 const UK_LETTERS = ['і', 'ї', 'є'];
 
@@ -22,11 +29,11 @@ function breakLineToSpaces(str: string) {
 
 export async function textHandler(ctx: Context) {
   if (!ctx.msg || !ctx.chat) return;
-  const messageText = getMessageText(ctx.msg);
+  let messageText = getMessageText(ctx.msg);
   if (!messageText) return;
   const messageTextArray = breakLineToSpaces(messageText).split(/,| /);
 
-  const included_pattern = getIncludedPattern(messageText, PATTERN);
+  const included_pattern = getIncludedPattern_arr(messageTextArray);
   if (!included_pattern) {
     // exclusive check for Хочу гратия - Перехочеш!
     if (ctx.chat?.id === -1001610224897) {
@@ -51,18 +58,40 @@ export async function textHandler(ctx: Context) {
   log(ctx, messageText, included_pattern);
 }
 
-function getIncludedPattern(
-  messageText: string,
-  pattern: string[]
-): string | undefined {
-  for (let pattern_element of pattern) {
-    if (messageText.indexOf(pattern_element) === -1) continue;
-    if (
-      (pattern_element === 'ии ' && messageText.indexOf('иии') !== -1) ||
-      (pattern_element === 'ее ' && messageText.indexOf('еее') !== -1)
-    )
-      continue; //Exception
-    return pattern_element;
+function getIncludedPattern_arr(messageArray: string[]): string | undefined {
+  for (let word of messageArray) {
+    for (let word_letter of PATTERN_LETTERS) {
+      if (word.indexOf(word_letter) !== -1) {
+        return word_letter;
+      }
+    }
+
+    for (let word_ends of PATTERN_ENDS) {
+      if (word.endsWith(word_ends)) {
+        if (
+          (word_ends === 'ии' && word.indexOf('иии') !== -1) ||
+          (word_ends === 'ее' && word.indexOf('еее') !== -1) ||
+          (word_ends === 'ают' && word.indexOf('кают') !== -1) ||
+          (word_ends === 'мя' && word.indexOf('імя') !== -1) ||
+          (word_ends === 'олько' && word === 'кустаная') ||
+          (word_ends === 'ная' && word === 'колько') ||
+          (word_ends === 'ной' && (word === 'параной' || word === 'ханой')) ||
+          (word_ends === 'его' && (word === 'его' || word === 'освего')) ||
+          (word_ends === 'ое' &&
+            (word === 'алое' ||
+              word === 'каланхое' ||
+              word === 'каное' ||
+              word === 'рое'))
+        )
+          continue; //Exception
+        return word;
+      }
+    }
+    for (let pattern_element of PATTERN_WORDS) {
+      if (word === pattern_element) {
+        return word;
+      }
+    }
   }
   return undefined;
 }
