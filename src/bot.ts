@@ -47,6 +47,21 @@ bot.hears(getCommandRegExp('polina_links'), async (ctx) => {
   sendMenuWithImg(ctx.msg, ctx.chat);
 });
 
+bot.hears(getCommandRegExp('fullru'), async (ctx) => {
+  ctx.deleteMessage();
+
+  if (!ctx.msg || !ctx.chat || !ctx.from) return;
+  if (!(await isFromAdmin(ctx.msg, ctx.chat, ctx.from))) return;
+
+  if (Cache.get(`${ctx.chat.id}_fullvocabulary_on`) === true) {
+    Cache.set(`${ctx.chat.id}_fullvocabulary_on`, false, 0);
+    ctx.reply('Повнословникову перевірку вимкнено.');
+    return;
+  }
+  Cache.set(`${ctx.chat.id}_fullvocabulary_on`, true, 0);
+  ctx.reply('Увімкнено повнословникову перевірку.');
+});
+
 bot.hears(getCommandRegExp('hraid'), async (ctx) => {
   ctx.deleteMessage();
 
