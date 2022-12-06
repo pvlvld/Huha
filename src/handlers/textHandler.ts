@@ -95,7 +95,8 @@ function getIncludedPattern_arr(messageArray: string[]): string | undefined {
             (word === 'алое' ||
               word === 'каланхое' ||
               word === 'каное' ||
-              word === 'рое'))
+              word === 'рое' ||
+              word === 'пое'))
         )
           continue; //Exception
         return word;
