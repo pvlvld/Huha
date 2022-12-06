@@ -6,6 +6,7 @@ import { errorHandler } from './errorHandler';
 import { bot } from '../bot';
 import { prepareStringForMarkdown } from '../helpers/prepareStringForMarkdown';
 import { getWords } from '../trie/getTrie';
+import Cache from '../utils/cache';
 const Trie = require('../trie/trie-module');
 
 let words = getWords();
@@ -39,8 +40,12 @@ export async function textHandler(ctx: Context) {
   if (!messageText) return;
   const messageTextArray = breakLineToSpaces(messageText).split(/,| /);
 
-  const included_pattern = getIncludedPattern_arr(messageTextArray);
-  const included_pattern2 = getIncludedPattern_trie(messageTextArray);
+  let included_pattern;
+  if (Cache.get(`${ctx.chat.id}_fullvocabulary_on`) === true) {
+    included_pattern = getIncludedPattern_trie(messageTextArray);
+  } else {
+    included_pattern = getIncludedPattern_arr(messageTextArray);
+  }
 
   if (!included_pattern) {
     // exclusive check for Хочу гратия - Перехочеш!
