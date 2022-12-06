@@ -5,6 +5,12 @@ import { deleteMessage } from '../commands/deleteMessage';
 import { errorHandler } from './errorHandler';
 import { bot } from '../bot';
 import { prepareStringForMarkdown } from '../helpers/prepareStringForMarkdown';
+import { getWords } from '../trie/getTrie';
+const Trie = require('../trie/trie-module');
+
+let words = getWords();
+let trie = new Trie(words);
+words = [];
 
 if (process.env.PATTERN_WORDS === undefined)
   throw new Error('ruspig PATTERN must be defined');
@@ -34,6 +40,8 @@ export async function textHandler(ctx: Context) {
   const messageTextArray = breakLineToSpaces(messageText).split(/,| /);
 
   const included_pattern = getIncludedPattern_arr(messageTextArray);
+  const included_pattern2 = getIncludedPattern_trie(messageTextArray);
+
   if (!included_pattern) {
     // exclusive check for Хочу гратия - Перехочеш!
     if (ctx.chat?.id === -1001610224897) {
@@ -93,6 +101,18 @@ function getIncludedPattern_arr(messageArray: string[]): string | undefined {
       }
     }
   }
+  return undefined;
+}
+
+function getIncludedPattern_trie(messageArray: string[]) {
+  console.time('Trie');
+  for (let word of messageArray) {
+    if (trie.lookup(word)) {
+      console.timeEnd('Trie');
+      return word;
+    }
+  }
+  console.timeEnd('Trie');
   return undefined;
 }
 
