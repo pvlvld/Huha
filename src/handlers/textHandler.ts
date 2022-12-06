@@ -76,7 +76,7 @@ function getIncludedPattern_arr(messageArray: string[]): string | undefined {
   for (let word of messageArray) {
     for (let word_letter of PATTERN_LETTERS) {
       if (word.indexOf(word_letter) !== -1) {
-        return word_letter;
+        return word;
       }
     }
 
