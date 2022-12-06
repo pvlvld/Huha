@@ -1,0 +1,13 @@
+.gitignore
+.vscode/
+.dockerignore
+docker-compose.yml
+node_modules/
+build/
+pig_pattern.txt
+**/tests.*
+bot_description.txt
+npm-debug.log
+**/tests.*
+fly
+src/index.test.ts
