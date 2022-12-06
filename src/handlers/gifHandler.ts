@@ -1,6 +1,7 @@
 import { Chat, Message, User } from '@grammyjs/types';
 import { bot } from '../bot';
 import { errorHandler } from './errorHandler';
+import Cache from '../utils/cache';
 
 //TODO: move to DB
 // ruzzian GIFs
@@ -155,6 +156,12 @@ export function gifHandler(message: Message, chat: Chat, from: User) {
       .deleteMessage(chat.id, message.message_id)
       .catch((err: any) => errorHandler(err, chat, gifHandler.name));
     console.log(`Restricted GIF\nFrom: ${JSON.stringify(from)}`);
+    const chat_raid_mode_on = Cache.get(`${chat.id}_raid_mode`) || false;
+    if (chat_raid_mode_on) {
+      bot.api.banChatMember(chat.id, from.id).catch(() => {});
+      bot.api.deleteMessage(chat.id, message.message_id).catch(() => {});
+      return;
+    }
     return;
   }
 }
