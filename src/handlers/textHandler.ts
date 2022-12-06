@@ -105,8 +105,7 @@ function isContainUkLetters(messageText: string) {
 }
 
 function getDeleteReason(restricted_pattern: string) {
-  if (!Object.hasOwn(PATTERNS_TO_EXTEND_REASON, restricted_pattern)) return '';
-  return `\n\nВ українській мові немає ${PATTERNS_TO_EXTEND_REASON[restricted_pattern]} «${restricted_pattern}»`;
+  return `\n\nПричина видалення: «${restricted_pattern}».`;
 }
 
 function log(ctx: Context, messageText: string, pattern_element: string) {
@@ -136,13 +135,3 @@ function log(ctx: Context, messageText: string, pattern_element: string) {
     parse_mode: 'Markdown',
   });
 }
-
-const PATTERNS_TO_EXTEND_REASON: any = {
-  ' и ': 'сполучника',
-  э: 'літери',
-  ' с ': 'прийменника',
-  тся: 'закінчення',
-  ' к ': 'прийменника',
-  ы: 'літери',
-  ё: 'літери',
-};
