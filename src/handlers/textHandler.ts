@@ -65,7 +65,7 @@ function log(ctx: Context, messageText: string, pattern_element: string) {
 export async function textHandler(ctx: Context) {
   if (!ctx.msg || !ctx.chat) return;
   let messageText = getMessageText(ctx.msg);
-  if (!messageText) return;
+  if (!messageText || messageText.length < 2) return;
   const messageUniqueWords = [
     ...new Set(breakLineToSpaces(messageText).split(/,+|\s+/)),
   ];
