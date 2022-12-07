@@ -6,7 +6,7 @@ import Cache from '../utils/cache';
 //only in lowercase
 //TODO: move to DB
 const RESTRICTED_STICKER_SETS = [
-  'Kotec_sasmv8g_by_memocyteBot', //raid
+  'kotec_sasmv8g_by_memocytebot', //raid
   'cruuuuushhh', //raid
   'totallynormalvideostickers', //raid
   'privetrus', //raid
@@ -104,15 +104,15 @@ const RESTRICTED_STICKER_SETS = [
   'pobeda_9may',
   'pobeda_pamyat',
   'stalin_zaryad',
-  'Bely_jshum',
+  'bely_jshum',
   'fightpics',
-  'OrthodoxChurch',
-  'gorituhohlov_by_fStikBot',
-  'supadzupapack_by_fStikBot',
-  'rodzaevski_by_fStikBot',
-  'RussiZm',
-  'Banderezka_fatui_corps',
-  'ProtivoHohol_by_fStikBot',
+  'orthodoxchurch',
+  'gorituhohlov_by_fstikbot',
+  'supadzupapack_by_fstikbot',
+  'rodzaevski_by_fstikbot',
+  'russizm',
+  'banderezka_fatui_corps',
+  'protivohohol_by_fstikbot',
   'independentflag',
 ];
 
