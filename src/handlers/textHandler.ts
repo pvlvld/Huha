@@ -108,8 +108,8 @@ export async function textHandler(ctx: Context) {
   log(ctx, messageText, included_pattern);
 }
 
-function getIncludedPattern_arr(messageArray: string[]): string | undefined {
-  for (let word of messageArray) {
+function getIncludedPattern_arr(messageWords: string[]): string | undefined {
+  for (let word of messageWords) {
     for (let word_letter of PATTERN_LETTERS) {
       if (word.indexOf(word_letter) !== -1) {
         return word;
@@ -147,9 +147,9 @@ function getIncludedPattern_arr(messageArray: string[]): string | undefined {
   return undefined;
 }
 
-function getIncludedPattern_trie(messageArray: string[]) {
+function getIncludedPattern_trie(messageWords: string[]) {
   console.time('Trie');
-  for (let word of messageArray) {
+  for (let word of messageWords) {
     if (trie.lookup(word)) {
       console.timeEnd('Trie');
       return word;
