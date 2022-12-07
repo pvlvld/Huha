@@ -113,6 +113,7 @@ const RESTRICTED_STICKER_SETS = [
   'RussiZm',
   'Banderezka_fatui_corps',
   'ProtivoHohol_by_fStikBot',
+  'independentflag',
 ];
 
 export function stickerHandler(message: Message, chat: Chat, from: User) {
