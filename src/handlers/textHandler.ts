@@ -66,7 +66,7 @@ export async function textHandler(ctx: Context) {
   if (!ctx.msg || !ctx.chat) return;
   let messageText = getMessageText(ctx.msg);
   if (!messageText) return;
-  const messageTextArray = breakLineToSpaces(messageText).split(/,| /);
+  const messageTextArray = breakLineToSpaces(messageText).split(/,+|\s+/);
 
   let included_pattern = getIncludedPattern_arr(messageTextArray);
   if (
