@@ -66,14 +66,15 @@ export async function textHandler(ctx: Context) {
   if (!ctx.msg || !ctx.chat) return;
   let messageText = getMessageText(ctx.msg);
   if (!messageText) return;
-  const messageTextArray = breakLineToSpaces(messageText).split(/,+|\s+/);
-
-  let included_pattern = getIncludedPattern_arr(messageTextArray);
+  const messageUniqueWords = [
+    ...new Set(breakLineToSpaces(messageText).split(/,+|\s+/)),
+  ];
+  let included_pattern = getIncludedPattern_arr(messageUniqueWords);
   if (
     !included_pattern &&
     Cache.get(`${ctx.chat.id}_fullvocabulary_on`) === true
   ) {
-    included_pattern = getIncludedPattern_trie(messageTextArray);
+    included_pattern = getIncludedPattern_trie(messageUniqueWords);
   }
 
   if (!included_pattern) {
