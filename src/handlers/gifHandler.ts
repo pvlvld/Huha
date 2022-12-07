@@ -139,6 +139,9 @@ const RESTRICTED_GIF_LIST = [
   'AgADIwMAAuQhBVM',
   'AgADVg4AAiyPCEo',
   'AgADEAMAAtV4BVM',
+  'AgADZA4AArJB-Ek',
+  'AgADgQMAAlcQ1FE',
+  'AgADhyIAAivw-Ek',
 ];
 
 export function gifHandler(message: Message, chat: Chat, from: User) {
