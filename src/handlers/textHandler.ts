@@ -144,6 +144,11 @@ function getIncludedPattern_arr(messageWords: string[]): string | undefined {
     }
     for (let ru_word of RU_WORDS) {
       if (messageWords[i] === ru_word) {
+        if (
+          messageWords[i].length === 1 &&
+          (messageWords[i - 1].length === 1 || messageWords[i + 1].length === 1)
+        )
+          continue; //Exception for the case when every letter in the word is written through a space
         console.timeEnd('Default check');
 
         return messageWords[i];
