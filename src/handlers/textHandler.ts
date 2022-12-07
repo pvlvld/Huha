@@ -11,16 +11,12 @@ const Trie = require('../trie/trie-module');
 
 const trie = new Trie(getWords());
 
-if (
-  !process.env.PATTERN_WORDS ||
-  !process.env.PATTERN_LETTERS ||
-  !process.env.PATTERN_ENDS
-)
+if (!process.env.RU_WORDS || !process.env.RU_LETTERS || !process.env.RU_ENDS)
   throw new Error('ruspig PATTERN must be defined');
 
-const PATTERN_WORDS = process.env.PATTERN_WORDS?.split('|');
-const PATTERN_LETTERS = process.env.PATTERN_LETTERS?.split('|');
-const PATTERN_ENDS = process.env.PATTERN_ENDS?.split('|');
+const RU_WORDS = process.env.RU_WORDS?.split('|');
+const RU_LETTERS = process.env.RU_LETTERS?.split('|');
+const RU_ENDS = process.env.RU_ENDS?.split('|');
 
 const DEFAULT_REPLY = 'Тут спілкуються українською.';
 
@@ -109,52 +105,64 @@ export async function textHandler(ctx: Context) {
 }
 
 function getIncludedPattern_arr(messageWords: string[]): string | undefined {
-  for (let word of messageWords) {
-    for (let word_letter of PATTERN_LETTERS) {
-      if (word.indexOf(word_letter) !== -1) {
-        return word;
+  console.time('Default check');
+  for (let i = 0; i < messageWords.length; i++) {
+    for (let ru_letter of RU_LETTERS) {
+      if (messageWords[i].indexOf(ru_letter) !== -1) {
+        console.timeEnd('Default check');
+
+        return messageWords[i];
       }
     }
 
-    for (let word_ends of PATTERN_ENDS) {
-      if (word.endsWith(word_ends)) {
+    for (let ru_end of RU_ENDS) {
+      if (messageWords[i].endsWith(ru_end)) {
         if (
-          (word_ends === 'ии' && word.indexOf('иии') !== -1) ||
-          (word_ends === 'ее' && word.indexOf('еее') !== -1) ||
-          (word_ends === 'ают' && word.indexOf('кают') !== -1) ||
-          (word_ends === 'мя' && word.indexOf('імя') !== -1) ||
-          (word_ends === 'олько' && word === 'кустаная') ||
-          (word_ends === 'ная' && word === 'колько') ||
-          (word_ends === 'ной' && (word === 'параной' || word === 'ханой')) ||
-          (word_ends === 'его' && (word === 'его' || word === 'освего')) ||
-          (word_ends === 'ое' &&
-            (word === 'алое' ||
-              word === 'каланхое' ||
-              word === 'каное' ||
-              word === 'рое' ||
-              word === 'пое'))
+          (ru_end === 'ии' && messageWords[i].indexOf('иии') !== -1) ||
+          (ru_end === 'ее' && messageWords[i].indexOf('еее') !== -1) ||
+          (ru_end === 'ают' && messageWords[i].indexOf('кают') !== -1) ||
+          (ru_end === 'мя' && messageWords[i].indexOf('імя') !== -1) ||
+          (ru_end === 'олько' && messageWords[i] === 'кустаная') ||
+          (ru_end === 'ная' && messageWords[i] === 'колько') ||
+          (ru_end === 'ной' &&
+            (messageWords[i] === 'параной' || messageWords[i] === 'ханой')) ||
+          (ru_end === 'его' &&
+            (messageWords[i] === 'его' || messageWords[i] === 'освего')) ||
+          (ru_end === 'ое' &&
+            (messageWords[i] === 'алое' ||
+              messageWords[i] === 'каланхое' ||
+              messageWords[i] === 'каное' ||
+              messageWords[i] === 'рое' ||
+              messageWords[i] === 'пое'))
         )
-          continue; //Exception
-        return word;
+          continue; //Exceptions
+        console.timeEnd('Default check');
+
+        return messageWords[i];
       }
     }
-    for (let pattern_element of PATTERN_WORDS) {
-      if (word === pattern_element) {
-        return word;
+    for (let ru_word of RU_WORDS) {
+      if (messageWords[i] === ru_word) {
+        console.timeEnd('Default check');
+
+        return messageWords[i];
       }
     }
   }
+  console.timeEnd('Default check');
   return undefined;
 }
 
 function getIncludedPattern_trie(messageWords: string[]) {
-  console.time('Trie');
+  console.time('Trie check');
   for (let word of messageWords) {
     if (trie.lookup(word)) {
-      console.timeEnd('Trie');
+      console.timeEnd('Trie check');
       return word;
     }
   }
-  console.timeEnd('Trie');
+  console.timeEnd('Trie check');
   return undefined;
 }
+
+debugger;
