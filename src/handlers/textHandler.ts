@@ -128,7 +128,9 @@ function getIncludedPattern_arr(messageWords: string[]): string | undefined {
           (ru_end === 'ной' &&
             (messageWords[i] === 'параной' || messageWords[i] === 'ханой')) ||
           (ru_end === 'его' &&
-            (messageWords[i] === 'его' || messageWords[i] === 'освего')) ||
+            (messageWords[i] === 'его' ||
+              messageWords[i] === 'освего' ||
+              messageWords[i] === 'лего')) ||
           (ru_end === 'ое' &&
             (messageWords[i] === 'алое' ||
               messageWords[i] === 'каланхое' ||
