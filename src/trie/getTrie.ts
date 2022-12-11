@@ -59,17 +59,11 @@ const abc_num_map = {
   ю: 'q',
   я: 'x',
 };
+
 // create an array of file lines
-export function getWords(input_file?: string) {
-  let words: string[] = [''];
-  input_file = path.resolve(__dirname, 'ru_words.txt');
-  let data: string[] = fs.readFileSync(input_file, 'utf-8').split('\n');
-
-  for (let i = 0; i < data.length; i++) {
-    words.push(data[i]);
-  }
-
-  return words;
+export function getWords(file_path?: string) {
+  if (!file_path) file_path = path.resolve(__dirname, 'ru_words.txt');
+  return fs.readFileSync(file_path, 'utf-8').split('\n');
 }
 
 console.timeEnd('Trie generated');
