@@ -2,6 +2,7 @@ import { Message, Chat, User } from '@grammyjs/types';
 import { bot } from '../bot';
 import { errorHandler } from './errorHandler';
 import Cache from '../utils/cache';
+import { IS_DEBUG } from '../consts/const';
 
 //only in lowercase
 //TODO: move to DB
@@ -117,7 +118,9 @@ const RESTRICTED_STICKER_SETS = [
 ];
 
 export function stickerHandler(message: Message, chat: Chat, from: User) {
-  if (process.env.DEBUG === 'true') {
+  if (!message.sticker?.set_name) return false;
+
+  if (IS_DEBUG()) {
     console.debug(
       `STICKER SET: ${message.sticker?.set_name?.toLowerCase()}\nFromID: ${
         from.id
@@ -125,20 +128,24 @@ export function stickerHandler(message: Message, chat: Chat, from: User) {
     );
   }
 
-  if (message.sticker?.set_name === undefined) return;
-  const stickerSetName = message.sticker.set_name.toLowerCase();
+  const set_name = message.sticker.set_name.toLowerCase();
 
-  if (RESTRICTED_STICKER_SETS.indexOf(stickerSetName) !== -1) {
+  if (isRestricted(set_name)) {
     bot.api
       .deleteMessage(chat.id, message.message_id)
       .catch((err: any) => errorHandler(err, chat, stickerHandler.name));
-    console.log(`Stick: ${stickerSetName}\nFrom: ${JSON.stringify(from)}`);
+
     const chat_raid_mode_on = Cache.get(`${chat.id}_raid_mode`) || false;
     if (chat_raid_mode_on) {
       bot.api.banChatMember(chat.id, from.id).catch(() => {});
       bot.api.deleteMessage(chat.id, message.message_id).catch(() => {});
-      return;
     }
-    return;
+    console.log(`Stick: ${set_name}\nFrom: ${JSON.stringify(from)}`);
+    return true;
   }
+  return false;
+}
+
+function isRestricted(set_name: string) {
+  return RESTRICTED_STICKER_SETS.indexOf(set_name) !== -1;
 }
