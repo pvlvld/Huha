@@ -19,7 +19,7 @@ export async function banUser(message: Message, chat: Chat, from: User) {
     await sendMessage(
       message,
       chat,
-      `Не вдалося розпізнати ID.\nКоманда повинна мати формат: !b 123456..\nОтримати ID можна через бота:\n@Get_Channel_User_Telegram_ID_Bot`
+      `Не вдалося розпізнати ID.\nКоманда повинна мати формат: !ban 123456..\nОтримати ID можна через бота:\n@Get_Channel_User_Telegram_ID_Bot`
     );
     return;
   }
