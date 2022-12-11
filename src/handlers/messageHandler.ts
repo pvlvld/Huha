@@ -6,6 +6,7 @@ import { fileHandler } from './fileHandler';
 import { forwardHandler } from './forwardHandler';
 import { textHandler } from './textHandler';
 import { gifHandler } from './gifHandler';
+import { userHandler } from './userHandler';
 
 export async function messageHandler(ctx: Context) {
   if (!ctx.msg || !ctx.chat || !ctx.from) return;
@@ -18,7 +19,12 @@ export async function messageHandler(ctx: Context) {
       .catch(() => {});
     return;
   }
-  // if (!(await isAllowedChat(ctx))) return;
+
+  if (await userHandler(ctx.from, ctx.chat)) {
+    ctx.deleteMessage();
+    return;
+  }
+
   if (await isFromAdmin(ctx.msg, ctx.chat, ctx.from)) return;
 
   if (!isForward(ctx.msg)) {

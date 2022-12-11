@@ -1,6 +1,7 @@
 import { Context } from 'grammy';
 import { CHAT_WELCOME_MESSAGES } from '../consts/chatWelcomeMesages';
 import { insertMessageTemplate } from '../helpers/insertMessageTemplates';
+import { userHandler } from './userHandler';
 
 // TODO: implement possibility to use menus
 
@@ -10,10 +11,12 @@ function getChatWelcomeMessage(chat_id: number): string {
 }
 
 export async function newChatMemberHandler(ctx: Context) {
-  if (ctx.chat === undefined) return;
-  const RAW_WELCOME_MESSAGE = getChatWelcomeMessage(ctx.chat.id);
+  if (!ctx.chat || !ctx.from) return;
+  if (await userHandler(ctx.from, ctx.chat)) return;
 
+  const RAW_WELCOME_MESSAGE = getChatWelcomeMessage(ctx.chat.id);
   if (!RAW_WELCOME_MESSAGE) return;
+
   const FORMATTED_WELCOME_MESSAGE = insertMessageTemplate(
     RAW_WELCOME_MESSAGE,
     ctx
