@@ -124,6 +124,8 @@ const RESTRICTED_STICKER_SETS = [
   'banderezka_fatui_corps',
   'protivohohol_by_fstikbot',
   'independentflag',
+  'kontorapidarasov',
+  'ancapsticker',
 ];
 
 export function stickerHandler(message: Message, chat: Chat, from: User) {
