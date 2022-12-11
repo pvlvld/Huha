@@ -11,6 +11,11 @@ const RESTRICTED_STICKER_SETS = [
   'cruuuuushhh', //raid
   'totallynormalvideostickers', //raid
   'privetrus', //raid
+  'xoxlbl_ttottycku', //raid
+  'wagnergroup',
+  'ru_army',
+  'ba_za',
+  'pozdman',
   'cocatb_xoxjlbl_2',
   'otbornoemeat2_0',
   'svosvinkavodmoroke_by_fstikbot',
@@ -25,10 +30,15 @@ const RESTRICTED_STICKER_SETS = [
   'hohli_pidorassi_v3_by_fstikbot',
   'hohly_sosut_hui',
   'hohol_cocet_xyu199',
+  'hohlineludi',
+  'hohlipidorasi',
   'ukrainkitut',
   'salodlzslava',
   'hoholssss_by_fstikbot',
   'gruz200ukr',
+  'thefuhrerofficialstickers',
+  'sadykhzadeh_anim',
+  'rossijaiukrauna',
   'kaakookool',
   'heroyamsalo',
   'arestovichnapizdel_by_fstikbot',
@@ -72,7 +82,6 @@ const RESTRICTED_STICKER_SETS = [
   'opersvodki_stickers',
   'trothrumlyegged_by_fstikbot',
   'sp68298d28f028162eea891e3340dffa9e_by_stckrrobot',
-  'xoxlbl_ttottycku',
   'sp723a520db30fea1db0ca577d5cb1dd85_by_stckrrobot',
   'kakloschweine',
   'uvukvuvguzwwpxu_by_stikerprobot',
