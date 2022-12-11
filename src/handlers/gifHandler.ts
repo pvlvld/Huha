@@ -2,6 +2,7 @@ import { Chat, Message, User } from '@grammyjs/types';
 import { bot } from '../bot';
 import { errorHandler } from './errorHandler';
 import Cache from '../utils/cache';
+import { IS_DEBUG } from '../consts/const';
 
 //TODO: move to DB
 // ruzzian GIFs
@@ -145,26 +146,37 @@ const RESTRICTED_GIF_LIST = [
 ];
 
 export function gifHandler(message: Message, chat: Chat, from: User) {
-  if (process.env.DEBUG === 'true') {
+  if (IS_DEBUG()) {
     console.debug(
-      `GIF ID: ${message.document?.file_unique_id}\nFromID: ${from?.id} username: ${from?.username}`
+      `\nGIF ID: ${message.document?.file_unique_id}\nFromID: ${
+        from?.id
+      } username: ${from?.username}\nRestricted: ${isRestricted(
+        //@ts-ignore
+        message.document?.file_unique_id
+      )}`
     );
   }
 
-  if (message.document?.file_unique_id === undefined) return;
+  if (message.document?.file_unique_id === undefined) return false;
   const gifId = message.document?.file_unique_id;
 
-  if (RESTRICTED_GIF_LIST.indexOf(gifId) !== -1) {
+  if (isRestricted(gifId)) {
     bot.api
       .deleteMessage(chat.id, message.message_id)
       .catch((err: any) => errorHandler(err, chat, gifHandler.name));
+
     console.log(`Restricted GIF\nFrom: ${JSON.stringify(from)}`);
+
     const chat_raid_mode_on = Cache.get(`${chat.id}_raid_mode`) || false;
     if (chat_raid_mode_on) {
       bot.api.banChatMember(chat.id, from.id).catch(() => {});
       bot.api.deleteMessage(chat.id, message.message_id).catch(() => {});
-      return;
+      return true;
     }
-    return;
   }
+  return false;
+}
+
+function isRestricted(file_unique_id: string) {
+  return RESTRICTED_GIF_LIST.indexOf(file_unique_id) !== -1;
 }
