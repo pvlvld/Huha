@@ -6,7 +6,7 @@ import { IS_DEBUG } from '../consts/const';
 
 //TODO: move to DB
 // ruzzian GIFs
-const RESTRICTED_GIF_LIST = [
+const RESTRICTED_GIFS = [
   'AgADqAcAAmExGEs',
   'AgADExoAArsX8Eg',
   'AgADoRcAAjKYwUg',
@@ -146,21 +146,18 @@ const RESTRICTED_GIF_LIST = [
 ];
 
 export function gifHandler(message: Message, chat: Chat, from: User) {
+  const file_unique_id = message.document?.file_unique_id;
+  if (!file_unique_id) return false;
+
   if (IS_DEBUG()) {
     console.debug(
-      `\nGIF ID: ${message.document?.file_unique_id}\nFromID: ${
-        from?.id
-      } username: ${from?.username}\nRestricted: ${isRestricted(
-        //@ts-ignore
-        message.document?.file_unique_id
-      )}`
+      `\nGIF ID: ${file_unique_id}\nFromID: ${from?.id} username: ${
+        from?.username
+      }\nRestricted: ${isRestricted(file_unique_id)}`
     );
   }
 
-  if (message.document?.file_unique_id === undefined) return false;
-  const gifId = message.document?.file_unique_id;
-
-  if (isRestricted(gifId)) {
+  if (isRestricted(file_unique_id)) {
     bot.api
       .deleteMessage(chat.id, message.message_id)
       .catch((err: any) => errorHandler(err, chat, gifHandler.name));
@@ -178,5 +175,5 @@ export function gifHandler(message: Message, chat: Chat, from: User) {
 }
 
 function isRestricted(file_unique_id: string) {
-  return RESTRICTED_GIF_LIST.indexOf(file_unique_id) !== -1;
+  return RESTRICTED_GIFS.indexOf(file_unique_id) !== -1;
 }
