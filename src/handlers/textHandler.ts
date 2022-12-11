@@ -5,7 +5,7 @@ import { deleteMessage } from '../commands/deleteMessage';
 import { errorHandler } from './errorHandler';
 import { bot } from '../bot';
 import { prepareStringForMarkdown } from '../helpers/prepareStringForMarkdown';
-import { getWords } from '../trie/getTrie';
+import { getWords } from '../trie/getWords';
 import Cache from '../utils/cache';
 const Trie = require('../trie/trie-module');
 
