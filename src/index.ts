@@ -38,6 +38,7 @@ if (ENV !== 'production') {
       'my_chat_member',
       'chat_member',
       'edited_message',
+      'callback_query',
     ],
   });
 } else {
