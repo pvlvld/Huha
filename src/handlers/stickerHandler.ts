@@ -131,9 +131,11 @@ export function stickerHandler(message: Message, chat: Chat, from: User) {
 
   if (IS_DEBUG()) {
     console.debug(
-      `STICKER SET: ${message.sticker?.set_name?.toLowerCase()}\nFromID: ${
+      `\nSTICKER SET: ${message.sticker?.set_name?.toLowerCase()}\nFromID: ${
         from.id
-      } username: ${from.username}`
+      } username: ${from.username}\nRestricted: ${isRestricted(
+        message.sticker?.set_name
+      )}`
     );
   }
 
