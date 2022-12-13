@@ -10,6 +10,7 @@ const RESTRICTED_STICKER_SETS = [
   'kotec_sasmv8g_by_memocytebot', //raid
   'cruuuuushhh', //raid
   'totallynormalvideostickers', //raid
+  'killstickersa2lsbcbzdglja2vycgfjawo', //raid
   'privetrus', //raid
   'xoxlbl_ttottycku', //raid
   'wagnergroup',
