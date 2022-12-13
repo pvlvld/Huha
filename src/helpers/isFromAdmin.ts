@@ -9,7 +9,6 @@ export async function isFromAdmin(
   return (
     isFromThisChat(chat, message) ||
     isForwardFromThisChat(message) ||
-    isFromLinkedGroup(from) ||
     (await isFromAdminWithDelMsgPerm(chat, from)) ||
     (await isFromChatCreator(chat, from))
   );
@@ -24,11 +23,6 @@ function isFromThisChat(chat: Chat, message: Message): boolean {
 function isForwardFromThisChat(message: Message): boolean {
   if (!message.sender_chat || !message.forward_from_chat) return false;
   if (message.forward_from_chat.id === message.sender_chat.id) return true;
-  return false;
-}
-
-function isFromLinkedGroup(from: User): boolean {
-  if (from.username === 'GroupAnonymousBot') return true;
   return false;
 }
 
