@@ -12,8 +12,8 @@ export async function getChatAdmins(
   const admins = await bot.api
     .getChatAdministrators(chat_id)
     .catch((err) => errorHandler(err, undefined, getChatAdmins.name));
+  if (!admins) return undefined;
   Cache.set(cacheKey, admins);
 
-  if (!admins) return undefined;
   return admins;
 }
