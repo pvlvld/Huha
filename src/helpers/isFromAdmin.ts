@@ -1,4 +1,5 @@
-import { Message, Chat, User } from '@grammyjs/types';
+import { Message, Chat, User, ChatFromGetChat } from '@grammyjs/types';
+import { bot } from '../bot';
 import { getChatAdmins } from './getChatAdmins';
 
 export async function isFromAdmin(
@@ -10,7 +11,8 @@ export async function isFromAdmin(
     isFromThisChat(chat, message) ||
     isForwardFromThisChat(message) ||
     (await isFromAdminWithDelMsgPerm(chat, from)) ||
-    (await isFromChatCreator(chat, from))
+    (await isFromChatCreator(chat, from)) ||
+    (await isFromLinkedChannel(chat, from, message))
   );
 }
 
@@ -59,6 +61,16 @@ async function isFromChatCreator(chat: Chat, from: User): Promise<boolean> {
     if (admins[i].user.id === from?.id && admins[i].status === 'creator') {
       return true;
     }
+  }
+  return false;
+}
+
+async function isFromLinkedChannel(chat: Chat, from: User, message: Message) {
+  if (!message.sender_chat || !from?.id || !chat?.id) return false;
+
+  const extended_chat_info: ChatFromGetChat = await bot.api.getChat(chat.id);
+  if ('linked_chat_id' in extended_chat_info) {
+    return extended_chat_info.linked_chat_id === message.sender_chat.id;
   }
   return false;
 }
