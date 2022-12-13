@@ -7,7 +7,7 @@ export async function isFromAdmin(
   from: User
 ): Promise<boolean> {
   return (
-    isFromThisChat(chat, from) ||
+    isFromThisChat(chat, message) ||
     isForwardFromThisChat(message) ||
     isFromLinkedGroup(from) ||
     (await isFromAdminWithDelMsgPerm(chat, from)) ||
@@ -15,9 +15,9 @@ export async function isFromAdmin(
   );
 }
 
-function isFromThisChat(chat: Chat, from: User): boolean {
-  if (!from?.id || !chat?.id) return false;
-  if (from.id === chat.id) return true;
+function isFromThisChat(chat: Chat, message: Message): boolean {
+  if (!message.sender_chat || !chat.id) return false;
+  if (message.sender_chat.id === chat.id) return true;
   return false;
 }
 
