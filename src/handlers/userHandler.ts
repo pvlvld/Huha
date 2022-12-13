@@ -11,7 +11,7 @@ if (!process.env.RU_USERNAMES || !process.env.RU_NAMES)
   throw new Error('ruspig PATTERN must be defined');
 
 const RU_USERNAMES = process.env.RU_USERNAMES?.split('|');
-const RU_NAMES = process.env.RU_USERNAMES?.split('|');
+const RU_NAMES = process.env.RU_NAMES?.split('|');
 
 export async function userHandler(from: User, chat: Chat) {
   if (!isBadBoy(from)) return false;
