@@ -33,7 +33,9 @@ function isRuUsername(username: string): boolean {
   return false;
 }
 
-function isRuName(name: string): boolean {
+function isRuName(full_name: string): boolean {
+  const name = full_name.toLowerCase();
+
   for (const ru_name of RU_NAMES) {
     if (name.indexOf(ru_name) !== -1) return true;
   }
