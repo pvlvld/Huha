@@ -27,6 +27,7 @@ function isBadBoy(from: User) {
 }
 
 function isRuUsername(username: string): boolean {
+  username = username.toLowerCase();
   for (const ru_username of RU_USERNAMES) {
     if (username.indexOf(ru_username) !== -1) return true;
   }
@@ -34,10 +35,10 @@ function isRuUsername(username: string): boolean {
 }
 
 function isRuName(full_name: string): boolean {
-  const name = full_name.toLowerCase();
+  full_name = full_name.toLowerCase();
 
   for (const ru_name of RU_NAMES) {
-    if (name.indexOf(ru_name) !== -1) return true;
+    if (full_name.indexOf(ru_name) !== -1) return true;
   }
   return false;
 }
