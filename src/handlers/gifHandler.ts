@@ -165,6 +165,20 @@ const RESTRICTED_GIFS = [
   'AgADZA4AArJB-Ek',
   'AgADgQMAAlcQ1FE',
   'AgADhyIAAivw-Ek',
+  'AgAD6QIAAuXVDVM',
+  'AgADah4AArPt4Ek',
+  'AgADGCgAAh3pwEg',
+  'AgADeyEAAidxeUs',
+  'AgADoRsAAp_ZsEo',
+  'AgADMR4AAq2QyEk',
+  'AgAD1hoAAteqGEo',
+  'AgADDB0AAs_zEUo',
+  'AgADoigAAjxkWEg',
+  'AgADFQMAAn3hBFM',
+  'AgAD6BkAAh-QGEk',
+  'AgADYR8AAtOpqUg',
+  'AgADChYAA-YJSA',
+  'AgADRScAApxXKEs',
 ];
 
 export function gifHandler(message: Message, chat: Chat, from: User) {
