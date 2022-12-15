@@ -127,6 +127,10 @@ const RESTRICTED_STICKER_SETS = [
   'independentflag',
   'kontorapidarasov',
   'ancapsticker',
+  'gaychechens_by_fstikbot',
+  'spc3e94462a5c165278de020b996b90596_by_stckrrobot',
+  'xouqgsy_by_stickrubot',
+  'yugoslavia_in_my_heart',
 ];
 
 export function stickerHandler(message: Message, chat: Chat, from: User) {
