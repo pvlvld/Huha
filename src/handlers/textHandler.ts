@@ -66,6 +66,9 @@ export async function textHandler(ctx: Context) {
   if (!ctx.msg || !ctx.chat) return;
   let messageText = getMessageText(ctx.msg);
   if (!messageText || messageText.length < 2) return;
+
+  if (ctx.chat.id === -1001603051049) return; // Exception
+
   const messageUniqueWords = [
     ...new Set(breakLineToSpaces(messageText).split(/,+|\s+/)),
   ];
