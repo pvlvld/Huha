@@ -176,5 +176,3 @@ function getIncludedPattern_trie(messageWords: string[]) {
   console.timeEnd('Trie check');
   return undefined;
 }
-
-debugger;
