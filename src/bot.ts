@@ -123,7 +123,13 @@ bot.hears('ПРИБРАТИ КЛЯТЕ МЕНЮ', async (ctx) => {
   // if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
   removeChatKeyboard(ctx);
 });
+
 // handlers
+bot.filter(
+  (ctx) => ctx.chat?.type === 'private',
+  async (ctx) => privateChatHandler(ctx)
+);
+
 bot.on('my_chat_member', async (ctx) => {
   // tg API first adds bot as a member and then gives admin rights,
   // so we need to wait before checking
