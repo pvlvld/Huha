@@ -20,6 +20,7 @@ import { removeChatKeyboard, setChatKeyboard } from './commands/cleanChatMenu';
 import { muteUser } from './commands/muteUser';
 import Cache from './utils/cache';
 import { isFromAdmin } from './helpers/isFromAdmin';
+import { privateChatHandler } from './handlers/privateChatHandler';
 
 const bot = new Bot(BOT_TOKEN) as MyBot;
 bot.daddy = 100000000;
