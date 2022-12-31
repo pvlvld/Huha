@@ -24,7 +24,7 @@ export async function banUser(message: Message, chat: Chat, from: User) {
     return;
   }
   bot.api.banChatMember(chat_id, target_id).catch((error) => {
-    errorHandler(error);
+    errorHandler(error, chat, banUser.name);
     sendMessage(
       message,
       chat,
