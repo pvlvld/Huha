@@ -34,6 +34,6 @@ export async function banUser(message: Message, chat: Chat, from: User) {
 }
 
 function parseTargetId(command: string): number | undefined {
-  const cmd_elements: any[] = command.split(' ', 2);
+  const cmd_elements: any[] = command.split(/\s+/, 2);
   return !isNaN(cmd_elements[1]) ? Number(cmd_elements[1]) : undefined;
 }
