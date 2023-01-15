@@ -131,6 +131,10 @@ const RESTRICTED_STICKER_SETS = [
   'spc3e94462a5c165278de020b996b90596_by_stckrrobot',
   'xouqgsy_by_stickrubot',
   'yugoslavia_in_my_heart',
+  'smert_hohlam_stickers',
+  'warsvirlnosed_by_fstikbot',
+  'spa49354add9ddbb122e0f206f1638a07d_by_stckrrobot',
+  'mjedvia_by_stickrubot',
 ];
 
 export function stickerHandler(message: Message, chat: Chat, from: User) {
