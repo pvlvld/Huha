@@ -2,6 +2,7 @@ import { Message, Chat, User } from '@grammyjs/types';
 import { bot } from '../bot';
 import { errorHandler } from '../handlers/errorHandler';
 import { isFromAdmin } from '../helpers/isFromAdmin';
+import { isReply } from '../helpers/isReply';
 import { sendMessage } from '../helpers/sendMessage';
 
 // TODO:
@@ -14,7 +15,7 @@ export async function banUser(message: Message, chat: Chat, from: User) {
   if (!(await isFromAdmin(message, chat, from))) return;
   const chat_id = chat.id;
   const command = message.text;
-  const target_id = parseTargetId(command);
+  const target_id = parseTargetId(command, message);
   if (!target_id) {
     await sendMessage(
       message,
@@ -33,7 +34,10 @@ export async function banUser(message: Message, chat: Chat, from: User) {
   });
 }
 
-function parseTargetId(command: string): number | undefined {
+function parseTargetId(command: string, message: Message): number | undefined {
   const cmd_elements: any[] = command.split(/\s+/, 2);
-  return !isNaN(cmd_elements[1]) ? Number(cmd_elements[1]) : undefined;
+  if (!isNaN(cmd_elements[1])) return Number(cmd_elements[1]);
+  if (isReply(message)) return Number(message.reply_to_message?.from?.id);
+
+  return undefined;
 }
