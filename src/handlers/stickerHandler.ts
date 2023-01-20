@@ -140,19 +140,16 @@ const RESTRICTED_STICKER_SETS = [
 export function stickerHandler(message: Message, chat: Chat, from: User) {
   if (!message.sticker?.set_name) return false;
 
+  const set_name = message.sticker.set_name.toLowerCase();
+  const restricted = isRestricted(set_name);
+
   if (IS_DEBUG()) {
     console.debug(
-      `\nSTICKER SET: ${message.sticker?.set_name?.toLowerCase()}\nFromID: ${
-        from.id
-      } username: ${from.username}\nRestricted: ${isRestricted(
-        message.sticker?.set_name
-      )}`
+      `\nSTICKER SET: ${set_name}\nFromID: ${from.id} username: ${from.username}\nRestricted: ${restricted}`
     );
   }
 
-  const set_name = message.sticker.set_name.toLowerCase();
-
-  if (isRestricted(set_name)) {
+  if (restricted) {
     bot.api
       .deleteMessage(chat.id, message.message_id)
       .catch((err: any) => errorHandler(err, chat, stickerHandler.name));
