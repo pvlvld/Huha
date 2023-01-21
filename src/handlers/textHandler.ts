@@ -109,18 +109,18 @@ export async function textHandler(ctx: Context) {
 }
 
 function getIncludedPattern_arr(messageWords: string[]): string | undefined {
-  console.time('Default check');
+  // console.time('Default check');
   for (let i = 0; i < messageWords.length; i++) {
     for (let ru_letter of RU_LETTERS) {
       if (messageWords[i].indexOf(ru_letter) !== -1) {
-        console.timeEnd('Default check');
+        // console.timeEnd('Default check');
 
         return messageWords[i];
       }
     }
 
     for (let ru_end of RU_ENDS) {
-      if (messageWords[i].endsWith(ru_end)) {
+      if (messageWords[i].length > 2 && messageWords[i].endsWith(ru_end)) {
         if (
           (ru_end === 'ии' && messageWords[i].indexOf('иии') !== -1) ||
           (ru_end === 'ее' && messageWords[i].indexOf('еее') !== -1) ||
@@ -142,7 +142,7 @@ function getIncludedPattern_arr(messageWords: string[]): string | undefined {
               messageWords[i] === 'пое'))
         )
           continue; //Exceptions
-        console.timeEnd('Default check');
+        // console.timeEnd('Default check');
 
         return messageWords[i];
       }
@@ -155,13 +155,13 @@ function getIncludedPattern_arr(messageWords: string[]): string | undefined {
             (!!messageWords[i + 1] && messageWords[i + 1].length === 1))
         )
           continue; //Exception for the case when every letter in the word is written through a space
-        console.timeEnd('Default check');
+        // console.timeEnd('Default check');
 
         return messageWords[i];
       }
     }
   }
-  console.timeEnd('Default check');
+  // console.timeEnd('Default check');
   return undefined;
 }
 
