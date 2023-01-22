@@ -3,26 +3,28 @@ import { bot } from '../bot';
 
 // TODO:
 // - Realize profile pic checking
-// - Check by user ID
-// - Save user ID if it not exists in the RU_IDS
-// - mb a little bit machine learning
 
 if (!process.env.RU_USERNAMES || !process.env.RU_NAMES)
   throw new Error('ruspig PATTERN must be defined');
 
 const RU_USERNAMES = process.env.RU_USERNAMES?.split('|');
 const RU_NAMES = process.env.RU_NAMES?.split('|');
+const RU_IDS = [
+  1000000001, 1000000002, 1000000003, 1000000004, 1000000005, 1000000006,
+  1000000007, 1000000008, 1000000009, 1000000010, 1000000011, 1000000012,
+];
 
 export async function userHandler(from: User, chat: Chat) {
-  if (!isBadBoy(from)) return false;
-  bot.api.banChatMember(chat.id, from.id).catch((err) => {});
-  return true;
+  if (isBadBoy(from))
+    bot.api.banChatMember(chat.id, from.id).catch((err) => {});
+  return false;
 }
 
-function isBadBoy(from: User) {
+function isBadBoy(from: User): boolean {
   return (
     isRuName(`${from.first_name} ${from.last_name || ''}`) ||
-    (!!from.username && isRuUsername(from.username))
+    (!!from.username && isRuUsername(from.username)) ||
+    isRuID(from.id)
   );
 }
 
@@ -43,6 +45,10 @@ function isRuName(full_name: string): boolean {
   return false;
 }
 
+function isRuID(user_id: number): boolean {
+  return !!RU_IDS.find((id) => id === user_id);
+}
+
 // async function isRuProfilePic(from: User) {
 //   const profile_pic = (
 //     await bot.api.getUserProfilePhotos(from.id, { limit: 1 })
@@ -50,5 +56,3 @@ function isRuName(full_name: string): boolean {
 
 //   return false;
 // }
-
-// function isRuID(from: User) {}
