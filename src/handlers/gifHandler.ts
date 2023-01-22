@@ -6,7 +6,7 @@ import { IS_DEBUG } from '../consts/const';
 
 //TODO: move to DB
 // ruzzian GIFs
-const RESTRICTED_GIFS = [
+const RU_GIFS = [
   'AgAD2xMAAqHpCUo',
   'AgAD8BsAAs0XKEk',
   'AgAD-wIAAj1FBFM',
@@ -181,6 +181,9 @@ const RESTRICTED_GIFS = [
   'AgADRScAApxXKEs',
   'AgADeCQAAsC8IEo',
   'AgADbCMAAuXq-Uk',
+  'AgADMgQAAm5MOEs',
+  'AgADhyMAAgnEYUo',
+  'AgADiwoAAqzVoFI',
 ];
 
 export function gifHandler(message: Message, chat: Chat, from: User) {
@@ -213,5 +216,5 @@ export function gifHandler(message: Message, chat: Chat, from: User) {
 }
 
 function isRestricted(file_unique_id: string) {
-  return RESTRICTED_GIFS.indexOf(file_unique_id) !== -1;
+  return RU_GIFS.indexOf(file_unique_id) !== -1;
 }
