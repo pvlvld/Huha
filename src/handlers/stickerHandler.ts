@@ -135,6 +135,9 @@ const RESTRICTED_STICKER_SETS = [
   'warsvirlnosed_by_fstikbot',
   'spa49354add9ddbb122e0f206f1638a07d_by_stckrrobot',
   'mjedvia_by_stickrubot',
+  'smo_dn_by_fstikbot',
+  'general_armageddon',
+  'yazaebus',
 ];
 
 export function stickerHandler(message: Message, chat: Chat, from: User) {
