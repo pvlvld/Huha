@@ -184,7 +184,14 @@ const RU_GIFS = [
   'AgADMgQAAm5MOEs',
   'AgADhyMAAgnEYUo',
   'AgADiwoAAqzVoFI',
+  'AgAD4yEAAntryEk',
+  'AgAD1R4AAu9nkUk',
+  'AgAD2B4AAu9nkUk',
+  'AgADzB4AAu9nkUk',
+  'AgADPgoAAuKXCVM',
 ];
+
+// const PORN_GIFS = []
 
 export function gifHandler(message: Message, chat: Chat, from: User) {
   const file_unique_id = message.document?.file_unique_id;
