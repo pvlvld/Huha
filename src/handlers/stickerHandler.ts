@@ -8,6 +8,7 @@ import { IS_DEBUG } from '../consts/const';
 //TODO: move to DB
 const RESTRICTED_STICKER_SETS = [
   'kotec_sasmv8g_by_memocytebot', //raid
+  'trojansteal_by_fstikbot', //raid
   'cruuuuushhh', //raid
   'totallynormalvideostickers', //raid
   'killstickersa2lsbcbzdglja2vycgfjawo', //raid
@@ -138,6 +139,10 @@ const RESTRICTED_STICKER_SETS = [
   'smo_dn_by_fstikbot',
   'general_armageddon',
   'yazaebus',
+  'f_s4u9rbih_5160438537_by_fstikbot',
+  'ii123523421',
+  'sticked_5307774398_4_by_stickedapp_bot',
+  'yablanb',
 ];
 
 export function stickerHandler(message: Message, chat: Chat, from: User) {
