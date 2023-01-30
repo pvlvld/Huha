@@ -173,14 +173,14 @@ function getIncludedPattern_arr(messageWords: string[]): string | undefined {
 }
 
 function getIncludedPattern_trie(messageWords: string[]) {
-  console.time('Trie check');
+  // console.time('Trie check');
   for (let word of messageWords) {
     if (trie.lookup(word)) {
-      console.timeEnd('Trie check');
+      // console.timeEnd('Trie check');
       return word;
     }
   }
-  console.timeEnd('Trie check');
+  // console.timeEnd('Trie check');
   return undefined;
 }
 
