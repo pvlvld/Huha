@@ -152,7 +152,8 @@ function getIncludedPattern_arr(messageWords: string[]): string | undefined {
         if (
           messageWords[i].length === 1 &&
           ((!!messageWords[i - 1] && messageWords[i - 1].length === 1) ||
-            (!!messageWords[i + 1] && messageWords[i + 1].length === 1))
+            (!!messageWords[i + 1] && messageWords[i + 1].length === 1) ||
+            !isNaN(parseInt(messageWords[i - 1])))
         )
           continue; //Exception for the case when every letter in the word is written through a space
         // console.timeEnd('Default check');
