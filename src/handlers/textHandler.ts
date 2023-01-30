@@ -192,7 +192,7 @@ function trieAnalysis(
   TRIE_WORDS.add(trie_word);
   if (TRIE_WORDS.size < 10) return;
 
-  bot.api.sendMessage(bot.daddy, `TRIE WORDS:\n${TRIE_WORDS}`, {
+  bot.api.sendMessage(bot.daddy, `TRIE WORDS:\n${[...TRIE_WORDS]}`, {
     parse_mode: 'Markdown',
   });
   TRIE_WORDS.clear();
