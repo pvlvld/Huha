@@ -77,7 +77,7 @@ export async function textHandler(ctx: Context) {
   let included_pattern = getIncludedPattern_arr(messageUniqueWords);
 
   const trie_check = getIncludedPattern_trie(messageUniqueWords);
-  trieAnalysis(trie_check);
+  trieAnalysis(trie_check, included_pattern);
 
   if (
     !included_pattern &&
@@ -184,10 +184,13 @@ function getIncludedPattern_trie(messageWords: string[]) {
   return undefined;
 }
 
-function trieAnalysis(word: string | undefined) {
-  if (!word) return;
+function trieAnalysis(
+  trie_word: string | undefined,
+  pattern_word: string | undefined
+) {
+  if (!trie_word || pattern_word) return;
 
-  TRIE_WORDS.add(word);
+  TRIE_WORDS.add(trie_word);
   if (TRIE_WORDS.size < 10) return;
 
   bot.api.sendMessage(bot.daddy, `TRIE WORDS:\n${TRIE_WORDS}`, {
