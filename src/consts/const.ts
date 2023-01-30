@@ -2,7 +2,7 @@ import * as dotenv from 'dotenv';
 dotenv.config({ path: `./.env` });
 
 export const IS_DEBUG = (): boolean =>
-  !!process.env.DEBUG || process.argv.includes('DEBUG');
+  process.env.DEBUG === 'true' || process.argv.includes('DEBUG');
 
 if (!process.env.BOT_TOKEN) throw new Error('Token required');
 
