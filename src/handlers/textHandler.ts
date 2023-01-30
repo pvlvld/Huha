@@ -20,6 +20,8 @@ const RU_ENDS = process.env.RU_ENDS?.split('|');
 
 const DEFAULT_REPLY = 'Тут спілкуються українською.';
 
+const TRIE_WORDS: Set<string> = new Set();
+
 // Helpers
 function breakLineToSpaces(str: string) {
   return str.replace(/(\r\n|\r|\n)/g, ' ');
@@ -73,11 +75,15 @@ export async function textHandler(ctx: Context) {
     ...new Set(breakLineToSpaces(messageText).split(/,+|\s+/)),
   ];
   let included_pattern = getIncludedPattern_arr(messageUniqueWords);
+
+  const trie_check = getIncludedPattern_trie(messageUniqueWords);
+  trieAnalysis(trie_check);
+
   if (
     !included_pattern &&
     Cache.get(`${ctx.chat.id}_fullvocabulary_on`) === true
   ) {
-    included_pattern = getIncludedPattern_trie(messageUniqueWords);
+    included_pattern = trie_check;
   }
 
   if (!included_pattern) {
@@ -176,4 +182,15 @@ function getIncludedPattern_trie(messageWords: string[]) {
   }
   console.timeEnd('Trie check');
   return undefined;
+}
+
+function trieAnalysis(word: string | undefined) {
+  if (!word) return;
+
+  TRIE_WORDS.add(word);
+  if (TRIE_WORDS.size < 10) return;
+
+  bot.api.sendMessage(bot.daddy, `TRIE WORDS:\n${TRIE_WORDS}`, {
+    parse_mode: 'Markdown',
+  });
 }
