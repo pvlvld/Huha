@@ -9,10 +9,10 @@ import { getWords } from '../trie/getWords';
 import Cache from '../utils/cache';
 const Trie = require('../trie/trie-module');
 
-const trie = new Trie(getWords());
-
 if (!process.env.RU_WORDS || !process.env.RU_LETTERS || !process.env.RU_ENDS)
   throw new Error('ruspig PATTERN must be defined');
+
+const trie = new Trie(getWords());
 
 const RU_WORDS = process.env.RU_WORDS?.split('|');
 const RU_LETTERS = process.env.RU_LETTERS?.split('|');
