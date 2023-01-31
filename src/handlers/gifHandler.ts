@@ -189,6 +189,8 @@ const RU_GIFS = [
   'AgAD2B4AAu9nkUk',
   'AgADzB4AAu9nkUk',
   'AgADPgoAAuKXCVM',
+  'AgADNA4AAnkgoUk',
+  'AgADeAcAAmF4sEs',
 ];
 
 // const PORN_GIFS = []
