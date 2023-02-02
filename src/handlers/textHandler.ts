@@ -35,6 +35,10 @@ function getDeleteReason(restricted_pattern: string) {
   return `\n\nПричина видалення: «${restricted_pattern}».`;
 }
 
+function removeQuoted(text: string) {
+  return text.replaceAll(/["«]((?:""|[^"])*)["»]/g, '');
+}
+
 function log(ctx: Context, messageText: string, pattern_element: string) {
   if (ctx.chat?.type === 'private') return;
 
@@ -70,6 +74,8 @@ export async function textHandler(ctx: Context) {
   if (!messageText || messageText.length < 2) return;
 
   if (ctx.chat.id === -1001603051049) return; // Exception
+
+  messageText = removeQuoted(messageText);
 
   const messageUniqueWords = [
     ...new Set(breakLineToSpaces(messageText).split(/,+|\s+/)),
