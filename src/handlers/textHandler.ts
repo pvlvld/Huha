@@ -119,7 +119,7 @@ export async function textHandler(ctx: Context) {
   log(ctx, messageText, included_pattern);
 }
 
-function getIncludedPattern_arr(messageWords: string[]): string | undefined {
+function getIncludedPattern_arr(messageWords: string[]): string {
   // console.time('Default check');
   for (let i = 0; i < messageWords.length; i++) {
     for (let ru_letter of RU_LETTERS) {
@@ -174,10 +174,10 @@ function getIncludedPattern_arr(messageWords: string[]): string | undefined {
     }
   }
   // console.timeEnd('Default check');
-  return undefined;
+  return '';
 }
 
-function getIncludedPattern_trie(messageWords: string[]) {
+function getIncludedPattern_trie(messageWords: string[]): string {
   // console.time('Trie check');
   for (let word of messageWords) {
     if (trie.lookup(word)) {
@@ -186,7 +186,7 @@ function getIncludedPattern_trie(messageWords: string[]) {
     }
   }
   // console.timeEnd('Trie check');
-  return undefined;
+  return '';
 }
 
 function trieAnalysis(
