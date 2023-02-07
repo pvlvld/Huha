@@ -28,7 +28,7 @@ function breakLineToSpaces(str: string) {
 }
 
 function getMessageText(message: Message) {
-  return (message.text || message.caption)?.toLowerCase() || undefined;
+  return (message.text || message.caption)?.toLowerCase() || '';
 }
 
 function getDeleteReason(restricted_pattern: string) {
