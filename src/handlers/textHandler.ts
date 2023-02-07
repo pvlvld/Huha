@@ -71,11 +71,10 @@ function log(ctx: Context, messageText: string, pattern_element: string) {
 export async function textHandler(ctx: Context) {
   if (!ctx.msg || !ctx.chat) return;
   let messageText = getMessageText(ctx.msg);
+  messageText = removeQuoted(messageText);
   if (!messageText || messageText.length < 2) return;
 
   if (ctx.chat.id === -1001603051049) return; // Exception
-
-  messageText = removeQuoted(messageText);
 
   const messageUniqueWords = [
     ...new Set(breakLineToSpaces(messageText).split(/,+|\s+/)),
