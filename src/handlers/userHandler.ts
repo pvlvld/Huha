@@ -22,8 +22,10 @@ const RU_IPSO = [
 ];
 
 export async function userHandler(from: User, chat: Chat) {
-  if (isBadBoy(from))
+  if (isBadBoy(from)) {
     bot.api.banChatMember(chat.id, from.id).catch((err) => {});
+    return true;
+  }
   return false;
 }
 
