@@ -131,9 +131,9 @@ bot.filter(
   async (ctx) => privateChatHandler(ctx)
 );
 
-bot.on('my_chat_member', async (ctx) => {
-  // tg API first adds bot as a member and then gives admin rights,
-  // so we need to wait before checking
+bot.on(':new_chat_members:me', async (ctx) => {
+  ctx.reply('Слава Україні!');
+
   setTimeout(async () => {
     const BOT_INFO = await botPermissionHandler(ctx.chat);
     const CHAT_OWNER = await getChatOwner(ctx.chat.id);
@@ -166,10 +166,6 @@ bot.on('my_chat_member', async (ctx) => {
       }
     );
   }, 10000);
-});
-
-bot.on(':new_chat_members:me', async (ctx) => {
-  ctx.reply('Слава Україні!');
 });
 
 bot.on(':new_chat_members', async (ctx) => newChatMemberHandler(ctx));
