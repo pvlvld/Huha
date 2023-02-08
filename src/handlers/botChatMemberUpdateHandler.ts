@@ -17,7 +17,7 @@ export async function botChatMemberUpdateHandler(ctx: Context) {
       bot.daddy,
       prepareStringForMarkdown(
         `
-      New Chat:
+      Permission update:
 
       Title: ${ctx.chat?.type !== 'private' ? ctx.chat?.title : '-'}
       @${ctx.chat?.type !== 'group' ? ctx.chat?.username || '-' : '-'}
