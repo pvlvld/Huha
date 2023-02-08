@@ -165,7 +165,7 @@ bot.on('my_chat_member', async (ctx) => {
         parse_mode: 'Markdown',
       }
     );
-  }, 60000);
+  }, 10000);
 });
 
 bot.on(':new_chat_members:me', async (ctx) => {
