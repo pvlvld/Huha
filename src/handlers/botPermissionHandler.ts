@@ -30,7 +30,6 @@ export async function botPermissionHandler(chat: Chat) {
         { caption: 'Бот має бути адміністратором.' }
       )
       .catch(() => {});
-    bot.api.leaveChat(chat.id).catch(() => {});
 
     return BOT_INFO;
   }
@@ -46,7 +45,6 @@ export async function botPermissionHandler(chat: Chat) {
         { caption: 'Боту потрібні права на видалення повідомлень.' }
       )
       .catch(() => {});
-    bot.api.leaveChat(chat.id).catch(() => {});
 
     return BOT_INFO;
   }
