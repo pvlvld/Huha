@@ -67,41 +67,40 @@ function log(ctx: Context, messageText: string, pattern_element: string) {
   });
 }
 
+function getArrayOfUniqueMsgWords(message: string) {
+  return [...new Set(breakLineToSpaces(message).split(/,+|\s+/))];
+}
+
 // Logic
 export async function textHandler(ctx: Context) {
   if (!ctx.msg || !ctx.chat) return;
-  let messageText = getMessageText(ctx.msg);
-  messageText = removeQuoted(messageText);
+  let messageText = removeQuoted(getMessageText(ctx.msg));
   if (!messageText || messageText.length < 2) return;
 
   if (ctx.chat.id === -1001603051049) return; // Exception
 
-  const messageUniqueWords = [
-    ...new Set(breakLineToSpaces(messageText).split(/,+|\s+/)),
-  ];
+  const messageUniqueWords = getArrayOfUniqueMsgWords(messageText);
+
   let included_pattern = getIncludedPattern_arr(messageUniqueWords);
 
   const trie_check = getIncludedPattern_trie(messageUniqueWords);
   trieAnalysis(trie_check, included_pattern);
 
-  if (
-    !included_pattern &&
-    Cache.get(`${ctx.chat.id}_fullvocabulary_on`) === true
-  ) {
-    included_pattern = trie_check;
+  if (!included_pattern) {
+    if (Cache.get(`${ctx.chat.id}_fullvocabulary_on`) === true) {
+      included_pattern = trie_check;
+    }
+
+    // exclusive check for Хочу гратия - Перехочеш!
+    if (messageText.indexOf('.com/@hochuhratysya') !== -1) {
+      deleteMessage(ctx).catch((err) =>
+        errorHandler(err, ctx.chat, textHandler.name)
+      );
+      return;
+    }
   }
 
-  if (!included_pattern) {
-    // exclusive check for Хочу гратия - Перехочеш!
-    if (ctx.chat?.id === -1001610224897) {
-      if (messageText.indexOf('.com/@hochuhratysya') !== -1) {
-        deleteMessage(ctx).catch((err) =>
-          errorHandler(err, ctx.chat, textHandler.name)
-        );
-      }
-    }
-    return;
-  }
+  if (!included_pattern) return;
 
   let reply = DEFAULT_REPLY;
   if (ctx.chat.id === -1001669725265) {
@@ -120,72 +119,92 @@ export async function textHandler(ctx: Context) {
 }
 
 function getIncludedPattern_arr(messageWords: string[]): string {
-  // console.time('Default check');
   for (let i = 0; i < messageWords.length; i++) {
-    for (let ru_letter of RU_LETTERS) {
-      if (messageWords[i].indexOf(ru_letter) !== -1) {
-        // console.timeEnd('Default check');
+    const result =
+      checkForRuLetters(messageWords[i]) ||
+      checkForRuEnds(messageWords[i]) ||
+      checkForRuWords(messageWords, i);
+    if (!!result) return result;
+  }
+  return '';
+}
 
-        return messageWords[i];
-      }
-    }
-
-    for (let ru_end of RU_ENDS) {
-      if (messageWords[i].length > 2 && messageWords[i].endsWith(ru_end)) {
-        if (
-          (ru_end === 'ии' && messageWords[i].indexOf('иии') !== -1) ||
-          (ru_end === 'ее' && messageWords[i].indexOf('еее') !== -1) ||
-          (ru_end === 'ают' && messageWords[i].indexOf('кают') !== -1) ||
-          (ru_end === 'мя' && messageWords[i].indexOf('імя') !== -1) ||
-          (ru_end === 'олько' && messageWords[i] === 'кустаная') ||
-          (ru_end === 'ная' && messageWords[i] === 'колько') ||
-          (ru_end === 'ной' &&
-            (messageWords[i] === 'параной' || messageWords[i] === 'ханой')) ||
-          (ru_end === 'его' &&
-            (messageWords[i] === 'его' ||
-              messageWords[i] === 'освего' ||
-              messageWords[i] === 'лего')) ||
-          (ru_end === 'ое' &&
-            (messageWords[i] === 'алое' ||
-              messageWords[i] === 'каланхое' ||
-              messageWords[i] === 'каное' ||
-              messageWords[i] === 'рое' ||
-              messageWords[i] === 'пое'))
-        )
-          continue; //Exceptions
-        // console.timeEnd('Default check');
-
-        return messageWords[i];
-      }
-    }
-    for (let ru_word of RU_WORDS) {
-      if (messageWords[i] === ru_word) {
-        if (
-          messageWords[i].length === 1 &&
-          ((!!messageWords[i - 1] && messageWords[i - 1].length === 1) ||
-            (!!messageWords[i + 1] && messageWords[i + 1].length === 1) ||
-            !isNaN(parseInt(messageWords[i - 1])))
-        )
-          continue; //Exception for the case when every letter in the word is written through a space
-        // console.timeEnd('Default check');
-
-        return messageWords[i];
-      }
+function checkForRuLetters(word: string) {
+  for (let ru_letter of RU_LETTERS) {
+    if (word.indexOf(ru_letter) !== -1) {
+      return word;
     }
   }
-  // console.timeEnd('Default check');
+  return '';
+}
+function checkForRuEnds(word: string) {
+  for (let ru_end of RU_ENDS) {
+    if (word.length > 2 && word.endsWith(ru_end)) {
+      //Exceptions
+      if (
+        (ru_end === 'ии' && word.at(-3) === 'и') ||
+        (ru_end === 'ее' && word.at(-3) === 'е') ||
+        (ru_end === 'ают' && word.at(-4) === 'к') ||
+        (ru_end === 'мя' && word === 'імя') ||
+        (ru_end === 'ная' && word === 'кустаная') ||
+        (ru_end === 'олько' && word === 'колько') ||
+        (ru_end === 'ной' && (word === 'параной' || word === 'ханой')) ||
+        (ru_end === 'его' &&
+          (word === 'его' || word === 'освего' || word === 'лего')) ||
+        (ru_end === 'ое' &&
+          (word === 'алое' ||
+            word === 'каланхое' ||
+            word === 'каное' ||
+            word === 'рое' ||
+            word === 'пое'))
+      ) {
+        continue;
+      }
+      return word;
+    }
+  }
+  return '';
+}
+function checkForRuWords(messageWords: string[], index: number) {
+  // Hell code
+  const isItFirstWord = index === 0;
+  const isItLastWord = messageWords.length === index + 1;
+  const isItOneLetter = messageWords[index].length === 1;
+  const isPreviousWordOneLetter = isItFirstWord
+    ? false
+    : messageWords[index - 1].length === 1;
+  const isNextWordOneLetter = isItLastWord
+    ? false
+    : messageWords[index + 1].length === 1;
+  const isItK = messageWords[index] === 'к';
+  const isItNextToNumber = isItFirstWord
+    ? false
+    : !isNaN(parseInt(messageWords[index - 1]));
+
+  for (let ru_word of RU_WORDS) {
+    if (messageWords[index] !== ru_word) continue;
+    //Exception for the case when
+    //every letter in the word is written through a space
+    //or it letter "K" in meaning thousand.
+    if (
+      isItOneLetter &&
+      (isPreviousWordOneLetter ||
+        isNextWordOneLetter ||
+        (isItK && isItNextToNumber))
+    )
+      continue;
+
+    return messageWords[index];
+  }
   return '';
 }
 
 function getIncludedPattern_trie(messageWords: string[]): string {
-  // console.time('Trie check');
   for (let word of messageWords) {
     if (trie.lookup(word)) {
-      // console.timeEnd('Trie check');
       return word;
     }
   }
-  // console.timeEnd('Trie check');
   return '';
 }
 
