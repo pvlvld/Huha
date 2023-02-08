@@ -214,7 +214,7 @@ function trieAnalysis(
 ) {
   if (!trie_word || pattern_word) return;
   TRIE_WORDS.add(trie_word);
-  if (TRIE_WORDS.size < 10) return;
+  if (TRIE_WORDS.size < 100) return;
 
   bot.api.sendMessage(bot.daddy, `TRIE WORDS:\n${[...TRIE_WORDS]}`, {
     parse_mode: 'Markdown',
