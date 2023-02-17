@@ -3,6 +3,7 @@ import { bot } from '../bot';
 import { errorHandler } from './errorHandler';
 import Cache from '../utils/cache';
 import { IS_DEBUG } from '../consts/const';
+import { getChatSettingsParam } from '../helpers/chatSettings';
 
 //only in lowercase
 //TODO: move to DB
@@ -145,7 +146,7 @@ const RESTRICTED_STICKER_SETS = [
   'yablanb',
 ];
 
-export function stickerHandler(message: Message, chat: Chat, from: User) {
+export async function stickerHandler(message: Message, chat: Chat, from: User) {
   if (!message.sticker?.set_name) return false;
 
   const set_name = message.sticker.set_name.toLowerCase();
@@ -162,8 +163,7 @@ export function stickerHandler(message: Message, chat: Chat, from: User) {
       .deleteMessage(chat.id, message.message_id)
       .catch((err: any) => errorHandler(err, chat, stickerHandler.name));
 
-    const chat_raid_mode_on = Cache.get(`${chat.id}_raid_mode`) || false;
-    if (chat_raid_mode_on) {
+    if (await getChatSettingsParam(chat.id, 'raid_mode')) {
       bot.api.banChatMember(chat.id, from.id).catch(() => {});
       bot.api.deleteMessage(chat.id, message.message_id).catch(() => {});
     }

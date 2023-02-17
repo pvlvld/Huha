@@ -3,6 +3,7 @@ import { bot } from '../bot';
 import { errorHandler } from './errorHandler';
 import Cache from '../utils/cache';
 import { IS_DEBUG } from '../consts/const';
+import { getChatSettingsParam } from '../helpers/chatSettings';
 
 //TODO: move to DB
 // ruzzian GIFs
@@ -195,7 +196,7 @@ const RU_GIFS = [
 
 // const PORN_GIFS = []
 
-export function gifHandler(message: Message, chat: Chat, from: User) {
+export async function gifHandler(message: Message, chat: Chat, from: User) {
   const file_unique_id = message.document?.file_unique_id;
   if (!file_unique_id) return false;
 
@@ -214,8 +215,7 @@ export function gifHandler(message: Message, chat: Chat, from: User) {
 
     console.log(`Restricted GIF\nFrom: ${JSON.stringify(from)}`);
 
-    const chat_raid_mode_on = Cache.get(`${chat.id}_raid_mode`) || false;
-    if (chat_raid_mode_on) {
+    if (await getChatSettingsParam(chat.id, 'raid_mode')) {
       bot.api.banChatMember(chat.id, from.id).catch(() => {});
       bot.api.deleteMessage(chat.id, message.message_id).catch(() => {});
       return true;

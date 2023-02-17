@@ -18,9 +18,12 @@ import { getChatOwner } from './helpers/getChatOwner';
 import { prepareStringForMarkdown } from './helpers/prepareStringForMarkdown';
 import { removeChatKeyboard, setChatKeyboard } from './commands/cleanChatMenu';
 import { muteUser } from './commands/muteUser';
-import Cache from './utils/cache';
 import { isFromAdmin } from './helpers/isFromAdmin';
 import { privateChatHandler } from './handlers/privateChatHandler';
+import {
+  getChatSettingsParam,
+  updateChatSettingsParam,
+} from './helpers/chatSettings';
 
 const bot = new Bot(BOT_TOKEN) as MyBot;
 bot.daddy = 100000000;
@@ -54,12 +57,12 @@ bot.hears(getCommandRegExp('fullru'), async (ctx) => {
   if (!ctx.msg || !ctx.chat || !ctx.from) return;
   if (!(await isFromAdmin(ctx.msg, ctx.chat, ctx.from))) return;
 
-  if (Cache.get(`${ctx.chat.id}_fullvocabulary_on`) === true) {
-    Cache.set(`${ctx.chat.id}_fullvocabulary_on`, false, 0);
+  if (await getChatSettingsParam(ctx.chat.id, 'ru_vocabulary')) {
+    updateChatSettingsParam(ctx.chat.id, { ru_vocabulary: false });
     ctx.reply('Повнословникову перевірку вимкнено.');
     return;
   }
-  Cache.set(`${ctx.chat.id}_fullvocabulary_on`, true, 0);
+  updateChatSettingsParam(ctx.chat.id, { ru_vocabulary: true });
   ctx.reply('Увімкнено повнословникову перевірку.');
 });
 
@@ -69,12 +72,12 @@ bot.hears(getCommandRegExp('hraid'), async (ctx) => {
   if (!ctx.msg || !ctx.chat || !ctx.from) return;
   if (!(await isFromAdmin(ctx.msg, ctx.chat, ctx.from))) return;
 
-  if (Cache.get(`${ctx.chat.id}_raid_mode`) === true) {
-    Cache.set(`${ctx.chat.id}_raid_mode`, false, 0);
+  if (await getChatSettingsParam(ctx.chat.id, 'raid_mode')) {
+    updateChatSettingsParam(ctx.chat.id, { raid_mode: false });
     ctx.reply('Режим рейду вимкнено.');
     return;
   }
-  Cache.set(`${ctx.chat.id}_raid_mode`, true, 0);
+  updateChatSettingsParam(ctx.chat.id, { raid_mode: true });
   ctx.reply('Увімкнено режим рейду.');
 });
 

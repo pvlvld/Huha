@@ -7,6 +7,7 @@ import { bot } from '../bot';
 import { prepareStringForMarkdown } from '../helpers/prepareStringForMarkdown';
 import { getWords } from '../trie/getWords';
 import Cache from '../utils/cache';
+import { getChatSettingsParam } from '../helpers/chatSettings';
 const Trie = require('../trie/trie-module');
 
 if (!process.env.RU_WORDS || !process.env.RU_LETTERS || !process.env.RU_ENDS)
@@ -87,7 +88,7 @@ export async function textHandler(ctx: Context) {
   trieAnalysis(trie_check, included_pattern);
 
   if (!included_pattern) {
-    if (Cache.get(`${ctx.chat.id}_fullvocabulary_on`) === true) {
+    if (await getChatSettingsParam(ctx.chat.id, 'ru_vocabulary')) {
       included_pattern = trie_check;
     }
 
