@@ -12,7 +12,6 @@ import { responseTimeLog } from './middlewares/responseTimeLog';
 import { MyBot } from './consts/types';
 import { forwardHandler } from './handlers/forwardHandler';
 import { botPermissionHandler } from './handlers/botPermissionHandler';
-import { voiceMsgHandler } from './handlers/voiceMsgHandler';
 import { banUser } from './commands/banUser';
 import { getChatOwner } from './helpers/getChatOwner';
 import { prepareStringForMarkdown } from './helpers/prepareStringForMarkdown';
@@ -181,9 +180,6 @@ bot.on('channel_post', () => {
 bot.on('edited_message', async (ctx) => messageHandler(ctx));
 
 bot.on('msg:forward_date', async (ctx) => forwardHandler(ctx.msg, ctx.chat));
-
-// bot.on('message:voice', async (ctx) => voiceMsgHandler(ctx));
-// bot.on('message:video_note', async (ctx) => voiceMsgHandler(ctx));
 
 bot.on('message', async (ctx) => messageHandler(ctx));
 
