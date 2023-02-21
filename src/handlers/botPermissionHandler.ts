@@ -19,30 +19,23 @@ export async function botPermissionHandler(chat: Chat) {
     await bot.api.getChatMember(chat.id, BOT_ID);
 
   if (BOT_INFO.status === 'member') {
-    await bot.api
-      .sendAnimation(
-        chat.id,
-        new InputFile(path.join(__dirname, '../UI/gif/how_to_add_bot.mp4')),
-        { caption: 'Бот має бути адміністратором.' }
-      )
-      .catch(() => {});
-
-    return BOT_INFO;
+    await bot.api.sendAnimation(
+      chat.id,
+      new InputFile(path.join(__dirname, '../UI/gif/how_to_add_bot.mp4')),
+      { caption: 'Бот має бути адміністратором.' }
+    );
   }
 
   if (
     BOT_INFO.status === 'administrator' &&
     BOT_INFO.can_delete_messages === false
   ) {
-    await bot.api
-      .sendAnimation(
-        chat.id,
-        new InputFile(path.join(__dirname, '../UI/gif/how_to_add_bot.mp4')),
-        { caption: 'Боту потрібні права на видалення повідомлень.' }
-      )
-      .catch(() => {});
-
-    return BOT_INFO;
+    await bot.api.sendAnimation(
+      chat.id,
+      new InputFile(path.join(__dirname, '../UI/gif/how_to_add_bot.mp4')),
+      { caption: 'Боту потрібні права на видалення повідомлень.' }
+    );
   }
+
   return BOT_INFO;
 }
