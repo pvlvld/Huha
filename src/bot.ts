@@ -146,9 +146,10 @@ gm.on(':new_chat_members:me', async (ctx) => {
         `
         New Chat:
 
-        Title: ${ctx.chat?.type !== 'private' ? ctx.chat?.title : '-'}
-        @${ctx.chat?.type !== 'group' ? ctx.chat?.username || '-' : '-'}
-        ID: ${ctx.chat?.id}
+        Title: ${ctx.chat.title}
+        @${ctx.chat.type !== 'group' ? ctx.chat.username : '-'}
+        ID: ${ctx.chat.id}
+
 
         Owner:
         Name: [${CHAT_OWNER?.first_name} ${
@@ -156,11 +157,9 @@ gm.on(':new_chat_members:me', async (ctx) => {
         }](tg://user?id=${CHAT_OWNER?.id})
         Tag: @${CHAT_OWNER?.username || '-'}
       
-      Status: ${BOT_INFO?.status || '-'}
+      Status: ${BOT_INFO.status || '-'}
       Can delMsg: ${
-        BOT_INFO?.status == 'administrator'
-          ? BOT_INFO?.can_delete_messages
-          : '-'
+        BOT_INFO.status == 'administrator' ? BOT_INFO.can_delete_messages : '-'
       }`
       ),
       {
