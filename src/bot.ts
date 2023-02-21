@@ -37,20 +37,23 @@ bot.use(ignoreOldMessages);
 // commands
 // bot.command(['help', 'start'], (ctx) => ctx.reply('test'));
 
-bot.hears(getCommandRegExp('chat_info'), async (ctx) =>
+const pm = bot.chatType('private');
+const gm = bot.chatType(['group', 'supergroup']);
+
+gm.hears(getCommandRegExp('chat_info'), async (ctx) =>
   logChatInfo(ctx.msg, ctx.chat)
 );
 
-bot.hears(getCommandRegExp('tg'), async (ctx) =>
+gm.hears(getCommandRegExp('tg'), async (ctx) =>
   getUkrainianTelegramLang(ctx.msg, ctx.chat)
 );
 
-bot.hears(getCommandRegExp('polina_links'), async (ctx) => {
+gm.hears(getCommandRegExp('polina_links'), async (ctx) => {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
   sendMenuWithImg(ctx.msg, ctx.chat);
 });
 
-bot.hears(getCommandRegExp('fullru'), async (ctx) => {
+gm.hears(getCommandRegExp('fullru'), async (ctx) => {
   ctx.deleteMessage();
 
   if (!ctx.msg || !ctx.chat || !ctx.from) return;
@@ -65,7 +68,7 @@ bot.hears(getCommandRegExp('fullru'), async (ctx) => {
   ctx.reply('Увімкнено повнословникову перевірку.');
 });
 
-bot.hears(getCommandRegExp('hraid'), async (ctx) => {
+gm.hears(getCommandRegExp('hraid'), async (ctx) => {
   ctx.deleteMessage();
 
   if (!ctx.msg || !ctx.chat || !ctx.from) return;
@@ -80,16 +83,16 @@ bot.hears(getCommandRegExp('hraid'), async (ctx) => {
   ctx.reply('Увімкнено режим рейду.');
 });
 
-bot.hears(getCommandRegExp('del'), async (ctx) => deleteMessage(ctx));
+gm.hears(getCommandRegExp('del'), async (ctx) => deleteMessage(ctx));
 
-bot.hears(getCommandRegExp('ban'), async (ctx) => {
+gm.hears(getCommandRegExp('ban'), async (ctx) => {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
   if (!ctx.from) return;
   await banUser(ctx.msg, ctx.chat, ctx.from);
   ctx.deleteMessage();
 });
 
-bot.hears(getCommandRegExp('mute'), async (ctx) => {
+gm.hears(getCommandRegExp('mute'), async (ctx) => {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
   if (!ctx.from) return;
   await muteUser(ctx.msg, ctx.chat, ctx.from);
@@ -98,7 +101,7 @@ bot.hears(getCommandRegExp('mute'), async (ctx) => {
 
 // -TEST COMMAND
 
-bot.hears(getCommandRegExp('remove_keyboard'), async (ctx) => {
+gm.hears(getCommandRegExp('remove_keyboard'), async (ctx) => {
   // if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
   removeChatKeyboard(ctx);
 });
@@ -108,12 +111,12 @@ bot.hears(getCommandRegExp('remove_keyboard'), async (ctx) => {
 //   setChatKeyboard(ctx);
 // });
 
-bot.hears('ПРИБРАТИ КЛЯТУ КНОПКУ', async (ctx) => {
+gm.hears('ПРИБРАТИ КЛЯТУ КНОПКУ', async (ctx) => {
   // if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
   removeChatKeyboard(ctx);
 });
 
-bot.hears(getCommandRegExp('memory'), async (ctx) => {
+gm.hears(getCommandRegExp('memory'), async (ctx) => {
   ctx.reply(
     `The script uses approximately ${
       Math.round((process.memoryUsage().heapUsed / 1024 / 1024) * 100) / 100
@@ -122,18 +125,15 @@ bot.hears(getCommandRegExp('memory'), async (ctx) => {
   ctx.deleteMessage();
 });
 
-bot.hears('ПРИБРАТИ КЛЯТЕ МЕНЮ', async (ctx) => {
+gm.hears('ПРИБРАТИ КЛЯТЕ МЕНЮ', async (ctx) => {
   // if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
   removeChatKeyboard(ctx);
 });
 
 // handlers
-bot.filter(
-  (ctx) => ctx.chat?.type === 'private',
-  async (ctx) => privateChatHandler(ctx)
-);
+pm.on('message', async (ctx) => privateChatHandler(ctx));
 
-bot.on(':new_chat_members:me', async (ctx) => {
+gm.on(':new_chat_members:me', async (ctx) => {
   ctx.reply('Слава Україні!');
 
   setTimeout(async () => {
@@ -170,17 +170,17 @@ bot.on(':new_chat_members:me', async (ctx) => {
   }, 10000);
 });
 
-bot.on(':new_chat_members', async (ctx) => newChatMemberHandler(ctx));
+gm.on(':new_chat_members', async (ctx) => newChatMemberHandler(ctx));
 
 // ignore channel posts
-bot.on('channel_post', () => {
+gm.on('channel_post', () => {
   return;
 });
 
-bot.on('edited_message', async (ctx) => messageHandler(ctx));
+gm.on('edited_message', async (ctx) => messageHandler(ctx));
 
-bot.on('msg:forward_date', async (ctx) => forwardHandler(ctx.msg, ctx.chat));
+gm.on('msg:forward_date', async (ctx) => forwardHandler(ctx.msg, ctx.chat));
 
-bot.on('message', async (ctx) => messageHandler(ctx));
+gm.on('message', async (ctx) => messageHandler(ctx));
 
 export { bot };
