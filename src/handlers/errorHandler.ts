@@ -4,7 +4,7 @@ import { bot } from '../bot';
 export async function errorHandler(
   error: ApiError | string,
   chat?: Chat,
-  callerFn_name?: String | undefined
+  callerFn_name?: string | undefined
 ) {
   let errorLogMessage = getErrorLogMessage(error, chat, callerFn_name);
   if (!errorLogMessage) return;
@@ -15,7 +15,7 @@ export async function errorHandler(
 function getErrorLogMessage(
   error: ApiError | string,
   chat?: Chat,
-  callerFn_name?: String | undefined
+  callerFn_name?: string | undefined
 ) {
   if (chat && chat?.type === 'private') return;
   let errorLogMessage = '';
