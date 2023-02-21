@@ -9,7 +9,7 @@ import { sendMessage } from '../helpers/sendMessage';
 // - check bot restrict permissions
 
 export async function muteUser(message: Message, chat: Chat, from: User) {
-  if (!from.id || !message || !message.text || !chat) return;
+  if (!message.text) return;
   if (!(await isFromAdmin(message, chat, from))) return;
   const chat_id = chat.id;
   const command = message.text;
@@ -24,13 +24,7 @@ export async function muteUser(message: Message, chat: Chat, from: User) {
   }
 
   bot.api
-    .restrictChatMember(
-      chat_id,
-      target_id,
-      { can_send_messages: false }
-      //@ts-ignore
-      // Date.now() + 3600
-    )
+    .restrictChatMember(chat_id, target_id, { can_send_messages: false })
     .catch((error) => {
       errorHandler(error);
       sendMessage(message.message_id, chat, error);
