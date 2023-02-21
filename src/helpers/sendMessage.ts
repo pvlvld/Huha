@@ -6,7 +6,7 @@ import Cache from '../utils/cache';
 import { prepareStringForMarkdown } from './prepareStringForMarkdown';
 
 export async function sendMessage(
-  message: Message,
+  message_id: number,
   chat: Chat,
   text: string,
   selfDestruct: boolean = true
@@ -18,7 +18,7 @@ export async function sendMessage(
       chat.id,
       prepareStringForMarkdown(text),
       {
-        reply_to_message_id: message.message_id,
+        reply_to_message_id: message_id,
         parse_mode: 'Markdown',
       }
     );
