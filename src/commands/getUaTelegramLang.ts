@@ -5,7 +5,7 @@ import { sendMessage } from '../helpers/sendMessage';
 
 export async function getUkrainianTelegramLang(message: Message, chat: Chat) {
   await sendMessage(
-    message,
+    message.message_id,
     chat,
     'Українізувати тг -> t.me/setlanguage/uk',
     false
