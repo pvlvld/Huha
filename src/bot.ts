@@ -1,6 +1,6 @@
-import { Bot } from 'grammy';
+import { Bot, matchFilter } from 'grammy';
 import { ignoreOldMessages } from './middlewares/ignoreOldMessages';
-import { BOT_TOKEN, IS_DEBUG, ENV } from './consts/const';
+import { BOT_TOKEN, IS_DEBUG } from './consts/const';
 import { getCommandRegExp } from './helpers/getCommandRegExp';
 import { logChatInfo } from './commands/logChatInfo';
 import { getUkrainianTelegramLang } from './commands/getUaTelegramLang';
@@ -25,20 +25,20 @@ import {
 
 const bot = new Bot(BOT_TOKEN) as MyBot;
 bot.daddy = 100000000;
+const pm = bot.chatType('private');
+const gm = bot.chatType(['group', 'supergroup']);
 
-// middlewares
+// MIDDLEWARES
 if (IS_DEBUG()) {
   bot.use(responseTimeLog);
 }
 
 bot.use(ignoreOldMessages);
 
-// commands
-// bot.command(['help', 'start'], (ctx) => ctx.reply('test'));
+// ignore channel posts
+gm.drop(matchFilter('channel_post'));
 
-const pm = bot.chatType('private');
-const gm = bot.chatType(['group', 'supergroup']);
-
+// COMMANDS
 gm.hears(getCommandRegExp('chat_info'), async (ctx) =>
   logChatInfo(ctx.msg, ctx.chat)
 );
@@ -98,8 +98,7 @@ gm.hears(getCommandRegExp('mute'), async (ctx) => {
   ctx.deleteMessage();
 });
 
-// -TEST COMMAND
-
+// SERVICE COMMANDS
 gm.hears(getCommandRegExp('memory'), async (ctx) => {
   ctx.reply(
     `The script uses approximately ${
@@ -109,7 +108,7 @@ gm.hears(getCommandRegExp('memory'), async (ctx) => {
   ctx.deleteMessage();
 });
 
-// handlers
+// HANDLERS
 pm.on('message', async (ctx) => privateChatHandler(ctx));
 
 gm.on(':new_chat_members:me', async (ctx) => {
@@ -150,14 +149,9 @@ gm.on(':new_chat_members:me', async (ctx) => {
 
 gm.on(':new_chat_members', async (ctx) => newChatMemberHandler(ctx));
 
-// ignore channel posts
-gm.on('channel_post', () => {
-  return;
-});
-
 gm.on('edited_message', async (ctx) => messageHandler(ctx));
 
-gm.on('msg:forward_date', async (ctx) => forwardHandler(ctx.msg, ctx.chat));
+gm.on(':forward_date', async (ctx) => forwardHandler(ctx.msg, ctx.chat));
 
 gm.on('message', async (ctx) => messageHandler(ctx));
 
