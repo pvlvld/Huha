@@ -9,8 +9,7 @@ dotenv.config({ path: `./.env` });
 // TODO:
 // 1. cache permissions onchange (?)
 
-if (process.env.BOT_ID === undefined || process.env.BOT_ID === '')
-  throw new Error('Bot ID required');
+if (!process.env.BOT_ID) throw new Error('Bot ID required');
 
 const BOT_ID = Number(process.env.BOT_ID);
 
