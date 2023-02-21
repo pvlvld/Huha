@@ -149,7 +149,8 @@ function checkForRuEnds(word: string) {
         (ru_end === 'мя' && word === 'імя') ||
         (ru_end === 'ная' && word === 'кустаная') ||
         (ru_end === 'олько' && word === 'колько') ||
-        (ru_end === 'ной' && (word === 'параной' || word === 'ханой')) ||
+        (ru_end === 'ной' &&
+          (word === 'параной' || word === 'ханой' || word === 'різной')) ||
         (ru_end === 'его' &&
           (word === 'его' || word === 'освего' || word === 'лего')) ||
         (ru_end === 'ое' &&
