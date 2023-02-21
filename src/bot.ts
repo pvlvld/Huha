@@ -15,7 +15,6 @@ import { botPermissionHandler } from './handlers/botPermissionHandler';
 import { banUser } from './commands/banUser';
 import { getChatOwner } from './helpers/getChatOwner';
 import { prepareStringForMarkdown } from './helpers/prepareStringForMarkdown';
-import { removeChatKeyboard, setChatKeyboard } from './commands/cleanChatMenu';
 import { muteUser } from './commands/muteUser';
 import { isFromAdmin } from './helpers/isFromAdmin';
 import { privateChatHandler } from './handlers/privateChatHandler';
@@ -101,21 +100,6 @@ gm.hears(getCommandRegExp('mute'), async (ctx) => {
 
 // -TEST COMMAND
 
-gm.hears(getCommandRegExp('remove_keyboard'), async (ctx) => {
-  // if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
-  removeChatKeyboard(ctx);
-});
-
-// bot.hears(getCommandRegExp('set_keyboard'), async (ctx) => {
-//   // if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
-//   setChatKeyboard(ctx);
-// });
-
-gm.hears('ПРИБРАТИ КЛЯТУ КНОПКУ', async (ctx) => {
-  // if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
-  removeChatKeyboard(ctx);
-});
-
 gm.hears(getCommandRegExp('memory'), async (ctx) => {
   ctx.reply(
     `The script uses approximately ${
@@ -123,11 +107,6 @@ gm.hears(getCommandRegExp('memory'), async (ctx) => {
     } MB`
   );
   ctx.deleteMessage();
-});
-
-gm.hears('ПРИБРАТИ КЛЯТЕ МЕНЮ', async (ctx) => {
-  // if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
-  removeChatKeyboard(ctx);
 });
 
 // handlers
