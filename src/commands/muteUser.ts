@@ -16,7 +16,7 @@ export async function muteUser(message: Message, chat: Chat, from: User) {
   const target_id = parseTargetId(command);
   if (!target_id) {
     await sendMessage(
-      message,
+      message.message_id,
       chat,
       `Не вдалося розпізнати ID.\nКоманда повинна мати формат: !mute 123456..\nОтримати ID можна через бота:\n@Get_Channel_User_Telegram_ID_Bot`
     );
@@ -33,7 +33,7 @@ export async function muteUser(message: Message, chat: Chat, from: User) {
     )
     .catch((error) => {
       errorHandler(error);
-      sendMessage(message, chat, error);
+      sendMessage(message.message_id, chat, error);
     });
 }
 

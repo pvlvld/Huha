@@ -110,7 +110,7 @@ export async function textHandler(ctx: Context) {
     reply += getDeleteReason(included_pattern);
   }
 
-  await sendMessage(ctx.msg, ctx.chat, reply).catch((err) =>
+  await sendMessage(ctx.msg.message_id, ctx.chat, reply).catch((err) =>
     errorHandler(err, ctx.chat, textHandler.name)
   );
   deleteMessage(ctx).catch((err) =>

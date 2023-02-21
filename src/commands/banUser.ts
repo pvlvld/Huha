@@ -18,7 +18,7 @@ export async function banUser(message: Message, chat: Chat, from: User) {
   const target_id = parseTargetId(command, message);
   if (!target_id) {
     await sendMessage(
-      message,
+      message.message_id,
       chat,
       `Не вдалося розпізнати ID.\nКоманда повинна мати формат: !ban 123456..\nОтримати ID можна через бота:\n@Get_Channel_User_Telegram_ID_Bot`
     );
@@ -27,7 +27,7 @@ export async function banUser(message: Message, chat: Chat, from: User) {
   bot.api.banChatMember(chat_id, target_id).catch((error) => {
     errorHandler(error, chat, banUser.name);
     sendMessage(
-      message,
+      message.message_id,
       chat,
       `Не вдалося заблокувати вказаний ID.\nОтримати ID можна через бота:\n@Get_Channel_User_Telegram_ID_Bot`
     );
