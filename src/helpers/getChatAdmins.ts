@@ -1,19 +1,16 @@
-import { ChatMemberAdministrator, ChatMemberOwner } from '@grammyjs/types';
 import { bot } from '../bot';
-import { errorHandler } from '../handlers/errorHandler';
 import Cache from '../utils/cache';
+import { Admins } from '../consts/types';
 
-export async function getChatAdmins(
-  chat_id: number | string
-): Promise<(ChatMemberOwner | ChatMemberAdministrator)[] | undefined> {
+export async function getChatAdmins(chat_id: number) {
   const cacheKey = `${chat_id}_admins`;
-  if (Cache.has(cacheKey)) return Cache.get(cacheKey);
-
-  const admins = await bot.api
-    .getChatAdministrators(chat_id)
-    .catch((err) => errorHandler(err, undefined, getChatAdmins.name));
-  if (!admins) return undefined;
-  Cache.set(cacheKey, admins);
-
+  const admins: Admins =
+    Cache.get(cacheKey) || (await bot.api.getChatAdministrators(chat_id));
+  cacheSetAdmins(cacheKey, admins);
   return admins;
+}
+
+async function cacheSetAdmins(cacheKey: string, admins: Admins) {
+  if (Cache.has(cacheKey)) return;
+  Cache.set(cacheKey, admins);
 }
