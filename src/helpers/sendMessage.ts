@@ -12,26 +12,25 @@ export async function sendMessage(
   selfDestruct: boolean = true
 ) {
   try {
-    if (!message || !chat) return;
     if (Cache.has(`${chat.id}_sendMessageLimit`)) return;
 
-    const reply = await bot.api
-      .sendMessage(chat.id, prepareStringForMarkdown(text), {
+    const reply = await bot.api.sendMessage(
+      chat.id,
+      prepareStringForMarkdown(text),
+      {
         reply_to_message_id: message.message_id,
         parse_mode: 'Markdown',
-      })
-      .catch((err: any) => errorHandler(err, chat, sendMessage.name));
-    if (!reply) return;
-    if (selfDestruct === true && !!reply.chat) {
+      }
+    );
+
+    if (selfDestruct) {
       setTimeout(() => {
-        bot.api
-          .deleteMessage(reply.chat.id, reply.message_id)
-          .catch((err: any) => errorHandler(err, chat, sendMessage.name));
+        bot.api.deleteMessage(reply.chat.id, reply.message_id);
       }, DEFAULT_TTL);
     }
     return reply;
   } catch (error: any) {
-    console.error(error);
+    errorHandler(error, chat, sendMessage.name);
     if (error.error_code == 429) {
       Cache.set(`${chat.id}_sendMessageLimit`, true, 120);
     }
