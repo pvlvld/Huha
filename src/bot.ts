@@ -55,7 +55,6 @@ gm.hears(getCommandRegExp('polina_links'), async (ctx) => {
 gm.hears(getCommandRegExp('fullru'), async (ctx) => {
   ctx.deleteMessage();
 
-  if (!ctx.msg || !ctx.chat || !ctx.from) return;
   if (!(await isFromAdmin(ctx.msg, ctx.chat, ctx.from))) return;
 
   if (await getChatSettingsParam(ctx.chat.id, 'ru_vocabulary')) {
@@ -70,7 +69,6 @@ gm.hears(getCommandRegExp('fullru'), async (ctx) => {
 gm.hears(getCommandRegExp('hraid'), async (ctx) => {
   ctx.deleteMessage();
 
-  if (!ctx.msg || !ctx.chat || !ctx.from) return;
   if (!(await isFromAdmin(ctx.msg, ctx.chat, ctx.from))) return;
 
   if (await getChatSettingsParam(ctx.chat.id, 'raid_mode')) {
@@ -86,14 +84,12 @@ gm.hears(getCommandRegExp('del'), async (ctx) => deleteMessage(ctx));
 
 gm.hears(getCommandRegExp('ban'), async (ctx) => {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
-  if (!ctx.from) return;
   await banUser(ctx.msg, ctx.chat, ctx.from);
   ctx.deleteMessage();
 });
 
 gm.hears(getCommandRegExp('mute'), async (ctx) => {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
-  if (!ctx.from) return;
   await muteUser(ctx.msg, ctx.chat, ctx.from);
   ctx.deleteMessage();
 });
