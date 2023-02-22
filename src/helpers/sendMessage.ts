@@ -3,7 +3,6 @@ import { bot } from '../bot';
 import { DEFAULT_TTL } from '../consts/const';
 import { errorHandler } from '../handlers/errorHandler';
 import Cache from '../utils/cache';
-import sleep from '../utils/sleep';
 import { prepareStringForMarkdown } from './prepareStringForMarkdown';
 
 export async function sendMessage(
@@ -25,8 +24,11 @@ export async function sendMessage(
     );
 
     if (selfDestruct) {
-      await sleep(DEFAULT_TTL);
-      await bot.api.deleteMessage(reply.chat.id, reply.message_id);
+      setTimeout(() => {
+        bot.api.deleteMessage(chat.id, reply.message_id).catch((error) => {
+          console.error('Cannot self destruct the message. Error:', error);
+        });
+      }, DEFAULT_TTL);
     }
     return reply;
   } catch (error: any) {
