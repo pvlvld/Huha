@@ -1,6 +1,6 @@
 import { bot } from './bot';
 import express from 'express';
-import { webhookCallback } from 'grammy';
+import { GrammyError, webhookCallback, HttpError } from 'grammy';
 import { ENV } from './consts/const';
 // TODO:
 // Write good code!
@@ -28,6 +28,19 @@ function getDate() {
     timeZone: 'Europe/Kyiv',
   });
 }
+
+bot.catch((err) => {
+  const ctx = err.ctx;
+  console.error(`Error while handling update ${ctx.update.update_id}:`);
+  const e = err.error;
+  if (e instanceof GrammyError) {
+    console.error('Error in request:', e.description);
+  } else if (e instanceof HttpError) {
+    console.error('Could not contact Telegram:', e);
+  } else {
+    console.error('Unknown error:', e);
+  }
+});
 
 if (ENV !== 'production') {
   bot.api.deleteWebhook();
