@@ -2,7 +2,6 @@ import { Context } from 'grammy';
 import { isFromAdmin } from '../helpers/isFromAdmin';
 import { isForward } from '../helpers//isForward';
 import { stickerHandler } from './stickerHandler';
-import { forwardHandler } from './forwardHandler';
 import { textHandler } from './textHandler';
 import { gifHandler } from './gifHandler';
 import { userHandler } from './userHandler';
@@ -33,12 +32,5 @@ export async function messageHandler(ctx: Context) {
     if (!ctx.from) return;
     gifHandler(ctx.msg, ctx.chat, ctx.from);
     return;
-  }
-
-  if (
-    ctx.msg?.forward_from_chat?.type !== 'private' &&
-    !!ctx.msg?.forward_from_chat?.title
-  ) {
-    forwardHandler(ctx.msg, ctx.chat);
   }
 }
