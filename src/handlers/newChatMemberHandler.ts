@@ -1,4 +1,4 @@
-import { Context } from 'grammy';
+import { Context, Filter } from 'grammy';
 import { bot } from '../bot';
 import { CHAT_WELCOME_MESSAGES } from '../consts/chatWelcomeMesages';
 import { insertMessageTemplate } from '../helpers/insertMessageTemplates';
