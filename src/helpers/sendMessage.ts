@@ -3,6 +3,7 @@ import { bot } from '../bot';
 import { DEFAULT_TTL } from '../consts/const';
 import { errorHandler } from '../handlers/errorHandler';
 import Cache from '../utils/cache';
+import sleep from '../utils/sleep';
 import { prepareStringForMarkdown } from './prepareStringForMarkdown';
 
 export async function sendMessage(
@@ -24,9 +25,8 @@ export async function sendMessage(
     );
 
     if (selfDestruct) {
-      setTimeout(() => {
-        bot.api.deleteMessage(reply.chat.id, reply.message_id);
-      }, DEFAULT_TTL);
+      await sleep(DEFAULT_TTL);
+      await bot.api.deleteMessage(reply.chat.id, reply.message_id);
     }
     return reply;
   } catch (error: any) {
