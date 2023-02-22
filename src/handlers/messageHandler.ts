@@ -2,7 +2,6 @@ import { Context } from 'grammy';
 import { isFromAdmin } from '../helpers/isFromAdmin';
 import { isForward } from '../helpers//isForward';
 import { stickerHandler } from './stickerHandler';
-import { fileHandler } from './fileHandler';
 import { forwardHandler } from './forwardHandler';
 import { textHandler } from './textHandler';
 import { gifHandler } from './gifHandler';
@@ -34,10 +33,6 @@ export async function messageHandler(ctx: Context) {
     if (!ctx.from) return;
     gifHandler(ctx.msg, ctx.chat, ctx.from);
     return;
-  }
-
-  if (!!ctx.msg?.document?.file_name) {
-    fileHandler(ctx.msg, ctx.chat);
   }
 
   if (
