@@ -106,6 +106,16 @@ gm.hears(getCommandRegExp('memory'), async (ctx) => {
 });
 
 // HANDLERS
+
+gm.on(':text').filter(
+  async (ctx) =>
+    !!(
+      (await getChatSettingsParam(ctx.chat.id, 'ignore_admins')) &&
+      (await isFromAdmin(ctx.msg, ctx.chat, ctx.from))
+    ),
+  async (ctx) => {}
+);
+
 pm.on('message', async (ctx) => privateChatHandler(ctx));
 
 gm.on(':new_chat_members:me', async (ctx) => {
