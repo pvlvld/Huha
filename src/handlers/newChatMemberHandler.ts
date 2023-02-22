@@ -14,8 +14,7 @@ function getChatWelcomeMessage(chat_id: number): string {
 export async function newChatMemberHandler(
   ctx: Filter<Context, 'message:new_chat_members'>
 ) {
-  if (!ctx.chat || !ctx.from) return;
-  const isBadUser = userHandler(ctx.from, ctx.chat);
+  const isBadUser = userHandler(ctx.msg.new_chat_members[0], ctx.chat);
 
   const RAW_WELCOME_MESSAGE = getChatWelcomeMessage(ctx.chat.id);
   if (!RAW_WELCOME_MESSAGE) return;
