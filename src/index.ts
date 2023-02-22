@@ -41,6 +41,7 @@ if (ENV !== 'production') {
       'callback_query',
     ],
   });
+  console.log('Bot is started.');
 } else {
   app.listen(Number(process.env.PORT), async () => {
     console.log(`Webhook is on. ${getDate()}`);
