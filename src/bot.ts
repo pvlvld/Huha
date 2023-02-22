@@ -144,7 +144,7 @@ gm.on(':new_chat_members:me', async (ctx) => {
   }, 10000);
 });
 
-gm.on(':new_chat_members', async (ctx) => newChatMemberHandler(ctx));
+gm.on('message:new_chat_members', async (ctx) => newChatMemberHandler(ctx));
 
 gm.on('edited_message', async (ctx) => messageHandler(ctx));
 
