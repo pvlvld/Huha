@@ -1,8 +1,6 @@
 import { Context } from 'grammy';
 import { isFromAdmin } from '../helpers/isFromAdmin';
-import { isForward } from '../helpers//isForward';
 import { stickerHandler } from './stickerHandler';
-import { textHandler } from './textHandler';
 import { gifHandler } from './gifHandler';
 import { userHandler } from './userHandler';
 
@@ -15,12 +13,6 @@ export async function messageHandler(ctx: Context) {
   }
 
   if (await isFromAdmin(ctx.msg, ctx.chat, ctx.from)) return;
-
-  if (!isForward(ctx.msg)) {
-    if (!!ctx.msg?.text || !!ctx.msg?.caption) {
-      textHandler(ctx);
-    }
-  }
 
   if (!!ctx.msg?.sticker?.set_name) {
     if (!ctx.from) return;
