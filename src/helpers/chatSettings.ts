@@ -57,4 +57,5 @@ export async function toggleSetting(
   const settings = await getChatSettings(chat_id);
   settings[param] = !settings[param];
   setChatSettings(chat_id, settings);
+  return settings[param];
 }
