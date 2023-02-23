@@ -162,6 +162,8 @@ gm.on(':sticker', async (ctx) => stickerHandler(ctx.msg, ctx.chat, ctx.from));
 
 gm.on(':animation', async (ctx) => gifHandler(ctx.msg, ctx.chat, ctx.from));
 
-gm.on('message', async (ctx) => messageHandler(ctx));
+gm.on('message', async (ctx) => {
+  if (await userHandler(ctx.from, ctx.chat)) ctx.deleteMessage();
+});
 
 export { bot };
