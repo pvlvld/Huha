@@ -19,10 +19,7 @@ import { prepareStringForMarkdown } from './helpers/prepareStringForMarkdown';
 import { muteUser } from './commands/muteUser';
 import { isFromAdmin } from './helpers/isFromAdmin';
 import { privateChatHandler } from './handlers/privateChatHandler';
-import {
-  getChatSettingsParam,
-  updateChatSettingsParam,
-} from './helpers/chatSettings';
+import { getChatSettingsParam, toggleSetting } from './helpers/chatSettings';
 
 const bot = new Bot(BOT_TOKEN) as MyBot;
 bot.daddy = 100000000;
@@ -57,14 +54,12 @@ gm.hears(getCommandRegExp('fullru'), async (ctx) => {
   ctx.deleteMessage();
 
   if (!(await isFromAdmin(ctx.msg, ctx.chat, ctx.from))) return;
-
-  if (await getChatSettingsParam(ctx.chat.id, 'ru_vocabulary')) {
-    updateChatSettingsParam(ctx.chat.id, { ru_vocabulary: false });
-    ctx.reply('Повнословникову перевірку вимкнено.');
+  const toggledValue = await toggleSetting(ctx.chat.id, 'ru_vocabulary');
+  if (toggledValue) {
+    ctx.reply('Увімкнено повнословникову перевірку.');
     return;
   }
-  updateChatSettingsParam(ctx.chat.id, { ru_vocabulary: true });
-  ctx.reply('Увімкнено повнословникову перевірку.');
+  ctx.reply('Повнословникову перевірку вимкнено.');
 });
 
 gm.hears(getCommandRegExp('hraid'), async (ctx) => {
@@ -72,13 +67,12 @@ gm.hears(getCommandRegExp('hraid'), async (ctx) => {
 
   if (!(await isFromAdmin(ctx.msg, ctx.chat, ctx.from))) return;
 
-  if (await getChatSettingsParam(ctx.chat.id, 'raid_mode')) {
-    updateChatSettingsParam(ctx.chat.id, { raid_mode: false });
-    ctx.reply('Режим рейду вимкнено.');
+  const toggledValue = await toggleSetting(ctx.chat.id, 'raid_mode');
+  if (toggledValue) {
+    ctx.reply('Увімкнено режим рейду.');
     return;
   }
-  updateChatSettingsParam(ctx.chat.id, { raid_mode: true });
-  ctx.reply('Увімкнено режим рейду.');
+  ctx.reply('Режим рейду вимкнено.');
 });
 
 gm.hears(getCommandRegExp('del'), async (ctx) => deleteMessage(ctx));
