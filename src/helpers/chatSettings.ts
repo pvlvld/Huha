@@ -4,6 +4,13 @@ import Cache from '../utils/cache';
 
 // const isChatSettingsType = (toBeDetermined: any): toBeDetermined is ChatSettings => true;
 
+type ExcludeNonBooleanProperties<T> = Pick<
+  T,
+  {
+    [K in keyof T]: T[K] extends boolean ? K : never;
+  }[keyof T]
+>;
+
 export async function getChatSettings(chat_id: number): Promise<ChatSettings> {
   let settings: ChatSettings | undefined | 'default';
 
@@ -41,4 +48,13 @@ export async function updateChatSettingsParam(
     ...(await getChatSettings(chat_id)),
     ...new_param,
   });
+}
+
+export async function toggleSetting(
+  chat_id: number,
+  param: keyof ExcludeNonBooleanProperties<ChatSettings>
+) {
+  const settings = await getChatSettings(chat_id);
+  settings[param] = !settings[param];
+  setChatSettings(chat_id, settings);
 }
