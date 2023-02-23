@@ -1,5 +1,5 @@
 import { Message } from '@grammyjs/types';
-import { Context } from 'grammy';
+import { ChatTypeContext, Context, Filter } from 'grammy';
 import { sendMessage } from '../helpers//sendMessage';
 import { deleteMessage } from '../commands/deleteMessage';
 import { errorHandler } from './errorHandler';
@@ -9,6 +9,11 @@ import { getWords } from '../trie/getWords';
 import Cache from '../utils/cache';
 import { getChatSettingsParam } from '../helpers/chatSettings';
 const Trie = require('../trie/trie-module');
+
+type GroupTextContext = Filter<
+  ChatTypeContext<Context, 'group' | 'supergroup'>,
+  ':text'
+>;
 
 if (!process.env.RU_WORDS || !process.env.RU_LETTERS || !process.env.RU_ENDS)
   throw new Error('ruspig PATTERN must be defined');
@@ -40,23 +45,25 @@ function removeQuoted(text: string) {
   return text.replaceAll(/["«]((?:""|[^"])*)["»]/g, '');
 }
 
-function log(ctx: Context, messageText: string, pattern_element: string) {
-  if (ctx.chat?.type === 'private') return;
-
+function log(
+  ctx: GroupTextContext,
+  messageText: string,
+  pattern_element: string
+) {
   const log_message = `
   Deleted Message:
 
   Chat:
-    Title: ${ctx.chat?.title}
-    @${ctx.chat?.type !== 'group' ? ctx.chat?.username || '-' : '-'}
-    ID: ${ctx.chat?.id}
+    Title: ${ctx.chat.title}
+    @${ctx.chat.type !== 'group' ? ctx.chat?.username : '-'}
+    ID: ${ctx.chat.id}
 
   From:
-    Name: [${ctx.from?.first_name}${ctx.from?.last_name || ''}](tg://user?id=${
-    ctx.from?.id
+    Name: [${ctx.from.first_name}${ctx.from?.last_name || ''}](tg://user?id=${
+    ctx.from.id
   })
     Tag: @${ctx.from?.username || '-'}
-    ID: ${ctx.from?.id}
+    ID: ${ctx.from.id}
 
   Message:
     ${messageText}
@@ -73,10 +80,9 @@ function getArrayOfUniqueMsgWords(message: string) {
 }
 
 // Logic
-export async function textHandler(ctx: Context) {
-  if (!ctx.msg || !ctx.chat) return;
+export async function textHandler(ctx: GroupTextContext) {
   let messageText = removeQuoted(getMessageText(ctx.msg));
-  if (!messageText || messageText.length < 2) return;
+  if (messageText.length < 2) return;
 
   if (ctx.chat.id === -1001603051049) return; // Exception
 
