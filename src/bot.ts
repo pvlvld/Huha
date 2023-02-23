@@ -20,6 +20,8 @@ import { muteUser } from './commands/muteUser';
 import { isFromAdmin } from './helpers/isFromAdmin';
 import { privateChatHandler } from './handlers/privateChatHandler';
 import { getChatSettingsParam, toggleSetting } from './helpers/chatSettings';
+import { stickerHandler } from './handlers/stickerHandler';
+import { gifHandler } from './handlers/gifHandler';
 
 const bot = new Bot(BOT_TOKEN) as MyBot;
 bot.daddy = 100000000;
@@ -155,6 +157,10 @@ gm.on('edited_message', async (ctx) => messageHandler(ctx));
 gm.on(':forward_date', async (ctx) => forwardHandler(ctx.msg, ctx.chat));
 
 gm.on(':text', async (ctx) => textHandler(ctx));
+
+gm.on(':sticker', async (ctx) => stickerHandler(ctx.msg, ctx.chat, ctx.from));
+
+gm.on(':animation', async (ctx) => gifHandler(ctx.msg, ctx.chat, ctx.from));
 
 gm.on('message', async (ctx) => messageHandler(ctx));
 
