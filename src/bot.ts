@@ -7,7 +7,6 @@ import { getUkrainianTelegramLang } from './commands/getUaTelegramLang';
 import { sendMenuWithImg } from './commands/sendSocialLinks';
 import { deleteMessage } from './commands/deleteMessage';
 import { newChatMemberHandler } from './handlers/newChatMemberHandler';
-import { messageHandler } from './handlers/messageHandler';
 import { textHandler } from './handlers/textHandler';
 import { responseTimeLog } from './middlewares/responseTimeLog';
 import { MyBot } from './consts/types';
@@ -22,6 +21,7 @@ import { privateChatHandler } from './handlers/privateChatHandler';
 import { getChatSettingsParam, toggleSetting } from './helpers/chatSettings';
 import { stickerHandler } from './handlers/stickerHandler';
 import { gifHandler } from './handlers/gifHandler';
+import { userHandler } from './handlers/userHandler';
 
 const bot = new Bot(BOT_TOKEN) as MyBot;
 bot.daddy = 100000000;
@@ -152,7 +152,7 @@ gm.on(':new_chat_members:me', async (ctx) => {
 
 gm.on('message:new_chat_members', async (ctx) => newChatMemberHandler(ctx));
 
-gm.on('edited_message', async (ctx) => messageHandler(ctx));
+// gm.on('edited_message', async (ctx) => messageHandler(ctx));
 
 gm.on(':forward_date', async (ctx) => forwardHandler(ctx.msg, ctx.chat));
 
