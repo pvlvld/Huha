@@ -144,35 +144,54 @@ function checkForRuLetters(word: string) {
   }
   return '';
 }
+
 function checkForRuEnds(word: string) {
   for (let ru_end of RU_ENDS) {
     if (word.length > 2 && word.endsWith(ru_end)) {
-      //Exceptions
-      if (
-        (ru_end === 'ии' && word.at(-3) === 'и') ||
-        (ru_end === 'ее' && word.at(-3) === 'е') ||
-        (ru_end === 'ают' && word.at(-4) === 'к') ||
-        (ru_end === 'мя' && word === 'імя') ||
-        (ru_end === 'ная' && word === 'кустаная') ||
-        (ru_end === 'олько' && word === 'колько') ||
-        (ru_end === 'ной' &&
-          (word === 'параной' || word === 'ханой' || word === 'різной')) ||
-        (ru_end === 'его' &&
-          (word === 'его' || word === 'освего' || word === 'лего')) ||
-        (ru_end === 'ое' &&
-          (word === 'алое' ||
-            word === 'каланхое' ||
-            word === 'каное' ||
-            word === 'рое' ||
-            word === 'пое'))
-      ) {
-        continue;
-      }
+      if (isExceptionEnd(word, ru_end)) continue;
       return word;
     }
   }
   return '';
 }
+
+const egoEndExceptions = ['его', 'освего', 'лего'];
+const oeEndExceptions = ['алое', 'каланхое', 'каное', 'рое', 'пое'];
+const nojEndExceptions = ['параной', 'ханой', 'різной'];
+
+function isExceptionEnd(word: string, ru_end: string) {
+  switch (ru_end) {
+    case 'ии':
+      if (word.at(-3) === 'и') return true;
+      break;
+    case 'ее':
+      if (word.at(-3) === 'е') return true;
+      break;
+    case 'ают':
+      if (word.at(-4) === 'к') return true;
+      break;
+    case 'мя':
+      if (word === 'імя') return true;
+      break;
+    case 'ная':
+      if (word === 'кустаная') return true;
+      break;
+    case 'олько':
+      if (word === 'колько') return true;
+      break;
+    case 'ной':
+      if (nojEndExceptions.includes(word)) return true;
+      break;
+    case 'его':
+      if (egoEndExceptions.includes(word)) return true;
+      break;
+    case 'ое':
+      if (oeEndExceptions.includes(word)) return true;
+      break;
+  }
+  return false;
+}
+
 function checkForRuWords(messageWords: string[], index: number) {
   // Hell code
   const isItFirstWord = index === 0;
