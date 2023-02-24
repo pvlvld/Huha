@@ -158,6 +158,16 @@ function checkForRuEnds(word: string) {
 const egoEndExceptions = ['его', 'освего', 'лего'];
 const oeEndExceptions = ['алое', 'каланхое', 'каное', 'рое', 'пое'];
 const nojEndExceptions = ['параной', 'ханой', 'різной'];
+const ejsaEndExceptions = [
+  'відклейся',
+  'заклейся',
+  'клейся',
+  'наклейся',
+  'обклейся',
+  'приклейся',
+  'розклейся',
+  'склейся',
+];
 
 function isExceptionEnd(word: string, ru_end: string) {
   switch (ru_end) {
@@ -187,6 +197,9 @@ function isExceptionEnd(word: string, ru_end: string) {
       break;
     case 'ое':
       if (oeEndExceptions.includes(word)) return true;
+      break;
+    case 'ейся':
+      if (ejsaEndExceptions.includes(word)) return true;
       break;
   }
   return false;
