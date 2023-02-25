@@ -181,8 +181,9 @@ function checkForRuStarts(word: string) {
   for (const ru_start of RU_STARTS) {
     if (!word.startsWith(ru_start)) continue;
     if (isExceptionStart(word)) return '';
+    return word;
   }
-  return word;
+  return '';
 }
 
 const egoEndExceptions = ['его', 'освего', 'лего'];
