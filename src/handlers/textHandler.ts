@@ -199,6 +199,17 @@ const ejsaEndExceptions = [
   'розклейся',
   'склейся',
 ];
+const ycEndExceptions = ['шприц'];
+const sheiEndExceptions = [
+  'автосумішей',
+  'вошей',
+  'грошей',
+  'лушей',
+  'мишей',
+  'сумішей',
+  'траншей',
+  'фальшей',
+];
 const yStartExceptions = [
   'ибунка',
   'иверень',
@@ -281,7 +292,6 @@ const yStartExceptions = [
   'ирститися',
   'ичвина',
 ];
-const ycEndExceptions = ['шприц'];
 
 function isExceptionEnd(word: string, ru_end: string) {
   switch (ru_end) {
@@ -317,6 +327,9 @@ function isExceptionEnd(word: string, ru_end: string) {
       break;
     case 'иц':
       if (ycEndExceptions.includes(word)) return true;
+      break;
+    case 'шей':
+      if (sheiEndExceptions.includes(word)) return true;
       break;
   }
   return false;
