@@ -15,7 +15,12 @@ type GroupTextContext = Filter<
   ':text'
 >;
 
-if (!process.env.RU_WORDS || !process.env.RU_LETTERS || !process.env.RU_ENDS)
+if (
+  !process.env.RU_WORDS ||
+  !process.env.RU_LETTERS ||
+  !process.env.RU_ENDS ||
+  !process.env.RU_STARTS
+)
   throw new Error('ruspig PATTERN must be defined');
 
 const trie = new Trie(getWords());
@@ -23,6 +28,7 @@ const trie = new Trie(getWords());
 const RU_WORDS = process.env.RU_WORDS?.split('|');
 const RU_LETTERS = process.env.RU_LETTERS?.split('|');
 const RU_ENDS = process.env.RU_ENDS?.split('|');
+const RU_STARTS = process.env.RU_STARTS?.split('|');
 const belarusian_letter = 'ў';
 const ukrainian_letters = ['і', 'ї', 'є', 'ґ'];
 
@@ -136,7 +142,8 @@ function getIncludedPattern_arr(messageWords: string[]): string {
     const result =
       checkForRuLetters(messageWords[i]) ||
       checkForRuEnds(messageWords[i]) ||
-      checkForRuWords(messageWords, i);
+      checkForRuWords(messageWords, i) ||
+      checkForRuStarts(messageWords[i]);
     if (!!result) return result;
   }
   return '';
@@ -168,6 +175,15 @@ function checkForRuEnds(word: string) {
   return '';
 }
 
+function checkForRuStarts(word: string) {
+  if (word.length <= 3 || checkForUaLetters(word)) return '';
+  for (const ru_start of RU_STARTS) {
+    if (!word.startsWith(ru_start)) continue;
+    if (isExceptionStart(word)) return '';
+  }
+  return word;
+}
+
 const egoEndExceptions = ['его', 'освего', 'лего'];
 const oeEndExceptions = ['алое', 'каланхое', 'каное', 'рое', 'пое'];
 const nojEndExceptions = ['параной', 'ханой', 'різной'];
@@ -180,6 +196,88 @@ const ejsaEndExceptions = [
   'приклейся',
   'розклейся',
   'склейся',
+];
+const yStartExceptions = [
+  'ибунка',
+  'иверень',
+  'ивилга',
+  'идол',
+  'идолопоклонство',
+  'ижиця',
+  'ижицю',
+  'имберець',
+  'инбирець',
+  'имбир',
+  'инак',
+  'инако',
+  'инакше',
+  'инше',
+  'иншак',
+  'инакий',
+  'инаково',
+  'инаковий',
+  'иначий',
+  'иний',
+  'инний',
+  'инший',
+  'инчий',
+  'инякий',
+  'инде',
+  'индик',
+  'индича',
+  'индичка',
+  'индиченя',
+  'индичина',
+  'индута',
+  'иней',
+  'инжир',
+  'инколи',
+  'инкуди',
+  'иноземець',
+  'иноземний',
+  'иноземщина',
+  'иншомовний',
+  'иномовний',
+  'иняк',
+  'ирай',
+  'ирга',
+  'ирень',
+  'иржа',
+  'иржавина',
+  'иржавий',
+  'иржавець',
+  'ириця',
+  'ирод',
+  'ирха',
+  'ирховий',
+  'иршаний',
+  'иршанки',
+  'искра',
+  'искорка',
+  'искорник',
+  'искрити',
+  'искристий',
+  'искрявий',
+  'иискряний',
+  'искрястий',
+  'искроватий',
+  'игаль',
+  'индюр',
+  'ивина',
+  'игла',
+  'икавка',
+  'икати',
+  'илкий',
+  'имбрик',
+  'импет',
+  'индимина',
+  'инцинатий',
+  'ирлець',
+  'ирстенин',
+  'ирстити',
+  'ирстися',
+  'ирститися',
+  'ичвина',
 ];
 
 function isExceptionEnd(word: string, ru_end: string) {
@@ -215,6 +313,11 @@ function isExceptionEnd(word: string, ru_end: string) {
       if (ejsaEndExceptions.includes(word)) return true;
       break;
   }
+  return false;
+}
+
+function isExceptionStart(word: string) {
+  if (yStartExceptions.includes(word)) return true;
   return false;
 }
 
