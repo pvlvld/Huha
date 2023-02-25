@@ -210,6 +210,40 @@ const sheiEndExceptions = [
   'траншей',
   'фальшей',
 ];
+const aiaEndExceptions = [
+  'бакая',
+  'барклая',
+  'бахчисарая',
+  'безкрая',
+  'бугая',
+  'вахлая',
+  'вертухая',
+  'глашатая',
+  'глитая',
+  'горностая',
+  'джедая',
+  'єрмолая',
+  'зграя',
+  'кая',
+  'кудлая',
+  'кустаная',
+  'мамая',
+  'мая',
+  'миколая',
+  'минтая',
+  'мужлая',
+  'навзікая',
+  'нагая',
+  'папая',
+  'поліцая',
+  'самурая',
+  'сипая',
+  'талалая',
+  'трамвая',
+  'цілокрая',
+  'шанхая',
+  'шахрая',
+];
 const yStartExceptions = [
   'ибунка',
   'иверень',
@@ -330,6 +364,9 @@ function isExceptionEnd(word: string, ru_end: string) {
       break;
     case 'шей':
       if (sheiEndExceptions.includes(word)) return true;
+      break;
+    case 'ая':
+      if (aiaEndExceptions.includes(word)) return true;
       break;
   }
   return false;
