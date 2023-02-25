@@ -166,8 +166,9 @@ function checkForUaLetters(message: string) {
 }
 
 function checkForRuEnds(word: string) {
+  if (word.length <= 3) return '';
   for (let ru_end of RU_ENDS) {
-    if (word.length > 2 && word.endsWith(ru_end)) {
+    if (word.endsWith(ru_end)) {
       if (isExceptionEnd(word, ru_end)) continue;
       return word;
     }
