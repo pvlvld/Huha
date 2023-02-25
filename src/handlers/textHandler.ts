@@ -12,7 +12,7 @@ const Trie = require('../trie/trie-module');
 
 type GroupTextContext = Filter<
   ChatTypeContext<Context, 'group' | 'supergroup'>,
-  ':text'
+  ':text' | 'edited_message:text'
 >;
 
 if (
@@ -25,10 +25,10 @@ if (
 
 const trie = new Trie(getWords());
 
-const RU_WORDS = process.env.RU_WORDS?.split('|');
-const RU_LETTERS = process.env.RU_LETTERS?.split('|');
-const RU_ENDS = process.env.RU_ENDS?.split('|');
-const RU_STARTS = process.env.RU_STARTS?.split('|');
+const RU_WORDS = process.env.RU_WORDS.split('|');
+const RU_LETTERS = process.env.RU_LETTERS.split('|');
+const RU_ENDS = process.env.RU_ENDS.split('|');
+const RU_STARTS = process.env.RU_STARTS.split('|');
 const belarusian_letter = 'ў';
 const ukrainian_letters = ['і', 'ї', 'є', 'ґ'];
 
