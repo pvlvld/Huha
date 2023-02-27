@@ -103,7 +103,9 @@ export async function textHandler(ctx: GroupTextContext) {
   let included_pattern = getIncludedPattern_arr(messageUniqueWords);
 
   const trie_check = getIncludedPattern_trie(messageUniqueWords);
-  trieAnalysis(trie_check, included_pattern);
+  if (!included_pattern) {
+    trieAnalysis(messageUniqueWords);
+  }
 
   if (!included_pattern) {
     if (await getChatSettingsParam(ctx.chat.id, 'ru_vocabulary')) {
@@ -137,7 +139,7 @@ export async function textHandler(ctx: GroupTextContext) {
   log(ctx, messageText, included_pattern);
 }
 
-function getIncludedPattern_arr(messageWords: string[]): string {
+export function getIncludedPattern_arr(messageWords: string[]): string {
   for (let i = 0; i < messageWords.length; i++) {
     const result =
       checkForRuLetters(messageWords[i]) ||
@@ -420,14 +422,11 @@ function getIncludedPattern_trie(messageWords: string[]): string {
   return '';
 }
 
-function trieAnalysis(
-  trie_word: string | undefined,
-  pattern_word: string | undefined
-) {
-  if (!trie_word || pattern_word) return;
-  TRIE_WORDS.add(trie_word);
-  if (TRIE_WORDS.size < 100) return;
-
+function trieAnalysis(messageUniqueWords: string[]) {
+  messageUniqueWords.forEach((word) => {
+    if (trie.lookup(word)) TRIE_WORDS.add(word);
+  });
+  if (TRIE_WORDS.size < 5) return;
   bot.api.sendMessage(bot.daddy, `TRIE WORDS:\n${[...TRIE_WORDS]}`, {
     parse_mode: 'Markdown',
   });
