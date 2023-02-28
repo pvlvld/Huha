@@ -2,12 +2,11 @@ import { Message } from '@grammyjs/types';
 import { ChatTypeContext, Context, Filter } from 'grammy';
 import { sendMessage } from '../helpers//sendMessage';
 import { deleteMessage } from '../commands/deleteMessage';
-import { errorHandler } from './errorHandler';
 import { bot } from '../bot';
 import { prepareStringForMarkdown } from '../helpers/prepareStringForMarkdown';
 import { getWords } from '../trie/getWords';
-import Cache from '../utils/cache';
-import { getChatSettingsParam } from '../helpers/chatSettings';
+import { getChatSettings } from '../helpers/chatSettings';
+import { ChatSettings } from '../consts/types';
 const Trie = require('../trie/trie-module');
 
 type GroupTextContext = Filter<
@@ -85,50 +84,78 @@ function getArrayOfUniqueMsgWords(message: string) {
 
 // Logic
 export async function textHandler(ctx: GroupTextContext) {
-  let messageText = removeQuoted(getMessageText(ctx.msg));
+  const chat_id: number = ctx.chat.id;
+  const chatSettings: ChatSettings = await getChatSettings(chat_id);
+  if (!chatSettings.ru_letters) return;
+
+  const messageText: string = removeQuoted(getMessageText(ctx.msg));
   if (messageText.length < 2) return;
+
+  if (chatSettings.ignore_ua_letters) {
+    if (messageText.includes(belarusian_letter)) return;
+  }
+
+  if (chatSettings.ignore_ua_letters) {
+    if (checkForUaLetters(messageText)) return;
+  }
+
+  const messageUniqueWords: string[] = getArrayOfUniqueMsgWords(messageText);
+  trieAnalysis(messageUniqueWords);
+
+  const deleteReason: string = findRuWordInMessage(
+    chatSettings,
+    messageUniqueWords
+  );
+  if (deleteReason)
+    delAndReply(ctx, getDeleteReasonMessage(chat_id, deleteReason));
+
+  // exclusive check for Хочу гратия - Перехочеш!
   if (
-    ctx.chat.id === -1001000000504 &&
-    (messageText.includes(belarusian_letter) || checkForUaLetters(messageText))
-  )
-    return;
-  if (ctx.chat.id === -1001603051049) return; // Exception
-
-  const messageUniqueWords = getArrayOfUniqueMsgWords(messageText);
-
-  let included_pattern = getIncludedPattern_arr(messageUniqueWords);
-
-  const trie_check = getIncludedPattern_trie(messageUniqueWords);
-  if (!included_pattern) {
-    trieAnalysis(messageUniqueWords);
-  }
-
-  if (!included_pattern) {
-    if (await getChatSettingsParam(ctx.chat.id, 'ru_vocabulary')) {
-      included_pattern = trie_check;
-    }
-
-    // exclusive check for Хочу гратия - Перехочеш!
-    if (
-      ctx.chat.id === -1001603051049 &&
-      messageText.includes('.com/@hochuhratysya')
-    ) {
-      ctx.deleteMessage();
-    }
+    chat_id === -1001603051049 &&
+    !deleteReason &&
+    messageText.includes('.com/@hochuhratysya')
+  ) {
+    ctx.deleteMessage();
     return;
   }
 
-  const reply = getDeleteReasonMessage(ctx.chat.id, included_pattern);
-
-  await sendMessage(ctx.msg.message_id, ctx.chat, reply);
-  deleteMessage(ctx);
-  log(ctx, messageText, included_pattern);
+  log(ctx, messageText, deleteReason);
 }
 
-function getDeleteReasonMessage(chat_id: number, included_pattern: string) {
-  const reasonPart = `\n\nПричина видалення: «${included_pattern}».`;
+function findRuWordInMessage(
+  chatSettings: ChatSettings,
+  messageWords: string[]
+): string {
+  let deleteReason = getRuWordFromMessage_letter(messageWords);
+  if (deleteReason) return deleteReason;
+  if (!chatSettings.ru_pattern) return '';
+
+  deleteReason = getRuWordFromMessage_pattern(messageWords);
+  if (deleteReason) return deleteReason;
+  if (!chatSettings.ru_vocabulary) return '';
+
+  return getRuWordFromMessage_trie(messageWords);
+}
+
+// TODO: optimize by cutting infected by ruzzian letter word from the string message
+function getRuWordFromMessage_letter(words: string[]) {
+  for (let ru_letter of RU_LETTERS) {
+    for (const word of words) {
+      if (word.indexOf(ru_letter) !== -1) return word;
+    }
+  }
+  return '';
+}
+
+async function delAndReply(ctx: GroupTextContext, reply: string) {
+  await sendMessage(ctx.msg.message_id, ctx.chat, reply);
+  deleteMessage(ctx);
+}
+
+function getDeleteReasonMessage(chat_id: number, ruWordInMessage: string) {
+  const reasonPart = `\n\nПричина видалення: «${ruWordInMessage}».`;
   let reply = DEFAULT_REPLY;
-  if (chat_id - 1001669725265) {
+  if (chat_id === -1001669725265) {
     reply += '\n\nПричина видалення: Тому що іди нахуй, от чому!'; // exclusive feature
   } else {
     reply += reasonPart;
@@ -136,23 +163,13 @@ function getDeleteReasonMessage(chat_id: number, included_pattern: string) {
   return reply;
 }
 
-export function getIncludedPattern_arr(messageWords: string[]): string {
+export function getRuWordFromMessage_pattern(messageWords: string[]): string {
   for (let i = 0; i < messageWords.length; i++) {
     const result =
-      checkForRuLetters(messageWords[i]) ||
       checkForRuEnds(messageWords[i]) ||
       checkForRuWords(messageWords, i) ||
       checkForRuStarts(messageWords[i]);
     if (!!result) return result;
-  }
-  return '';
-}
-
-function checkForRuLetters(word: string) {
-  for (let ru_letter of RU_LETTERS) {
-    if (word.indexOf(ru_letter) !== -1) {
-      return word;
-    }
   }
   return '';
 }
@@ -410,7 +427,7 @@ function checkForRuWords(messageWords: string[], index: number) {
   return '';
 }
 
-function getIncludedPattern_trie(messageWords: string[]): string {
+function getRuWordFromMessage_trie(messageWords: string[]): string {
   for (let word of messageWords) {
     if (trie.lookup(word)) {
       return word;
