@@ -118,8 +118,7 @@ export async function textHandler(ctx: GroupTextContext) {
     ctx.deleteMessage();
     return;
   }
-
-  log(ctx, messageText, deleteReason);
+  if (deleteReason) log(ctx, messageText, deleteReason);
 }
 
 function findRuWordInMessage(
