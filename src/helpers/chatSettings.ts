@@ -73,7 +73,7 @@ updateChatSettingsParam(-1001603051049, {
 });
 
 // @young_and_b
-updateChatSettingsParam(-1001603051049, {
+updateChatSettingsParam(-1001610224897, {
   ru_letters: false,
   ru_pattern: false,
 });
