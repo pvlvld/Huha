@@ -120,12 +120,8 @@ export async function textHandler(ctx: GroupTextContext) {
 
   const reply = getDeleteReasonMessage(ctx.chat.id, included_pattern);
 
-  await sendMessage(ctx.msg.message_id, ctx.chat, reply).catch((err) =>
-    errorHandler(err, ctx.chat, textHandler.name)
-  );
-  deleteMessage(ctx).catch((err) =>
-    errorHandler(err, ctx.chat, textHandler.name)
-  );
+  await sendMessage(ctx.msg.message_id, ctx.chat, reply);
+  deleteMessage(ctx);
   log(ctx, messageText, included_pattern);
 }
 
