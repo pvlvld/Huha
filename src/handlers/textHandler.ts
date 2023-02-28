@@ -113,15 +113,14 @@ export async function textHandler(ctx: GroupTextContext) {
     }
 
     // exclusive check for Хочу гратия - Перехочеш!
-    if (messageText.indexOf('.com/@hochuhratysya') !== -1) {
-      deleteMessage(ctx).catch((err) =>
-        errorHandler(err, ctx.chat, textHandler.name)
-      );
-      return;
+    if (
+      ctx.chat.id === -1001603051049 &&
+      messageText.includes('.com/@hochuhratysya')
+    ) {
+      ctx.deleteMessage();
     }
+    return;
   }
-
-  if (!included_pattern) return;
 
   let reply = DEFAULT_REPLY;
   if (ctx.chat.id === -1001669725265) {
