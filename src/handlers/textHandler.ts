@@ -45,10 +45,6 @@ function getMessageText(message: Message) {
   return (message.text || message.caption)?.toLowerCase() || '';
 }
 
-function getDeleteReason(restricted_pattern: string) {
-  return `\n\nПричина видалення: «${restricted_pattern}».`;
-}
-
 function removeQuoted(text: string) {
   return text.replaceAll(/["«]((?:""|[^"])*)["»]/g, '');
 }
@@ -122,12 +118,7 @@ export async function textHandler(ctx: GroupTextContext) {
     return;
   }
 
-  let reply = DEFAULT_REPLY;
-  if (ctx.chat.id === -1001669725265) {
-    reply += getDeleteReason('Тому що іди нахуй, от чому!'); // exclusive feature
-  } else {
-    reply += getDeleteReason(included_pattern);
-  }
+  const reply = getDeleteReasonMessage(ctx.chat.id, included_pattern);
 
   await sendMessage(ctx.msg.message_id, ctx.chat, reply).catch((err) =>
     errorHandler(err, ctx.chat, textHandler.name)
@@ -136,6 +127,17 @@ export async function textHandler(ctx: GroupTextContext) {
     errorHandler(err, ctx.chat, textHandler.name)
   );
   log(ctx, messageText, included_pattern);
+}
+
+function getDeleteReasonMessage(chat_id: number, included_pattern: string) {
+  const reasonPart = `\n\nПричина видалення: «${included_pattern}».`;
+  let reply = DEFAULT_REPLY;
+  if (chat_id - 1001669725265) {
+    reply += '\n\nПричина видалення: Тому що іди нахуй, от чому!'; // exclusive feature
+  } else {
+    reply += reasonPart;
+  }
+  return reply;
 }
 
 export function getIncludedPattern_arr(messageWords: string[]): string {
