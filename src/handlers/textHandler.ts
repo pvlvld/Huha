@@ -49,6 +49,10 @@ function removeQuoted(text: string) {
   return text.replaceAll(/["«]((?:""|[^"])*)["»]/g, '');
 }
 
+function removePunctuationCharacters(text: string) {
+  return text.replace(/[,\.:;?!]/g, ' ');
+}
+
 function log(
   ctx: GroupTextContext,
   messageText: string,
@@ -80,7 +84,11 @@ function log(
 }
 
 function getArrayOfUniqueMsgWords(message: string) {
-  return [...new Set(breakLineToSpaces(message).split(/,+|\s+/))];
+  return [
+    ...new Set(
+      removePunctuationCharacters(breakLineToSpaces(message)).match(/\S+/g)
+    ),
+  ];
 }
 
 // Logic
