@@ -23,6 +23,7 @@ if (
   throw new Error('ruspig PATTERN must be defined');
 
 const trie = new Trie(getWords());
+trie.remove('');
 
 const RU_WORDS = process.env.RU_WORDS.split('|');
 const RU_LETTERS = process.env.RU_LETTERS.split('|');
