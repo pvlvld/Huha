@@ -103,7 +103,7 @@ gm.hears(getCommandRegExp('memory'), async (ctx) => {
 
 // HANDLERS
 
-gm.on('message').filter(
+gm.on(['message', 'edited_message:text']).filter(
   async (ctx) =>
     !!(
       (await getChatSettingsParam(ctx.chat.id, 'ignore_admins')) &&
