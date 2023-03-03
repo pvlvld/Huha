@@ -19,11 +19,11 @@ export async function getChatSettings(chat_id: number): Promise<ChatSettings> {
   // DB part
   // if (!settings) settings = db.get()
   // if (isChatSettingsType(settings)) {
-  //   Cache.set(`${chat_id}_settings`, settings);
+  //   Cache.set(`${chat_id}_settings`, settings, 0);
   //   return settings;
   // }
   if (settings === undefined) {
-    Cache.set(`${chat_id}_settings`, 'default');
+    Cache.set(`${chat_id}_settings`, 'default', 0);
     return DEFAULT_CHAT_SETTINGS;
   }
   return settings;
@@ -37,17 +37,21 @@ export async function getChatSettingsParam(
 }
 
 export async function setChatSettings(chat_id: number, settings: ChatSettings) {
-  Cache.set(`${chat_id}_settings`, settings);
+  Cache.set(`${chat_id}_settings`, settings, 0);
 }
 
 export async function updateChatSettingsParam(
   chat_id: number,
   new_param: Partial<ChatSettings>
 ) {
-  Cache.set(`${chat_id}_settings`, {
-    ...(await getChatSettings(chat_id)),
-    ...new_param,
-  });
+  Cache.set(
+    `${chat_id}_settings`,
+    {
+      ...(await getChatSettings(chat_id)),
+      ...new_param,
+    },
+    0
+  );
 }
 
 export async function toggleSetting(
