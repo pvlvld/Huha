@@ -68,6 +68,8 @@ updateChatSettingsParam(-1001000000504, {
 
 // чатик Кіпріана
 updateChatSettingsParam(-1001603051049, {
+  ignore_bel_letters: true,
+  ignore_ua_letters: true,
   ru_letters: false,
   ru_pattern: false,
 });
