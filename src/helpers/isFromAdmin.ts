@@ -34,27 +34,27 @@ async function isFromAdminWithDelMsgPerm(
 ): Promise<boolean> {
   const admins = await getChatAdmins(chat.id);
 
-  for (let i = 0; i < admins.length; i++) {
+  for (const admin of admins) {
     if (
-      admins[i].user.id === from.id &&
-      (admins[i].status === 'creator' ||
-        // @ts-expect-error
-        admins[i]?.can_delete_messages === true)
+      admin.user.id === from.id &&
+      (admin.status === 'creator' || admin.can_delete_messages === true)
     ) {
       return true;
     }
   }
+
   return false;
 }
 
 async function isFromChatCreator(chat: Chat, from: User): Promise<boolean> {
   const admins = await getChatAdmins(chat.id);
 
-  for (let i = 0; i < admins.length; i++) {
-    if (admins[i].user.id === from?.id && admins[i].status === 'creator') {
+  for (const admin of admins) {
+    if (admin.user.id === from.id && admin.status === 'creator') {
       return true;
     }
   }
+
   return false;
 }
 
