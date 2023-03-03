@@ -8,4 +8,6 @@ export interface MyBot extends Bot {
 
 export type ChatSettings = typeof DEFAULT_CHAT_SETTINGS;
 
-export type Admins = (ChatMemberOwner | ChatMemberAdministrator)[];
+export type Admin = ChatMemberOwner | ChatMemberAdministrator;
+
+export type Admins = Admin[];
