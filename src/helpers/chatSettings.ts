@@ -32,7 +32,7 @@ export async function getChatSettings(chat_id: number): Promise<ChatSettings> {
 export async function getChatSettingsParam(
   chat_id: number,
   param: keyof typeof DEFAULT_CHAT_SETTINGS
-) {
+): Promise<string | boolean> {
   return (await getChatSettings(chat_id))[param];
 }
 
@@ -53,7 +53,7 @@ export async function updateChatSettingsParam(
 export async function toggleSetting(
   chat_id: number,
   param: keyof ExcludeNonBooleanProperties<ChatSettings>
-) {
+): Promise<boolean> {
   const settings = await getChatSettings(chat_id);
   settings[param] = !settings[param];
   setChatSettings(chat_id, settings);
@@ -74,17 +74,20 @@ updateChatSettingsParam(-1001603051049, {
 
 // @young_and_b
 updateChatSettingsParam(-1001610224897, {
-  ru_letters: false,
-  ru_pattern: false,
+  ru_vocabulary: true,
 });
 
 // Test
 updateChatSettingsParam(-1001607378932, {
-  ignore_ua_letters: true,
   ru_vocabulary: true,
 });
 
 // Huha comments
 updateChatSettingsParam(-1001000000506, {
   ru_vocabulary: true,
+});
+
+updateChatSettingsParam(-1001000000505, {
+  ignore_bel_letters: true,
+  ignore_ua_letters: true,
 });
