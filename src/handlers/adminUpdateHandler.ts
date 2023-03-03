@@ -29,7 +29,7 @@ function updateAdmins(
   // Add creator if they join
   if (newAdmin.status === 'creator') {
     admins.add(newAdmin);
-    Cache.set(`${chat_id}_admins`, admins);
+    Cache.set(`${chat_id}_admins`, admins, 0);
     return admins;
   }
 
@@ -39,13 +39,13 @@ function updateAdmins(
       if (admin.user.id === newAdmin.user.id) {
         admins.delete(admin);
         admins.add(newAdmin);
-        Cache.set(`${chat_id}_admins`, admins);
+        Cache.set(`${chat_id}_admins`, admins, 0);
         return admins;
       }
     }
     // Add new permissions
     admins.add(newAdmin);
-    Cache.set(`${chat_id}_admins`, admins);
+    Cache.set(`${chat_id}_admins`, admins, 0);
     return admins;
   }
 
@@ -54,7 +54,7 @@ function updateAdmins(
     for (const admin of admins) {
       if (admin.user.id === oldAdmin.user?.id) {
         admins.delete(admin);
-        Cache.set(`${chat_id}_admins`, admins);
+        Cache.set(`${chat_id}_admins`, admins, 0);
         return admins;
       }
     }
