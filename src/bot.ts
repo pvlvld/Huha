@@ -22,6 +22,7 @@ import { getChatSettingsParam, toggleSetting } from './helpers/chatSettings';
 import { stickerHandler } from './handlers/stickerHandler';
 import { gifHandler } from './handlers/gifHandler';
 import { userHandler } from './handlers/userHandler';
+import { adminUpdateHandler } from './handlers/adminUpdateHandler';
 
 const bot = new Bot(BOT_TOKEN) as MyBot;
 bot.daddy = 100000000;
@@ -113,6 +114,10 @@ gm.on(['message', 'edited_message:text']).filter(
 );
 
 pm.on('message', async (ctx) => privateChatHandler(ctx));
+
+gm.on('chat_member', async (ctx) =>
+  adminUpdateHandler(ctx.chat.id, ctx.chatMember)
+);
 
 gm.on(':new_chat_members:me', async (ctx) => {
   ctx.reply('Слава Україні!');
