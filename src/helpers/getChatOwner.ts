@@ -4,5 +4,8 @@ import { getChatAdmins } from './getChatAdmins';
 export async function getChatOwner(chat_id: number): Promise<User | undefined> {
   const admins = await getChatAdmins(chat_id);
 
-  return admins.find((user) => user.status === 'creator')?.user;
+  for (const admin of admins) {
+    if (admin.status === 'creator') return admin.user;
+  }
+  // return admins.find((user) => user.status === 'creator')?.user;
 }
