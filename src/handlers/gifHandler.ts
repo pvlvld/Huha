@@ -8,6 +8,7 @@ import { getChatSettingsParam } from '../helpers/chatSettings';
 //TODO: move to DB
 // ruzzian GIFs
 const RU_GIFS = [
+  'AgADUyUAAla-qUo',
   'AgAD2xMAAqHpCUo',
   'AgAD8BsAAs0XKEk',
   'AgAD-wIAAj1FBFM',
