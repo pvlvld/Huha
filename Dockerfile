@@ -1,4 +1,4 @@
-FROM node:18-alpine AS build
+FROM node:19-alpine AS build
 RUN apk add rsync
 WORKDIR /usr/src/app
 COPY package*.json .
@@ -6,7 +6,7 @@ RUN npm install
 COPY . .
 RUN npm run build
 
-FROM node:18-alpine AS production
+FROM node:19-alpine AS production
 WORKDIR /usr/src/app
 COPY package*.json .
 RUN npm ci --only=production
