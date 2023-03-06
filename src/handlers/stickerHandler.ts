@@ -15,6 +15,7 @@ const RESTRICTED_STICKER_SETS = [
   'killstickersa2lsbcbzdglja2vycgfjawo', //raid
   'privetrus', //raid
   'xoxlbl_ttottycku', //raid
+  'ohtstickers', //raid
   'wagnergroup',
   'ru_army',
   'ba_za',
