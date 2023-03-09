@@ -6,7 +6,7 @@ import { errorHandler } from './errorHandler';
 //TODO:
 // move to DB
 // use Trie structure
-const RESTRICTED_GROUPS_NAME = ['труха'];
+const RESTRICTED_GROUP_NAME = 'труха';
 
 const RESTRICTED_GROUPS_ID = [
   1, // Крокодил
@@ -105,13 +105,12 @@ export async function forwardHandler(message: Message, chat: Chat) {
   if (message.forward_from_chat?.title === undefined) return;
 
   const title = message.forward_from_chat.title.toLowerCase();
-  for (let i = 0; i < RESTRICTED_GROUPS_NAME.length; i++) {
-    if (title.indexOf(RESTRICTED_GROUPS_NAME[i]) !== -1) {
-      bot.api
-        .deleteMessage(chat.id, message.message_id)
-        .catch((err: any) => errorHandler(err, chat, forwardHandler.name));
-      return;
-    }
+
+  if (title.indexOf(RESTRICTED_GROUP_NAME) !== -1) {
+    bot.api
+      .deleteMessage(chat.id, message.message_id)
+      .catch((err: any) => errorHandler(err, chat, forwardHandler.name));
+    return;
   }
 
   const chat_id = message.forward_from_chat.id;
