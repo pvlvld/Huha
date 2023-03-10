@@ -267,8 +267,7 @@ function isExceptionEnd(word: string, ru_end: string) {
 }
 
 function isExceptionStart(word: string) {
-  if (yStartExceptions.includes(word)) return true;
-  return false;
+  return yStartExceptions.includes(word);
 }
 
 function checkForRuWords(messageWords: string[], index: number) {
