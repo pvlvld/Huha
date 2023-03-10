@@ -7,6 +7,8 @@ import { prepareStringForMarkdown } from '../helpers/prepareStringForMarkdown';
 import { getWords } from '../trie/getWords';
 import { getChatSettings } from '../helpers/chatSettings';
 import { ChatSettings } from '../consts/types';
+import * as exceptions from '../consts/exceptions';
+
 const Trie = require('../trie/trie-module');
 
 type GroupTextContext = Filter<
@@ -210,146 +212,14 @@ function checkForRuStarts(word: string) {
   return '';
 }
 
-const egoEndExceptions = ['его', 'освего', 'лего'];
-const oeEndExceptions = ['алое', 'каланхое', 'каное', 'рое', 'пое'];
-const nojEndExceptions = ['параной', 'ханой', 'різной'];
-const ejsaEndExceptions = [
-  'відклейся',
-  'заклейся',
-  'клейся',
-  'наклейся',
-  'обклейся',
-  'приклейся',
-  'розклейся',
-  'склейся',
-];
-const ycEndExceptions = ['шприц'];
-const sheiEndExceptions = [
-  'автосумішей',
-  'вошей',
-  'грошей',
-  'лушей',
-  'мишей',
-  'сумішей',
-  'траншей',
-  'фальшей',
-];
-const aiaEndExceptions = [
-  'бакая',
-  'барклая',
-  'бахчисарая',
-  'безкрая',
-  'бугая',
-  'вахлая',
-  'вертухая',
-  'глашатая',
-  'глитая',
-  'горностая',
-  'джедая',
-  'єрмолая',
-  'зграя',
-  'кая',
-  'кудлая',
-  'кустаная',
-  'мамая',
-  'мая',
-  'миколая',
-  'минтая',
-  'мужлая',
-  'навзікая',
-  'нагая',
-  'папая',
-  'поліцая',
-  'самурая',
-  'сипая',
-  'талалая',
-  'трамвая',
-  'цілокрая',
-  'шанхая',
-  'шахрая',
-];
-const yStartExceptions = [
-  'ибунка',
-  'иверень',
-  'ивилга',
-  'идол',
-  'идолопоклонство',
-  'ижиця',
-  'ижицю',
-  'имберець',
-  'инбирець',
-  'имбир',
-  'инак',
-  'инако',
-  'инакше',
-  'инше',
-  'иншак',
-  'инакий',
-  'инаково',
-  'инаковий',
-  'иначий',
-  'иний',
-  'инний',
-  'инший',
-  'инчий',
-  'инякий',
-  'инде',
-  'индик',
-  'индича',
-  'индичка',
-  'индиченя',
-  'индичина',
-  'индута',
-  'иней',
-  'инжир',
-  'инколи',
-  'инкуди',
-  'иноземець',
-  'иноземний',
-  'иноземщина',
-  'иншомовний',
-  'иномовний',
-  'иняк',
-  'ирай',
-  'ирга',
-  'ирень',
-  'иржа',
-  'иржавина',
-  'иржавий',
-  'иржавець',
-  'ириця',
-  'ирод',
-  'ирха',
-  'ирховий',
-  'иршаний',
-  'иршанки',
-  'искра',
-  'искорка',
-  'искорник',
-  'искрити',
-  'искристий',
-  'искрявий',
-  'иискряний',
-  'искрястий',
-  'искроватий',
-  'игаль',
-  'индюр',
-  'ивина',
-  'игла',
-  'икавка',
-  'икати',
-  'илкий',
-  'имбрик',
-  'импет',
-  'индимина',
-  'инцинатий',
-  'ирлець',
-  'ирстенин',
-  'ирстити',
-  'ирстися',
-  'ирститися',
-  'ичвина',
-];
+const egoEndExceptions = exceptions.egoEnd;
+const oeEndExceptions = exceptions.oeEnd;
+const nojEndExceptions = exceptions.nojEnd;
+const ejsaEndExceptions = exceptions.ejsaEnd;
+const ycEndExceptions = exceptions.ycEnd;
+const sheiEndExceptions = exceptions.sheiEnd;
+const aiaEndExceptions = exceptions.aiaEnd;
+const yStartExceptions = exceptions.yStart;
 
 function isExceptionEnd(word: string, ru_end: string) {
   switch (ru_end) {
