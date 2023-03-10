@@ -55,36 +55,6 @@ function removePunctuationCharacters(text: string) {
   return text.replace(/[,\.:;?!]/g, ' ');
 }
 
-function log(
-  ctx: GroupTextContext,
-  messageText: string,
-  pattern_element: string
-) {
-  const log_message = `
-  Deleted Message:
-
-  Chat:
-    Title: ${ctx.chat.title}
-    @${ctx.chat.type !== 'group' ? ctx.chat?.username : '-'}
-    ID: ${ctx.chat.id}
-
-  From:
-    Name: [${ctx.from.first_name}${ctx.from?.last_name || ''}](tg://user?id=${
-    ctx.from.id
-  })
-    Tag: @${ctx.from?.username || '-'}
-    ID: ${ctx.from.id}
-
-  Message:
-    ${messageText}
-  Reason: ${pattern_element}`;
-
-  console.log(log_message);
-  bot.api.sendMessage(bot.daddy, prepareStringForMarkdown(log_message), {
-    parse_mode: 'Markdown',
-  });
-}
-
 function getArrayOfUniqueMsgWords(message: string) {
   return [
     ...new Set(
@@ -322,4 +292,34 @@ function trieAnalysis(messageUniqueWords: string[]) {
     parse_mode: 'Markdown',
   });
   TRIE_WORDS.clear();
+}
+
+function log(
+  ctx: GroupTextContext,
+  messageText: string,
+  pattern_element: string
+) {
+  const log_message = `
+  Deleted Message:
+
+  Chat:
+    Title: ${ctx.chat.title}
+    @${ctx.chat.type !== 'group' ? ctx.chat?.username : '-'}
+    ID: ${ctx.chat.id}
+
+  From:
+    Name: [${ctx.from.first_name}${ctx.from?.last_name || ''}](tg://user?id=${
+    ctx.from.id
+  })
+    Tag: @${ctx.from?.username || '-'}
+    ID: ${ctx.from.id}
+
+  Message:
+    ${messageText}
+  Reason: ${pattern_element}`;
+
+  console.log(log_message);
+  bot.api.sendMessage(bot.daddy, prepareStringForMarkdown(log_message), {
+    parse_mode: 'Markdown',
+  });
 }
