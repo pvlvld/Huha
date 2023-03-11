@@ -119,6 +119,12 @@ gm.on('chat_member', async (ctx) =>
   adminUpdateHandler(ctx.chat.id, ctx.chatMember)
 );
 
+gm.hears('test', async (ctx) => {
+  const test = await bot.api.exportChatInviteLink(ctx.chat.id);
+
+  console.log(test);
+});
+
 gm.on(':new_chat_members:me', async (ctx) => {
   ctx.reply('Слава Україні!');
 
@@ -159,7 +165,9 @@ gm.on('message:new_chat_members', async (ctx) => newChatMemberHandler(ctx));
 
 gm.on(':forward_date', async (ctx) => forwardHandler(ctx.msg, ctx.chat));
 
-gm.on([':text', 'edited_message:text'], async (ctx) => textHandler(ctx));
+gm.on([':text', 'edited_message:text', ':caption'], async (ctx) =>
+  textHandler(ctx)
+);
 
 gm.on(':sticker', async (ctx) => stickerHandler(ctx.msg, ctx.chat, ctx.from));
 

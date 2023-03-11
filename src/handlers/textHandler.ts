@@ -13,7 +13,7 @@ const Trie = require('../trie/trie-module');
 
 type GroupTextContext = Filter<
   ChatTypeContext<Context, 'group' | 'supergroup'>,
-  ':text' | 'edited_message:text'
+  ':text' | 'edited_message:text' | ':caption'
 >;
 
 if (
