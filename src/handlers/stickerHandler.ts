@@ -16,6 +16,7 @@ const RESTRICTED_STICKER_SETS = [
   'privetrus', //raid
   'xoxlbl_ttottycku', //raid
   'ohtstickers', //raid
+  'gei_ebanble_by_fstikbot',
   'wagnergroup',
   'ru_army',
   'ba_za',
