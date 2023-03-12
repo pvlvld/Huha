@@ -93,7 +93,13 @@ updateChatSettingsParam(-1001000000506, {
   ru_vocabulary: true,
 });
 
+// @Daffmox
 updateChatSettingsParam(-1001000000505, {
   ignore_bel_letters: true,
   ignore_ua_letters: true,
+});
+
+// for tests
+updateChatSettingsParam(-1001000000507, {
+  ru_vocabulary: true,
 });
