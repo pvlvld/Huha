@@ -16,6 +16,7 @@ const RESTRICTED_STICKER_SETS = [
   'privetrus', //raid
   'xoxlbl_ttottycku', //raid
   'ohtstickers', //raid
+  'zoovqq_by_fstikbot',
   'gei_ebanble_by_fstikbot',
   'wagnergroup',
   'ru_army',
@@ -27,6 +28,9 @@ const RESTRICTED_STICKER_SETS = [
   'hoholsoset_by_fstikbot',
   'xohlisosyt_by_fstikbot',
   'jopa_cum1',
+  'svyazik',
+  'ctassik',
+  'ikakprosto_sliv_boosty_by_fstikbot',
   'hohlypidorasy',
   'eby_xoxliv',
   'hohlina_pidoraz_by_fstikbot',
