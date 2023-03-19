@@ -17,6 +17,7 @@ const RU_GIFS = [
   'AgADVxoAAp9GAAFL',
   'AgADxxYAAhNFAUo',
   'AgADlhAAAofHMUg',
+  'AgADBQcAAkprwVQ',
   'AgADLhUAAkbMkUk',
   'AgADaBkAAhQ-GUs',
   'AgADXSEAAkJ4EEg',
