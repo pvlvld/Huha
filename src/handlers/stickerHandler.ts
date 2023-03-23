@@ -1,4 +1,4 @@
-import { Message, Chat, User } from '@grammyjs/types';
+import type { Message, Chat, User } from '@grammyjs/types';
 import { bot } from '../bot';
 import { errorHandler } from './errorHandler';
 import { IS_DEBUG } from '../consts/const';

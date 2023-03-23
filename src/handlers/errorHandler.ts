@@ -1,4 +1,4 @@
-import { ApiError, Chat } from '@grammyjs/types';
+import type { ApiError, Chat } from '@grammyjs/types';
 import { bot } from '../bot';
 
 export async function errorHandler(

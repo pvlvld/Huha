@@ -1,4 +1,8 @@
-import { Chat, ChatMember, ChatMemberAdministrator } from '@grammyjs/types';
+import type {
+  Chat,
+  ChatMember,
+  ChatMemberAdministrator,
+} from '@grammyjs/types';
 import { InputFile } from 'grammy';
 import path from 'path';
 import { bot } from '../bot';

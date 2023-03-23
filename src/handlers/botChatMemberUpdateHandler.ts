@@ -1,4 +1,4 @@
-import { Context } from 'grammy';
+import type { Context } from 'grammy';
 import { bot } from '../bot';
 import { getChatMemberStatus } from '../helpers/getChatMemberStatus';
 import { getChatOwner } from '../helpers/getChatOwner';

@@ -1,12 +1,12 @@
-import { Message } from '@grammyjs/types';
-import { ChatTypeContext, Context, Filter } from 'grammy';
-import { sendMessage } from '../helpers//sendMessage';
+import type { Message } from '@grammyjs/types';
+import type { ChatTypeContext, Context, Filter } from 'grammy';
+import type { ChatSettings } from '../consts/types';
+import { sendMessage } from '../helpers/sendMessage';
 import { deleteMessage } from '../commands/deleteMessage';
 import { bot } from '../bot';
 import { prepareStringForMarkdown } from '../helpers/prepareStringForMarkdown';
 import { getWords } from '../trie/getWords';
 import { getChatSettings } from '../helpers/chatSettings';
-import { ChatSettings } from '../consts/types';
 import * as exceptions from '../consts/exceptions';
 
 const Trie = require('../trie/trie-module');
