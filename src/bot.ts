@@ -116,7 +116,7 @@ gm.on(['message', 'edited_message:text']).filter(
 pm.on('message', async (ctx) => privateChatHandler(ctx));
 
 gm.on('chat_member', async (ctx) =>
-  adminUpdateHandler(ctx.chat.id, ctx.chatMember)
+  adminUpdateHandler(ctx.chatMember)
 );
 
 gm.hears('test', async (ctx) => {

@@ -4,7 +4,6 @@ import { getChatAdmins } from '../helpers/getChatAdmins';
 import Cache from '../utils/cache';
 
 export async function adminUpdateHandler(
-  chat_id: number,
   chatMember: ChatMemberUpdated
 ): Promise<void> {
   if (
@@ -14,8 +13,8 @@ export async function adminUpdateHandler(
     return;
   }
 
-  const admins: Set<Admin> = await getChatAdmins(chat_id);
-  updateAdmins(admins, chat_id, chatMember);
+  const admins: Set<AdminInput> = await getChatAdmins(chatMember.chat.id);
+  updateAdmins(admins, chatMember.chat.id, chatMember);
 }
 
 function updateAdmins(
