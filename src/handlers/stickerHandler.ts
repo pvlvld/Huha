@@ -1,7 +1,6 @@
 import { Message, Chat, User } from '@grammyjs/types';
 import { bot } from '../bot';
 import { errorHandler } from './errorHandler';
-import Cache from '../utils/cache';
 import { IS_DEBUG } from '../consts/const';
 import { getChatSettingsParam } from '../helpers/chatSettings';
 
