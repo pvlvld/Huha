@@ -1,6 +1,5 @@
 import type { Context } from 'grammy';
 import { bot } from '../bot';
-import { getChatMemberStatus } from '../helpers/getChatMemberStatus';
 import { getChatOwner } from '../helpers/getChatOwner';
 import { prepareStringForMarkdown } from '../helpers/prepareStringForMarkdown';
 import { botPermissionHandler } from './botPermissionHandler';
@@ -12,7 +11,7 @@ export async function botChatMemberUpdateHandler(ctx: Context) {
   const CHAT_OWNER = await getChatOwner(ctx.chat.id);
   if (!CHAT_OWNER) return;
 
-  if ((await getChatMemberStatus(BOT_INFO)) === 'administrator')
+  if (BOT_INFO.status === 'administrator')
     bot.api.sendMessage(
       bot.daddy,
       prepareStringForMarkdown(
