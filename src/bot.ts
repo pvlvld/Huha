@@ -23,6 +23,7 @@ import { stickerHandler } from './handlers/stickerHandler';
 import { gifHandler } from './handlers/gifHandler';
 import { userHandler } from './handlers/userHandler';
 import { adminUpdateHandler } from './handlers/adminUpdateHandler';
+import { leave } from './commands/leave';
 
 const bot = new Bot(BOT_TOKEN) as MyBot;
 bot.daddy = 100000000;
@@ -40,6 +41,11 @@ bot.use(ignoreOldMessages);
 gm.drop(matchFilter('channel_post'));
 
 // COMMANDS
+
+pm.hears(getCommandRegExp('leave'), async (ctx) => {
+  leave(ctx);
+});
+
 gm.hears(getCommandRegExp('chat_info'), async (ctx) =>
   logChatInfo(ctx.msg, ctx.chat)
 );
@@ -115,9 +121,7 @@ gm.on(['message', 'edited_message:text']).filter(
 
 pm.on('message', async (ctx) => privateChatHandler(ctx));
 
-gm.on('chat_member', async (ctx) =>
-  adminUpdateHandler(ctx.chatMember)
-);
+gm.on('chat_member', async (ctx) => adminUpdateHandler(ctx.chatMember));
 
 gm.hears('test', async (ctx) => {
   const test = await bot.api.exportChatInviteLink(ctx.chat.id);
