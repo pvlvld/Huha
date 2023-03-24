@@ -123,11 +123,6 @@ pm.on('message', async (ctx) => privateChatHandler(ctx));
 
 gm.on('chat_member', async (ctx) => adminUpdateHandler(ctx.chatMember));
 
-gm.hears('test', async (ctx) => {
-  const test = await bot.api.exportChatInviteLink(ctx.chat.id);
-
-  console.log(test);
-});
 
 gm.on(':new_chat_members:me', async (ctx) => {
   ctx.reply('Слава Україні!');
