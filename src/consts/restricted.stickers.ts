@@ -146,4 +146,8 @@ export const RU_STICKERS = [
   'ii123523421',
   'sticked_5307774398_4_by_stickedapp_bot',
   'yablanb',
+  'dedinsidegovno_by_fstikbot',
+  'milwarrior',
+  'tmedoomerpgjddoomersjdo_by_fstikbot',
+  'belyshum_by_fstikbot',
 ];
