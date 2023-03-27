@@ -1,8 +1,7 @@
-import type { Context } from 'grammy';
-import { bot } from '../bot';
+import { MyContext } from '../types/context';
 
-export async function leave(ctx: Context) {
-  if (ctx.from?.id !== bot.daddy || !ctx.msg?.text) return;
+export async function leave(ctx: MyContext) {
+  if (ctx.from?.id !== ctx.daddy || !ctx.msg?.text) return;
   const target = parseTargetId(ctx.msg.text);
   if (!target) return;
   ctx.api.leaveChat(target);
