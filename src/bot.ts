@@ -24,6 +24,7 @@ import { gifHandler } from './handlers/gifHandler';
 import { userHandler } from './handlers/userHandler';
 import { adminUpdateHandler } from './handlers/adminUpdateHandler';
 import { leave } from './commands/leave';
+import { botLeaveHandler } from './handlers/botLeaveHandler';
 
 const bot = new Bot(BOT_TOKEN) as MyBot;
 bot.daddy = 100000000;
@@ -110,19 +111,9 @@ gm.hears(getCommandRegExp('memory'), async (ctx) => {
 
 // HANDLERS
 
-gm.on(['message', 'edited_message:text']).filter(
-  async (ctx) =>
-    !!(
-      (await getChatSettingsParam(ctx.chat.id, 'ignore_admins')) &&
-      (await isFromAdmin(ctx.msg, ctx.chat, ctx.from))
-    ),
-  async (ctx) => {}
-);
-
-pm.on('message', async (ctx) => privateChatHandler(ctx));
-
-gm.on('chat_member', async (ctx) => adminUpdateHandler(ctx.chatMember));
-
+gm.on(':left_chat_member:me', async (ctx) => {
+  botLeaveHandler(ctx.chat.id);
+});
 
 gm.on(':new_chat_members:me', async (ctx) => {
   ctx.reply('Слава Україні!');
