@@ -19,3 +19,5 @@ export const ALIAS = '!';
 
 /** Time To Live in ms. */
 export const DEFAULT_TTL = 30000;
+
+export const DADDY = parseInt(process.env.DADDY || '-1', 10);
