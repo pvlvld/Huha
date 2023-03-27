@@ -9,7 +9,6 @@ import { deleteMessage } from './commands/deleteMessage';
 import { newChatMemberHandler } from './handlers/newChatMemberHandler';
 import { textHandler } from './handlers/textHandler';
 import { responseTimeLog } from './middlewares/responseTimeLog';
-import { MyBot } from './consts/types';
 import { forwardHandler } from './handlers/forwardHandler';
 import { botPermissionHandler } from './handlers/botPermissionHandler';
 import { banUser } from './commands/banUser';
@@ -25,9 +24,9 @@ import { userHandler } from './handlers/userHandler';
 import { adminUpdateHandler } from './handlers/adminUpdateHandler';
 import { leave } from './commands/leave';
 import { botLeaveHandler } from './handlers/botLeaveHandler';
+import { MyContext } from './types/context';
 
-const bot = new Bot(BOT_TOKEN) as MyBot;
-bot.daddy = 100000000;
+const bot = new Bot<MyContext>(BOT_TOKEN);
 const pm = bot.chatType('private');
 const gm = bot.chatType(['group', 'supergroup']);
 
@@ -123,7 +122,7 @@ gm.on(':new_chat_members:me', async (ctx) => {
     const CHAT_OWNER = await getChatOwner(ctx.chat.id);
 
     bot.api.sendMessage(
-      bot.daddy,
+      ctx.daddy,
       prepareStringForMarkdown(
         `
         New Chat:
