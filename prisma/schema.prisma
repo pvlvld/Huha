@@ -1,0 +1,25 @@
+  generator client {
+    provider = "prisma-client-js"
+  }
+
+  datasource db {
+    provider = "postgresql"
+    url      = env("TEST_DATABASE_URL")
+  }
+
+  model Group {
+    id       BigInt  @id @unique
+    name     String
+    username String? @unique
+    settings String
+    admins   Admin[]
+  }
+
+  model Admin {
+    id                  BigInt   @id @unique
+    name                String
+    username            String?  @unique
+    status              String
+    can_delete_messages Boolean?
+    groups              Group[]
+  }
