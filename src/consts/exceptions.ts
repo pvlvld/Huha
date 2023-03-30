@@ -29,6 +29,8 @@ export const sheiEnd = [
 ];
 
 export const aiaEnd = [
+  'івангая',
+  'ивангая',
   'некоглая',
   'бакая',
   'барклая',
