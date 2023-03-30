@@ -1,11 +1,9 @@
-import { User } from '@grammyjs/types';
+import type { AdminInput } from '../types/db';
 import { getChatAdmins } from './getChatAdmins';
 
-export async function getChatOwner(chat_id: number): Promise<User | undefined> {
+export async function getChatOwner(
+  chat_id: number
+): Promise<AdminInput | undefined> {
   const admins = await getChatAdmins(chat_id);
-
-  for (const admin of admins) {
-    if (admin.status === 'creator') return admin.user;
-  }
-  // return admins.find((user) => user.status === 'creator')?.user;
+  return [...admins].find((user) => user.status === 'creator') || undefined;
 }
