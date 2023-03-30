@@ -4,6 +4,8 @@ export const DEFAULT_CHAT_SETTINGS = {
 
   greeting: false,
   reply: true,
+  reply_ttl: -1,
+  remove_reply: true,
   ignore_admins: true,
   ignore_bel_letters: false,
   ignore_ua_letters: false,
