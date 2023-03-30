@@ -10,10 +10,11 @@
 
     "removeComments": true,
     "alwaysStrict": false,
-    "noImplicitUseStrict": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "noImplicitAny": true,
     "rootDir": "src",
     "outDir": "build",
-    "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
