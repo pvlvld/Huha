@@ -1,9 +1,42 @@
 import NodeCache from 'node-cache';
+import { AdminInput } from '../types/db';
+import { ChatSettings } from '../types/settings';
 
-const memoryCache = new NodeCache({
+const Cache = new NodeCache({
   stdTTL: 300,
   checkperiod: 10,
   maxKeys: 100,
 });
 
-export default memoryCache;
+export function setAdmins(chat_id: number, admins: Set<AdminInput>) {
+  return Cache.set(getCacheKey.admins(chat_id), admins, 0);
+}
+
+export function getAdmins(chat_id: number): Set<AdminInput> | undefined {
+  return Cache.get(getCacheKey.admins(chat_id));
+}
+
+export function setSettings(
+  chat_id: number,
+  settings: Partial<ChatSettings> | 'default'
+) {
+  return Cache.set(getCacheKey.settings(chat_id), settings, 0);
+}
+
+export function getSetings(
+  chat_id: number
+): Partial<ChatSettings> | 'default' | undefined {
+  return Cache.get(getCacheKey.settings(chat_id));
+}
+
+export function remGroup(chat_id: number) {
+  Cache.del(getCacheKey.admins(chat_id));
+  Cache.del(getCacheKey.settings(chat_id));
+}
+
+const getCacheKey = {
+  settings: (chat_id: number) => `${chat_id}_settings`,
+  admins: (chat_id: number) => `${chat_id}_admins`,
+};
+
+export default Cache;
