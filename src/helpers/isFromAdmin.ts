@@ -1,4 +1,4 @@
-import { Message, Chat, User } from '@grammyjs/types';
+import type { Message, Chat, User } from '@grammyjs/types';
 import { getChatAdmins } from './getChatAdmins';
 import { getLinkedChannel } from './getLinkedChannel';
 

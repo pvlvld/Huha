@@ -1,4 +1,4 @@
-import { Context, NextFunction } from 'grammy';
+import type { Context, NextFunction } from 'grammy';
 import { errorHandler } from '../handlers/errorHandler';
 
 const afterSeconds = 60;

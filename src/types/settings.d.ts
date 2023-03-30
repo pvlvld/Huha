@@ -1,5 +1,5 @@
+import type { ExcludeNonBooleanProperties, PossiblyValues } from './utils';
 import { DEFAULT_CHAT_SETTINGS } from '../consts/defaultChatSettings';
-import { ExcludeNonBooleanProperties, PossiblyValues } from './utils';
 
 export type ChatSettings = typeof DEFAULT_CHAT_SETTINGS;
 export type ChatSettingsUnknownValue = Record<keyof ChatSettings, unknown>;

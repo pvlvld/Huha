@@ -1,4 +1,4 @@
-import { ChatMember } from '@grammyjs/types';
+import type { ChatMember } from '@grammyjs/types';
 
 const NOT_IN_CHAT_STATUSES = ['left', 'kicked', 'restricted'];
 

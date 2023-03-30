@@ -1,5 +1,5 @@
-import { Admin } from '../consts/types';
-import { AdminInput } from '../types/db';
+import type { Admin } from '../consts/types';
+import type { AdminInput } from '../types/db';
 
 export function formatAdmin(admin: Admin): AdminInput {
   return formatAdminMany([admin])[0];

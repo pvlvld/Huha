@@ -1,4 +1,4 @@
-import { Context, NextFunction } from 'grammy';
+import type { Context, NextFunction } from 'grammy';
 
 export async function responseTimeLog(ctx: Context, next: NextFunction) {
   const start = +new Date();

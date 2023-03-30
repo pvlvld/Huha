@@ -1,4 +1,4 @@
-import { ChatMember } from '@grammyjs/types';
+import type { ChatMember } from '@grammyjs/types';
 
 const IN_CHAT_STATUSES = ['member', 'administrator', 'creator'];
 
