@@ -1,67 +1,125 @@
 import { DEFAULT_CHAT_SETTINGS } from '../consts/defaultChatSettings';
-import { ChatSettings } from '../consts/types';
-import Cache from '../utils/cache';
+import * as cache from '../utils/cache';
+import { Group } from '@prisma/client';
+import * as group from '../db/group';
+import { getChatAdmins } from './getChatAdmins';
+import * as Settings from '../types/settings';
+import { Chat } from '@grammyjs/types';
+import { GroupChat } from '../types/groupChat';
 
-// const isChatSettingsType = (toBeDetermined: any): toBeDetermined is ChatSettings => true;
+export async function getChatSettings(
+  chat_id: number
+): Promise<Settings.ChatSettings> {
+  let settings: Partial<Settings.ChatSettings> | undefined | 'default';
 
-type ExcludeNonBooleanProperties<T> = Pick<
-  T,
-  {
-    [K in keyof T]: T[K] extends boolean ? K : never;
-  }[keyof T]
->;
-
-export async function getChatSettings(chat_id: number): Promise<ChatSettings> {
-  let settings: ChatSettings | undefined | 'default';
-
-  settings = Cache.get(`${chat_id}_settings`);
+  settings = cache.getSetings(chat_id);
   if (settings === 'default') return DEFAULT_CHAT_SETTINGS;
-  // DB part
-  // if (!settings) settings = db.get()
-  // if (isChatSettingsType(settings)) {
-  //   Cache.set(`${chat_id}_settings`, settings, 0);
-  //   return settings;
-  // }
-  if (settings === undefined) {
-    Cache.set(`${chat_id}_settings`, 'default', 0);
-    return DEFAULT_CHAT_SETTINGS;
+
+  if (!settings)
+    settings = jsonParseSettings((await group.get(chat_id))?.settings);
+  if (typeof settings === 'object') {
+    cache.setSettings(chat_id, settings);
+    return { ...DEFAULT_CHAT_SETTINGS, ...settings };
   }
-  return settings;
+  if (!settings) {
+    cache.setSettings(chat_id, 'default');
+  }
+  return DEFAULT_CHAT_SETTINGS;
 }
 
 export async function getChatSettingsParam(
   chat_id: number,
-  param: keyof typeof DEFAULT_CHAT_SETTINGS
-): Promise<string | boolean> {
+  param: Settings.ChatSettingsKeys
+): Promise<string | boolean | number> {
   return (await getChatSettings(chat_id))[param];
 }
 
-export async function setChatSettings(chat_id: number, settings: ChatSettings) {
-  Cache.set(`${chat_id}_settings`, settings, 0);
+export async function setChatSettings(
+  chat: GroupChat,
+  settings: Partial<Settings.ChatSettings>
+) {
+  cache.setSettings(chat.id, settings);
+  dbUpsertGroup(chat, settings);
+}
+
+async function dbUpsertGroup(
+  chat: GroupChat,
+  settings: Partial<Settings.ChatSettings>
+): Promise<Group | null> {
+  const existingGroup = await group.get(chat.id);
+
+  // Update the existing group
+  if (existingGroup) {
+    return await group.update(
+      { id: chat.id, settings: JSON.stringify(settings), name: chat.title },
+      await getChatAdmins(chat.id)
+    );
+
+    // Create a new group
+  } else {
+    return await group.createGroupWithAdminsMany(
+      { id: chat.id, settings: JSON.stringify(settings), name: chat.title },
+      await getChatAdmins(chat.id)
+    );
+  }
 }
 
 export async function updateChatSettingsParam(
   chat_id: number,
-  new_param: Partial<ChatSettings>
+  new_param: Partial<Settings.ChatSettings>
 ) {
-  Cache.set(
-    `${chat_id}_settings`,
-    {
-      ...(await getChatSettings(chat_id)),
-      ...new_param,
-    },
-    0
-  );
+  const new_settings = {
+    ...(await getChatSettings(chat_id)),
+    ...new_param,
+  };
+  setChatSettings(chat_id, new_settings);
 }
 
 export async function toggleSetting(
-  chat_id: number,
-  param: keyof ExcludeNonBooleanProperties<ChatSettings>
+  chat: Chat,
+  param: Settings.ChatSettingsOnlyBooleanKeys
 ): Promise<boolean> {
-  const settings = await getChatSettings(chat_id);
+  const settings = await getChatSettings(chat.id);
   settings[param] = !settings[param];
-  setChatSettings(chat_id, settings);
+  setChatSettings(chat.id, settings);
   return settings[param];
+}
+
+function validateGroupSettings(
+  input: Partial<Settings.ChatSettingsUnknownValue>
+): boolean {
+  const allowedKeys = Object.keys(DEFAULT_CHAT_SETTINGS);
+
+  if (Object.keys(input).length === 0) {
+    return false;
+  }
+
+  for (const key in input) {
+    if (!allowedKeys.includes(key)) {
+      return false;
+    }
+
+    const valueType = typeof input[key as keyof Settings.ChatSettings];
+    const expectedType =
+      typeof DEFAULT_CHAT_SETTINGS[key as keyof Settings.ChatSettings];
+
+    if (valueType !== expectedType) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function jsonParseSettings(
+  json_string: string | undefined
+): Partial<Settings.ChatSettings> | undefined {
+  if (!json_string) return undefined;
+  try {
+    const json = JSON.parse(json_string);
+    if (validateGroupSettings(json)) return json;
+  } catch (e) {}
+  return undefined;
 }
 
 // @Lamemed
