@@ -17,6 +17,6 @@ export interface MyContext extends Context {
 }
 
 export type GroupTextContext = Filter<
-  ChatTypeContext<Context, 'group' | 'supergroup'>,
+  ChatTypeContext<MyContext, 'group' | 'supergroup'>,
   ':text' | 'edited_message:text' | ':caption'
 >;
