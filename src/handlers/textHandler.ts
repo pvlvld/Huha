@@ -1,6 +1,6 @@
 import type { Message } from '@grammyjs/types';
-import type { ChatTypeContext, Context, Filter } from 'grammy';
 import type { ChatSettings } from '../consts/types';
+import type { GroupTextContext } from '../types/context';
 import { sendMessage } from '../helpers/sendMessage';
 import { deleteMessage } from '../commands/deleteMessage';
 import { bot } from '../bot';
@@ -10,11 +10,6 @@ import { getChatSettings } from '../helpers/chatSettings';
 import * as exceptions from '../consts/exceptions';
 
 const Trie = require('../trie/trie-module');
-
-type GroupTextContext = Filter<
-  ChatTypeContext<Context, 'group' | 'supergroup'>,
-  ':text' | 'edited_message:text' | ':caption'
->;
 
 if (
   !process.env.RU_WORDS ||
@@ -319,7 +314,7 @@ function log(
   Reason: ${pattern_element}`;
 
   console.log(log_message);
-  bot.api.sendMessage(bot.daddy, prepareStringForMarkdown(log_message), {
+  bot.api.sendMessage(ctx.daddy, prepareStringForMarkdown(log_message), {
     parse_mode: 'Markdown',
   });
 }
