@@ -36,7 +36,7 @@ async function isFromAdminWithDelMsgPerm(
 
   for (const admin of admins) {
     if (
-      admin.user.id === from.id &&
+      admin.id === from.id &&
       (admin.status === 'creator' || admin.can_delete_messages === true)
     ) {
       return true;
@@ -50,7 +50,7 @@ async function isFromChatCreator(chat: Chat, from: User): Promise<boolean> {
   const admins = await getChatAdmins(chat.id);
 
   for (const admin of admins) {
-    if (admin.user.id === from.id && admin.status === 'creator') {
+    if (admin.id === from.id && admin.status === 'creator') {
       return true;
     }
   }
