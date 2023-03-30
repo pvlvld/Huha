@@ -1,0 +1,122 @@
+import type { Admin } from '@prisma/client';
+import type * as DB from '../types/db';
+import prisma from './prisma';
+
+export const create = (admin: DB.AdminInput) => {
+  const { id, status, username, name, can_delete_messages } = admin;
+
+  prisma.admin
+    .create({
+      data: {
+        id: id,
+        name: name,
+        username: username,
+        status: status,
+        can_delete_messages: can_delete_messages,
+      },
+    })
+    .catch((e) => {
+      console.error(e);
+      return null;
+    });
+};
+
+export const createAdminWithGroup = async (
+  admin: DB.AdminInput,
+  group: DB.GroupInput
+): Promise<Admin | null> => {
+  const { id, status, username, name, can_delete_messages } = admin;
+
+  return await prisma.admin
+    .create({
+      data: {
+        id,
+        username,
+        name,
+        status,
+        can_delete_messages,
+        groups: {
+          connectOrCreate: {
+            where: { id: group.id },
+            create: {
+              id: group.id,
+              settings: group.settings,
+              username: group?.username,
+              name: group.name,
+            },
+          },
+        },
+      },
+    })
+    .catch((e) => {
+      console.error(e);
+      return null;
+    });
+};
+
+export const update = async (admin: DB.AdminInput, group: DB.GroupInput) => {
+  const { id, status, username, name, can_delete_messages } = admin;
+
+  return await prisma.admin
+    .update({
+      where: { id },
+      data: {
+        username,
+        status,
+        name,
+        can_delete_messages,
+        groups: {
+          connectOrCreate: {
+            where: { id: group.id },
+            create: {
+              id: group.id,
+              settings: group.settings,
+              username: group?.username,
+              name: group.name,
+            },
+          },
+        },
+      },
+    })
+    .catch((e) => {
+      console.error(e);
+      return null;
+    });
+};
+
+export const get = async (id: number) =>
+  await prisma.admin.findUnique({ where: { id } }).catch((e) => {
+    console.error(e);
+    return null;
+  });
+
+export const remove = (id: number) => {
+  prisma.admin.delete({ where: { id } }).catch((e) => {
+    console.error(e);
+    return null;
+  });
+};
+
+export const removeAdminsWithoutGroups = async (): Promise<boolean> => {
+  const adminsWithoutGroups = await prisma.admin
+    .findMany({
+      where: { groups: { none: {} } },
+    })
+    .catch((e) => {
+      console.error(e);
+    });
+
+  if (!adminsWithoutGroups) return false;
+
+  await Promise.all(
+    adminsWithoutGroups.map(async (admin) => {
+      return await prisma.admin.delete({
+        where: { id: admin.id },
+      });
+    })
+  ).catch((e) => {
+    console.log(e);
+    return false;
+  });
+  return true;
+};
