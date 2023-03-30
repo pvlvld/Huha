@@ -1,6 +1,6 @@
 import NodeCache from 'node-cache';
-import { AdminInput } from '../types/db';
-import { ChatSettings } from '../types/settings';
+import type { AdminInput } from '../types/db';
+import type { ChatSettings } from '../types/settings';
 
 const Cache = new NodeCache({
   stdTTL: 300,
