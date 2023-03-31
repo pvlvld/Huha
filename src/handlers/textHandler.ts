@@ -8,6 +8,7 @@ import { prepareStringForMarkdown } from '../helpers/prepareStringForMarkdown';
 import { getWords } from '../trie/getWords';
 import { getChatSettings } from '../helpers/chatSettings';
 import * as exceptions from '../consts/exceptions';
+import { DADDY } from '../consts/const';
 
 const Trie = require('../trie/trie-module');
 
@@ -282,7 +283,7 @@ function trieAnalysis(messageUniqueWords: string[]) {
     if (trie.lookup(word)) TRIE_WORDS.add(word);
   });
   if (TRIE_WORDS.size < 5) return;
-  bot.api.sendMessage(bot.daddy, `TRIE WORDS:\n${[...TRIE_WORDS]}`, {
+  bot.api.sendMessage(DADDY, `TRIE WORDS:\n${[...TRIE_WORDS]}`, {
     parse_mode: 'Markdown',
   });
   TRIE_WORDS.clear();
