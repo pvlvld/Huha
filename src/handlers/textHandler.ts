@@ -253,9 +253,8 @@ function checkForRuWords(messageWords: string[], index: number) {
 
   for (let ru_word of RU_WORDS) {
     if (messageWords[index] !== ru_word) continue;
-    //Exception for the case when
-    //every letter in the word is written through a space
-    //or it letter "K" in meaning thousand.
+    //The exception for the case is when each letter in the word is
+    //written through space or it is the letter "K" for thousand.
     if (
       isItOneLetter &&
       (isPreviousWordOneLetter ||
