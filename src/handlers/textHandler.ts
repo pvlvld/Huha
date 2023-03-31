@@ -51,6 +51,10 @@ function removePunctuationCharacters(text: string) {
   return text.replace(/[,\.:;?!]/g, ' ');
 }
 
+function removeSadSmile(text: string) {
+  return text.replaceAll(':с', ' ');
+}
+
 function getArrayOfUniqueMsgWords(message: string) {
   return [
     ...new Set(
@@ -65,7 +69,9 @@ export async function textHandler(ctx: GroupTextContext) {
   const chatSettings: ChatSettings = await getChatSettings(chat_id);
   if (!chatSettings.ru_letters) return;
 
-  const messageText: string = removeQuoted(getMessageText(ctx.msg));
+  const messageText: string = removeSadSmile(
+    removeQuoted(getMessageText(ctx.msg))
+  );
   if (messageText.length < 2) return;
 
   if (chatSettings.ignore_ua_letters) {
