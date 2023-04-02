@@ -1,4 +1,4 @@
-import type Chat from '@grammyjs/types';
+import type { Chat } from '@grammyjs/types';
 
 export type GroupChat =
   | (Chat.GroupChat & {
