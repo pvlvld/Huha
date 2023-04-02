@@ -4,8 +4,9 @@ import { Group } from '@prisma/client';
 import * as group from '../db/group';
 import { getChatAdmins } from './getChatAdmins';
 import * as Settings from '../types/settings';
-import { Chat } from '@grammyjs/types';
-import { GroupChat } from '../types/groupChat';
+import { Chat, ChatFromGetChat } from '@grammyjs/types';
+import { bot } from '../bot';
+import { GroupInput } from '../types/db';
 
 export async function getChatSettings(
   chat_id: number
@@ -35,7 +36,7 @@ export async function getChatSettingsParam(
 }
 
 export async function setChatSettings(
-  chat: GroupChat,
+  chat: Omit<GroupInput, 'settings'>,
   settings: Partial<Settings.ChatSettings>
 ) {
   cache.setSettings(chat.id, settings);
@@ -43,7 +44,7 @@ export async function setChatSettings(
 }
 
 async function dbUpsertGroup(
-  chat: GroupChat,
+  chat: Omit<GroupInput, 'settings'>,
   settings: Partial<Settings.ChatSettings>
 ): Promise<Group | null> {
   const existingGroup = await group.get(chat.id);
@@ -51,14 +52,14 @@ async function dbUpsertGroup(
   // Update the existing group
   if (existingGroup) {
     return await group.update(
-      { id: chat.id, settings: JSON.stringify(settings), name: chat.title },
+      { id: chat.id, settings: JSON.stringify(settings), name: chat.name },
       await getChatAdmins(chat.id)
     );
 
     // Create a new group
   } else {
     return await group.createGroupWithAdminsMany(
-      { id: chat.id, settings: JSON.stringify(settings), name: chat.title },
+      { id: chat.id, settings: JSON.stringify(settings), name: chat.name },
       await getChatAdmins(chat.id)
     );
   }
@@ -72,7 +73,7 @@ export async function updateChatSettingsParam(
     ...(await getChatSettings(chat_id)),
     ...new_param,
   };
-  setChatSettings(chat_id, new_settings);
+  setChatSettings(formatChat(await bot.api.getChat(chat_id)), new_settings);
 }
 
 export async function toggleSetting(
@@ -81,7 +82,7 @@ export async function toggleSetting(
 ): Promise<boolean> {
   const settings = await getChatSettings(chat.id);
   settings[param] = !settings[param];
-  setChatSettings(chat.id, settings);
+  setChatSettings(formatChat(chat), settings);
   return settings[param];
 }
 
@@ -120,6 +121,15 @@ function jsonParseSettings(
     if (validateGroupSettings(json)) return json;
   } catch (e) {}
   return undefined;
+}
+
+function formatChat(
+  chat: ChatFromGetChat | Chat
+): Omit<GroupInput, 'settings'> {
+  return {
+    id: chat.id,
+    name: `${'title' in chat ? chat.title : '-'}`,
+  };
 }
 
 // @Lamemed
