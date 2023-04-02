@@ -6,6 +6,8 @@ export const RU_GIFS = [
   'AgAD5AgAAv_OYEg',
   'AgADzh0AApodEUo',
   'AgAD7QIAApwPDVM',
+  'AgADNyAAAgg5WEg',
+  'AgADXAgAAqExiUo',
   'AgADKxAAAhBNEEo',
   'AgADGyAAAhfKyEk',
   'AgAD5hQAAhwLyUk',

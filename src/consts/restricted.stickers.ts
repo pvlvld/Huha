@@ -150,4 +150,9 @@ export const RU_STICKERS = [
   'milwarrior',
   'tmedoomerpgjddoomersjdo_by_fstikbot',
   'belyshum_by_fstikbot',
+  'putins1ick3r',
+  'strelkovii',
+  'stikidlyaugnetenia',
+  'hoholhohlyatski',
+  'rusnat',
 ];
