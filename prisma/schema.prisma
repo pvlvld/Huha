@@ -20,6 +20,6 @@
     name                String
     username            String?  @unique
     status              String
-    can_delete_messages Boolean?
+    has_moder_perm      Boolean?
     groups              Group[]
   }
