@@ -12,6 +12,6 @@ export interface GroupInput extends BaseInput {
 export interface AdminInput extends BaseInput {
   name: string;
   status: 'creator' | 'administrator';
-  can_delete_messages: boolean;
+  has_moder_perm: boolean;
   groups?: GroupInput[];
 }
