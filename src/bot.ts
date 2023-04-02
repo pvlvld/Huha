@@ -63,7 +63,7 @@ gm.hears(getCommandRegExp('fullru'), async (ctx) => {
   ctx.deleteMessage();
 
   if (!(await isFromAdmin(ctx.msg, ctx.chat, ctx.from))) return;
-  const toggledValue = await toggleSetting(ctx.chat.id, 'ru_vocabulary');
+  const toggledValue = await toggleSetting(ctx.chat, 'ru_vocabulary');
   if (toggledValue) {
     ctx.reply('Увімкнено повнословникову перевірку.');
     return;
@@ -76,7 +76,7 @@ gm.hears(getCommandRegExp('hraid'), async (ctx) => {
 
   if (!(await isFromAdmin(ctx.msg, ctx.chat, ctx.from))) return;
 
-  const toggledValue = await toggleSetting(ctx.chat.id, 'raid_mode');
+  const toggledValue = await toggleSetting(ctx.chat, 'raid_mode');
   if (toggledValue) {
     ctx.reply('Увімкнено режим рейду.');
     return;
