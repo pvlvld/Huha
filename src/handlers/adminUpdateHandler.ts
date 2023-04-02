@@ -3,6 +3,7 @@ import { getChatAdmins } from '../helpers/getChatAdmins';
 import Cache from '../utils/cache';
 import { AdminInput } from '../types/db';
 import { formatAdmin } from '../helpers/formatAdmins';
+import * as dbAdmin from '../db/admin';
 
 export async function adminUpdateHandler(
   chatMember: ChatMemberUpdated
@@ -30,6 +31,7 @@ function updateAdmins(
   if (newAdmin.status === 'creator') {
     admins.add(formatAdmin(newAdmin));
     Cache.set(`${chat_id}_admins`, admins, 0);
+    dbAdmin.createAdminAndConnectGroup(formatAdmin(newAdmin), chat_id);
     return admins;
   }
 
@@ -38,23 +40,23 @@ function updateAdmins(
       // Remove old cached permissions if has
       if (admin.id === newAdmin.user.id) {
         admins.delete(admin);
-        admins.add(formatAdmin(newAdmin));
-        Cache.set(`${chat_id}_admins`, admins, 0);
-        return admins;
+        break;
       }
     }
     // Add new permissions
     admins.add(formatAdmin(newAdmin));
     Cache.set(`${chat_id}_admins`, admins, 0);
+    dbAdmin.update(formatAdmin(newAdmin));
     return admins;
   }
 
-  // Remove cached permissions if no longer admin
+  // Remove permissions if no longer admin
   if (oldAdmin.status === 'administrator') {
     for (const admin of admins) {
       if (admin.id === oldAdmin.user?.id) {
         admins.delete(admin);
         Cache.set(`${chat_id}_admins`, admins, 0);
+        dbAdmin.remove(admin.id);
         return admins;
       }
     }
