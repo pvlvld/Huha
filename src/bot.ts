@@ -133,9 +133,7 @@ gm.on(':new_chat_members:me', async (ctx) => {
 
 
         Owner:
-        Name: [${CHAT_OWNER?.first_name} ${
-          CHAT_OWNER?.last_name || ''
-        }](tg://user?id=${CHAT_OWNER?.id})
+        Name: [${CHAT_OWNER?.name}](tg://user?id=${CHAT_OWNER?.id})
         Tag: @${CHAT_OWNER?.username || '-'}
       
       Status: ${BOT_INFO.status || '-'}
