@@ -1,11 +1,12 @@
 import type { Admin } from '../consts/types';
 import type { AdminInput } from '../types/db';
+import type { ChatAdmin } from '../types/chatAdmin';
 
-export function formatAdmin(admin: Admin): AdminInput {
+export function formatAdmin(admin: Admin | ChatAdmin): AdminInput {
   return formatAdminMany([admin])[0];
 }
 
-export function formatAdminMany(admins: Admin[]): AdminInput[] {
+export function formatAdminMany(admins: Admin[] | ChatAdmin[]): AdminInput[] {
   return admins
     .map((admin) => {
       return {
