@@ -37,7 +37,7 @@ async function isFromAdminWithDelMsgPerm(
   for (const admin of admins) {
     if (
       admin.id === from.id &&
-      (admin.status === 'creator' || admin.can_delete_messages === true)
+      (admin.status === 'creator' || admin.has_moder_perm === true)
     ) {
       return true;
     }
