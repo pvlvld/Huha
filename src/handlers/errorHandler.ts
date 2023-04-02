@@ -1,5 +1,6 @@
 import type { ApiError, Chat } from '@grammyjs/types';
 import { bot } from '../bot';
+import { DADDY } from '../consts/const';
 
 export async function errorHandler(
   error: ApiError | string,
@@ -9,7 +10,7 @@ export async function errorHandler(
   let errorLogMessage = getErrorLogMessage(error, chat, callerFn_name);
   if (!errorLogMessage) return;
   console.log(errorLogMessage);
-  bot.api.sendMessage(bot.daddy, errorLogMessage).catch(() => {});
+  bot.api.sendMessage(DADDY, errorLogMessage).catch(() => {});
 }
 
 function getErrorLogMessage(
