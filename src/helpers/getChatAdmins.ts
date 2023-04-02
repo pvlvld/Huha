@@ -6,6 +6,6 @@ import { formatAdminMany } from './formatAdmins';
 export async function getChatAdmins(chat_id: number): Promise<Set<AdminInput>> {
   return (
     cache.getAdmins(chat_id) ||
-    new Set(formatAdminMany(await bot.api.getChatAdministrators(chat_id)))
+    formatAdminMany(await bot.api.getChatAdministrators(chat_id))
   );
 }
