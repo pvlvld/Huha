@@ -17,10 +17,12 @@ export function formatAdminMany(
           id: admin.user.id,
           username: admin.user.username,
           status: admin.status,
-          can_delete_messages:
-            admin.status === 'creator' || admin.can_delete_messages,
+          has_moder_perm:
+            admin.status === 'creator' ||
+            admin.can_delete_messages ||
+            admin.can_restrict_members,
         };
       })
-      .filter((admin) => admin.can_delete_messages)
+      .filter((admin) => admin.has_moder_perm)
   );
 }
