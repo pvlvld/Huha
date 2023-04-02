@@ -1,7 +1,8 @@
 import { ChatMemberUpdated } from '@grammyjs/types';
-import { Admin } from '../consts/types';
 import { getChatAdmins } from '../helpers/getChatAdmins';
 import Cache from '../utils/cache';
+import { AdminInput } from '../types/db';
+import { formatAdmin } from '../helpers/formatAdmins';
 
 export async function adminUpdateHandler(
   chatMember: ChatMemberUpdated
@@ -18,16 +19,16 @@ export async function adminUpdateHandler(
 }
 
 function updateAdmins(
-  admins: Set<Admin>,
+  admins: Set<AdminInput>,
   chat_id: number,
   chatMember: ChatMemberUpdated
-): Set<Admin> {
+): Set<AdminInput> {
   const newAdmin = chatMember.new_chat_member;
   const oldAdmin = chatMember.old_chat_member;
 
   // Add creator if they join
   if (newAdmin.status === 'creator') {
-    admins.add(newAdmin);
+    admins.add(formatAdmin(newAdmin));
     Cache.set(`${chat_id}_admins`, admins, 0);
     return admins;
   }
@@ -35,15 +36,15 @@ function updateAdmins(
   if (newAdmin.status === 'administrator') {
     for (const admin of admins) {
       // Remove old cached permissions if has
-      if (admin.user.id === newAdmin.user.id) {
+      if (admin.id === newAdmin.user.id) {
         admins.delete(admin);
-        admins.add(newAdmin);
+        admins.add(formatAdmin(newAdmin));
         Cache.set(`${chat_id}_admins`, admins, 0);
         return admins;
       }
     }
     // Add new permissions
-    admins.add(newAdmin);
+    admins.add(formatAdmin(newAdmin));
     Cache.set(`${chat_id}_admins`, admins, 0);
     return admins;
   }
@@ -51,7 +52,7 @@ function updateAdmins(
   // Remove cached permissions if no longer admin
   if (oldAdmin.status === 'administrator') {
     for (const admin of admins) {
-      if (admin.user.id === oldAdmin.user?.id) {
+      if (admin.id === oldAdmin.user?.id) {
         admins.delete(admin);
         Cache.set(`${chat_id}_admins`, admins, 0);
         return admins;
