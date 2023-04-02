@@ -3,7 +3,7 @@ import type * as DB from '../types/db';
 import prisma from './prisma';
 
 export const create = (admin: DB.AdminInput) => {
-  const { id, status, username, name, can_delete_messages } = admin;
+  const { id, status, username, name, has_moder_perm } = admin;
 
   prisma.admin
     .create({
@@ -12,7 +12,7 @@ export const create = (admin: DB.AdminInput) => {
         name: name,
         username: username,
         status: status,
-        can_delete_messages: can_delete_messages,
+        has_moder_perm: has_moder_perm,
       },
     })
     .catch((e) => {
@@ -25,7 +25,7 @@ export const createAdminWithGroup = async (
   admin: DB.AdminInput,
   group: DB.GroupInput
 ): Promise<Admin | null> => {
-  const { id, status, username, name, can_delete_messages } = admin;
+  const { id, status, username, name, has_moder_perm } = admin;
 
   return await prisma.admin
     .create({
@@ -34,7 +34,7 @@ export const createAdminWithGroup = async (
         username,
         name,
         status,
-        can_delete_messages,
+        has_moder_perm,
         groups: {
           connectOrCreate: {
             where: { id: group.id },
@@ -58,7 +58,7 @@ export const createAdminAndConnectGroup = async (
   admin: DB.AdminInput,
   group_id: number
 ): Promise<Admin | null> => {
-  const { id, status, username, name, can_delete_messages } = admin;
+  const { id, status, username, name, has_moder_perm } = admin;
 
   return await prisma.admin
     .create({
@@ -67,7 +67,7 @@ export const createAdminAndConnectGroup = async (
         username,
         name,
         status,
-        can_delete_messages,
+        has_moder_perm,
         groups: {
           connect: {
             id: group_id,
@@ -95,7 +95,7 @@ export const upsert = async (admin: Omit<DB.AdminInput, 'groups'>) => {
 };
 
 export const update = async (admin: DB.AdminInput) => {
-  const { id, status, username, name, can_delete_messages } = admin;
+  const { id, status, username, name, has_moder_perm } = admin;
 
   return await prisma.admin
     .update({
@@ -104,7 +104,7 @@ export const update = async (admin: DB.AdminInput) => {
         username,
         status,
         name,
-        can_delete_messages,
+        has_moder_perm,
       },
     })
     .catch((e) => {
