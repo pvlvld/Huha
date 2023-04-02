@@ -81,7 +81,7 @@ export const createAdminAndConnectGroup = async (
     });
 };
 
-export const update = async (admin: DB.AdminInput, group: DB.GroupInput) => {
+export const update = async (admin: DB.AdminInput) => {
   const { id, status, username, name, can_delete_messages } = admin;
 
   return await prisma.admin
@@ -92,17 +92,6 @@ export const update = async (admin: DB.AdminInput, group: DB.GroupInput) => {
         status,
         name,
         can_delete_messages,
-        groups: {
-          connectOrCreate: {
-            where: { id: group.id },
-            create: {
-              id: group.id,
-              settings: group.settings,
-              username: group?.username,
-              name: group.name,
-            },
-          },
-        },
       },
     })
     .catch((e) => {
