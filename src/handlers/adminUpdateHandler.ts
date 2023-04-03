@@ -38,15 +38,20 @@ function updateAdmins(
   }
 
   if (newAdmin.status === 'administrator') {
+    const adminInput = formatAdmin(newAdmin);
+
+    // Remove old cached permissions if has
     for (const admin of admins) {
-      // Remove old cached permissions if has
-      if (admin.id === newAdmin.user.id) {
+      if (admin.id === adminInput.id) {
         admins.delete(admin);
         break;
       }
     }
+
+    // Return admins without updated admin if they dont have moder perms
+    if (!adminInput.has_moder_perm) return admins;
+
     // Add new permissions
-    const adminInput = formatAdmin(newAdmin);
     if (adminInput.has_moder_perm) {
       upsertAdmin(adminInput, admins, chat_id);
       return admins;
