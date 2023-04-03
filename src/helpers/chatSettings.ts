@@ -132,42 +132,42 @@ function formatChat(
   };
 }
 
-// @Lamemed
-updateChatSettingsParam(-1001000000504, {
-  ignore_bel_letters: true,
-  ignore_ua_letters: true,
-});
+// // @Lamemed
+// updateChatSettingsParam(-1001000000504, {
+//   ignore_bel_letters: true,
+//   ignore_ua_letters: true,
+// });
 
-// чатик Кіпріана
-updateChatSettingsParam(-1001603051049, {
-  ignore_bel_letters: true,
-  ignore_ua_letters: true,
-  ru_letters: false,
-  ru_pattern: false,
-});
+// // чатик Кіпріана
+// updateChatSettingsParam(-1001603051049, {
+//   ignore_bel_letters: true,
+//   ignore_ua_letters: true,
+//   ru_letters: false,
+//   ru_pattern: false,
+// });
 
-// @young_and_b
-updateChatSettingsParam(-1001610224897, {
-  ru_vocabulary: true,
-});
+// // @young_and_b
+// updateChatSettingsParam(-1001610224897, {
+//   ru_vocabulary: true,
+// });
 
 // Test
 updateChatSettingsParam(-1001607378932, {
   ru_vocabulary: true,
 });
 
-// Huha comments
-updateChatSettingsParam(-1001000000506, {
-  ru_vocabulary: true,
-});
+// // Huha comments
+// updateChatSettingsParam(-1001000000506, {
+//   ru_vocabulary: true,
+// });
 
-// @Daffmox
-updateChatSettingsParam(-1001000000505, {
-  ignore_bel_letters: true,
-  ignore_ua_letters: true,
-});
+// // @Daffmox
+// updateChatSettingsParam(-1001000000505, {
+//   ignore_bel_letters: true,
+//   ignore_ua_letters: true,
+// });
 
-// for tests
-updateChatSettingsParam(-1001000000507, {
-  ru_vocabulary: true,
-});
+// // for tests
+// updateChatSettingsParam(-1001000000507, {
+//   ru_vocabulary: true,
+// });

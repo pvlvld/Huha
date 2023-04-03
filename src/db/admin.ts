@@ -82,7 +82,7 @@ export const createAdminAndConnectGroup = async (
 };
 
 export const upsertAndConnectGroup = async (
-  admin: Required<DB.AdminInput>,
+  admin: DB.AdminInput,
   group_id: number
 ): Promise<Admin | null> => {
   const AdminObject = { ...admin, groups: { connect: { id: group_id } } };

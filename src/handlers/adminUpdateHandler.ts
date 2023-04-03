@@ -1,6 +1,6 @@
 import { ChatMemberUpdated } from '@grammyjs/types';
 import { getChatAdmins } from '../helpers/getChatAdmins';
-import Cache from '../utils/cache';
+import * as cache from '../utils/cache';
 import { AdminInput } from '../types/db';
 import { formatAdmin } from '../helpers/formatAdmins';
 import * as dbAdmin from '../db/admin';
@@ -16,6 +16,7 @@ export async function adminUpdateHandler(
   }
 
   const admins: Set<AdminInput> = await getChatAdmins(chatMember.chat.id);
+  if (!admins.size) return;
   updateAdmins(admins, chatMember.chat.id, chatMember);
 }
 
@@ -29,9 +30,10 @@ function updateAdmins(
 
   // Add creator if they join
   if (newAdmin.status === 'creator') {
-    admins.add(formatAdmin(newAdmin));
-    Cache.set(`${chat_id}_admins`, admins, 0);
-    dbAdmin.createAdminAndConnectGroup(formatAdmin(newAdmin), chat_id);
+    const adminInput = formatAdmin(newAdmin);
+    admins.add(adminInput);
+    cache.setAdmins(chat_id, admins);
+    dbAdmin.upsertWithGroup(adminInput, chat_id);
     return admins;
   }
 
@@ -44,23 +46,40 @@ function updateAdmins(
       }
     }
     // Add new permissions
-    admins.add(formatAdmin(newAdmin));
-    Cache.set(`${chat_id}_admins`, admins, 0);
-    dbAdmin.update(formatAdmin(newAdmin));
-    return admins;
+    const adminInput = formatAdmin(newAdmin);
+    if (adminInput.has_moder_perm) {
+      upsertAdmin(adminInput, admins, chat_id);
+      return admins;
+    }
   }
 
   // Remove permissions if no longer admin
-  if (oldAdmin.status === 'administrator') {
-    for (const admin of admins) {
-      if (admin.id === oldAdmin.user?.id) {
-        admins.delete(admin);
-        Cache.set(`${chat_id}_admins`, admins, 0);
-        dbAdmin.remove(admin.id);
-        return admins;
-      }
+  for (const admin of admins) {
+    if (admin.id === oldAdmin.user?.id) {
+      removeAdmin(admin, admins, chat_id);
+      break;
     }
   }
 
   return admins;
+}
+
+function upsertAdmin(
+  admin: AdminInput,
+  admins: Set<AdminInput>,
+  chat_id: number
+) {
+  admins.add(admin);
+  cache.setAdmins(chat_id, admins);
+  dbAdmin.upsert(admin);
+}
+
+function removeAdmin(
+  admin: AdminInput,
+  admins: Set<AdminInput>,
+  chat_id: number
+) {
+  admins.delete(admin);
+  cache.setAdmins(chat_id, admins);
+  dbAdmin.remove(admin.id);
 }

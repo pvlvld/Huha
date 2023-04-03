@@ -8,7 +8,7 @@ export function formatAdmin(admin: Admin | ChatAdmin): AdminInput {
 
 export function formatAdminMany(
   admins: Admin[] | ChatAdmin[]
-): Set<AdminInput> {
+): Set<Omit<AdminInput, 'settings'>> {
   return new Set(
     admins
       .map((admin) => {
