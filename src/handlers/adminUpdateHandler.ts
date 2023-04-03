@@ -33,7 +33,7 @@ function updateAdmins(
     const adminInput = formatAdmin(newAdmin);
     admins.add(adminInput);
     cache.setAdmins(chat_id, admins);
-    dbAdmin.upsertWithGroup(adminInput, chat_id);
+    dbAdmin.upsertAndConnectGroup(adminInput, chat_id);
     return admins;
   }
 
@@ -71,7 +71,7 @@ function upsertAdmin(
 ) {
   admins.add(admin);
   cache.setAdmins(chat_id, admins);
-  dbAdmin.upsert(admin);
+  dbAdmin.upsertAndConnectGroup(admin, chat_id);
 }
 
 function removeAdmin(
