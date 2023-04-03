@@ -42,14 +42,14 @@ function updateAdmins(
 
     // Remove old cached permissions if has
     for (const admin of admins) {
-      if (admin.id === adminInput.id) {
+      if (admin.id === newAdmin.user.id) {
         admins.delete(admin);
         break;
       }
     }
 
     // Return admins without updated admin if they dont have moder perms
-    if (!adminInput.has_moder_perm) return admins;
+    if (!adminInput || !adminInput.has_moder_perm) return admins;
 
     // Add new permissions
     if (adminInput.has_moder_perm) {
