@@ -4,6 +4,7 @@ import * as cache from '../utils/cache';
 import { AdminInput } from '../types/db';
 import { formatAdmin } from '../helpers/formatAdmins';
 import * as dbAdmin from '../db/admin';
+import { filterAdminsByModerPerm } from '../helpers/filterAdminsByModerPerm';
 
 export async function adminUpdateHandler(
   chatMember: ChatMemberUpdated
@@ -15,7 +16,7 @@ export async function adminUpdateHandler(
     return;
   }
 
-  const admins: Set<AdminInput> = await getChatAdmins(chatMember.chat.id);
+  const admins = await getChatAdmins(chatMember.chat.id);
   if (!admins.size) return;
   updateAdmins(admins, chatMember.chat.id, chatMember);
 }
@@ -28,12 +29,10 @@ function updateAdmins(
   const newAdmin = chatMember.new_chat_member;
   const oldAdmin = chatMember.old_chat_member;
 
-  // Add creator if they join
+  // Upsert creator if they join / updated
   if (newAdmin.status === 'creator') {
     const adminInput = formatAdmin(newAdmin);
-    admins.add(adminInput);
-    cache.setAdmins(chat_id, admins);
-    dbAdmin.upsertAndConnectGroup(adminInput, chat_id);
+    upsertAdmin(adminInput, admins, chat_id);
     return admins;
   }
 
@@ -43,13 +42,15 @@ function updateAdmins(
     // Remove old cached permissions if has
     for (const admin of admins) {
       if (admin.id === newAdmin.user.id) {
-        admins.delete(admin);
+        removeAdmin(admin, admins, chat_id);
         break;
       }
     }
 
     // Return admins without updated admin if they dont have moder perms
-    if (!adminInput || !adminInput.has_moder_perm) return admins;
+    if (!adminInput.has_moder_perm) {
+      return admins;
+    }
 
     // Add new permissions
     if (adminInput.has_moder_perm) {
@@ -70,23 +71,40 @@ function updateAdmins(
 }
 
 function upsertAdmin(
-  admin: AdminInput,
+  new_admin: AdminInput,
   admins: Set<AdminInput>,
   chat_id: number
 ) {
-  removeAdmin(admin, admins, chat_id);
+  const old_admin = findAdminInSet(new_admin.id, admins);
+  if (old_admin) {
+    removeAdmin(old_admin, admins, chat_id);
+  }
 
-  admins.add(admin);
+  admins.add(new_admin);
+  admins = filterAdminsByModerPerm(admins);
   cache.setAdmins(chat_id, admins);
-  dbAdmin.upsertAndConnectGroup(admin, chat_id);
+  dbAdmin.upsertAndConnectGroup(new_admin, chat_id);
 }
 
 function removeAdmin(
-  admin: AdminInput,
+  old_admin: AdminInput,
   admins: Set<AdminInput>,
   chat_id: number
 ) {
-  admins.delete(admin);
+  admins.delete(old_admin);
+  admins = filterAdminsByModerPerm(admins);
   cache.setAdmins(chat_id, admins);
-  dbAdmin.remove(admin.id);
+  dbAdmin.remove(old_admin.id);
+}
+
+function findAdminInSet(
+  admin_id: number,
+  admins: Set<AdminInput>
+): AdminInput | undefined {
+  for (const admin of admins) {
+    if (admin.id === admin_id) {
+      return admin;
+    }
+  }
+  return undefined;
 }
