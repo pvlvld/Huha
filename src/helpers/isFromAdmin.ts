@@ -10,7 +10,7 @@ export async function isFromAdmin(
   return (
     isFromThisChat(chat, message) ||
     isForwardFromThisChat(message) ||
-    (await isFromAdminWithDelMsgPerm(chat, from)) ||
+    (await isFromAdminWithModerPerm(chat, from)) ||
     (await isFromChatCreator(chat, from)) ||
     (await isFromLinkedChannel(chat, from, message))
   );
@@ -28,11 +28,12 @@ function isForwardFromThisChat(message: Message): boolean {
   return false;
 }
 
-async function isFromAdminWithDelMsgPerm(
+async function isFromAdminWithModerPerm(
   chat: Chat,
   from: User
 ): Promise<boolean> {
   const admins = await getChatAdmins(chat.id);
+  if (!admins.size) return false;
 
   for (const admin of admins) {
     if (
@@ -48,6 +49,7 @@ async function isFromAdminWithDelMsgPerm(
 
 async function isFromChatCreator(chat: Chat, from: User): Promise<boolean> {
   const admins = await getChatAdmins(chat.id);
+  if (!admins.size) return false;
 
   for (const admin of admins) {
     if (admin.id === from.id && admin.status === 'creator') {
