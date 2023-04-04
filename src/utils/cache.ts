@@ -8,12 +8,13 @@ const Cache = new NodeCache({
   maxKeys: 100,
 });
 
-export function setAdmins(chat_id: number, admins: Set<AdminInput>) {
+export function setAdmins(chat_id: number, admins: Set<AdminInput> | Set<[]>) {
+  if (!admins.size) return false;
   return Cache.set(getCacheKey.admins(chat_id), admins, 0);
 }
 
-export function getAdmins(chat_id: number): Set<AdminInput> | undefined {
-  return Cache.get(getCacheKey.admins(chat_id));
+export function getAdmins(chat_id: number): Set<AdminInput> | Set<[]> {
+  return Cache.get(getCacheKey.admins(chat_id)) || new Set([]);
 }
 
 export function setSettings(
