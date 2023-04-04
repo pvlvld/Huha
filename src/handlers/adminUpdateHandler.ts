@@ -74,6 +74,8 @@ function upsertAdmin(
   admins: Set<AdminInput>,
   chat_id: number
 ) {
+  removeAdmin(admin, admins, chat_id);
+
   admins.add(admin);
   cache.setAdmins(chat_id, admins);
   dbAdmin.upsertAndConnectGroup(admin, chat_id);
