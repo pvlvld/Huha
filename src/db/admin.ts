@@ -1,11 +1,11 @@
-import type { Admin } from '@prisma/client';
+import { Admin, Prisma } from '@prisma/client';
 import type * as DB from '../types/db';
 import prisma from './prisma';
 
-export const create = (admin: DB.AdminInput) => {
+export const create = async (admin: DB.AdminInput) => {
   const { id, status, username, name, has_moder_perm } = admin;
 
-  prisma.admin
+  return await prisma.admin
     .create({
       data: {
         id: id,
@@ -124,8 +124,8 @@ export const get = async (id: number) =>
     return null;
   });
 
-export const remove = (id: number) => {
-  prisma.admin.delete({ where: { id } }).catch((e) => {
+export const remove = async (id: number) => {
+  await prisma.admin.delete({ where: { id } }).catch((e) => {
     if (e instanceof Prisma.PrismaClientKnownRequestError) {
       // Dont throw an error in case when admin to del is not found
       if (e.code === 'P2025') return;
