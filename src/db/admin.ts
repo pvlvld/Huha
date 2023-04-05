@@ -124,6 +124,12 @@ export const get = async (admin_id: number) =>
     return null;
   });
 
+export const getMany = async (group_id: number) => {
+  return await prisma.admin
+    .findMany({ where: { groups: { some: { id: group_id } } } })
+    .catch((e) => console.error(e));
+};
+
 export const remove = async (id: number) => {
   await prisma.admin.delete({ where: { id } }).catch((e) => {
     if (e instanceof Prisma.PrismaClientKnownRequestError) {
