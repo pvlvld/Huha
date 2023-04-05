@@ -2,13 +2,13 @@ import { bot } from '../bot';
 import { DADDY } from '../consts/const';
 import * as dbGroup from '../db/group';
 import { getChatAdmins } from '../helpers/getChatAdmins';
-import { remGroup } from '../utils/cache';
+import * as cache from '../utils/cache';
 
 export async function botLeaveHandler(chat_id: number) {
   const admins = await getChatAdmins(chat_id);
 
   dbGroup.remove(chat_id);
-  remGroup(chat_id);
+  cache.remGroup(chat_id);
 
   bot.api.sendMessage(
     DADDY,
