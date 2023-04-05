@@ -24,4 +24,6 @@ export const DEFAULT_CHAT_SETTINGS = {
   ban_raiders: true,
 
   raid_mode: false,
+
+  service_commands: false,
 };
