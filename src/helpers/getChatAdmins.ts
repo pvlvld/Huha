@@ -4,8 +4,18 @@ import * as cache from '../utils/cache';
 import { formatAdminMany } from './formatAdmins';
 
 export async function getChatAdmins(chat_id: number): Promise<Set<AdminInput>> {
-  const admins = cache.getAdmins(chat_id);
-  if (!admins.size)
-    return formatAdminMany(await bot.api.getChatAdministrators(chat_id));
+  let admins = cache.getAdmins(chat_id);
+
+  if (!admins.size) {
+    const api_admins = await bot.api
+      .getChatAdministrators(chat_id)
+      .catch((e) => {
+        return undefined;
+      });
+    if (api_admins) {
+      admins = formatAdminMany(api_admins);
+    }
+  }
+
   return admins;
 }
