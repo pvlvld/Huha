@@ -3,6 +3,7 @@ import { bot } from '../bot';
 import { getChatOwner } from '../helpers/getChatOwner';
 import { prepareStringForMarkdown } from '../helpers/prepareStringForMarkdown';
 import { botPermissionHandler } from './botPermissionHandler';
+import { DADDY } from '../consts/const';
 
 export async function botChatMemberUpdateHandler(ctx: Context) {
   if (!ctx.chat) return;
@@ -13,7 +14,7 @@ export async function botChatMemberUpdateHandler(ctx: Context) {
 
   if (BOT_INFO.status === 'administrator')
     bot.api.sendMessage(
-      bot.daddy,
+      DADDY,
       prepareStringForMarkdown(
         `
       Permission update:
@@ -23,9 +24,7 @@ export async function botChatMemberUpdateHandler(ctx: Context) {
       ID: ${ctx.chat?.id}
 
       Owner:
-      Name: [${CHAT_OWNER?.first_name} ${
-          CHAT_OWNER?.last_name || ''
-        }](tg://user?id=${CHAT_OWNER?.id})
+      Name: [${CHAT_OWNER.name}](tg://user?id=${CHAT_OWNER?.id})
       Tag: @${CHAT_OWNER?.username || '-'}
     
       Status: ${BOT_INFO?.status || '-'}
