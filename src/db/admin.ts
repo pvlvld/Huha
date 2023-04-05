@@ -118,8 +118,8 @@ export const update = async (admin: DB.AdminInput) => {
     });
 };
 
-export const get = async (id: number) =>
-  await prisma.admin.findUnique({ where: { id } }).catch((e) => {
+export const get = async (admin_id: number) =>
+  await prisma.admin.findUnique({ where: { id: admin_id } }).catch((e) => {
     console.error(e);
     return null;
   });
