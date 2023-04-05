@@ -12,9 +12,9 @@ export async function adminUpdateHandler(
   if (
     !['administrator', 'creator'].includes(chatMember.new_chat_member.status) &&
     !['administrator', 'creator'].includes(chatMember.old_chat_member.status)
-  ) {
+  )
     return;
-  }
+  if (chatMember.old_chat_member.user.is_bot) return;
 
   const admins = await getChatAdmins(chatMember.chat.id);
   if (!admins.size) return;
