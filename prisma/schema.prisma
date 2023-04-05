@@ -20,6 +20,6 @@
     name                String
     username            String?  @unique
     status              String
-    has_moder_perm      Boolean?
+    has_moder_perm      Boolean
     groups              Group[]
   }
