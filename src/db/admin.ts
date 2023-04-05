@@ -126,6 +126,10 @@ export const get = async (id: number) =>
 
 export const remove = (id: number) => {
   prisma.admin.delete({ where: { id } }).catch((e) => {
+    if (e instanceof Prisma.PrismaClientKnownRequestError) {
+      // Dont throw an error in case when admin to del is not found
+      if (e.code === 'P2003') return;
+    }
     console.error(e);
     return null;
   });
