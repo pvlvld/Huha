@@ -30,7 +30,8 @@ async function updateAdmins(
   const oldAdmin = chatMember.old_chat_member;
 
   // Do nothing if creator leave
-  if (oldAdmin.status === 'creator') return admins;
+  if (oldAdmin.status === 'creator' && newAdmin.status === 'left')
+    return admins;
 
   // Upsert creator if they join / updated
   if (newAdmin.status === 'creator') {
