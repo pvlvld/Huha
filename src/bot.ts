@@ -154,10 +154,8 @@ gm.on('message:new_chat_members', async (ctx) => newChatMemberHandler(ctx));
 
 gm.on(':forward_date', async (ctx) => forwardHandler(ctx.msg, ctx.chat));
 
-gm.on(
-  [':text', 'edited_message:text', ':caption'],
-  async (ctx) => setTimeout(() => {}, 0)
-  // textHandler(ctx)
+gm.on([':text', 'edited_message:text', ':caption'], async (ctx) =>
+  textHandler(ctx)
 );
 
 gm.on(':sticker', async (ctx) => stickerHandler(ctx.msg, ctx.chat, ctx.from));
