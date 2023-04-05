@@ -18,14 +18,14 @@ export async function adminUpdateHandler(
 
   const admins = await getChatAdmins(chatMember.chat.id);
   if (!admins.size) return;
-  updateAdmins(admins, chatMember.chat.id, chatMember);
+  await updateAdmins(admins, chatMember.chat.id, chatMember);
 }
 
-function updateAdmins(
+async function updateAdmins(
   admins: Set<AdminInput>,
   chat_id: number,
   chatMember: ChatMemberUpdated
-): Set<AdminInput> {
+): Promise<Set<AdminInput>> {
   const newAdmin = chatMember.new_chat_member;
   const oldAdmin = chatMember.old_chat_member;
 
@@ -42,7 +42,7 @@ function updateAdmins(
     // Remove old cached permissions if has
     for (const admin of admins) {
       if (admin.id === newAdmin.user.id) {
-        removeAdmin(admin, admins, chat_id);
+        await removeAdmin(admin, admins, chat_id);
         break;
       }
     }
@@ -54,7 +54,7 @@ function updateAdmins(
 
     // Add new permissions
     if (adminInput.has_moder_perm) {
-      upsertAdmin(adminInput, admins, chat_id);
+      await upsertAdmin(adminInput, admins, chat_id);
       return admins;
     }
   }
@@ -62,7 +62,7 @@ function updateAdmins(
   // Remove permissions if no longer admin
   for (const admin of admins) {
     if (admin.id === oldAdmin.user?.id) {
-      removeAdmin(admin, admins, chat_id);
+      await removeAdmin(admin, admins, chat_id);
       break;
     }
   }
@@ -70,23 +70,23 @@ function updateAdmins(
   return admins;
 }
 
-function upsertAdmin(
+async function upsertAdmin(
   new_admin: AdminInput,
   admins: Set<AdminInput>,
   chat_id: number
 ) {
   const old_admin = findAdminInSet(new_admin.id, admins);
   if (old_admin) {
-    removeAdmin(old_admin, admins, chat_id);
+    await removeAdmin(old_admin, admins, chat_id);
   }
 
   admins.add(new_admin);
   admins = filterAdminsByModerPerm(admins);
   cache.setAdmins(chat_id, admins);
-  dbAdmin.upsertAndConnectGroup(new_admin, chat_id);
+  await dbAdmin.upsertAndConnectGroup(new_admin, chat_id);
 }
 
-function removeAdmin(
+async function removeAdmin(
   old_admin: AdminInput,
   admins: Set<AdminInput>,
   chat_id: number
@@ -94,7 +94,7 @@ function removeAdmin(
   admins.delete(old_admin);
   admins = filterAdminsByModerPerm(admins);
   cache.setAdmins(chat_id, admins);
-  dbAdmin.remove(old_admin.id);
+  await dbAdmin.remove(old_admin.id);
 }
 
 function findAdminInSet(
