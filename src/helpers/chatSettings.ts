@@ -13,12 +13,17 @@ export async function getChatSettings(
 ): Promise<Settings.ChatSettings> {
   let settings: Partial<Settings.ChatSettings> | undefined | 'default';
 
+  //Cache
   settings = cache.getSetings(chat_id);
   if (settings === 'default') return DEFAULT_CHAT_SETTINGS;
+  if (settings) {
+    return { ...DEFAULT_CHAT_SETTINGS, ...settings };
+  }
 
+  //BD
   if (!settings)
     settings = jsonParseSettings((await group.get(chat_id))?.settings);
-  if (typeof settings === 'object') {
+  if (settings) {
     cache.setSettings(chat_id, settings);
     return { ...DEFAULT_CHAT_SETTINGS, ...settings };
   }
@@ -39,8 +44,9 @@ export async function setChatSettings(
   chat: Omit<GroupInput, 'settings'>,
   settings: Partial<Settings.ChatSettings>
 ) {
-  cache.setSettings(chat.id, settings);
-  dbUpsertGroup(chat, settings);
+  const nonDefaultSettings = removeDefaultChatSettingsKeys(settings);
+  cache.setSettings(chat.id, nonDefaultSettings);
+  dbUpsertGroup(chat, nonDefaultSettings);
 }
 
 async function dbUpsertGroup(
@@ -132,13 +138,28 @@ function formatChat(
   };
 }
 
-// // @Lamemed
+function removeDefaultChatSettingsKeys(
+  settings: Partial<Settings.ChatSettings>
+): Partial<Settings.ChatSettings> {
+  const nonDefaultSettings: Partial<Settings.ChatSettings> = {};
+
+  for (const [key, value] of Object.entries(settings)) {
+    if (value !== DEFAULT_CHAT_SETTINGS[key as keyof Settings.ChatSettings]) {
+      //@ts-expect-error
+      nonDefaultSettings[key as keyof Settings.ChatSettings] = value;
+    }
+  }
+
+  return nonDefaultSettings;
+}
+
+// // // @Lamemed
 // updateChatSettingsParam(-1001000000504, {
 //   ignore_bel_letters: true,
 //   ignore_ua_letters: true,
 // });
 
-// // чатик Кіпріана
+// // // чатик Кіпріана
 // updateChatSettingsParam(-1001603051049, {
 //   ignore_bel_letters: true,
 //   ignore_ua_letters: true,
@@ -146,7 +167,7 @@ function formatChat(
 //   ru_pattern: false,
 // });
 
-// // @young_and_b
+// // // @young_and_b
 // updateChatSettingsParam(-1001610224897, {
 //   ru_vocabulary: true,
 // });
@@ -156,18 +177,13 @@ updateChatSettingsParam(-1001607378932, {
   ru_vocabulary: true,
 });
 
-// // Huha comments
+// // // Huha comments
 // updateChatSettingsParam(-1001000000506, {
 //   ru_vocabulary: true,
 // });
 
-// // @Daffmox
+// // // @Daffmox
 // updateChatSettingsParam(-1001000000505, {
 //   ignore_bel_letters: true,
 //   ignore_ua_letters: true,
-// });
-
-// // for tests
-// updateChatSettingsParam(-1001000000507, {
-//   ru_vocabulary: true,
 // });
