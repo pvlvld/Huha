@@ -27,8 +27,6 @@ import { botLeaveHandler } from './handlers/botLeaveHandler';
 import { MyContext } from './types/context';
 
 const bot = new Bot<MyContext>(BOT_TOKEN);
-const pm = bot.chatType('private');
-const gm = bot.chatType(['group', 'supergroup']);
 
 // MIDDLEWARES
 if (IS_DEBUG()) {
@@ -36,6 +34,9 @@ if (IS_DEBUG()) {
 }
 
 bot.use(ignoreOldMessages);
+
+const pm = bot.chatType('private');
+const gm = bot.chatType(['group', 'supergroup']);
 
 // ignore channel posts
 gm.drop(matchFilter('channel_post'));
