@@ -315,9 +315,7 @@ function log(
     ID: ${ctx.chat.id}
 
   From:
-    Name: [${ctx.from.first_name}${ctx.from?.last_name || ''}](tg://user?id=${
-    ctx.from.id
-  })
+    Name: [${ctx.from.full_name}](tg://user?id=${ctx.from.id})
     Tag: @${ctx.from?.username || '-'}
     ID: ${ctx.from.id}
 

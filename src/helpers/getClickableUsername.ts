@@ -1,7 +1,7 @@
-import type { Context } from 'grammy';
+import { MyContext } from '../types/context';
 
 type Username = string;
 
-export function getClickableUsername(ctx: Context): Username {
-  return `[${ctx.from?.first_name}](tg://user?id=${ctx.from?.id})`;
+export function getClickableUsername(ctx: MyContext): Username {
+  return `[${ctx.from?.full_name}](tg://user?id=${ctx.from?.id})`;
 }
