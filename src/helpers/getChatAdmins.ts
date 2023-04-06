@@ -11,9 +11,7 @@ export async function getChatAdmins(chat_id: number): Promise<Set<AdminInput>> {
   if (!admins.size) {
     const api_admins = await bot.api
       .getChatAdministrators(chat_id)
-      .catch((e) => {
-        return undefined;
-      });
+      .catch((e) => {});
 
     if (api_admins) {
       admins = formatAdminMany(api_admins);
