@@ -153,6 +153,16 @@ function removeDefaultChatSettingsKeys(
   return nonDefaultSettings;
 }
 
+export function isBooleanKey(
+  param: string
+): param is Settings.ChatSettingsOnlyBooleanKeys {
+  return (
+    param in DEFAULT_CHAT_SETTINGS &&
+    //@ts-expect-error
+    typeof DEFAULT_CHAT_SETTINGS[param] === 'boolean'
+  );
+}
+
 // // // @Lamemed
 // updateChatSettingsParam(-1001000000504, {
 //   ignore_bel_letters: true,
