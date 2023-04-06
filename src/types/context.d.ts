@@ -11,8 +11,9 @@ interface MyUser extends User {
   full_name: string;
 }
 
+//TODO: fix hardcoded id
 export interface MyContext extends Context {
-  readonly daddy: DADDY;
+  readonly daddy: 100000000;
   get from(): MyUser | undefined;
 }
 
