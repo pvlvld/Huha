@@ -35,6 +35,8 @@ if (IS_DEBUG()) {
 
 bot.use(ignoreOldMessages);
 
+bot.use(addFullNameField);
+
 const pm = bot.chatType('private');
 const gm = bot.chatType(['group', 'supergroup']);
 
