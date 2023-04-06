@@ -11,7 +11,7 @@ export async function isFromAdmin(
     isFromThisChat(chat, message) ||
     isForwardFromThisChat(message) ||
     (await isFromAdminWithModerPerm(chat, from)) ||
-    (await isFromChatCreator(chat, from)) ||
+    // (await isFromChatCreator(chat, from)) ||
     (await isFromLinkedChannel(chat, from, message))
   );
 }
@@ -34,7 +34,6 @@ async function isFromAdminWithModerPerm(
 ): Promise<boolean> {
   const admins = await getChatAdmins(chat.id);
   if (!admins.size) return false;
-
   for (const admin of admins) {
     if (
       admin.id === from.id &&
