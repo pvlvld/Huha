@@ -12,10 +12,10 @@ interface MyUser extends User {
 }
 
 //TODO: fix hardcoded id
-export interface MyContext extends Context {
+export type MyContext = Context & {
   readonly daddy: 100000000;
   get from(): MyUser | undefined;
-}
+};
 
 export type GroupTextContext = Filter<
   ChatTypeContext<MyContext, 'group' | 'supergroup'>,
