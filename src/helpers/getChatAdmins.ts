@@ -1,9 +1,9 @@
 import type { AdminInput } from '../types/db';
+import type { Admin } from '@prisma/client';
 import { bot } from '../bot';
 import * as cache from '../utils/cache';
 import { formatAdminMany } from './formatAdmins';
 import * as dbAdmin from '../db/admin';
-import { Admin } from '@prisma/client';
 
 export async function getChatAdmins(chat_id: number): Promise<Set<AdminInput>> {
   let admins = cache.getAdmins(chat_id);
