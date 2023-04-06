@@ -8,11 +8,9 @@ function dateInSeconds() {
 }
 
 export async function ignoreOldMessages(ctx: Context, next: NextFunction) {
-  if (ctx.msg?.date === undefined) return next();
-  const updateDateInSeconds = ctx.msg?.date;
+  if (!ctx.msg) return await next();
+  const updateDateInSeconds = ctx.msg.date;
   if (dateInSeconds() - updateDateInSeconds < afterSeconds) {
-    return next().catch((err) =>
-      errorHandler(err, undefined, ignoreOldMessages.name)
-    );
+    return await next();
   }
 }
