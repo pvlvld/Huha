@@ -1,5 +1,5 @@
 import type { User } from '@grammyjs/types';
-import type { Bot } from 'grammy';
+import type { Bot, ChatTypeContext, Filter } from 'grammy';
 import type { Context } from 'grammy';
 import { DADDY } from '../consts/const';
 
