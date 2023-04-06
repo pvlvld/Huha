@@ -25,6 +25,8 @@ import { adminUpdateHandler } from './handlers/adminUpdateHandler';
 import { leave } from './commands/leave';
 import { botLeaveHandler } from './handlers/botLeaveHandler';
 import { MyContext } from './types/context';
+import * as settingsCmd from './commands/settings';
+import { addFullNameField } from './middlewares/addFullNameField';
 
 const bot = new Bot<MyContext>(BOT_TOKEN);
 
@@ -109,6 +111,10 @@ gm.hears(getCommandRegExp('memory'), async (ctx) => {
     } MB`
   );
   ctx.deleteMessage();
+});
+
+gm.hears(getCommandRegExp('toggle'), async (ctx) => {
+  settingsCmd.toggleSetting(ctx);
 });
 
 // HANDLERS

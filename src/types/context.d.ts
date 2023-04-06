@@ -7,13 +7,13 @@ export interface MyBot extends Bot {
   daddy: number;
 }
 
-interface MyUser extends User {
+type MyUser = User & {
   full_name: string;
-}
+};
 
 //TODO: fix hardcoded id
 export type MyContext = Context & {
-  readonly daddy: 100000000;
+  readonly daddy: DADDY;
   get from(): MyUser | undefined;
 };
 

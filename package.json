@@ -27,6 +27,7 @@
   },
   "devDependencies": {
     "@grammyjs/types": "^3.0.3",
+    "@total-typescript/ts-reset": "^0.4.2",
     "@types/benchmark": "^2.1.2",
     "@types/cache-manager": "^4.0.2",
     "@types/dotenv": "^8.2.0",
