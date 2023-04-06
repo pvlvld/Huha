@@ -9,6 +9,7 @@ import { getWords } from '../trie/getWords';
 import { getChatSettings } from '../helpers/chatSettings';
 import * as exceptions from '../consts/exceptions';
 import { DADDY } from '../consts/const';
+import { isFromAdmin } from '../helpers/isFromAdmin';
 
 const Trie = require('../trie/trie-module');
 
@@ -67,7 +68,12 @@ function getArrayOfUniqueMsgWords(message: string) {
 export async function textHandler(ctx: GroupTextContext) {
   const chat_id: number = ctx.chat.id;
   const chatSettings: ChatSettings = await getChatSettings(chat_id);
+
   if (!chatSettings.ru_letters) return;
+
+  if (chatSettings.ignore_admins) {
+    if (await isFromAdmin(ctx.msg, ctx.chat, ctx.from)) return;
+  }
 
   const messageText: string = removeSadSmile(
     removeQuoted(getMessageText(ctx.msg))
