@@ -320,7 +320,7 @@ function log(
   Reason: ${pattern_element}`;
 
   console.log(log_message);
-  bot.api.sendMessage(ctx.daddy, prepareStringForMarkdown(log_message), {
+  bot.api.sendMessage(DADDY, prepareStringForMarkdown(log_message), {
     parse_mode: 'Markdown',
   });
 }

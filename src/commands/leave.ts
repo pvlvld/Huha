@@ -1,7 +1,8 @@
+import { DADDY } from '../consts/const';
 import { MyContext } from '../types/context';
 
 export async function leave(ctx: MyContext) {
-  if (ctx.from?.id !== ctx.daddy || !ctx.msg?.text) return;
+  if (ctx.from?.id !== DADDY || !ctx.msg?.text) return;
   const target = parseTargetId(ctx.msg.text);
   if (!target) return;
   ctx.api.leaveChat(target);

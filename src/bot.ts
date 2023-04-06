@@ -1,6 +1,6 @@
 import { Bot, matchFilter } from 'grammy';
 import { ignoreOldMessages } from './middlewares/ignoreOldMessages';
-import { BOT_TOKEN, IS_DEBUG } from './consts/const';
+import { BOT_TOKEN, DADDY, IS_DEBUG } from './consts/const';
 import { getCommandRegExp } from './helpers/getCommandRegExp';
 import { logChatInfo } from './commands/logChatInfo';
 import { getUkrainianTelegramLang } from './commands/getUaTelegramLang';
@@ -122,7 +122,7 @@ gm.on(':new_chat_members:me', async (ctx) => {
     const CHAT_OWNER = await getChatOwner(ctx.chat.id);
 
     bot.api.sendMessage(
-      ctx.daddy,
+      DADDY,
       prepareStringForMarkdown(
         `
         New Chat:
