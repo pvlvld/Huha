@@ -6,3 +6,5 @@ export type ExcludeNonBooleanProperties<T> = Pick<
 >;
 
 export type PossiblyValues<T> = T[keyof T];
+
+export type Writeable<T> = { -readonly [P in keyof T]: T[P] };
