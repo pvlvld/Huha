@@ -53,7 +53,7 @@ function removePunctuationCharacters(text: string) {
 }
 
 function removeSadSmile(text: string) {
-  return text.replaceAll(':с', ' ');
+  return text.replaceAll(/:с|с:/gi, ' ');
 }
 
 function getArrayOfUniqueMsgWords(message: string) {
