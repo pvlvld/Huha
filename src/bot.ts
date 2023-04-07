@@ -27,6 +27,7 @@ import { botLeaveHandler } from './handlers/botLeaveHandler';
 import { MyContext } from './types/context';
 import * as settingsCmd from './commands/settings';
 import { addFullNameField } from './middlewares/addFullNameField';
+import { botJoinHandler } from './handlers/botJoinHandler';
 
 const bot = new Bot<MyContext>(BOT_TOKEN);
 
@@ -125,6 +126,7 @@ gm.on(':left_chat_member:me', async (ctx) => {
 
 gm.on(':new_chat_members:me', async (ctx) => {
   ctx.reply('Слава Україні!');
+  botJoinHandler(ctx.chat);
 
   setTimeout(async () => {
     const BOT_INFO = await botPermissionHandler(ctx.chat);
