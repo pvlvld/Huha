@@ -81,11 +81,20 @@ export const createAdminAndConnectGroup = async (
     });
 };
 
-export const upsertAndConnectGroup = async (
+export const upsertWithGroup = async (
   admin: DB.AdminInput,
-  group_id: number
+  group: DB.GroupInput
 ): Promise<Admin | null> => {
-  const AdminObject = { ...admin, groups: { connect: { id: group_id } } };
+  const { id, name, username, settings } = group;
+  const AdminObject = {
+    ...admin,
+    groups: {
+      connectOrCreate: {
+        where: { id },
+        create: { id, name, username, settings },
+      },
+    },
+  };
 
   return await prisma.admin
     .upsert({
