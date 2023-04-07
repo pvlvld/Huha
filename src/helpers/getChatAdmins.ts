@@ -15,9 +15,15 @@ export async function getChatAdmins(chat_id: number): Promise<Set<AdminInput>> {
 
     if (api_admins) {
       admins = formatAdminMany(api_admins);
-      admins.forEach((admin) => {
-        dbAdmin.upsertAndConnectGroup(admin, chat_id);
+
+      await Promise.all(
+        [...admins].map(async (admin) => {
+          return await dbAdmin.upsertAndConnectGroup(admin, chat_id);
+        })
+      ).catch((e) => {
+        console.log(e);
       });
+
       cache.setAdmins(chat_id, admins);
       return admins;
     }
