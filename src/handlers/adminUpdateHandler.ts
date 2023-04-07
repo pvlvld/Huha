@@ -5,6 +5,8 @@ import { AdminInput } from '../types/db';
 import { formatAdmin } from '../helpers/formatAdmins';
 import * as dbAdmin from '../db/admin';
 import { filterAdminsByModerPerm } from '../helpers/filterAdminsByModerPerm';
+import { formatChatWithSettings } from '../helpers/chatSettings';
+import { bot } from '../bot';
 
 export async function adminUpdateHandler(
   chatMember: ChatMemberUpdated
@@ -87,7 +89,10 @@ async function upsertAdmin(
   admins.add(new_admin);
   admins = filterAdminsByModerPerm(admins);
   cache.setAdmins(chat_id, admins);
-  await dbAdmin.upsertAndConnectGroup(new_admin, chat_id);
+  await dbAdmin.upsertWithGroup(
+    new_admin,
+    await formatChatWithSettings(await bot.api.getChat(chat_id))
+  );
 }
 
 async function removeAdmin(
