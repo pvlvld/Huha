@@ -1,5 +1,6 @@
 import { DADDY } from '../consts/const';
 import * as chatSettings from '../helpers/chatSettings';
+import { parseCmdArgs } from '../helpers/parseCmdArgs';
 import { MyContext } from '../types/context';
 
 export async function toggleSetting(ctx: MyContext) {
@@ -18,8 +19,4 @@ export async function toggleSetting(ctx: MyContext) {
 
   const status = await chatSettings.toggleSetting(chat, setting);
   ctx.reply(`Toggled ${setting} to ${status}`);
-}
-
-function parseCmdArgs(command: string): any[] {
-  return command.split(/\s+/).slice(1);
 }
