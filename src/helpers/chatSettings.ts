@@ -139,7 +139,7 @@ function jsonParseSettings(
   return undefined;
 }
 
-function formatChat(
+export function formatChat(
   chat: ChatFromGetChat | Chat
 ): Omit<GroupInput, 'settings'> {
   return {
