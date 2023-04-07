@@ -39,6 +39,7 @@ export async function getChatSettings(
   }
   if (!settings) {
     cache.setSettings(chat_id, 'default');
+    //add DB
   }
   return DEFAULT_CHAT_SETTINGS_COPY;
 }
@@ -148,6 +149,16 @@ export function formatChat(
   };
 }
 
+export async function formatChatWithSettings(
+  chat: ChatFromGetChat | Chat
+): Promise<GroupInput> {
+  return {
+    id: chat.id,
+    name: `${'title' in chat ? chat.title : '-'}`,
+    settings: JSON.stringify(await getChatSettings(chat.id)),
+  };
+}
+
 function removeDefaultChatSettingsKeys(
   settings: Partial<Settings.ChatSettings>
 ): Partial<Settings.ChatSettings> {
@@ -193,9 +204,9 @@ export function isBooleanKey(
 // });
 
 // Test
-updateChatSettingsParam(-1001607378932, {
-  ru_vocabulary: true,
-});
+// updateChatSettingsParam(-1001607378932, {
+//   ru_vocabulary: true,
+// });
 
 // // // Huha comments
 // updateChatSettingsParam(-1001000000506, {
