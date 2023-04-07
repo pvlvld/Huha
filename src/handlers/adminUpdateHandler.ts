@@ -5,7 +5,7 @@ import { AdminInput } from '../types/db';
 import { formatAdmin } from '../helpers/formatAdmins';
 import * as dbAdmin from '../db/admin';
 import { filterAdminsByModerPerm } from '../helpers/filterAdminsByModerPerm';
-import { formatChatWithSettings } from '../helpers/chatSettings';
+import { formatChatWithUniqueSettings } from '../helpers/chatSettings';
 import { bot } from '../bot';
 
 export async function adminUpdateHandler(
@@ -91,7 +91,7 @@ async function upsertAdmin(
   cache.setAdmins(chat_id, admins);
   await dbAdmin.upsertWithGroup(
     new_admin,
-    await formatChatWithSettings(await bot.api.getChat(chat_id))
+    await formatChatWithUniqueSettings(await bot.api.getChat(chat_id))
   );
 }
 

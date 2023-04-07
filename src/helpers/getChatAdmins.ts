@@ -4,7 +4,7 @@ import { bot } from '../bot';
 import * as cache from '../utils/cache';
 import { formatAdminMany } from './formatAdmins';
 import * as dbAdmin from '../db/admin';
-import { formatChatWithSettings } from './chatSettings';
+import { formatChatWithUniqueSettings } from './chatSettings';
 
 export async function getChatAdmins(chat_id: number): Promise<Set<AdminInput>> {
   let admins = cache.getAdmins(chat_id);
@@ -21,7 +21,7 @@ export async function getChatAdmins(chat_id: number): Promise<Set<AdminInput>> {
         [...admins].map(async (admin) => {
           return await dbAdmin.upsertWithGroup(
             admin,
-            await formatChatWithSettings(await bot.api.getChat(chat_id))
+            await formatChatWithUniqueSettings(await bot.api.getChat(chat_id))
           );
         })
       ).catch((e) => {
