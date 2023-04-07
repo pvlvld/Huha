@@ -16,7 +16,6 @@ export async function getChatAdmins(chat_id: number): Promise<Set<AdminInput>> {
 
     if (api_admins) {
       admins = formatAdminMany(api_admins);
-      const group = '';
       await Promise.all(
         [...admins].map(async (admin) => {
           return await dbAdmin.upsertWithGroup(
