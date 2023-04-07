@@ -149,13 +149,15 @@ export function formatChat(
   };
 }
 
-export async function formatChatWithSettings(
+export async function formatChatWithUniqueSettings(
   chat: ChatFromGetChat | Chat
 ): Promise<GroupInput> {
   return {
     id: chat.id,
     name: `${'title' in chat ? chat.title : '-'}`,
-    settings: JSON.stringify(await getChatSettings(chat.id)),
+    settings: JSON.stringify(
+      removeDefaultChatSettingsKeys(await getChatSettings(chat.id))
+    ),
   };
 }
 
