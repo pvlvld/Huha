@@ -1,10 +1,8 @@
 FROM node:19-alpine AS build
 RUN apk add rsync
 WORKDIR /usr/src/app
-COPY prisma ./prisma/
 COPY package*.json .
 RUN npm install
-RUN npx prisma generate
 COPY . .
 RUN npm run build
 

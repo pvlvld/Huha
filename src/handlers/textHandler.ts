@@ -46,7 +46,7 @@ function removeQuoted(text: string) {
 }
 
 function removePunctuationCharacters(text: string) {
-  return text.replace(/[,\.:;?!]/g, ' ');
+  return text.replace(/[,\.)(:;?!*]/g, ' ');
 }
 
 function removeSadSmile(text: string) {
