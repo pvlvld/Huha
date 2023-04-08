@@ -28,6 +28,7 @@ import { MyContext } from './types/context';
 import * as settingsCmd from './commands/settings';
 import { addFullNameField } from './middlewares/addFullNameField';
 import { botJoinHandler } from './handlers/botJoinHandler';
+import { trieCommand } from './commands/trieCommand';
 
 const bot = new Bot<MyContext>(BOT_TOKEN);
 
@@ -117,6 +118,8 @@ gm.hears(getCommandRegExp('memory'), async (ctx) => {
   );
   ctx.deleteMessage();
 });
+
+gm.hears(getCommandRegExp('trie'), async (ctx) => trieCommand(ctx));
 
 gm.hears(getCommandRegExp('toggle'), async (ctx) => {
   settingsCmd.toggleSetting(ctx);
