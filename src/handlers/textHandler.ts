@@ -5,11 +5,11 @@ import { sendMessage } from '../helpers/sendMessage';
 import { deleteMessage } from '../commands/deleteMessage';
 import { bot } from '../bot';
 import { prepareStringForMarkdown } from '../helpers/prepareStringForMarkdown';
-import { getWords } from '../trie/getWords';
 import { getChatSettings } from '../helpers/chatSettings';
 import * as exceptions from '../consts/exceptions';
 import { DADDY } from '../consts/const';
 import { isFromAdmin } from '../helpers/isFromAdmin';
+import { trie } from '../trie/trie';
 
 const Trie = require('../trie/trie-module');
 
@@ -20,9 +20,6 @@ if (
   !process.env.RU_STARTS
 )
   throw new Error('ruspig PATTERN must be defined');
-
-const trie = new Trie(getWords());
-trie.remove('');
 
 const RU_WORDS = process.env.RU_WORDS.split('|');
 const RU_LETTERS = process.env.RU_LETTERS.split('|');
