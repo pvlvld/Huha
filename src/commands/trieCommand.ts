@@ -11,5 +11,5 @@ export function trieCommand(ctx: Context) {
 
   if (args[0] === 'add') trie.add(args[1]);
   if (args[0] === 'remove') trie.remove(args[1]);
-  ctx.reply(`${args[0]}ed ${args[1]}`);
+  ctx.reply(`😉🤙🏻💅🏻💅🏻💅🏻`);
 }
