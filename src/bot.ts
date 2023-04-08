@@ -48,6 +48,10 @@ gm.drop(matchFilter('channel_post'));
 
 // COMMANDS
 
+pm.on(':text', async (ctx) => {
+  privateChatHandler(ctx)
+})
+
 pm.hears(getCommandRegExp('leave'), async (ctx) => {
   leave(ctx);
 });
