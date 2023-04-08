@@ -64,6 +64,7 @@ export const aiaEnd = [
   'цілокрая',
   'шанхая',
   'шахрая',
+  'зеленая',
 ];
 
 export const yStart = [
