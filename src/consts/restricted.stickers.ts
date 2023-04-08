@@ -155,4 +155,5 @@ export const RU_STICKERS = [
   'stikidlyaugnetenia',
   'hoholhohlyatski',
   'rusnat',
+  'countryballs_1',
 ];
