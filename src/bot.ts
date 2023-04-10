@@ -132,6 +132,7 @@ gm.on(':left_chat_member:me', async (ctx) => {
 });
 
 gm.on(':new_chat_members:me', async (ctx) => {
+  if (ctx.chatMember?.new_chat_member.status === 'left') return;
   ctx.reply('Слава Україні!');
   botJoinHandler(ctx.chat);
 
