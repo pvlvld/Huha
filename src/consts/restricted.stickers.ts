@@ -166,4 +166,5 @@ export const RU_STICKERS = [
   'rusnat',
   'countryballs_1',
   'dggt6_by_fstikbot',
+  'sendurdick',
 ];
