@@ -81,10 +81,6 @@ export async function textHandler(ctx: GroupTextContext) {
     if (messageText.includes(belarusian_letter)) return;
   }
 
-  if (chatSettings.ignore_ua_letters) {
-    if (checkForUaLetters(messageText)) return;
-  }
-
   const messageUniqueWords: string[] = getArrayOfUniqueMsgWords(messageText);
   trieAnalysis(messageUniqueWords);
 
@@ -92,6 +88,20 @@ export async function textHandler(ctx: GroupTextContext) {
     chatSettings,
     messageUniqueWords
   );
+
+  if (
+    chatSettings.ignore_ua_letters ||
+    chatSettings.ignore_preposition_if_ua_letters
+  ) {
+    const has_ua_letters = checkForUaLetters(messageText);
+
+    if (chatSettings.ignore_ua_letters && has_ua_letters) return;
+
+    if (chatSettings.ignore_preposition_if_ua_letters && has_ua_letters) {
+      if (['с', 'к'].includes(deleteReason)) return;
+    }
+  }
+
   if (deleteReason)
     delAndReply(ctx, getDeleteReasonMessage(chat_id, deleteReason));
 
