@@ -14,6 +14,7 @@ export const DEFAULT_CHAT_SETTINGS = {
   ru_pattern: true,
   ru_vocabulary: false,
   ignore_quoted: true,
+  ignore_preposition_if_ua_letters: false,
 
   voice_msg: false,
   video_msg: false,
