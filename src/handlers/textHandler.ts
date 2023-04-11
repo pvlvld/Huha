@@ -66,19 +66,19 @@ export async function textHandler(ctx: GroupTextContext) {
   const chat_id: number = ctx.chat.id;
   const chatSettings: ChatSettings = await getChatSettings(chat_id);
 
-  if (!chatSettings.ru_letters) return;
+  if (!chatSettings.ru_letters) return false;
 
   if (chatSettings.ignore_admins) {
-    if (await isFromAdmin(ctx.msg, ctx.chat, ctx.from)) return;
+    if (await isFromAdmin(ctx.msg, ctx.chat, ctx.from)) return false;
   }
 
   const messageText: string = removeSadSmile(
     removeQuoted(getMessageText(ctx.msg))
   );
-  if (messageText.length < 2) return;
+  if (messageText.length < 2) return false;
 
   if (chatSettings.ignore_ua_letters) {
-    if (messageText.includes(belarusian_letter)) return;
+    if (messageText.includes(belarusian_letter)) return false;
   }
 
   const messageUniqueWords: string[] = getArrayOfUniqueMsgWords(messageText);
@@ -95,10 +95,10 @@ export async function textHandler(ctx: GroupTextContext) {
   ) {
     const has_ua_letters = checkForUaLetters(messageText);
 
-    if (chatSettings.ignore_ua_letters && has_ua_letters) return;
+    if (chatSettings.ignore_ua_letters && has_ua_letters) return false;
 
     if (chatSettings.ignore_preposition_if_ua_letters && has_ua_letters) {
-      if (['с', 'к'].includes(deleteReason)) return;
+      if (['с', 'к'].includes(deleteReason)) return false;
     }
   }
 
@@ -112,9 +112,9 @@ export async function textHandler(ctx: GroupTextContext) {
     messageText.includes('.com/@hochuhratysya')
   ) {
     ctx.deleteMessage();
-    return;
   }
   if (deleteReason) log(ctx, messageText, deleteReason);
+  return true;
 }
 
 function findRuWordInMessage(
