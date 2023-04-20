@@ -2,14 +2,14 @@ import { bot } from './bot';
 import express from 'express';
 import { GrammyError, webhookCallback, HttpError } from 'grammy';
 import { ENV } from './consts/const';
+
 // TODO:
 // Write good code!
-// DB: PostgreSQL
-// user settings for chats
 // logging, tests(?)
 // admin panel site
 // Use worker threads(?)
 // pm2(?)
+
 process.on('uncaughtException', function (err) {
   console.error(err);
   console.log('Node NOT Exiting...');
