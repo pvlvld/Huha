@@ -3,7 +3,11 @@ import { bot } from '../bot';
 import { DADDY } from '../consts/const';
 import { getChatAdmins } from '../helpers/getChatAdmins';
 
+const CHAT_BLACKLIST = [-1001000000508];
+
 export async function botJoinHandler(chat: GroupChat) {
+  if (CHAT_BLACKLIST.includes(chat.id)) bot.api.leaveChat(chat.id);
+
   const admins = await getChatAdmins(chat.id);
 
   bot.api.sendMessage(
