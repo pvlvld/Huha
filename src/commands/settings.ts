@@ -9,14 +9,11 @@ export async function toggleSetting(ctx: MyContext) {
   const args = parseCmdArgs(ctx.msg.text);
   if (args.length < 2) return;
 
-  const chatId = args[0];
+  const chatId = Number(args[0]);
   const setting = args[1];
 
   if (!chatSettings.isBooleanKey(setting)) return;
 
-  const chat = await ctx.api.getChat(chatId).catch((e) => {});
-  if (!chat) return;
-
-  const status = await chatSettings.toggleSetting(chat, setting);
+  const status = await chatSettings.toggleSetting(chatId, setting);
   ctx.reply(`Toggled ${setting} to ${status}`);
 }
