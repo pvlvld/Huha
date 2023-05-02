@@ -139,6 +139,14 @@ export const getMany = async (group_id: number) => {
     .catch((e) => console.error(e));
 };
 
+export const getAdminGroups = async (admin_id: number) =>
+  await prisma.admin
+    .findUnique({ where: { id: admin_id }, select: { groups: true } })
+    .catch((e) => {
+      console.error(e);
+      return null;
+    });
+
 export const remove = async (id: number) => {
   await prisma.admin.delete({ where: { id } }).catch((e) => {
     if (e instanceof Prisma.PrismaClientKnownRequestError) {

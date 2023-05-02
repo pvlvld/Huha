@@ -53,12 +53,25 @@ function removeSadSmile(text: string) {
   return text.replaceAll(/:с|с:/gi, ' ');
 }
 
+function removeCopyrightSymbol(text: string) {
+  return text.replace(/\(с\)/gi, ' ');
+}
+
 function getArrayOfUniqueMsgWords(message: string) {
   return [
     ...new Set(
       removePunctuationCharacters(breakLineToSpaces(message)).match(/\S+/g)
     ),
   ];
+}
+
+const pipe =
+  (...fns: Function[]) =>
+  (x: any) =>
+    fns.reduce((v, f) => f(v), x);
+
+function normalizeMessage(message: string) {
+  return pipe(removeQuoted, removeSadSmile, removeCopyrightSymbol)(message);
 }
 
 // Logic
@@ -72,9 +85,7 @@ export async function textHandler(ctx: GroupTextContext) {
     if (await isFromAdmin(ctx.msg, ctx.chat, ctx.from)) return false;
   }
 
-  const messageText: string = removeSadSmile(
-    removeQuoted(getMessageText(ctx.msg))
-  );
+  const messageText: string = normalizeMessage(getMessageText(ctx.msg));
   if (messageText.length < 2) return false;
 
   if (chatSettings.ignore_ua_letters) {

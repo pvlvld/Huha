@@ -1,9 +1,44 @@
 import type { Context } from 'grammy';
-
+import { start } from '../UI/menus/bot/start';
+import * as Cache from '../utils/cache';
+import * as DB from '../db/admin';
+import { Group } from '@prisma/client';
 export async function privateChatHandler(ctx: Context) {
-  ctx
-    .reply(
-      `По всім питанням -> @pvlvld\nОновлення -> @ua_cleaner\nДодати бота в чат -> http://t.me/ua_cleaner_bot?startgroup=botstart\nБот ігнорує адміністраторів з правом на бан та/або видалення повідомлень.`
-    )
-    .catch(() => {});
+  ctx.reply('🇺🇦', { reply_markup: start });
+}
+
+type AdminGroups = {
+  [id: number]: string;
+};
+
+export async function getAdminGroups(admin_id: number) {
+  let groups: AdminGroups = {};
+
+  groups = Cache.getAdminGroups(admin_id);
+
+  if (Object.keys(groups).length > 0) return groups;
+
+  const db_groups = await DB.getAdminGroups(admin_id);
+
+  if (db_groups) {
+    groups = convertGroupsToAdminGroups(db_groups.groups);
+  }
+
+  return groups;
+}
+
+export function isGroupAdmin(user_id: number, group_id: number): boolean {
+  const groups = getAdminGroups(user_id);
+
+  if (!Object.keys(groups).length) return false;
+
+  return Object.hasOwn(groups, group_id);
+}
+
+function convertGroupsToAdminGroups(groups_arr: Group[]): AdminGroups {
+  let groups: AdminGroups = {};
+
+  groups_arr.forEach((group) => (groups[Number(group.id)] = group.name));
+
+  return groups;
 }

@@ -29,6 +29,9 @@ import { addFullNameField } from './middlewares/addFullNameField';
 import { botJoinHandler } from './handlers/botJoinHandler';
 import { trieCommand } from './commands/trieCommand';
 
+import * as SETTINGS_MENUS from './UI/menus/bot/settings';
+import start from './UI/menus/bot/start';
+
 const bot = new Bot<MyContext>(BOT_TOKEN);
 
 // MIDDLEWARES
@@ -36,6 +39,8 @@ if (IS_DEBUG()) {
   bot.use(responseTimeLog);
 }
 
+bot.use(SETTINGS_MENUS.settings);
+bot.use(start);
 bot.use(ignoreOldMessages);
 
 bot.use(addFullNameField);
@@ -48,12 +53,12 @@ gm.drop(matchFilter('channel_post'));
 
 // COMMANDS
 
-pm.on(':text', async (ctx) => {
-  privateChatHandler(ctx)
-})
-
 pm.hears(getCommandRegExp('leave'), async (ctx) => {
   leave(ctx);
+});
+
+pm.on(':text', async (ctx) => {
+  privateChatHandler(ctx);
 });
 
 gm.hears(getCommandRegExp('chat_info'), async (ctx) =>
@@ -120,6 +125,10 @@ gm.hears(getCommandRegExp('toggle'), async (ctx) => {
 });
 
 // HANDLERS
+
+gm.on('chat_member', async (ctx) => {
+  console.log(ctx.update);
+});
 
 gm.on(':left_chat_member:me', async (ctx) => {
   botLeaveHandler(ctx.chat.id);

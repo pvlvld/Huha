@@ -94,12 +94,12 @@ export async function updateChatSettingsParam(
 }
 
 export async function toggleSetting(
-  chat: Chat,
+  chat_id: number,
   param: Settings.ChatSettingsOnlyBooleanKeys
 ): Promise<boolean> {
-  const settings = await getChatSettings(chat.id);
+  const settings = await getChatSettings(chat_id);
   settings[param] = !settings[param];
-  setChatSettings(formatChat(chat), settings);
+  setChatSettings(formatChat(await bot.api.getChat(chat_id)), settings);
   return settings[param];
 }
 
