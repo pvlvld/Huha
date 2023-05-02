@@ -2,7 +2,9 @@ import { bot } from './bot';
 import express from 'express';
 import { GrammyError, webhookCallback, HttpError } from 'grammy';
 import { ENV } from './consts/const';
-
+import * as http from 'http';
+import prisma from './db/prisma';
+import process from 'node:process';
 // TODO:
 // Write good code!
 // logging, tests(?)
@@ -42,6 +44,8 @@ bot.catch((err) => {
   }
 });
 
+let server: http.Server = {} as http.Server;
+
 if (ENV !== 'production') {
   bot.api.deleteWebhook();
   bot.start({
@@ -56,8 +60,32 @@ if (ENV !== 'production') {
   });
   console.log('Bot is started.');
 } else {
-  app.listen(Number(process.env.PORT), async () => {
+  server = app.listen(Number(process.env.PORT), async () => {
     console.log(`Webhook is on. ${getDate()}`);
     await bot.api.setWebhook(`https://${domain}/${webhookPath}`);
   });
+}
+
+// TODO: disable webhook if exist
+process.on('SIGINT', async () => await shutdown());
+process.on('SIGTERM', async () => await shutdown());
+
+async function shutdown() {
+  console.log('Shutting down.');
+
+  await bot.stop().then(() => {
+    console.log('- Bot stopped.');
+  });
+
+  if ('close' in server) {
+    server.close(() => {
+      console.log('- Server closed.');
+    });
+  }
+
+  await prisma.$disconnect().then(() => {
+    console.log('- Prisma disconnected.');
+  });
+
+  console.log('Done.');
 }
