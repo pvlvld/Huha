@@ -4,7 +4,6 @@ import { BOT_TOKEN, DADDY, IS_DEBUG } from './consts/const';
 import { getCommandRegExp } from './helpers/getCommandRegExp';
 import { logChatInfo } from './commands/logChatInfo';
 import { getUkrainianTelegramLang } from './commands/getUaTelegramLang';
-import { sendMenuWithImg } from './commands/sendSocialLinks';
 import { deleteMessage } from './commands/deleteMessage';
 import { newChatMemberHandler } from './handlers/newChatMemberHandler';
 import { textHandler } from './handlers/textHandler';
@@ -64,11 +63,6 @@ gm.hears(getCommandRegExp('chat_info'), async (ctx) =>
 gm.hears(getCommandRegExp('tg'), async (ctx) =>
   getUkrainianTelegramLang(ctx.msg, ctx.chat)
 );
-
-gm.hears(getCommandRegExp('polina_links'), async (ctx) => {
-  if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
-  sendMenuWithImg(ctx.msg, ctx.chat);
-});
 
 gm.hears(getCommandRegExp('fullru'), async (ctx) => {
   ctx.deleteMessage();
