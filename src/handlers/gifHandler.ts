@@ -9,6 +9,8 @@ export async function gifHandler(message: Message, chat: Chat, from: User) {
   const file_unique_id = message.document?.file_unique_id;
   if (!file_unique_id) return false;
 
+  if (!(await getChatSettingsParam(chat.id, 'gif'))) return false;
+
   if (IS_DEBUG()) {
     console.debug(
       `\nGIF ID: ${file_unique_id}\nFromID: ${from?.id} username: ${
