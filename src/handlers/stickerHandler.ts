@@ -7,6 +7,7 @@ import { RU_STICKERS } from '../consts/restricted.stickers';
 
 export async function stickerHandler(message: Message, chat: Chat, from: User) {
   if (!message.sticker?.set_name) return false;
+  if (!(await getChatSettingsParam(chat.id, 'stickers'))) return false;
 
   const set_name = message.sticker.set_name.toLowerCase();
   const restricted = isRestricted(set_name);
