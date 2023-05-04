@@ -2,7 +2,7 @@ import type { Message } from '@grammyjs/types';
 import type { ChatSettings } from '../consts/types';
 import type { GroupTextContext } from '../types/context';
 import { sendMessage } from '../helpers/sendMessage';
-import { deleteMessage } from '../commands/deleteMessage';
+import { deleteMessage } from '../helpers/deleteMessage';
 import { bot } from '../bot';
 import { prepareStringForMarkdown } from '../helpers/prepareStringForMarkdown';
 import { getChatSettings } from '../helpers/chatSettings';
@@ -113,8 +113,9 @@ export async function textHandler(ctx: GroupTextContext) {
     }
   }
 
-  if (deleteReason)
+  if (deleteReason) {
     delAndReply(ctx, getDeleteReasonMessage(chat_id, deleteReason));
+  }
 
   // exclusive check for Хочу гратия - Перехочеш!
   if (
@@ -155,7 +156,7 @@ function getRuWordFromMessage_letter(words: string[]) {
 
 async function delAndReply(ctx: GroupTextContext, reply: string) {
   await sendMessage(ctx.msg.message_id, ctx.chat, reply);
-  deleteMessage(ctx);
+  deleteMessage(ctx.chat.id, ctx.msg.message_id);
 }
 
 function getDeleteReasonMessage(chat_id: number, ruWordInMessage: string) {
