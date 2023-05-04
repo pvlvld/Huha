@@ -5,6 +5,7 @@ import {
   toggleSetting,
   updateChatSettingsParam,
 } from '../../../helpers/chatSettings';
+import * as Settings from '../../../types/settings';
 
 export const settings = new Menu('settings-main')
   .dynamic(async (ctx) => {
@@ -63,7 +64,7 @@ const russian_mode = new Menu('settings-russian-mode')
 
     range
       .text(
-        `Літери ${group_settings.ru_letters ? '🟢' : '🔴'}`,
+        `Літери ${getSettingStatusEmoji(group_settings, 'ru_letters')}`,
         async (ctx) => {
           if (group_settings.ru_letters) {
             await updateChatSettingsParam(chat_id, { ru_pattern: false });
@@ -82,7 +83,7 @@ const russian_mode = new Menu('settings-russian-mode')
       .row()
 
       .text(
-        `Особливості ${group_settings.ru_pattern ? '🟢' : '🔴'}`,
+        `Особливості ${getSettingStatusEmoji(group_settings, 'ru_pattern')}`,
         async (ctx) => {
           if (group_settings.ru_pattern) {
             await updateChatSettingsParam(chat_id, { ru_vocabulary: false });
@@ -102,7 +103,7 @@ const russian_mode = new Menu('settings-russian-mode')
       .row()
 
       .text(
-        `Словник ${group_settings.ru_vocabulary ? '🟢' : '🔴'}`,
+        `Словник ${getSettingStatusEmoji(group_settings, 'ru_vocabulary')}`,
         async (ctx) => {
           if (!group_settings.ru_vocabulary) {
             await updateChatSettingsParam(chat_id, { ru_letters: true });
@@ -132,6 +133,13 @@ const russian_exceptions = new Menu('settings-russian-exceptions').back(
 const media = new Menu('settings-media').back('Попереднє меню');
 
 const other = new Menu('settings-other').back('Попереднє меню');
+
+function getSettingStatusEmoji(
+  settings: Settings.ChatSettings,
+  setting: Settings.ChatSettingsOnlyBooleanKeys
+) {
+  return settings[setting] ? '🟢' : '🔴';
+}
 
 settings.register(filters);
 filters.register(russian);
