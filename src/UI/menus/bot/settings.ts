@@ -58,8 +58,9 @@ const russian_mode = new Menu('settings-russian-mode')
     const range = new MenuRange();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
 
-    const id_index = ctx.msg.text.lastIndexOf('-');
-    const chat_id = Number(ctx.msg.text.substring(id_index));
+    const chat_id = Number(
+      ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
+    );
     const group_settings = await getChatSettings(chat_id);
 
     range
