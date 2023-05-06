@@ -147,7 +147,11 @@ const russian_exceptions = new Menu('settings-russian-exceptions')
           ctx.menu.update();
         }
       )
-      .text('?')
+      .text('?', (ctx) => {
+        ctx.reply(
+          'Якщо в повідомленні є хоча б одна українська літера, воно буде проігноровано.'
+        );
+      })
       .row()
       .text(
         `Білоруська "Ў"  ${getSettingStatusEmoji(
@@ -159,7 +163,11 @@ const russian_exceptions = new Menu('settings-russian-exceptions')
           ctx.menu.update();
         }
       )
-      .text('?')
+      .text('?', (ctx) => {
+        ctx.reply(
+          'Якщо в повідомленні є хоча б одна літера "Ў", воно буде проігноровано.'
+        );
+      })
       .row()
       .text(
         `Прийменники ${getSettingStatusEmoji(
@@ -171,7 +179,11 @@ const russian_exceptions = new Menu('settings-russian-exceptions')
           ctx.menu.update();
         }
       )
-      .text('?')
+      .text('?', (ctx) => {
+        ctx.reply(
+          'Якщо у повідомленні є російські прийменники: "и / с / к" та українські літери, воно буде проігноровано.'
+        );
+      })
       .row();
 
     return range;
