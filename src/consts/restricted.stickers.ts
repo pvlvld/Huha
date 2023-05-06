@@ -167,4 +167,12 @@ export const RU_STICKERS = [
   'countryballs_1',
   'dggt6_by_fstikbot',
   'sendurdick',
+  'hohligruz200_by_fstikbot',
+  'tytvsepublic_by_fstikbot',
+  'ebnachick',
+  'vinokurov_stickers',
+  'sp46e315fde3025f0a104751016ef0e9bb_by_stckrrobot',
+  'wtfxyesos',
+  'alpha1918',
+  'manda_konya50',
 ];
