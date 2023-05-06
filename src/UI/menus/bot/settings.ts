@@ -32,7 +32,6 @@ export const settings = new Menu('settings-main')
     }
     return range;
   })
-  // .submenu('Фільтри', 'settings-filters')
   .url('Задонатити <3', 't.me/ua_cleaner/9')
   .row()
   .url('Додати бота в чат', 't.me/ua_cleaner_bot?startgroup');
@@ -42,8 +41,8 @@ const filters = new Menu('settings-filters')
   .row()
   .submenu('Медіа', 'settings-media')
   .row()
-  .submenu('Інше', 'settings-other')
-  .row()
+  // .submenu('Інше', 'settings-other')
+  // .row()
   .back('Попереднє меню', (ctx) => ctx.editMessageText('Налаштування'));
 
 const russian = new Menu('settings-russin')
