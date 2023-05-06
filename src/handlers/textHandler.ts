@@ -88,7 +88,7 @@ export async function textHandler(ctx: GroupTextContext) {
   const messageText: string = normalizeMessage(getMessageText(ctx.msg));
   if (messageText.length < 2) return false;
 
-  if (chatSettings.ignore_ua_letters) {
+  if (chatSettings.ignore_bel_letters) {
     if (messageText.includes(belarusian_letter)) return false;
   }
 
