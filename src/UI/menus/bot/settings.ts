@@ -127,11 +127,100 @@ const russian_mode = new Menu('settings-russian-mode')
 
   .back('Попереднє меню');
 
-const russian_exceptions = new Menu('settings-russian-exceptions').back(
-  'Попереднє меню'
-);
+const russian_exceptions = new Menu('settings-russian-exceptions')
+  .dynamic(async (ctx) => {
+    const range = new MenuRange();
+    if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
 
-const media = new Menu('settings-media').back('Попереднє меню');
+    const chat_id = Number(
+      ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
+    );
+    const group_settings = await getChatSettings(chat_id);
+
+    range
+      .text(
+        `Українські літери  ${getSettingStatusEmoji(
+          group_settings,
+          'ignore_ua_letters'
+        )}`,
+        async (ctx) => {
+          await toggleSetting(chat_id, 'ignore_ua_letters');
+          ctx.menu.update();
+        }
+      )
+      .text('?')
+      .row()
+      .text(
+        `Білоруська "Ў"  ${getSettingStatusEmoji(
+          group_settings,
+          'ignore_bel_letters'
+        )}`,
+        async (ctx) => {
+          await toggleSetting(chat_id, 'ignore_bel_letters');
+          ctx.menu.update();
+        }
+      )
+      .text('?')
+      .row()
+      .text(
+        `Прийменники ${getSettingStatusEmoji(
+          group_settings,
+          'ignore_preposition_if_ua_letters'
+        )}`,
+        async (ctx) => {
+          await toggleSetting(chat_id, 'ignore_preposition_if_ua_letters');
+          ctx.menu.update();
+        }
+      )
+      .text('?')
+      .row();
+
+    return range;
+  })
+  .back('Попереднє меню');
+
+const media = new Menu('settings-media')
+  .dynamic(async (ctx) => {
+    const range = new MenuRange();
+    if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
+
+    const chat_id = Number(
+      ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
+    );
+    const group_settings = await getChatSettings(chat_id);
+
+    range
+      .text(
+        `Стікерпаки ${getSettingStatusEmoji(group_settings, 'stickers')}`,
+        async (ctx) => {
+          await toggleSetting(chat_id, 'stickers');
+          ctx.menu.update();
+        }
+      )
+      .text('?', (ctx) =>
+        ctx.reply(
+          'Видалення українофобних та рейдерських стікерпаків зі списку Хухи.'
+        )
+      )
+      .row()
+
+      .text(
+        `Гіфки ${getSettingStatusEmoji(group_settings, 'gif')}`,
+        async (ctx) => {
+          await toggleSetting(chat_id, 'gif');
+          ctx.menu.update();
+        }
+      )
+      .text('?', (ctx) =>
+        ctx.reply(
+          'Видалення українофобних та рейдерських гіфок зі списку Хухи.'
+        )
+      )
+      .row();
+
+    return range;
+  })
+  .back('Попереднє меню');
 
 const other = new Menu('settings-other').back('Попереднє меню');
 
@@ -144,6 +233,7 @@ function getSettingStatusEmoji(
 
 settings.register(filters);
 filters.register(russian);
+filters.register(media);
 russian.register(russian_mode);
 russian.register(russian_exceptions);
 
