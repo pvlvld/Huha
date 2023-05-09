@@ -71,7 +71,7 @@ const pipe =
     fns.reduce((v, f) => f(v), x);
 
 function normalizeMessage(message: string) {
-  return pipe(removeQuoted, removeSadSmile, removeCopyrightSymbol)(message);
+  return pipe(removeSadSmile, removeCopyrightSymbol)(message);
 }
 
 // Logic
@@ -85,8 +85,13 @@ export async function textHandler(ctx: GroupTextContext) {
     if (await isFromAdmin(ctx.msg, ctx.chat, ctx.from)) return false;
   }
 
-  const messageText: string = normalizeMessage(getMessageText(ctx.msg));
-  if (messageText.length < 2) return false;
+  let messageText: string = normalizeMessage(getMessageText(ctx.msg));
+
+  if (chatSettings.ignore_quoted) {
+    messageText = removeQuoted(messageText);
+  }
+
+  if (messageText.length === 0) return false;
 
   if (chatSettings.ignore_bel_letters) {
     if (messageText.includes(belarusian_letter)) return false;
