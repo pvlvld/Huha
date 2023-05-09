@@ -138,6 +138,20 @@ const russian_exceptions = new Menu('settings-russian-exceptions')
 
     range
       .text(
+        `Текст в лапках  ${getSettingStatusEmoji(
+          group_settings,
+          'ignore_quoted'
+        )}`,
+        async (ctx) => {
+          await toggleSetting(chat_id, 'ignore_quoted');
+          ctx.menu.update();
+        }
+      )
+      .text('?', (ctx) => {
+        ctx.reply('Бот буде ігнорувати текст в лапках (""/«»).');
+      })
+      .row()
+      .text(
         `Українські літери  ${getSettingStatusEmoji(
           group_settings,
           'ignore_ua_letters'
