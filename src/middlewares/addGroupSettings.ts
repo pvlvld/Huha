@@ -1,0 +1,11 @@
+import type { NextFunction } from 'grammy';
+import type { MyContext } from '../types/context';
+import { getChatSettings } from '../helpers/chatSettings';
+
+export async function addGroupSettings(ctx: MyContext, next: NextFunction) {
+  if (ctx.chat) {
+    ctx.chat.settings = await getChatSettings(ctx.chat.id);
+  }
+
+  await next();
+}
