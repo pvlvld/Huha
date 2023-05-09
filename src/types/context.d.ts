@@ -20,12 +20,10 @@ type MyChat = Chat & {
 export type MyContext = Context & {
   readonly daddy: DADDY;
   get from(): MyUser | undefined;
+  get chat(): MyChat | undefined;
 };
 
 export type GroupTextContext = Filter<
-  ChatTypeContext<
-    MyContext & { get chat(): MyChat | undefined },
-    'group' | 'supergroup'
-  >,
+  ChatTypeContext<MyContext, 'group' | 'supergroup'>,
   ':text' | 'edited_message:text' | ':caption'
 >;
