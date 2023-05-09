@@ -5,9 +5,9 @@ import type {
 } from './utils';
 import { DEFAULT_CHAT_SETTINGS } from '../consts/defaultChatSettings';
 
-type ChatSettingsRW = Writeable<typeof DEFAULT_CHAT_SETTINGS>;
+type ChatSettings_RW = Writeable<typeof DEFAULT_CHAT_SETTINGS>;
 
-export type ChatSettings = ChatSettingsRW;
+export type ChatSettings = ChatSettings_RW;
 export type ChatSettingsUnknownValue = Record<keyof ChatSettings, unknown>;
 export type ChatSettingsKeys = keyof ChatSettings;
 export type ChatSettingsValues = PossiblyValues<ChatSettings>;
