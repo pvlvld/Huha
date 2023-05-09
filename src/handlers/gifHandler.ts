@@ -4,12 +4,18 @@ import { errorHandler } from './errorHandler';
 import { IS_DEBUG } from '../consts/const';
 import { getChatSettingsParam } from '../helpers/chatSettings';
 import { RU_GIFS } from '../consts/restricted.gifs';
+import { MyChat } from '../types/context';
+import { isFromAdmin } from '../helpers/isFromAdmin';
 
-export async function gifHandler(message: Message, chat: Chat, from: User) {
+export async function gifHandler(message: Message, chat: MyChat, from: User) {
   const file_unique_id = message.document?.file_unique_id;
   if (!file_unique_id) return false;
 
-  if (!(await getChatSettingsParam(chat.id, 'gif'))) return false;
+  if (!chat.settings?.gif) return false;
+
+  if (chat.settings.ignore_admins) {
+    if (await isFromAdmin(message, chat, from)) return false;
+  }
 
   if (IS_DEBUG()) {
     console.debug(

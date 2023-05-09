@@ -4,10 +4,20 @@ import { errorHandler } from './errorHandler';
 import { IS_DEBUG } from '../consts/const';
 import { getChatSettingsParam } from '../helpers/chatSettings';
 import { RU_STICKERS } from '../consts/restricted.stickers';
+import { MyChat } from '../types/context';
+import { isFromAdmin } from '../helpers/isFromAdmin';
 
-export async function stickerHandler(message: Message, chat: Chat, from: User) {
+export async function stickerHandler(
+  message: Message,
+  chat: MyChat,
+  from: User
+) {
   if (!message.sticker?.set_name) return false;
-  if (!(await getChatSettingsParam(chat.id, 'stickers'))) return false;
+  if (!chat.settings?.stickers) return false;
+
+  if (chat.settings.ignore_admins) {
+    if (await isFromAdmin(message, chat, from)) return false;
+  }
 
   const set_name = message.sticker.set_name.toLowerCase();
   const restricted = isRestricted(set_name);
