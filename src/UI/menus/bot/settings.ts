@@ -41,8 +41,8 @@ const filters = new Menu('settings-filters')
   .row()
   .submenu('Медіа', 'settings-media')
   .row()
-  // .submenu('Інше', 'settings-other')
-  // .row()
+  .submenu('Інше', 'settings-other')
+  .row()
   .back('Попереднє меню', (ctx) => ctx.editMessageText('Налаштування'));
 
 const russian = new Menu('settings-russin')
@@ -233,7 +233,37 @@ const media = new Menu('settings-media')
   })
   .back('Попереднє меню');
 
-const other = new Menu('settings-other').back('Попереднє меню');
+const other = new Menu('settings-other')
+  .dynamic(async (ctx) => {
+    const range = new MenuRange();
+    if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
+
+    const chat_id = Number(
+      ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
+    );
+    const group_settings = await getChatSettings(chat_id);
+
+    range
+      .text(
+        `Ігнорувати адмінів ${getSettingStatusEmoji(
+          group_settings,
+          'ignore_admins'
+        )}`,
+        async (ctx) => {
+          await toggleSetting(chat_id, 'ignore_admins');
+          ctx.menu.update();
+        }
+      )
+      .text('?', (ctx) =>
+        ctx.reply(
+          "Ігнорування адміністраторів з правом на видалення повідомлень та/або бан учасників.\nПовідомлення від прив'язаного каналу будуть проігноровані в будь-якому випадку."
+        )
+      )
+      .row();
+
+    return range;
+  })
+  .back('Попереднє меню');
 
 function getSettingStatusEmoji(
   settings: Settings.ChatSettings,
@@ -245,6 +275,7 @@ function getSettingStatusEmoji(
 settings.register(filters);
 filters.register(russian);
 filters.register(media);
+filters.register(other);
 russian.register(russian_mode);
 russian.register(russian_exceptions);
 
