@@ -13,17 +13,19 @@ type MyUser = User & {
 };
 
 type MyChat = Chat & {
-  settings: ChatSettings;
+  settings: ChatSettings | undefined;
 };
 
 //TODO: fix hardcoded id
 export type MyContext = Context & {
   readonly daddy: DADDY;
   get from(): MyUser | undefined;
-  get chat(): MyChat | undefined;
 };
 
 export type GroupTextContext = Filter<
-  ChatTypeContext<MyContext, 'group' | 'supergroup'>,
+  ChatTypeContext<
+    MyContext & { get chat(): MyChat | undefined },
+    'group' | 'supergroup'
+  >,
   ':text' | 'edited_message:text' | ':caption'
 >;
