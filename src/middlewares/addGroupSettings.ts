@@ -3,7 +3,7 @@ import type { MyContext } from '../types/context';
 import { getChatSettings } from '../helpers/chatSettings';
 
 export async function addGroupSettings(ctx: MyContext, next: NextFunction) {
-  if (ctx.chat) {
+  if (ctx.chat && ['group', 'supergroup'].includes(ctx.chat.type)) {
     ctx.chat.settings = await getChatSettings(ctx.chat.id);
   }
 
