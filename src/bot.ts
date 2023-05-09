@@ -16,7 +16,7 @@ import { prepareStringForMarkdown } from './helpers/prepareStringForMarkdown';
 import { muteUser } from './commands/muteUser';
 import { isFromAdmin } from './helpers/isFromAdmin';
 import { privateChatHandler } from './handlers/privateChatHandler';
-import { getChatSettingsParam, toggleSetting } from './helpers/chatSettings';
+import { toggleSetting } from './helpers/chatSettings';
 import { stickerHandler } from './handlers/stickerHandler';
 import { gifHandler } from './handlers/gifHandler';
 import { userHandler } from './handlers/userHandler';
@@ -28,9 +28,9 @@ import * as settingsCmd from './commands/settings';
 import { addFullNameField } from './middlewares/addFullNameField';
 import { botJoinHandler } from './handlers/botJoinHandler';
 import { trieCommand } from './commands/trieCommand';
-
 import * as SETTINGS_MENUS from './UI/menus/bot/settings';
 import start from './UI/menus/bot/start';
+import { addGroupSettings } from './middlewares/addGroupSettings';
 
 const bot = new Bot<MyContext>(BOT_TOKEN);
 
@@ -42,8 +42,8 @@ if (IS_DEBUG()) {
 bot.use(SETTINGS_MENUS.settings);
 bot.use(start);
 bot.use(ignoreOldMessages);
-
 bot.use(addFullNameField);
+bot.use(addGroupSettings);
 
 const pm = bot.chatType('private');
 const gm = bot.chatType(['group', 'supergroup']);
