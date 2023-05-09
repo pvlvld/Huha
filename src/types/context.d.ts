@@ -1,7 +1,8 @@
-import type { Message, User } from '@grammyjs/types';
+import type { Message, User, Chat } from '@grammyjs/types';
 import type { Bot, ChatTypeContext, Filter } from 'grammy';
 import type { Context } from 'grammy';
 import { DADDY } from '../consts/const';
+import { ChatSettings } from './settings';
 
 export interface MyBot extends Bot {
   daddy: number;
@@ -11,10 +12,15 @@ type MyUser = User & {
   full_name: string;
 };
 
+type MyChat = Chat & {
+  settings: ChatSettings;
+};
+
 //TODO: fix hardcoded id
 export type MyContext = Context & {
   readonly daddy: DADDY;
   get from(): MyUser | undefined;
+  get chat(): MyChat | undefined;
 };
 
 export type GroupTextContext = Filter<
