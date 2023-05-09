@@ -77,9 +77,9 @@ function normalizeMessage(message: string) {
 // Logic
 export async function textHandler(ctx: GroupTextContext) {
   const chat_id: number = ctx.chat.id;
-  const chatSettings: ChatSettings = await getChatSettings(chat_id);
+  const chatSettings = ctx.chat.settings;
 
-  if (!chatSettings.ru_letters) return false;
+  if (!chatSettings?.ru_letters) return false;
 
   if (chatSettings.ignore_admins) {
     if (await isFromAdmin(ctx.msg, ctx.chat, ctx.from)) return false;
