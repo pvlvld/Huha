@@ -4,6 +4,7 @@ import { errorHandler } from '../handlers/errorHandler';
 import { isFromAdmin } from '../helpers/isFromAdmin';
 import { isReply } from '../helpers/isReply';
 import { sendMessage } from '../helpers/sendMessage';
+import { getChatSettings } from '../helpers/chatSettings';
 
 // TODO:
 // - possibility to temporary ban user
@@ -13,14 +14,19 @@ import { sendMessage } from '../helpers/sendMessage';
 export async function banUser(message: Message, chat: Chat, from: User) {
   if (!from.id || !message || !message.text || !chat) return;
   if (!(await isFromAdmin(message, chat, from))) return;
+
   const chat_id = chat.id;
   const command = message.text;
   const target_id = parseTargetId(command, message);
+  const chat_settings = await getChatSettings(chat_id);
+
   if (!target_id) {
     await sendMessage(
       message.message_id,
       chat,
-      `Не вдалося розпізнати ID.\nКоманда повинна мати формат: !ban 123456..\nОтримати ID можна через бота:\n@chatIDrobot`
+      `Не вдалося розпізнати ID.\nКоманда повинна мати формат: !ban 123456..\nОтримати ID можна через бота:\n@chatIDrobot`,
+      chat_settings.reply_remove,
+      chat_settings.reply_ttl
     );
     return;
   }
@@ -29,7 +35,9 @@ export async function banUser(message: Message, chat: Chat, from: User) {
     sendMessage(
       message.message_id,
       chat,
-      `Не вдалося заблокувати вказаний ID.\nОтримати ID можна через бота:\n@chatIDrobot`
+      `Не вдалося заблокувати вказаний ID.\nОтримати ID можна через бота:\n@chatIDrobot`,
+      chat_settings.reply_remove,
+      chat_settings.reply_ttl
     );
   });
 }
