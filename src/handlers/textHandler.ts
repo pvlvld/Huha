@@ -5,7 +5,6 @@ import { sendMessage } from '../helpers/sendMessage';
 import { deleteMessage } from '../helpers/deleteMessage';
 import { bot } from '../bot';
 import { prepareStringForMarkdown } from '../helpers/prepareStringForMarkdown';
-import { getChatSettings } from '../helpers/chatSettings';
 import * as exceptions from '../consts/exceptions';
 import { DADDY } from '../consts/const';
 import { isFromAdmin } from '../helpers/isFromAdmin';
@@ -160,7 +159,15 @@ function getRuWordFromMessage_letter(words: string[]) {
 }
 
 async function delAndReply(ctx: GroupTextContext, reply: string) {
-  await sendMessage(ctx.msg.message_id, ctx.chat, reply);
+  if (ctx.chat.settings) {
+    await sendMessage(
+      ctx.msg.message_id,
+      ctx.chat,
+      reply,
+      ctx.chat.settings.reply_remove,
+      ctx.chat.settings.reply_ttl
+    );
+  }
   deleteMessage(ctx.chat.id, ctx.msg.message_id);
 }
 
@@ -181,7 +188,7 @@ export function getRuWordFromMessage_pattern(messageWords: string[]): string {
       checkForRuEnds(messageWords[i]) ||
       checkForRuWords(messageWords, i) ||
       checkForRuStarts(messageWords[i]);
-    if (!!result) return result;
+    if (result) return result;
   }
   return '';
 }
