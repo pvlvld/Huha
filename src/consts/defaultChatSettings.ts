@@ -3,9 +3,12 @@ export const DEFAULT_CHAT_SETTINGS = {
   reply_msg: 'Тут спілкуються Українською.',
 
   greeting: false,
-  reply: true,
-  reply_ttl: -1,
-  remove_reply: true,
+
+  reply_send: true,
+  reply_remove: true,
+  // in seconds
+  reply_ttl: 30,
+
   ignore_admins: true,
   ignore_bel_letters: false,
   ignore_ua_letters: false,
@@ -15,6 +18,8 @@ export const DEFAULT_CHAT_SETTINGS = {
   ru_vocabulary: false,
   ignore_quoted: true,
   ignore_preposition_if_ua_letters: false,
+
+  triggers_to_del: 1,
 
   voice_msg: false,
   video_msg: false,
