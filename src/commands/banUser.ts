@@ -20,7 +20,7 @@ export async function banUser(message: Message, chat: Chat, from: User) {
     await sendMessage(
       message.message_id,
       chat,
-      `Не вдалося розпізнати ID.\nКоманда повинна мати формат: !ban 123456..\nОтримати ID можна через бота:\n@Get_Channel_User_Telegram_ID_Bot`
+      `Не вдалося розпізнати ID.\nКоманда повинна мати формат: !ban 123456..\nОтримати ID можна через бота:\n@chatIDrobot`
     );
     return;
   }
@@ -29,7 +29,7 @@ export async function banUser(message: Message, chat: Chat, from: User) {
     sendMessage(
       message.message_id,
       chat,
-      `Не вдалося заблокувати вказаний ID.\nОтримати ID можна через бота:\n@Get_Channel_User_Telegram_ID_Bot`
+      `Не вдалося заблокувати вказаний ID.\nОтримати ID можна через бота:\n@chatIDrobot`
     );
   });
 }
