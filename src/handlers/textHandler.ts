@@ -159,7 +159,7 @@ function getRuWordFromMessage_letter(words: string[]) {
 }
 
 async function delAndReply(ctx: GroupTextContext, reply: string) {
-  if (ctx.chat.settings) {
+  if (ctx.chat.settings?.reply_send) {
     await sendMessage(
       ctx.msg.message_id,
       ctx.chat,
