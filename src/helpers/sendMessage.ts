@@ -1,6 +1,5 @@
 import type { Chat } from '@grammyjs/types';
 import { bot } from '../bot';
-import { DEFAULT_TTL } from '../consts/const';
 import { errorHandler } from '../handlers/errorHandler';
 import Cache from '../utils/cache';
 import { prepareStringForMarkdown } from './prepareStringForMarkdown';
@@ -9,7 +8,8 @@ export async function sendMessage(
   message_id: number,
   chat: Chat,
   text: string,
-  selfDestruct: boolean = true
+  selfDestruct: boolean,
+  ttl: number
 ) {
   try {
     if (Cache.has(`${chat.id}_sendMessageLimit`)) return;
@@ -28,7 +28,7 @@ export async function sendMessage(
         bot.api.deleteMessage(chat.id, reply.message_id).catch((error) => {
           console.error('Cannot self destruct the message. Error:', error);
         });
-      }, DEFAULT_TTL);
+      }, ttl * 1000);
     }
     return reply;
   } catch (error: any) {
