@@ -172,10 +172,10 @@ async function delAndReply(ctx: GroupTextContext, reply: string) {
 }
 
 function getDeleteReasonMessage(chat_id: number, ruWordInMessage: string) {
-  const reasonPart = `\n\nПричина видалення: «${ruWordInMessage}».`;
+  const reasonPart = `\n\nПричина: «${ruWordInMessage}».`;
   let reply = DEFAULT_REPLY;
   if (chat_id === -1001669725265) {
-    reply += '\n\nПричина видалення: Тому що іди нахуй, от чому!'; // exclusive feature
+    reply += '\n\nПричина: Тому що іди нахуй, от чому!'; // exclusive feature
   } else {
     reply += reasonPart;
   }
