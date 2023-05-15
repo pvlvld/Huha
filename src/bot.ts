@@ -40,7 +40,6 @@ if (IS_DEBUG()) {
 }
 
 bot.use(menu_settings);
-bot.use(start);
 bot.use(ignoreOldMessages);
 bot.use(addFullNameField);
 bot.use(addGroupSettings);
