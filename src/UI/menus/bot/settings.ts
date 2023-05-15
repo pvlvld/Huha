@@ -2,10 +2,12 @@ import { Menu, MenuRange } from '@grammyjs/menu';
 import { getAdminGroups } from '../../../handlers/privateChatHandler';
 import {
   getChatSettings,
+  getChatSettingsParam,
   toggleSetting,
   updateChatSettingsParam,
 } from '../../../helpers/chatSettings';
 import * as Settings from '../../../types/settings';
+import { DEFAULT_CHAT_SETTINGS } from '../../../consts/defaultChatSettings';
 
 export const menu_settings = new Menu('settings-main')
   .dynamic(async (ctx) => {
@@ -39,6 +41,8 @@ export const menu_settings = new Menu('settings-main')
 
 const filters = new Menu('settings-filters')
   .submenu('російська', 'settings-russin')
+  .row()
+  .submenu('Попередження за рос', 'settings-alert')
   .row()
   .submenu('Медіа', 'settings-media')
   .row()
@@ -280,6 +284,88 @@ const other = new Menu('settings-other')
   })
   .back('Попереднє меню');
 
+const settings_alert = new Menu('settings-alert')
+  .dynamic(async (ctx) => {
+    const range = new MenuRange();
+    if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
+
+    const chat_id = Number(
+      ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
+    );
+    const group_settings = await getChatSettings(chat_id);
+
+    range
+      .text(
+        `Надсилати ${getSettingStatusEmoji(group_settings, 'reply_send')}`,
+        async (ctx) => {
+          if (group_settings.reply_send) {
+            await updateChatSettingsParam(chat_id, { reply_remove: true });
+            await updateChatSettingsParam(chat_id, {
+              reply_ttl: DEFAULT_CHAT_SETTINGS.reply_ttl,
+            });
+          }
+
+          await toggleSetting(chat_id, 'reply_send');
+          ctx.menu.update();
+        }
+      )
+      .text('?', (ctx) =>
+        ctx.reply(
+          'Бот буде відповідати на повідомлення з російською вказуючи виявлене слово.'
+        )
+      )
+      .row();
+
+    if (group_settings.reply_send) {
+      range
+        .text(
+          `Видаляти ${getSettingStatusEmoji(group_settings, 'reply_remove')}`,
+          async (ctx) => {
+            if (group_settings.reply_send) {
+              await updateChatSettingsParam(chat_id, {
+                reply_ttl: DEFAULT_CHAT_SETTINGS.reply_ttl,
+              });
+            }
+
+            await toggleSetting(chat_id, 'reply_remove');
+            ctx.menu.update();
+          }
+        )
+        .text('?', (ctx) =>
+          ctx.reply(
+            'Бот буде видаляти свої повідомлення з попередженням про російську.'
+          )
+        )
+        .row();
+
+      if (group_settings.reply_remove) {
+        range.submenu(`Швидкість видалення`, 'settings-alert-ttl').row();
+      }
+    }
+
+    return range;
+  })
+  .back('Попереднє меню');
+
+const settings_alert_ttl = new Menu('settings-alert-ttl')
+  .dynamic(async (ctx) => {
+    const range = new MenuRange();
+    if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
+
+    const chat_id = Number(
+      ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
+    );
+
+    range
+      .text(`${await getChatSettingsParam(chat_id, 'reply_ttl')} секунд`)
+      .row()
+      .text('-5', async (ctx) => {})
+      .row();
+
+    return range;
+  })
+  .back('Попереднє меню');
+
 function getSettingStatusEmoji(
   settings: Settings.ChatSettings,
   setting: Settings.ChatSettingsOnlyBooleanKeys
@@ -287,10 +373,15 @@ function getSettingStatusEmoji(
   return settings[setting] ? '🟢' : '🔴';
 }
 
-settings.register(filters);
+menu_settings.register(filters);
+
 filters.register(russian);
+filters.register(settings_alert);
 filters.register(media);
 filters.register(other);
+
+settings_alert.register(settings_alert_ttl);
+
 russian.register(russian_mode);
 russian.register(russian_exceptions);
 

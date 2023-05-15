@@ -24,7 +24,6 @@ import { adminUpdateHandler } from './handlers/adminUpdateHandler';
 import { leave } from './commands/leave';
 import { botLeaveHandler } from './handlers/botLeaveHandler';
 import { MyContext } from './types/context';
-import * as settingsCmd from './commands/settings';
 import { addFullNameField } from './middlewares/addFullNameField';
 import { botJoinHandler } from './handlers/botJoinHandler';
 import { trieCommand } from './commands/trieCommand';
@@ -32,6 +31,7 @@ import menu_settings from './UI/menus/bot/settings';
 import start from './UI/menus/bot/start';
 import { addGroupSettings } from './middlewares/addGroupSettings';
 import toggleSetting_cmd from './commands/toggleSetting';
+import settings_cmd from './commands/settings';
 
 const bot = new Bot<MyContext>(BOT_TOKEN);
 
@@ -46,6 +46,8 @@ bot.use(ignoreOldMessages);
 bot.use(addFullNameField);
 bot.use(addGroupSettings);
 
+bot.command(['settings', 'start'], settings_cmd);
+
 const pm = bot.chatType('private');
 const gm = bot.chatType(['group', 'supergroup']);
 
@@ -58,9 +60,9 @@ pm.hears(getCommandRegExp('leave'), async (ctx) => {
   leave(ctx);
 });
 
-pm.on(':text', async (ctx) => {
-  privateChatHandler(ctx);
-});
+// pm.on(':text', async (ctx) => {
+//   privateChatHandler(ctx);
+// });
 
 gm.hears(getCommandRegExp('chat_info'), async (ctx) =>
   logChatInfo(ctx.msg, ctx.chat)
