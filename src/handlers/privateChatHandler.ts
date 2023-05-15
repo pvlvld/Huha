@@ -1,10 +1,10 @@
 import type { Context } from 'grammy';
-import { start } from '../UI/menus/bot/start';
 import * as Cache from '../utils/cache';
 import * as DB from '../db/admin';
 import { Group } from '@prisma/client';
+import settings from '../UI/menus/bot/settings';
 export async function privateChatHandler(ctx: Context) {
-  ctx.reply('🇺🇦', { reply_markup: start });
+  ctx.reply('🇺🇦', { reply_markup: settings });
 }
 
 type AdminGroups = {
