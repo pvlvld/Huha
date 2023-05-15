@@ -1,0 +1,21 @@
+import { DADDY } from '../consts/const';
+import * as chatSettings from '../helpers/chatSettings';
+import { parseCmdArgs } from '../helpers/parseCmdArgs';
+import { MyContext } from '../types/context';
+
+export async function toggleSetting_cmd(ctx: MyContext) {
+  if (ctx.from?.id !== DADDY || !ctx.msg?.text) return;
+
+  const args = parseCmdArgs(ctx.msg.text);
+  if (args.length < 2) return;
+
+  const chatId = Number(args[0]);
+  const setting = args[1];
+
+  if (!chatSettings.isBooleanKey(setting)) return;
+
+  const status = await chatSettings.toggleSetting(chatId, setting);
+  ctx.reply(`Toggled ${setting} to ${status}`);
+}
+
+export default toggleSetting_cmd;

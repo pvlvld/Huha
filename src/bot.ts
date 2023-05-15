@@ -31,6 +31,7 @@ import { trieCommand } from './commands/trieCommand';
 import menu_settings from './UI/menus/bot/settings';
 import start from './UI/menus/bot/start';
 import { addGroupSettings } from './middlewares/addGroupSettings';
+import toggleSetting_cmd from './commands/toggleSetting';
 
 const bot = new Bot<MyContext>(BOT_TOKEN);
 
@@ -121,7 +122,7 @@ gm.hears(getCommandRegExp('memory'), async (ctx) => {
 gm.hears(getCommandRegExp('trie'), async (ctx) => trieCommand(ctx));
 
 gm.hears(getCommandRegExp('toggle'), async (ctx) => {
-  settingsCmd.toggleSetting(ctx);
+  toggleSetting_cmd(ctx);
 });
 
 // HANDLERS
