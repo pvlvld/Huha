@@ -14,7 +14,8 @@ export const settings = new Menu('settings-main')
 
     if (Object.keys(groups).length === 0) {
       return range
-        .text('Груп не знайдено')
+        .text('Чатів не знайдено')
+        .row()
         .text('?', () =>
           ctx.reply(
             'Якщо ви додали бота в групу, впевніться, що він має права адміністратора, а у вас вимкнено режим анонімності.\n\nЯкщо щось не працює, звертайтеся до @pvlvld'
