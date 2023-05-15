@@ -338,9 +338,9 @@ const settings_alert = new Menu('settings-alert')
         )
         .row();
 
-      if (group_settings.reply_remove) {
-        range.submenu(`Швидкість видалення`, 'settings-alert-ttl').row();
-      }
+      // if (group_settings.reply_remove) {
+      //   range.submenu(`Швидкість видалення`, 'settings-alert-ttl').row();
+      // }
     }
 
     return range;
