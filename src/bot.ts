@@ -28,7 +28,7 @@ import * as settingsCmd from './commands/settings';
 import { addFullNameField } from './middlewares/addFullNameField';
 import { botJoinHandler } from './handlers/botJoinHandler';
 import { trieCommand } from './commands/trieCommand';
-import * as SETTINGS_MENUS from './UI/menus/bot/settings';
+import menu_settings from './UI/menus/bot/settings';
 import start from './UI/menus/bot/start';
 import { addGroupSettings } from './middlewares/addGroupSettings';
 
@@ -39,7 +39,7 @@ if (IS_DEBUG()) {
   bot.use(responseTimeLog);
 }
 
-bot.use(SETTINGS_MENUS.settings);
+bot.use(menu_settings);
 bot.use(start);
 bot.use(ignoreOldMessages);
 bot.use(addFullNameField);

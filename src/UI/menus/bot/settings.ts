@@ -7,7 +7,7 @@ import {
 } from '../../../helpers/chatSettings';
 import * as Settings from '../../../types/settings';
 
-export const settings = new Menu('settings-main')
+export const menu_settings = new Menu('settings-main')
   .dynamic(async (ctx) => {
     const groups = await getAdminGroups(ctx.from?.id || -1);
     const range = new MenuRange();
@@ -294,4 +294,4 @@ filters.register(other);
 russian.register(russian_mode);
 russian.register(russian_exceptions);
 
-export default settings;
+export default menu_settings;
