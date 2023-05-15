@@ -27,7 +27,6 @@ import { addFullNameField } from './middlewares/addFullNameField';
 import { botJoinHandler } from './handlers/botJoinHandler';
 import { trieCommand } from './commands/trieCommand';
 import menu_settings from './UI/menus/bot/settings';
-import start from './UI/menus/bot/start';
 import { addGroupSettings } from './middlewares/addGroupSettings';
 import toggleSetting_cmd from './commands/toggleSetting';
 import settings_cmd from './commands/settings';
