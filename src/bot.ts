@@ -15,8 +15,6 @@ import { getChatOwner } from './helpers/getChatOwner';
 import { prepareStringForMarkdown } from './helpers/prepareStringForMarkdown';
 import { muteUser } from './commands/muteUser';
 import { isFromAdmin } from './helpers/isFromAdmin';
-import { privateChatHandler } from './handlers/privateChatHandler';
-import { toggleSetting } from './helpers/chatSettings';
 import { stickerHandler } from './handlers/stickerHandler';
 import { gifHandler } from './handlers/gifHandler';
 import { userHandler } from './handlers/userHandler';
@@ -59,10 +57,6 @@ gm.drop(matchFilter('channel_post'));
 pm.hears(getCommandRegExp('leave'), async (ctx) => {
   leave(ctx);
 });
-
-// pm.on(':text', async (ctx) => {
-//   privateChatHandler(ctx);
-// });
 
 gm.hears(getCommandRegExp('chat_info'), async (ctx) =>
   logChatInfo(ctx.msg, ctx.chat)
