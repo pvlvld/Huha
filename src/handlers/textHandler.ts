@@ -168,7 +168,10 @@ async function delAndReply(ctx: GroupTextContext, reply: string) {
       ctx.chat.settings.reply_ttl
     );
   }
-  deleteMessage(ctx.chat.id, ctx.msg.message_id);
+
+  if (ctx.chat.settings?.ru_remove) {
+    deleteMessage(ctx.chat.id, ctx.msg.message_id);
+  }
 }
 
 function getDeleteReasonMessage(chat_id: number, ruWordInMessage: string) {
