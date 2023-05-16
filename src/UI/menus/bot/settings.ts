@@ -51,12 +51,30 @@ const filters = new Menu<MyContext>('settings-filters')
   .row()
   .back('Попереднє меню', (ctx) => ctx.editMessageText('Налаштування'));
 
-const russian = new Menu<MyContext>('settings-russin')
-  .submenu('Режим фільтру', 'settings-russian-mode')
-  .row()
-  .submenu('Виключення', 'settings-russian-exceptions')
-  .row()
-  .back('Попереднє меню');
+const russian = new Menu<MyContext>('settings-russin').dynamic(async (ctx) => {
+  const range = new MenuRange<MyContext>();
+  if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
+
+  const chat_id = Number(ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-')));
+  const group_settings = await getChatSettings(chat_id);
+
+  range
+    .text(
+      `Видаляти ${getSettingStatusEmoji(group_settings, 'ru_remove')}`,
+      async (ctx) => {
+        await toggleSetting(chat_id, 'ru_remove');
+        ctx.menu.update();
+      }
+    )
+    .row()
+    .submenu('Режим фільтру', 'settings-russian-mode')
+    .row()
+    .submenu('Виключення', 'settings-russian-exceptions')
+    .row()
+    .back('Попереднє меню');
+
+  return range;
+});
 
 const russian_mode = new Menu<MyContext>('settings-russian-mode')
   .dynamic(async (ctx) => {
