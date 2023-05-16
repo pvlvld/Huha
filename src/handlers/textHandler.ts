@@ -272,6 +272,7 @@ function isExceptionEnd(word: string, ru_end: string) {
       if (sheiEndExceptions.includes(word)) return true;
       break;
     case 'ая':
+      if (checkForUaLetters(word) && !checkForUaLetters(word)) return false;
       if (aiaEndExceptions.includes(word)) return true;
       break;
   }
