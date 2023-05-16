@@ -364,7 +364,7 @@ const settings_alert_ttl = new Menu<MyContext>('settings-alert-ttl')
       .row()
       .text('Змінити', async (ctx) => {
         await ctx.reply(
-          `Надішліть бажану затримку видалення в секундах.\nid: ${chat_id}`,
+          `Надішліть бажану затримку видалення в секундах. Мінімум: 5, максиум: 1800 (30хв)\nid: ${chat_id}`,
           {
             reply_markup: { force_reply: true },
           }

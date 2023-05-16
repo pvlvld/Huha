@@ -1,6 +1,7 @@
 import { isGroupAdmin } from '../../handlers/privateChatHandler';
 import { updateChatSettingsParam } from '../../helpers/chatSettings';
 import { type MyContext, type MyConversation } from '../../types/context';
+import numberRangeLimiter from '../../utils/numberRangeLimiter';
 
 export async function askAndSetUserInputTtl(
   conversation: MyConversation,
@@ -15,8 +16,10 @@ export async function askAndSetUserInputTtl(
   userInputMsg.deleteMessage();
   ctx.api.deleteMessage(ctx.chat.id, chatIdMsg.message_id);
 
-  const newTtl = parseInt(userInputMsg.msg.text || '0');
+  let newTtl = parseInt(userInputMsg.msg.text || '0');
   if (!newTtl) return;
+
+  newTtl = numberRangeLimiter(newTtl, 5, 1800);
 
   const requestMsgText = chatIdMsg.text;
   if (!requestMsgText) return;
