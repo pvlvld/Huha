@@ -13,6 +13,7 @@ export const DEFAULT_CHAT_SETTINGS = {
   ignore_bel_letters: false,
   ignore_ua_letters: false,
 
+  ru_remove: true,
   ru_letters: true,
   ru_pattern: true,
   ru_vocabulary: false,
