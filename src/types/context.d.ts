@@ -4,6 +4,13 @@ import type { Context } from 'grammy';
 import { DADDY } from '../consts/const';
 import { ChatSettings } from './settings';
 
+import {
+  type Conversation,
+  type ConversationFlavor,
+  conversations,
+  createConversation,
+} from '@grammyjs/conversations';
+
 export interface MyBot extends Bot {
   daddy: number;
 }
@@ -17,13 +24,16 @@ type MyChat = Chat & {
 };
 
 //TODO: fix hardcoded id
-export type MyContext = Context & {
-  readonly daddy: DADDY;
-  get from(): MyUser | undefined;
-  get chat(): MyChat | undefined;
-};
+export type MyContext = Context &
+  ConversationFlavor & {
+    readonly daddy: DADDY;
+    get from(): MyUser | undefined;
+    get chat(): MyChat | undefined;
+  };
 
 export type GroupTextContext = Filter<
   ChatTypeContext<MyContext, 'group' | 'supergroup'>,
   ':text' | 'edited_message:text' | ':caption'
 >;
+
+export type MyConversation = Conversation<MyContext>;
