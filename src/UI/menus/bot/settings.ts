@@ -8,11 +8,12 @@ import {
 } from '../../../helpers/chatSettings';
 import * as Settings from '../../../types/settings';
 import { DEFAULT_CHAT_SETTINGS } from '../../../consts/defaultChatSettings';
+import { type MyContext } from '../../../types/context';
 
-export const menu_settings = new Menu('settings-main')
+export const menu_settings = new Menu<MyContext>('settings-main')
   .dynamic(async (ctx) => {
     const groups = await getAdminGroups(ctx.from?.id || -1);
-    const range = new MenuRange();
+    const range = new MenuRange<MyContext>();
 
     if (Object.keys(groups).length === 0) {
       return range
@@ -39,7 +40,7 @@ export const menu_settings = new Menu('settings-main')
   .row()
   .url('Додати бота в чат', 't.me/ua_cleaner_bot?startgroup');
 
-const filters = new Menu('settings-filters')
+const filters = new Menu<MyContext>('settings-filters')
   .submenu('російська', 'settings-russin')
   .row()
   .submenu('Попередження за рос', 'settings-alert')
@@ -50,16 +51,16 @@ const filters = new Menu('settings-filters')
   .row()
   .back('Попереднє меню', (ctx) => ctx.editMessageText('Налаштування'));
 
-const russian = new Menu('settings-russin')
+const russian = new Menu<MyContext>('settings-russin')
   .submenu('Режим фільтру', 'settings-russian-mode')
   .row()
   .submenu('Виключення', 'settings-russian-exceptions')
   .row()
   .back('Попереднє меню');
 
-const russian_mode = new Menu('settings-russian-mode')
+const russian_mode = new Menu<MyContext>('settings-russian-mode')
   .dynamic(async (ctx) => {
-    const range = new MenuRange();
+    const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
 
     const chat_id = Number(
@@ -131,9 +132,9 @@ const russian_mode = new Menu('settings-russian-mode')
 
   .back('Попереднє меню');
 
-const russian_exceptions = new Menu('settings-russian-exceptions')
+const russian_exceptions = new Menu<MyContext>('settings-russian-exceptions')
   .dynamic(async (ctx) => {
-    const range = new MenuRange();
+    const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
 
     const chat_id = Number(
@@ -209,9 +210,9 @@ const russian_exceptions = new Menu('settings-russian-exceptions')
   })
   .back('Попереднє меню');
 
-const media = new Menu('settings-media')
+const media = new Menu<MyContext>('settings-media')
   .dynamic(async (ctx) => {
-    const range = new MenuRange();
+    const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
 
     const chat_id = Number(
@@ -252,9 +253,9 @@ const media = new Menu('settings-media')
   })
   .back('Попереднє меню');
 
-const other = new Menu('settings-other')
+const other = new Menu<MyContext>('settings-other')
   .dynamic(async (ctx) => {
-    const range = new MenuRange();
+    const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
 
     const chat_id = Number(
@@ -284,9 +285,9 @@ const other = new Menu('settings-other')
   })
   .back('Попереднє меню');
 
-const settings_alert = new Menu('settings-alert')
+const settings_alert = new Menu<MyContext>('settings-alert')
   .dynamic(async (ctx) => {
-    const range = new MenuRange();
+    const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
 
     const chat_id = Number(
@@ -338,18 +339,18 @@ const settings_alert = new Menu('settings-alert')
         )
         .row();
 
-      // if (group_settings.reply_remove) {
-      //   range.submenu(`Швидкість видалення`, 'settings-alert-ttl').row();
-      // }
+      if (group_settings.reply_remove) {
+        range.submenu(`Затримка видалення`, 'settings-alert-ttl').row();
+      }
     }
 
     return range;
   })
   .back('Попереднє меню');
 
-const settings_alert_ttl = new Menu('settings-alert-ttl')
+const settings_alert_ttl = new Menu<MyContext>('settings-alert-ttl')
   .dynamic(async (ctx) => {
-    const range = new MenuRange();
+    const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
 
     const chat_id = Number(
@@ -357,9 +358,19 @@ const settings_alert_ttl = new Menu('settings-alert-ttl')
     );
 
     range
-      .text(`${await getChatSettingsParam(chat_id, 'reply_ttl')} секунд`)
+      .text(
+        `Затримка: ${await getChatSettingsParam(chat_id, 'reply_ttl')} секунд`
+      )
       .row()
-      .text('-5', async (ctx) => {})
+      .text('Змінити', async (ctx) => {
+        await ctx.reply(
+          `Надішліть бажану затримку видалення в секундах.\nid: ${chat_id}`,
+          {
+            reply_markup: { force_reply: true },
+          }
+        );
+        await ctx.conversation.enter('askAndSetUserInputTtl');
+      })
       .row();
 
     return range;
