@@ -1,4 +1,6 @@
-import { Bot, matchFilter } from 'grammy';
+import { Bot, matchFilter, session } from 'grammy';
+import { type MyContext } from './types/context';
+import { conversations, createConversation } from '@grammyjs/conversations';
 import { ignoreOldMessages } from './middlewares/ignoreOldMessages';
 import { BOT_TOKEN, DADDY, IS_DEBUG } from './consts/const';
 import { getCommandRegExp } from './helpers/getCommandRegExp';
@@ -22,7 +24,6 @@ import { userHandler } from './handlers/userHandler';
 import { adminUpdateHandler } from './handlers/adminUpdateHandler';
 import { leave } from './commands/leave';
 import { botLeaveHandler } from './handlers/botLeaveHandler';
-import { MyContext } from './types/context';
 import { addFullNameField } from './middlewares/addFullNameField';
 import { botJoinHandler } from './handlers/botJoinHandler';
 import { trieCommand } from './commands/trieCommand';
@@ -30,8 +31,24 @@ import menu_settings from './UI/menus/bot/settings';
 import { addGroupSettings } from './middlewares/addGroupSettings';
 import toggleSetting_cmd from './commands/toggleSetting';
 import settings_cmd from './commands/settings';
+import { askAndSetUserInputTtl } from './UI/conversations/askAndSetUserInputTtl.conversation';
 
 const bot = new Bot<MyContext>(BOT_TOKEN);
+
+// PLUGINS
+// Install the session plugin.
+bot.use(
+  session({
+    initial() {
+      return {};
+    },
+  })
+);
+
+// Install the conversations plugin.
+bot.use(conversations());
+
+bot.use(createConversation(askAndSetUserInputTtl));
 
 // MIDDLEWARES
 if (IS_DEBUG()) {
