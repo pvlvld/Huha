@@ -280,7 +280,11 @@ function isExceptionEnd(word: string, ru_end: string) {
 }
 
 function isExceptionStart(word: string) {
-  return yStartExceptions.includes(word);
+  return (
+    yStartExceptions.includes(word) ||
+    word.includes('ихи') ||
+    checkForUaLetters(word)
+  );
 }
 
 function checkForRuWords(messageWords: string[], index: number) {
