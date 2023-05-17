@@ -119,6 +119,7 @@ export async function textHandler(ctx: GroupTextContext) {
 
   if (deleteReason) {
     delAndReply(ctx, getDeleteReasonMessage(chat_id, deleteReason));
+    log(ctx, messageText, deleteReason);
   }
 
   // exclusive check for Хочу гратия - Перехочеш!
@@ -129,7 +130,6 @@ export async function textHandler(ctx: GroupTextContext) {
   ) {
     ctx.deleteMessage();
   }
-  if (deleteReason) log(ctx, messageText, deleteReason);
   return true;
 }
 
