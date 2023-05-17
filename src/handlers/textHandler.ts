@@ -122,14 +122,6 @@ export async function textHandler(ctx: GroupTextContext) {
     log(ctx, messageText, deleteReason);
   }
 
-  // exclusive check for Хочу гратия - Перехочеш!
-  if (
-    chat_id === -1001603051049 &&
-    !deleteReason &&
-    messageText.includes('.com/@hochuhratysya')
-  ) {
-    ctx.deleteMessage();
-  }
   return true;
 }
 
