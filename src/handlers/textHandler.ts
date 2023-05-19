@@ -5,7 +5,6 @@ import { sendMessage } from '../helpers/sendMessage';
 import { deleteMessage } from '../helpers/deleteMessage';
 import { bot } from '../bot';
 import { prepareStringForMarkdown } from '../helpers/prepareStringForMarkdown';
-import * as exceptions from '../consts/exceptions';
 import { DADDY } from '../consts/const';
 import { isFromAdmin } from '../helpers/isFromAdmin';
 import { trie } from '../trie/trie';
@@ -199,7 +198,6 @@ function checkForRuEnds(word: string) {
   if (word.length <= 3) return '';
   for (let ru_end of RU_ENDS) {
     if (word.endsWith(ru_end)) {
-      if (isExceptionEnd(word, ru_end)) continue;
       return word;
     }
   }
@@ -210,73 +208,9 @@ function checkForRuStarts(word: string) {
   if (word.length <= 3 || checkForUaLetters(word)) return '';
   for (const ru_start of RU_STARTS) {
     if (!word.startsWith(ru_start)) continue;
-    if (isExceptionStart(word)) return '';
     return word;
   }
   return '';
-}
-
-const egoEndExceptions = exceptions.egoEnd;
-const oeEndExceptions = exceptions.oeEnd;
-const nojEndExceptions = exceptions.nojEnd;
-const ejsaEndExceptions = exceptions.ejsaEnd;
-const ycEndExceptions = exceptions.ycEnd;
-const sheiEndExceptions = exceptions.sheiEnd;
-const aiaEndExceptions = exceptions.aiaEnd;
-const yStartExceptions = exceptions.yStart;
-
-function isExceptionEnd(word: string, ru_end: string) {
-  switch (ru_end) {
-    case 'ии':
-      if (word.at(-3) === 'и') return true;
-      break;
-    case 'ее':
-      if (word.at(-3) === 'е') return true;
-      break;
-    case 'ают':
-      if (word.at(-4) === 'к') return true;
-      break;
-    case 'мя':
-      if (word === 'імя') return true;
-      break;
-    case 'ная':
-      if (word === 'кустаная') return true;
-      break;
-    case 'олько':
-      if (word === 'колько') return true;
-      break;
-    case 'ной':
-      if (nojEndExceptions.includes(word)) return true;
-      break;
-    case 'его':
-      if (egoEndExceptions.includes(word)) return true;
-      break;
-    case 'ое':
-      if (oeEndExceptions.includes(word)) return true;
-      break;
-    case 'ейся':
-      if (ejsaEndExceptions.includes(word)) return true;
-      break;
-    case 'иц':
-      if (ycEndExceptions.includes(word)) return true;
-      break;
-    case 'шей':
-      if (sheiEndExceptions.includes(word)) return true;
-      break;
-    case 'ая':
-      if (checkForUaLetters(word) && !checkForUaLetters(word)) return false;
-      if (aiaEndExceptions.includes(word)) return true;
-      break;
-  }
-  return false;
-}
-
-function isExceptionStart(word: string) {
-  return (
-    yStartExceptions.includes(word) ||
-    word.includes('ихи') ||
-    checkForUaLetters(word)
-  );
 }
 
 function checkForRuWords(messageWords: string[], index: number) {
