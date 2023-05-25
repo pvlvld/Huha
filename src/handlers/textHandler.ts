@@ -9,19 +9,11 @@ import { DADDY } from '../consts/const';
 import { isFromAdmin } from '../helpers/isFromAdmin';
 import { trie } from '../trie/trie';
 
-const Trie = require('../trie/trie-module');
-
-if (
-  !process.env.RU_WORDS ||
-  !process.env.RU_LETTERS ||
-  !process.env.RU_ENDS ||
-  !process.env.RU_STARTS
-)
+if (!process.env.RU_WORDS || !process.env.RU_LETTERS || !process.env.RU_STARTS)
   throw new Error('ruspig PATTERN must be defined');
 
 const RU_WORDS = process.env.RU_WORDS.split('|');
 const RU_LETTERS = process.env.RU_LETTERS.split('|');
-const RU_ENDS = process.env.RU_ENDS.split('|');
 const RU_STARTS = process.env.RU_STARTS.split('|');
 const belarusian_letter = 'ў';
 const ukrainian_letters = ['і', 'ї', 'є', 'ґ'];
@@ -44,7 +36,7 @@ function removeQuoted(text: string) {
 }
 
 function removePunctuationCharacters(text: string) {
-  return text.replace(/[,\.)(:;?!*"«»]/g, ' ');
+  return text.replace(/[,.)(:;?!*"«»]/g, ' ');
 }
 
 function removeSadSmile(text: string) {
@@ -96,12 +88,11 @@ export async function textHandler(ctx: GroupTextContext) {
   }
 
   const messageUniqueWords: string[] = getArrayOfUniqueMsgWords(messageText);
+  let RU_WORDS_IN_MESSAGE: string[] = [];
+
   trieAnalysis(messageUniqueWords);
 
-  const deleteReason: string = findRuWordInMessage(
-    chatSettings,
-    messageUniqueWords
-  );
+  RU_WORDS_IN_MESSAGE = findRuWordInMessage(chatSettings, messageUniqueWords);
 
   if (
     chatSettings.ignore_ua_letters ||
@@ -112,13 +103,19 @@ export async function textHandler(ctx: GroupTextContext) {
     if (chatSettings.ignore_ua_letters && has_ua_letters) return false;
 
     if (chatSettings.ignore_preposition_if_ua_letters && has_ua_letters) {
-      if (['с', 'к'].includes(deleteReason)) return false;
+      RU_WORDS_IN_MESSAGE = RU_WORDS_IN_MESSAGE.filter(
+        (word) => !['и', 'с', 'к'].includes(word)
+      );
     }
   }
 
-  if (deleteReason) {
-    delAndReply(ctx, getDeleteReasonMessage(chat_id, deleteReason));
-    log(ctx, messageText, deleteReason);
+  if (RU_WORDS_IN_MESSAGE.length >= chatSettings.ru_threshold) {
+    delAndReply(
+      ctx,
+      getDeleteReasonMessage(chat_id, RU_WORDS_IN_MESSAGE)
+    ).catch(() => console.log('Can`t delete msg or sent reply'));
+
+    log(ctx, messageText, RU_WORDS_IN_MESSAGE);
   }
 
   return true;
@@ -127,26 +124,19 @@ export async function textHandler(ctx: GroupTextContext) {
 function findRuWordInMessage(
   chatSettings: ChatSettings,
   messageWords: string[]
-): string {
-  let deleteReason = getRuWordFromMessage_letter(messageWords);
-  if (deleteReason) return deleteReason;
-  if (!chatSettings.ru_pattern) return '';
+) {
+  let RU_WORDS_IN_MESSAGE = getRuWordsFromMessage_letter(messageWords);
 
-  deleteReason = getRuWordFromMessage_pattern(messageWords);
-  if (deleteReason) return deleteReason;
-  if (!chatSettings.ru_vocabulary) return '';
+  if (!chatSettings.ru_vocabulary) return RU_WORDS_IN_MESSAGE;
+  RU_WORDS_IN_MESSAGE.push(...getRuWordsFromMessage_trie(messageWords));
 
-  return getRuWordFromMessage_trie(messageWords);
+  return RU_WORDS_IN_MESSAGE;
 }
 
-// TODO: optimize by cutting infected by ruzzian letter word from the string message
-function getRuWordFromMessage_letter(words: string[]) {
-  for (let ru_letter of RU_LETTERS) {
-    for (const word of words) {
-      if (word.indexOf(ru_letter) !== -1) return word;
-    }
-  }
-  return '';
+function getRuWordsFromMessage_letter(messageWords: string[]) {
+  return messageWords.filter((word) =>
+    RU_LETTERS.some((letter) => word.includes(letter))
+  );
 }
 
 async function delAndReply(ctx: GroupTextContext, reply: string) {
@@ -165,8 +155,16 @@ async function delAndReply(ctx: GroupTextContext, reply: string) {
   }
 }
 
-function getDeleteReasonMessage(chat_id: number, ruWordInMessage: string) {
-  const reasonPart = `\n\nПричина: «${ruWordInMessage}».`;
+function getDeleteReasonMessage(
+  chat_id: number,
+  RU_WORDS_IN_MESSAGE: string[]
+) {
+  const ruWordsString = RU_WORDS_IN_MESSAGE.join(', ');
+  const reasonPart = `\n\nПричина: «${
+    ruWordsString.length < 50
+      ? ruWordsString
+      : ruWordsString.substring(0, 50) + '...'
+  }».`;
   let reply = DEFAULT_REPLY;
   if (chat_id === -1001669725265) {
     reply += '\n\nПричина: Тому що іди нахуй, от чому!'; // exclusive feature
@@ -179,9 +177,7 @@ function getDeleteReasonMessage(chat_id: number, ruWordInMessage: string) {
 export function getRuWordFromMessage_pattern(messageWords: string[]): string {
   for (let i = 0; i < messageWords.length; i++) {
     const result =
-      checkForRuEnds(messageWords[i]) ||
-      checkForRuWords(messageWords, i) ||
-      checkForRuStarts(messageWords[i]);
+      checkForRuWords(messageWords, i) || checkForRuStarts(messageWords[i]);
     if (result) return result;
   }
   return '';
@@ -192,16 +188,6 @@ function checkForUaLetters(message: string) {
     if (message.includes(letter)) return true;
   }
   return false;
-}
-
-function checkForRuEnds(word: string) {
-  if (word.length <= 3) return '';
-  for (let ru_end of RU_ENDS) {
-    if (word.endsWith(ru_end)) {
-      return word;
-    }
-  }
-  return '';
 }
 
 function checkForRuStarts(word: string) {
@@ -246,13 +232,8 @@ function checkForRuWords(messageWords: string[], index: number) {
   return '';
 }
 
-function getRuWordFromMessage_trie(messageWords: string[]): string {
-  for (let word of messageWords) {
-    if (trie.lookup(word)) {
-      return word;
-    }
-  }
-  return '';
+function getRuWordsFromMessage_trie(messageWords: string[]) {
+  return messageWords.filter((word) => trie.lookup(word));
 }
 
 function trieAnalysis(messageUniqueWords: string[]) {
@@ -260,16 +241,18 @@ function trieAnalysis(messageUniqueWords: string[]) {
     if (trie.lookup(word)) TRIE_WORDS.add(word);
   });
   if (TRIE_WORDS.size < 5) return;
-  bot.api.sendMessage(DADDY, `TRIE WORDS:\n${[...TRIE_WORDS]}`, {
-    parse_mode: 'Markdown',
-  });
+  bot.api
+    .sendMessage(DADDY, `TRIE WORDS:\n${[...TRIE_WORDS]}`, {
+      parse_mode: 'Markdown',
+    })
+    .catch(() => console.log('Can`t send trie words'));
   TRIE_WORDS.clear();
 }
 
 function log(
   ctx: GroupTextContext,
   messageText: string,
-  pattern_element: string
+  RU_WORDS_IN_MESSAGE: string[]
 ) {
   const log_message = `
   Deleted Message:
@@ -286,10 +269,12 @@ function log(
 
   Message:
     ${messageText}
-  Reason: ${pattern_element}`;
+  Reason: ${RU_WORDS_IN_MESSAGE.join(', ')}`;
 
   console.log(log_message);
-  bot.api.sendMessage(DADDY, prepareStringForMarkdown(log_message), {
-    parse_mode: 'Markdown',
-  });
+  bot.api
+    .sendMessage(DADDY, prepareStringForMarkdown(log_message), {
+      parse_mode: 'Markdown',
+    })
+    .catch(() => console.log('Can`t send deleted message log'));
 }
