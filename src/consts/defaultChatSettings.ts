@@ -14,6 +14,7 @@ export const DEFAULT_CHAT_SETTINGS = {
   ignore_ua_letters: false,
 
   ru_remove: true,
+  ru_threshold: 1,
   ru_letters: true,
   ru_pattern: true,
   ru_vocabulary: false,
