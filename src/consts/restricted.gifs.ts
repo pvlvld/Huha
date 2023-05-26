@@ -1,4 +1,5 @@
 export const RU_GIFS = [
+  'AgADWQMAAhUDDFM',
   'AgADxh8AAn59uEk',
   'AgADUyUAAla-qUo',
   'AgAD2xMAAqHpCUo',

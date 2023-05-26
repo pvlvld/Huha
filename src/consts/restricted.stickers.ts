@@ -175,4 +175,8 @@ export const RU_STICKERS = [
   'wtfxyesos',
   'alpha1918',
   'manda_konya50',
+  'killimlike2dtyan',
+  'noviopus_vulgaris',
+  'rjombasmex',
+  'withlovefromrussia_by_fstikbot',
 ];
