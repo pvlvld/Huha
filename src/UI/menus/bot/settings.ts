@@ -132,7 +132,7 @@ const russian_filter = new Menu<MyContext>('settings-russian-filter')
   .submenu('Режим фільтру', 'settings-russian-filter-mode')
   .row()
 
-  .submenu('Поріг', 'settings-russian-filter-trashold')
+  .submenu('Поріг', 'settings-russian-filter-threshold')
   .text('?', async (ctx) => {
     ctx.reply(
       'Поріг кількості російських слів в повідомленні для реагування бота.'
@@ -145,8 +145,8 @@ const russian_filter = new Menu<MyContext>('settings-russian-filter')
 
   .back('Попереднє меню');
 
-const russian_filter_trashold = new Menu<MyContext>(
-  'settings-russian-filter-trashold'
+const russian_filter_threshold = new Menu<MyContext>(
+  'settings-russian-filter-threshold'
 )
   .dynamic(async (ctx) => {
     const range = new MenuRange<MyContext>();
@@ -453,7 +453,7 @@ settings_alert.register(settings_alert_ttl);
 russian.register(russian_filter);
 
 russian_filter.register(russian_filter_mode);
-russian_filter.register(russian_filter_trashold);
+russian_filter.register(russian_filter_threshold);
 russian_filter.register(russian_filter_exceptions);
 
 export default menu_settings;
