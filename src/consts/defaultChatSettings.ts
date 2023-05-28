@@ -18,6 +18,7 @@ export const DEFAULT_CHAT_SETTINGS = {
   ru_letters: true,
   ru_vocabulary: false,
   ignore_quoted: true,
+  ru_preposition: true,
   ignore_preposition_if_ua_letters: false,
 
   triggers_to_del: 1,
