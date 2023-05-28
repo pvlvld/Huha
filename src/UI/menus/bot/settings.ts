@@ -67,7 +67,7 @@ const russian = new Menu<MyContext>('settings-russin').dynamic(async (ctx) => {
       }
     )
     .row()
-    .submenu('Режим фільтру', 'settings-russian-mode')
+    .submenu('Налаштування фільтру', 'settings-russian-filter')
     .row()
     .submenu('Виключення', 'settings-russian-exceptions')
     .row()
@@ -76,7 +76,7 @@ const russian = new Menu<MyContext>('settings-russin').dynamic(async (ctx) => {
   return range;
 });
 
-const russian_mode = new Menu<MyContext>('settings-russian-mode')
+const russian_filter = new Menu<MyContext>('settings-russian-filter')
   .dynamic(async (ctx) => {
     const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
@@ -389,7 +389,7 @@ filters.register(other);
 
 settings_alert.register(settings_alert_ttl);
 
-russian.register(russian_mode);
+russian.register(russian_filter);
 russian.register(russian_exceptions);
 
 export default menu_settings;
