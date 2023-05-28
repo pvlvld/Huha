@@ -13,8 +13,8 @@ export async function askAndSetUserInputTtl(
   const chatIdMsg = userInputMsg?.msg?.reply_to_message;
   if (!chatIdMsg) return;
 
-  userInputMsg.deleteMessage();
-  ctx.api.deleteMessage(ctx.chat.id, chatIdMsg.message_id);
+  userInputMsg.deleteMessage().catch(() => {});
+  ctx.api.deleteMessage(ctx.chat.id, chatIdMsg.message_id).catch(() => {});
 
   let newTtl = parseInt(userInputMsg.msg.text || '0');
   if (!newTtl) return;
@@ -31,12 +31,14 @@ export async function askAndSetUserInputTtl(
 
   if (!(await isGroupAdmin(ctx.chat.id, chat_id))) return;
 
-  updateChatSettingsParam(chat_id, { reply_ttl: newTtl });
+  await updateChatSettingsParam(chat_id, { reply_ttl: newTtl });
 
-  ctx.reply(
-    `Встановлено затримку \\${newTtl}с\\.\n||Меню не оновлюється автоматично, щоб зробити це вручну, натисніть на кнопку з затримкою\\.||`,
-    {
-      parse_mode: 'MarkdownV2',
-    }
-  );
+  ctx
+    .reply(
+      `Встановлено затримку \\${newTtl}с\\.\n||Меню не оновлюється автоматично, щоб зробити це вручну, натисніть на кнопку з затримкою\\.||`,
+      {
+        parse_mode: 'MarkdownV2',
+      }
+    )
+    .catch(() => {});
 }
