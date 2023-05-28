@@ -382,11 +382,13 @@ const settings_alert_ttl = new Menu<MyContext>('settings-alert-ttl')
   })
   .back('Попереднє меню');
 
+const STATUS_EMOJI = ['🟢', '🔴'];
+
 function getSettingStatusEmoji(
   settings: Settings.ChatSettings,
   setting: Settings.ChatSettingsOnlyBooleanKeys
 ) {
-  return settings[setting] ? '🟢' : '🔴';
+  return settings[setting] ? STATUS_EMOJI[0] : STATUS_EMOJI[1];
 }
 
 menu_settings.register(filters);
