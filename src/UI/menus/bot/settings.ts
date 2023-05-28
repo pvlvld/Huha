@@ -10,6 +10,8 @@ import * as Settings from '../../../types/settings';
 import { DEFAULT_CHAT_SETTINGS } from '../../../consts/defaultChatSettings';
 import { type MyContext } from '../../../types/context';
 
+const STATUS_EMOJI = ['🟢', '🔴'];
+
 export const menu_settings = new Menu<MyContext>('settings-main')
   .dynamic(async (ctx) => {
     const groups = await getAdminGroups(ctx.from?.id || -1);
@@ -130,9 +132,59 @@ const russian_filter = new Menu<MyContext>('settings-russian-filter')
   .submenu('Режим фільтру', 'settings-russian-filter-mode')
   .row()
 
+  .submenu('Поріг', 'settings-russian-filter-trashold')
+  .text('?', async (ctx) => {
+    ctx.reply(
+      'Поріг кількості російських слів в повідомленні для реагування бота.'
+    );
+  })
+  .row()
+
   .submenu('Виключення', 'settings-russian-filter-exceptions')
   .row()
 
+  .back('Попереднє меню');
+
+const russian_filter_trashold = new Menu<MyContext>(
+  'settings-russian-filter-trashold'
+)
+  .dynamic(async (ctx) => {
+    const range = new MenuRange<MyContext>();
+    if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
+
+    const chat_id = Number(
+      ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
+    );
+    const ru_threshold = (await getChatSettings(chat_id)).ru_threshold;
+
+    function getStatusEmojiIfEqual(treshold: number) {
+      return ru_threshold === treshold ? ' ' + STATUS_EMOJI[0] : '';
+    }
+
+    range
+      .text(`1${getStatusEmojiIfEqual(1)}`, async (ctx) => {
+        await updateChatSettingsParam(chat_id, { ru_threshold: 1 });
+        ctx.menu.update();
+      })
+      .text(`2${getStatusEmojiIfEqual(2)}`, async (ctx) => {
+        await updateChatSettingsParam(chat_id, { ru_threshold: 2 });
+        ctx.menu.update();
+      })
+      .text(`3${getStatusEmojiIfEqual(3)}`, async (ctx) => {
+        await updateChatSettingsParam(chat_id, { ru_threshold: 3 });
+        ctx.menu.update();
+      })
+      .text(`4${getStatusEmojiIfEqual(4)}`, async (ctx) => {
+        await updateChatSettingsParam(chat_id, { ru_threshold: 4 });
+        ctx.menu.update();
+      })
+      .text(`5${getStatusEmojiIfEqual(5)}`, async (ctx) => {
+        await updateChatSettingsParam(chat_id, { ru_threshold: 5 });
+        ctx.menu.update();
+      })
+      .row();
+    return range;
+  })
   .back('Попереднє меню');
 
 const russian_filter_exceptions = new Menu<MyContext>(
@@ -382,8 +434,6 @@ const settings_alert_ttl = new Menu<MyContext>('settings-alert-ttl')
   })
   .back('Попереднє меню');
 
-const STATUS_EMOJI = ['🟢', '🔴'];
-
 function getSettingStatusEmoji(
   settings: Settings.ChatSettings,
   setting: Settings.ChatSettingsOnlyBooleanKeys
@@ -403,6 +453,7 @@ settings_alert.register(settings_alert_ttl);
 russian.register(russian_filter);
 
 russian_filter.register(russian_filter_mode);
+russian_filter.register(russian_filter_trashold);
 russian_filter.register(russian_filter_exceptions);
 
 export default menu_settings;
