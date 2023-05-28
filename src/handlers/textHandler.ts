@@ -160,11 +160,14 @@ function getDeleteReasonMessage(
   chat_id: number,
   RU_WORDS_IN_MESSAGE: string[]
 ) {
+  // Truncate the array if it has more than 5 elements.
+  if (RU_WORDS_IN_MESSAGE.length > 5) RU_WORDS_IN_MESSAGE.length = 5;
+
   const ruWordsString = RU_WORDS_IN_MESSAGE.join(', ');
   const reasonPart = `\n\nПричина: «${
     ruWordsString.length < 50
       ? ruWordsString
-      : ruWordsString.substring(0, 50) + '...'
+      : ruWordsString.substring(0, 49) + '...'
   }».`;
   let reply = DEFAULT_REPLY;
   if (chat_id === -1001669725265) {
