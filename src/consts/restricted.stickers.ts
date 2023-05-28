@@ -8,6 +8,7 @@ export const RU_STICKERS = [
   'privetrus', //raid
   'xoxlbl_ttottycku', //raid
   'ohtstickers', //raid
+  'wagtyan',
   'zoovqq_by_fstikbot',
   'gei_ebanble_by_fstikbot',
   'wagnergroup',
