@@ -91,7 +91,6 @@ const russian_mode = new Menu<MyContext>('settings-russian-mode')
         `Літери ${getSettingStatusEmoji(group_settings, 'ru_letters')}`,
         async (ctx) => {
           if (group_settings.ru_letters) {
-            await updateChatSettingsParam(chat_id, { ru_pattern: false });
             await updateChatSettingsParam(chat_id, { ru_vocabulary: false });
           }
 
@@ -107,31 +106,10 @@ const russian_mode = new Menu<MyContext>('settings-russian-mode')
       .row()
 
       .text(
-        `Особливості ${getSettingStatusEmoji(group_settings, 'ru_pattern')}`,
-        async (ctx) => {
-          if (group_settings.ru_pattern) {
-            await updateChatSettingsParam(chat_id, { ru_vocabulary: false });
-          } else {
-            await updateChatSettingsParam(chat_id, { ru_letters: true });
-          }
-
-          await toggleSetting(chat_id, 'ru_pattern');
-          ctx.menu.update();
-        }
-      )
-      .text('?', (ctx) =>
-        ctx.reply(
-          'Бот видалятиме повідомлення з російськими літерами та словами, котрі мають притаманні російській закінчення, деякі слова.'
-        )
-      )
-      .row()
-
-      .text(
         `Словник ${getSettingStatusEmoji(group_settings, 'ru_vocabulary')}`,
         async (ctx) => {
           if (!group_settings.ru_vocabulary) {
             await updateChatSettingsParam(chat_id, { ru_letters: true });
-            await updateChatSettingsParam(chat_id, { ru_pattern: true });
           }
 
           await toggleSetting(chat_id, 'ru_vocabulary');
