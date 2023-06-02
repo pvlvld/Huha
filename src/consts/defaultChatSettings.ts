@@ -21,8 +21,6 @@ export const DEFAULT_CHAT_SETTINGS = {
   ru_preposition: false,
   ignore_preposition_if_ua_letters: false,
 
-  triggers_to_del: 1,
-
   voice_msg: false,
   video_msg: false,
   stickers: true,
