@@ -177,11 +177,10 @@ function removeDefaultChatSettingsKeys(
 }
 
 export function isBooleanKey(
-  param: string
+  param: Settings.ChatSettingsKeys
 ): param is Settings.ChatSettingsOnlyBooleanKeys {
   return (
     param in DEFAULT_CHAT_SETTINGS &&
-    //@ts-expect-error
     typeof DEFAULT_CHAT_SETTINGS[param] === 'boolean'
   );
 }
