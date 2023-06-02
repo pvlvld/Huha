@@ -18,6 +18,7 @@ const RU_STARTS = process.env.RU_STARTS.split('|');
 const BELARUSIAN_LETTER = 'ў' as const;
 const UKRAINIAN_LETTERS = ['і', 'ї', 'є', 'ґ'] as const;
 const RU_PREPOSITIONS = ['и', 'с', 'к'] as const;
+const HOHOL_RESTRICTED = ['хохл', 'хохол'] as const;
 
 const DEFAULT_REPLY = 'Тут спілкуються українською.';
 
@@ -118,6 +119,13 @@ export async function textHandler(ctx: GroupTextContext) {
     }
   }
 
+  if (chatSettings.restrict_hohol) {
+    RU_WORDS_IN_MESSAGE = [
+      ...RU_WORDS_IN_MESSAGE,
+      ...findHoholWords(messageUniqueWords),
+    ];
+  }
+
   if (RU_WORDS_IN_MESSAGE.length >= chatSettings.ru_threshold) {
     delAndReply(
       ctx,
@@ -133,6 +141,14 @@ export async function textHandler(ctx: GroupTextContext) {
 function findRuPrepositions(messageWords: string[]) {
   return messageWords.filter((word) =>
     RU_PREPOSITIONS.includes(word as (typeof RU_PREPOSITIONS)[number])
+  );
+}
+
+function findHoholWords(messageWords: string[]) {
+  return messageWords.filter(
+    (word) =>
+      word.startsWith(HOHOL_RESTRICTED[0]) ||
+      word.startsWith(HOHOL_RESTRICTED[1])
   );
 }
 
