@@ -47,8 +47,8 @@ bot.catch((err) => {
 let server: http.Server = {} as http.Server;
 
 if (ENV !== 'production') {
-  bot.api.deleteWebhook();
-  bot.start({
+  await bot.api.deleteWebhook();
+  await bot.start({
     drop_pending_updates: true,
     allowed_updates: [
       'message',
@@ -72,6 +72,9 @@ process.on('SIGTERM', async () => await shutdown());
 
 async function shutdown() {
   console.log('Shutting down.');
+  await bot.api.deleteWebhook().then(() => {
+    console.log('Webhook removed');
+  });
 
   await bot.stop().then(() => {
     console.log('- Bot stopped.');
