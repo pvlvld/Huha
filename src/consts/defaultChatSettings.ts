@@ -20,6 +20,7 @@ export const DEFAULT_CHAT_SETTINGS = {
   ignore_quoted: true,
   ru_preposition: false,
   ignore_preposition_if_ua_letters: false,
+  restrict_hohol: false,
 
   voice_msg: false,
   video_msg: false,
