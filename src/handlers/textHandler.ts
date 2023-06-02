@@ -95,6 +95,13 @@ export async function textHandler(ctx: GroupTextContext) {
 
   RU_WORDS_IN_MESSAGE = findRuWordInMessage(chatSettings, messageUniqueWords);
 
+  if (chatSettings.ru_preposition) {
+    RU_WORDS_IN_MESSAGE = [
+      ...RU_WORDS_IN_MESSAGE,
+      ...findRuPrepositions(messageUniqueWords),
+    ];
+  }
+
   if (
     chatSettings.ignore_ua_letters ||
     chatSettings.ignore_preposition_if_ua_letters
@@ -121,6 +128,12 @@ export async function textHandler(ctx: GroupTextContext) {
   }
 
   return true;
+}
+
+function findRuPrepositions(messageWords: string[]) {
+  return messageWords.filter((word) =>
+    RU_PREPOSITIONS.includes(word as (typeof RU_PREPOSITIONS)[number])
+  );
 }
 
 function findRuWordInMessage(
