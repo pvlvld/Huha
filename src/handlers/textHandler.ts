@@ -17,6 +17,7 @@ const RU_LETTERS = process.env.RU_LETTERS.split('|');
 const RU_STARTS = process.env.RU_STARTS.split('|');
 const belarusian_letter = 'ў';
 const ukrainian_letters = ['і', 'ї', 'є', 'ґ'];
+const ru_prepositions = ['и', 'с', 'к'];
 
 const DEFAULT_REPLY = 'Тут спілкуються українською.';
 
@@ -104,7 +105,7 @@ export async function textHandler(ctx: GroupTextContext) {
 
     if (chatSettings.ignore_preposition_if_ua_letters && has_ua_letters) {
       RU_WORDS_IN_MESSAGE = RU_WORDS_IN_MESSAGE.filter(
-        (word) => !['и', 'с', 'к'].includes(word)
+        (word) => !ru_prepositions.includes(word)
       );
     }
   }
@@ -176,15 +177,6 @@ function getDeleteReasonMessage(
     reply += reasonPart;
   }
   return reply;
-}
-
-export function getRuWordFromMessage_pattern(messageWords: string[]): string {
-  for (let i = 0; i < messageWords.length; i++) {
-    const result =
-      checkForRuWords(messageWords, i) || checkForRuStarts(messageWords[i]);
-    if (result) return result;
-  }
-  return '';
 }
 
 function checkForUaLetters(message: string) {
