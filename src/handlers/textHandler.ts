@@ -15,9 +15,9 @@ if (!process.env.RU_WORDS || !process.env.RU_LETTERS || !process.env.RU_STARTS)
 const RU_WORDS = process.env.RU_WORDS.split('|');
 const RU_LETTERS = process.env.RU_LETTERS.split('|');
 const RU_STARTS = process.env.RU_STARTS.split('|');
-const belarusian_letter = 'ў';
-const ukrainian_letters = ['і', 'ї', 'є', 'ґ'];
-const ru_prepositions = ['и', 'с', 'к'];
+const BELARUSIAN_LETTER = 'ў' as const;
+const UKRAINIAN_LETTERS = ['і', 'ї', 'є', 'ґ'] as const;
+const RU_PREPOSITIONS = ['и', 'с', 'к'] as const;
 
 const DEFAULT_REPLY = 'Тут спілкуються українською.';
 
@@ -85,7 +85,7 @@ export async function textHandler(ctx: GroupTextContext) {
   if (messageText.length === 0) return false;
 
   if (chatSettings.ignore_bel_letters) {
-    if (messageText.includes(belarusian_letter)) return false;
+    if (messageText.includes(BELARUSIAN_LETTER)) return false;
   }
 
   const messageUniqueWords: string[] = getArrayOfUniqueMsgWords(messageText);
@@ -105,7 +105,8 @@ export async function textHandler(ctx: GroupTextContext) {
 
     if (chatSettings.ignore_preposition_if_ua_letters && has_ua_letters) {
       RU_WORDS_IN_MESSAGE = RU_WORDS_IN_MESSAGE.filter(
-        (word) => !ru_prepositions.includes(word)
+        (word) =>
+          !RU_PREPOSITIONS.includes(word as (typeof RU_PREPOSITIONS)[number])
       );
     }
   }
@@ -180,7 +181,7 @@ function getDeleteReasonMessage(
 }
 
 function checkForUaLetters(message: string) {
-  for (const letter of ukrainian_letters) {
+  for (const letter of UKRAINIAN_LETTERS) {
     if (message.includes(letter)) return true;
   }
   return false;
