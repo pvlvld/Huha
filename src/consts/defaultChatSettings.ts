@@ -16,9 +16,9 @@ export const DEFAULT_CHAT_SETTINGS = {
   ru_remove: true,
   ru_threshold: 1,
   ru_letters: true,
-  ru_vocabulary: false,
+  ru_vocabulary: true,
   ignore_quoted: true,
-  ru_preposition: true,
+  ru_preposition: false,
   ignore_preposition_if_ua_letters: false,
 
   triggers_to_del: 1,
