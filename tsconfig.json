@@ -5,7 +5,7 @@
   "compileOnSave": true,
   "compilerOptions": {
     "lib": ["es2022"],
-    "module": "CommonJS",
+    "module": "NodeNext",
     "target": "ES2022",
 
     "removeComments": true,
