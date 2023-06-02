@@ -9,11 +9,7 @@ import { DADDY } from '../consts/const';
 import { isFromAdmin } from '../helpers/isFromAdmin';
 import { trie } from '../trie/trie';
 
-if (!process.env.RU_WORDS || !process.env.RU_LETTERS)
-  throw new Error('ruspig PATTERN must be defined');
-
-const RU_WORDS = process.env.RU_WORDS.split('|');
-const RU_LETTERS = process.env.RU_LETTERS.split('|');
+const RU_LETTERS = ['э', 'ы', 'ё', 'ъ'] as const;
 const BELARUSIAN_LETTER = 'ў' as const;
 const UKRAINIAN_LETTERS = ['і', 'ї', 'є', 'ґ'] as const;
 const RU_PREPOSITIONS = ['и', 'с', 'к'] as const;
@@ -215,38 +211,38 @@ function checkForUaLetters(message: string) {
   return false;
 }
 
-function checkForRuWords(messageWords: string[], index: number) {
-  // Hell code
-  const isItFirstWord = index === 0;
-  const isItLastWord = messageWords.length === index + 1;
-  const isItOneLetter = messageWords[index].length === 1;
-  const isPreviousWordOneLetter = isItFirstWord
-    ? false
-    : messageWords[index - 1].length === 1;
-  const isNextWordOneLetter = isItLastWord
-    ? false
-    : messageWords[index + 1].length === 1;
-  const isItK = messageWords[index] === 'к';
-  const isItNextToNumber = isItFirstWord
-    ? false
-    : !isNaN(parseInt(messageWords[index - 1]));
+// function checkForRuWords(messageWords: string[], index: number) {
+//   // Hell code
+//   const isItFirstWord = index === 0;
+//   const isItLastWord = messageWords.length === index + 1;
+//   const isItOneLetter = messageWords[index].length === 1;
+//   const isPreviousWordOneLetter = isItFirstWord
+//     ? false
+//     : messageWords[index - 1].length === 1;
+//   const isNextWordOneLetter = isItLastWord
+//     ? false
+//     : messageWords[index + 1].length === 1;
+//   const isItK = messageWords[index] === 'к';
+//   const isItNextToNumber = isItFirstWord
+//     ? false
+//     : !isNaN(parseInt(messageWords[index - 1]));
 
-  for (let ru_word of RU_WORDS) {
-    if (messageWords[index] !== ru_word) continue;
-    //The exception for the case is when each letter in the word is
-    //written through space or it is the letter "K" for thousand.
-    if (
-      isItOneLetter &&
-      (isPreviousWordOneLetter ||
-        isNextWordOneLetter ||
-        (isItK && isItNextToNumber))
-    )
-      continue;
+//   for (let ru_word of RU_WORDS) {
+//     if (messageWords[index] !== ru_word) continue;
+//     //The exception for the case is when each letter in the word is
+//     //written through space or it is the letter "K" for thousand.
+//     if (
+//       isItOneLetter &&
+//       (isPreviousWordOneLetter ||
+//         isNextWordOneLetter ||
+//         (isItK && isItNextToNumber))
+//     )
+//       continue;
 
-    return messageWords[index];
-  }
-  return '';
-}
+//     return messageWords[index];
+//   }
+//   return '';
+// }
 
 function getRuWordsFromMessage_trie(messageWords: string[]) {
   return messageWords.filter((word) => trie.lookup(word));
