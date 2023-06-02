@@ -9,12 +9,11 @@ import { DADDY } from '../consts/const';
 import { isFromAdmin } from '../helpers/isFromAdmin';
 import { trie } from '../trie/trie';
 
-if (!process.env.RU_WORDS || !process.env.RU_LETTERS || !process.env.RU_STARTS)
+if (!process.env.RU_WORDS || !process.env.RU_LETTERS)
   throw new Error('ruspig PATTERN must be defined');
 
 const RU_WORDS = process.env.RU_WORDS.split('|');
 const RU_LETTERS = process.env.RU_LETTERS.split('|');
-const RU_STARTS = process.env.RU_STARTS.split('|');
 const BELARUSIAN_LETTER = 'ў' as const;
 const UKRAINIAN_LETTERS = ['і', 'ї', 'є', 'ґ'] as const;
 const RU_PREPOSITIONS = ['и', 'с', 'к'] as const;
@@ -214,15 +213,6 @@ function checkForUaLetters(message: string) {
     if (message.includes(letter)) return true;
   }
   return false;
-}
-
-function checkForRuStarts(word: string) {
-  if (word.length <= 3 || checkForUaLetters(word)) return '';
-  for (const ru_start of RU_STARTS) {
-    if (!word.startsWith(ru_start)) continue;
-    return word;
-  }
-  return '';
 }
 
 function checkForRuWords(messageWords: string[], index: number) {
