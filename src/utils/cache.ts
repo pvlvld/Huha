@@ -11,7 +11,7 @@ type AdminGroups = {
 const Cache = new NodeCache({
   stdTTL: 300,
   checkperiod: 10,
-  maxKeys: 100,
+  maxKeys: 5000,
 });
 
 // Grop admins
