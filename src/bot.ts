@@ -146,7 +146,10 @@ gm.on(':left_chat_member:me', async (ctx) => {
 gm.on(':new_chat_members:me', async (ctx) => {
   if (ctx.chatMember?.new_chat_member.status === 'left') return;
   await ctx.reply('Слава Україні!');
-  settings_cmd(ctx);
+  await ctx.reply(
+    'За замовчуванням адміністратори чату ігноруються, змінити це та інші налаштування можна в [діалозі з ботом.](tg://resolve?domain=ua_cleaner_bot&start=start)',
+    { parse_mode: 'Markdown' }
+  );
   botJoinHandler(ctx.chat);
 
   setTimeout(async () => {
