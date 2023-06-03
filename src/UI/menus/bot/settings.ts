@@ -140,6 +140,48 @@ const russian_filter = new Menu<MyContext>('settings-russian-filter')
   })
   .row()
 
+  .dynamic(async (ctx) => {
+    const range = new MenuRange<MyContext>();
+    if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
+
+    const chat_id = Number(
+      ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
+    );
+    const group_settings = await getChatSettings(chat_id);
+
+    range
+      .text(
+        `Прийменники ${getSettingStatusEmoji(
+          group_settings,
+          'ru_preposition'
+        )}`,
+        async (ctx) => {
+          await toggleSetting(chat_id, 'ru_preposition');
+          ctx.menu.update();
+        }
+      )
+      .text('?', async (ctx) =>
+        ctx.reply(
+          'Бот буде реагувати на російські прийменники: "и", "с" та "к".'
+        )
+      )
+      .row()
+
+      .text(
+        `"Хохол" ${getSettingStatusEmoji(group_settings, 'restrict_hohol')}`,
+        async (ctx) => {
+          await toggleSetting(chat_id, 'restrict_hohol');
+          ctx.menu.update();
+        }
+      )
+      .text('?', async (ctx) =>
+        ctx.reply('Бот буде реагувати на похідні від слова "хохол".')
+      )
+      .row();
+
+    return range;
+  })
+
   .submenu('Виключення', 'settings-russian-filter-exceptions')
   .row()
 
