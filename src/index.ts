@@ -47,8 +47,8 @@ bot.catch((err) => {
 let server: http.Server = {} as http.Server;
 
 if (ENV !== 'production') {
-  await bot.api.deleteWebhook();
-  await bot.start({
+  bot.api.deleteWebhook();
+  bot.start({
     drop_pending_updates: true,
     allowed_updates: [
       'message',
@@ -61,8 +61,8 @@ if (ENV !== 'production') {
   console.log('Bot is started.');
 } else {
   server = app.listen(Number(process.env.PORT), async () => {
-    console.log(`Webhook is on. ${getDate()}`);
     await bot.api.setWebhook(`https://${domain}/${webhookPath}`);
+    console.log(`Webhook is on. ${getDate()}`);
   });
 }
 
