@@ -49,7 +49,7 @@ const filters = new Menu<MyContext>('settings-filters')
   .row()
   .submenu('Медіа', 'settings-media')
   .row()
-  .submenu('Інше', 'settings-other')
+  .submenu('Ігнорування', 'settings-ignore')
   .row()
   .back('Попереднє меню', (ctx) => ctx.editMessageText('Налаштування'));
 
@@ -352,7 +352,7 @@ const media = new Menu<MyContext>('settings-media')
   })
   .back('Попереднє меню');
 
-const other = new Menu<MyContext>('settings-other')
+const ignore = new Menu<MyContext>('settings-ignore')
   .dynamic(async (ctx) => {
     const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
@@ -364,7 +364,7 @@ const other = new Menu<MyContext>('settings-other')
 
     range
       .text(
-        `Ігнорувати адмінів ${getSettingStatusEmoji(
+        `Адміністратори ${getSettingStatusEmoji(
           group_settings,
           'ignore_admins'
         )}`,
@@ -488,7 +488,7 @@ menu_settings.register(filters);
 filters.register(russian);
 filters.register(settings_alert);
 filters.register(media);
-filters.register(other);
+filters.register(ignore);
 
 settings_alert.register(settings_alert_ttl);
 
