@@ -134,8 +134,10 @@ export async function textHandler(ctx: GroupTextContext) {
 }
 
 function findRuPrepositions(messageWords: string[]) {
-  return messageWords.filter((word) =>
-    RU_PREPOSITIONS.includes(word as (typeof RU_PREPOSITIONS)[number])
+  return messageWords.filter(
+    (word, index) =>
+      RU_PREPOSITIONS.includes(word as (typeof RU_PREPOSITIONS)[number]) &&
+      isPreposition(messageWords, index)
   );
 }
 
@@ -211,38 +213,32 @@ function checkForUaLetters(message: string) {
   return false;
 }
 
-// function checkForRuWords(messageWords: string[], index: number) {
-//   // Hell code
-//   const isItFirstWord = index === 0;
-//   const isItLastWord = messageWords.length === index + 1;
-//   const isItOneLetter = messageWords[index].length === 1;
-//   const isPreviousWordOneLetter = isItFirstWord
-//     ? false
-//     : messageWords[index - 1].length === 1;
-//   const isNextWordOneLetter = isItLastWord
-//     ? false
-//     : messageWords[index + 1].length === 1;
-//   const isItK = messageWords[index] === 'к';
-//   const isItNextToNumber = isItFirstWord
-//     ? false
-//     : !isNaN(parseInt(messageWords[index - 1]));
+function isPreposition(messageWords: string[], index: number) {
+  // Hell code
+  const isItFirstWord = index === 0;
+  const isItLastWord = messageWords.length === index + 1;
+  const isPreviousWordOneLetter = isItFirstWord
+    ? false
+    : messageWords[index - 1].length === 1;
+  const isNextWordOneLetter = isItLastWord
+    ? false
+    : messageWords[index + 1].length === 1;
+  const isItK = messageWords[index] === 'к';
+  const isItNextToNumber = isItFirstWord
+    ? false
+    : !isNaN(parseInt(messageWords[index - 1]));
 
-//   for (let ru_word of RU_WORDS) {
-//     if (messageWords[index] !== ru_word) continue;
-//     //The exception for the case is when each letter in the word is
-//     //written through space or it is the letter "K" for thousand.
-//     if (
-//       isItOneLetter &&
-//       (isPreviousWordOneLetter ||
-//         isNextWordOneLetter ||
-//         (isItK && isItNextToNumber))
-//     )
-//       continue;
+  //The exception for the case is when each letter in the word is
+  //written through space or it is the letter "K" for thousand.
+  if (
+    isPreviousWordOneLetter ||
+    isNextWordOneLetter ||
+    (isItK && isItNextToNumber)
+  )
+    return false;
 
-//     return messageWords[index];
-//   }
-//   return '';
-// }
+  return true;
+}
 
 function getRuWordsFromMessage_trie(messageWords: string[]) {
   return messageWords.filter((word) => trie.lookup(word));
