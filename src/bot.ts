@@ -139,10 +139,6 @@ gm.hears(getCommandRegExp('toggle'), async (ctx) => {
 
 // HANDLERS
 
-gm.on('chat_member', async (ctx) => {
-  console.log(ctx.update);
-});
-
 gm.on(':left_chat_member:me', async (ctx) => {
   botLeaveHandler(ctx.chat.id);
 });
