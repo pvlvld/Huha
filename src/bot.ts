@@ -95,6 +95,7 @@ gm.hears(getCommandRegExp('fullru'), async (ctx) => {
 });
 
 gm.hears(getCommandRegExp('hraid'), async (ctx) => {
+  if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
   ctx.deleteMessage();
 
   if (!(await isFromAdmin(ctx.msg, ctx.chat, ctx.from))) return;
@@ -107,7 +108,10 @@ gm.hears(getCommandRegExp('hraid'), async (ctx) => {
   ctx.reply('Режим рейду вимкнено.');
 });
 
-gm.hears(getCommandRegExp('del'), async (ctx) => deleteMessage(ctx));
+gm.hears(getCommandRegExp('del'), async (ctx) => {
+  if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
+  deleteMessage(ctx);
+});
 
 gm.hears(getCommandRegExp('ban'), async (ctx) => {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
