@@ -107,7 +107,11 @@ export async function textHandler(ctx: GroupTextContext) {
 
     if (chatSettings.ignore_ua_letters && has_ua_letters) return false;
 
-    if (chatSettings.ignore_preposition_if_ua_letters && has_ua_letters) {
+    if (
+      chatSettings.ru_preposition &&
+      chatSettings.ignore_preposition_if_ua_letters &&
+      has_ua_letters
+    ) {
       RU_WORDS_IN_MESSAGE = RU_WORDS_IN_MESSAGE.filter(
         (word) =>
           !RU_PREPOSITIONS.includes(word as (typeof RU_PREPOSITIONS)[number])
