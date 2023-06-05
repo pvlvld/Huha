@@ -13,7 +13,7 @@ const RU_LETTERS = ['э', 'ы', 'ё', 'ъ'] as const;
 const BELARUSIAN_LETTER = 'ў' as const;
 const UKRAINIAN_LETTERS = ['і', 'ї', 'є', 'ґ'] as const;
 const RU_PREPOSITIONS = ['и', 'с', 'к'] as const;
-const HOHOL_RESTRICTED = ['хохл', 'хохол'] as const;
+const HOHOL_RESTRICTED = ['хохл', 'хохол', 'хахл'] as const;
 
 const DEFAULT_REPLY = 'Тут спілкуються українською.';
 
