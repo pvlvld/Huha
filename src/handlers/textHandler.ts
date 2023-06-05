@@ -225,16 +225,17 @@ function isPreposition(messageWords: string[], index: number) {
     ? false
     : messageWords[index + 1].length === 1;
   const isItK = messageWords[index] === 'к';
+  const isItS = messageWords[index] === 'с';
   const isItNextToNumber = isItFirstWord
     ? false
     : !isNaN(parseInt(messageWords[index - 1]));
 
   //The exception for the case is when each letter in the word is
-  //written through space or it is the letter "K" for thousand.
+  //written through space or it is the letter "K" for thousand / letter "C" for seconds
   if (
     isPreviousWordOneLetter ||
     isNextWordOneLetter ||
-    (isItK && isItNextToNumber)
+    ((isItK || isItS) && isItNextToNumber)
   )
     return false;
 
