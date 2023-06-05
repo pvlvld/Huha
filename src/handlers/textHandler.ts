@@ -97,6 +97,9 @@ export async function textHandler(ctx: GroupTextContext) {
       ...RU_WORDS_IN_MESSAGE,
       ...findRuPrepositions(messageUniqueWords),
     ];
+
+    // clean detected words if it's only one preposition
+    if (RU_WORDS_IN_MESSAGE.length === 1) RU_WORDS_IN_MESSAGE.length = 0;
   }
 
   if (
