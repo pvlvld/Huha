@@ -203,4 +203,5 @@ export const RU_STICKERS = [
   'dllhlxyzhs_by_stikeri_stikeri_bot',
   'oxunkovrts_by_stikeri_stikeri_bot',
   'rusopornikvideo_by_fstikbot',
+  'gikilirov_by_fstikbot',
 ];
