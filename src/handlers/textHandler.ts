@@ -70,7 +70,10 @@ export async function textHandler(ctx: GroupTextContext) {
   if (chatSettings.ignore_forward && ctx.msg.forward_date) return;
 
   if (chatSettings.ignore_admins) {
-    if (await isFromAdmin(ctx.msg, ctx.chat, ctx.from)) return false;
+    if (
+      await isFromAdmin(ctx.msg, ctx.chat, ctx.from, chatSettings.ignore_roles)
+    )
+      return false;
   }
 
   let messageText: string = normalizeMessage(getMessageText(ctx.msg));

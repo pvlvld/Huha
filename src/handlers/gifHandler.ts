@@ -14,7 +14,8 @@ export async function gifHandler(message: Message, chat: MyChat, from: User) {
   if (!chat.settings?.gif) return false;
 
   if (chat.settings.ignore_admins) {
-    if (await isFromAdmin(message, chat, from)) return false;
+    if (await isFromAdmin(message, chat, from, chat.settings.ignore_roles))
+      return false;
   }
 
   if (IS_DEBUG()) {

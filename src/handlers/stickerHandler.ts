@@ -16,7 +16,8 @@ export async function stickerHandler(
   if (!chat.settings?.stickers) return false;
 
   if (chat.settings.ignore_admins) {
-    if (await isFromAdmin(message, chat, from)) return false;
+    if (await isFromAdmin(message, chat, from, chat.settings.ignore_roles))
+      return false;
   }
 
   const set_name = message.sticker.set_name.toLowerCase();
