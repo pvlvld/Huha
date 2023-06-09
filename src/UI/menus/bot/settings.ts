@@ -386,6 +386,13 @@ const ignore = new Menu<MyContext>('settings-ignore')
           'ignore_admins'
         )}`,
         async (ctx) => {
+          if (group_settings.ignore_admins && group_settings.ignore_roles) {
+            await updateChatSettingsParam(chat_id, {
+              ignore_admins: false,
+              ignore_roles: false,
+            });
+            return ctx.menu.update();
+          }
           await toggleSetting(chat_id, 'ignore_admins');
           ctx.menu.update();
         }
@@ -393,6 +400,27 @@ const ignore = new Menu<MyContext>('settings-ignore')
       .text('?', (ctx) =>
         ctx.reply(
           "Ігнорування адміністраторів з правом на видалення повідомлень та бан учасників.\nПовідомлення від прив'язаного каналу будуть проігноровані в будь-якому випадку."
+        )
+      )
+      .row()
+
+      .text(
+        `Ролі ${getSettingStatusEmoji(group_settings, 'ignore_roles')}`,
+        async (ctx) => {
+          if (!group_settings.ignore_admins && !group_settings.ignore_roles) {
+            await updateChatSettingsParam(chat_id, {
+              ignore_admins: true,
+              ignore_roles: true,
+            });
+            return ctx.menu.update();
+          }
+          await toggleSetting(chat_id, 'ignore_roles');
+          ctx.menu.update();
+        }
+      )
+      .text('?', (ctx) =>
+        ctx.reply(
+          'Ігнорування всіх адміністраторів (ролей) з будь-якими правами.'
         )
       )
       .row();
