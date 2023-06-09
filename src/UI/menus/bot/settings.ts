@@ -91,7 +91,11 @@ const russian_filter_mode = new Menu<MyContext>('settings-russian-filter-mode')
         `Літери ${getSettingStatusEmoji(group_settings, 'ru_letters')}`,
         async (ctx) => {
           if (group_settings.ru_letters) {
-            await updateChatSettingsParam(chat_id, { ru_vocabulary: false });
+            await updateChatSettingsParam(chat_id, {
+              ru_vocabulary: false,
+              ru_letters: false,
+            });
+            return ctx.menu.update();
           }
 
           await toggleSetting(chat_id, 'ru_letters');
@@ -109,7 +113,11 @@ const russian_filter_mode = new Menu<MyContext>('settings-russian-filter-mode')
         `Словник ${getSettingStatusEmoji(group_settings, 'ru_vocabulary')}`,
         async (ctx) => {
           if (!group_settings.ru_vocabulary) {
-            await updateChatSettingsParam(chat_id, { ru_letters: true });
+            await updateChatSettingsParam(chat_id, {
+              ru_letters: true,
+              ru_vocabulary: true,
+            });
+            return ctx.menu.update();
           }
 
           await toggleSetting(chat_id, 'ru_vocabulary');
@@ -408,10 +416,13 @@ const settings_alert = new Menu<MyContext>('settings-alert')
         `Надсилати ${getSettingStatusEmoji(group_settings, 'reply_send')}`,
         async (ctx) => {
           if (group_settings.reply_send) {
-            await updateChatSettingsParam(chat_id, { reply_remove: true });
+            // Set to default if turned off
             await updateChatSettingsParam(chat_id, {
+              reply_send: false,
+              reply_remove: DEFAULT_CHAT_SETTINGS.reply_remove,
               reply_ttl: DEFAULT_CHAT_SETTINGS.reply_ttl,
             });
+            return ctx.menu.update();
           }
 
           await toggleSetting(chat_id, 'reply_send');
@@ -431,9 +442,12 @@ const settings_alert = new Menu<MyContext>('settings-alert')
           `Видаляти ${getSettingStatusEmoji(group_settings, 'reply_remove')}`,
           async (ctx) => {
             if (group_settings.reply_send) {
+              // Set to default reply_ttl if turn off
               await updateChatSettingsParam(chat_id, {
+                reply_remove: false,
                 reply_ttl: DEFAULT_CHAT_SETTINGS.reply_ttl,
               });
+              return ctx.menu.update();
             }
 
             await toggleSetting(chat_id, 'reply_remove');
