@@ -5,13 +5,13 @@ import { getLinkedChannel } from './getLinkedChannel';
 export async function isFromAdmin(
   message: Message,
   chat: Chat,
-  from: User
+  from: User,
+  ignore_roles?: boolean
 ): Promise<boolean> {
   return (
     isFromThisChat(chat, message) ||
     isForwardFromThisChat(message) ||
-    (await isFromAdminWithModerPerm(chat, from)) ||
-    // (await isFromChatCreator(chat, from)) ||
+    isAdmin(chat, from, ignore_roles) ||
     (await isFromLinkedChannel(chat, from, message))
   );
 }
@@ -28,18 +28,20 @@ function isForwardFromThisChat(message: Message): boolean {
   return false;
 }
 
-async function isFromAdminWithModerPerm(
+async function isAdmin(
   chat: Chat,
-  from: User
+  from: User,
+  include_roles?: boolean
 ): Promise<boolean> {
   const admins = await getChatAdmins(chat.id);
   if (!admins.size) return false;
   for (const admin of admins) {
-    if (
-      admin.id === from.id &&
-      (admin.status === 'creator' || admin.has_moder_perm === true)
-    ) {
-      return true;
+    if (admin.id === from.id) {
+      return (
+        admin.status === 'creator' ||
+        admin.has_moder_perm === true ||
+        (!!include_roles && admin.status === 'administrator')
+      );
     }
   }
 
