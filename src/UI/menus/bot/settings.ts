@@ -289,6 +289,15 @@ const russian_filter_exceptions = new Menu<MyContext>(
       })
       .row()
       .text(
+        `Переслане ${getSettingStatusEmoji(group_settings, 'ignore_forward')}`
+      )
+      .text('?', (ctx) => {
+        ctx.reply(
+          'Ігнорування пересланих повідомлень. Діє як на діалоги, так і на канали.'
+        );
+      })
+      .row()
+      .text(
         `Прийменники ${getSettingStatusEmoji(
           group_settings,
           'ignore_preposition_if_ua_letters'
