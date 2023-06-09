@@ -9,6 +9,7 @@ export const DEFAULT_CHAT_SETTINGS = {
   // in seconds
   reply_ttl: 30,
 
+  ignore_roles: false,
   ignore_admins: true,
   ignore_bel_letters: false,
   ignore_ua_letters: false,
