@@ -57,7 +57,7 @@ const pipe =
   (x: any) =>
     fns.reduce((v, f) => f(v), x);
 
-function normalizeMessage(message: string) {
+function cleanForPreposition(message: string) {
   return pipe(removeSadSmile, removeCopyrightSymbol)(message);
 }
 
@@ -79,7 +79,7 @@ export async function textHandler(ctx: GroupTextContext) {
   let messageText: string = getMessageText(ctx.msg);
 
   if (chatSettings.ru_preposition) {
-    messageText = normalizeMessage(messageText);
+    messageText = cleanForPreposition(messageText);
   }
 
   if (chatSettings.ignore_quoted) {
