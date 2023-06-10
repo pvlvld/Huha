@@ -297,7 +297,11 @@ const russian_filter_exceptions = new Menu<MyContext>(
       })
       .row()
       .text(
-        `Переслане ${getSettingStatusEmoji(group_settings, 'ignore_forward')}`
+        `Переслане ${getSettingStatusEmoji(group_settings, 'ignore_forward')}`,
+        async (ctx) => {
+          await toggleSetting(chat_id, 'ignore_forward');
+          ctx.menu.update();
+        }
       )
       .text('?', (ctx) => {
         ctx.reply(
