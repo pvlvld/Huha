@@ -204,4 +204,11 @@ export const RU_STICKERS = [
   'oxunkovrts_by_stikeri_stikeri_bot',
   'rusopornikvideo_by_fstikbot',
   'gikilirov_by_fstikbot',
+  'russiantoplove',
+  'eleet1337',
+  'zovbetav',
+  'zovfv',
+  'nazismfascismsovok',
+  'glorytoempire_by_fstikbot',
+  'sp0679b575e9a512588246b3ddc9b1b298_by_stckrrobot',
 ];
