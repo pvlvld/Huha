@@ -93,13 +93,13 @@ const russian_filter_mode = new Menu<MyContext>('settings-russian-filter-mode')
           if (group_settings.ru_letters) {
             await updateChatSettingsParam(chat_id, {
               ru_vocabulary: false,
-              ru_letters: false,
+              ru_letters: !group_settings.ru_letters,
             });
-            return ctx.menu.update();
+            ctx.menu.update();
+          } else {
+            await toggleSetting(chat_id, 'ru_letters');
+            ctx.menu.update();
           }
-
-          await toggleSetting(chat_id, 'ru_letters');
-          ctx.menu.update();
         }
       )
       .text('?', (ctx) =>
@@ -115,13 +115,13 @@ const russian_filter_mode = new Menu<MyContext>('settings-russian-filter-mode')
           if (!group_settings.ru_vocabulary) {
             await updateChatSettingsParam(chat_id, {
               ru_letters: true,
-              ru_vocabulary: true,
+              ru_vocabulary: !group_settings.ru_vocabulary,
             });
-            return ctx.menu.update();
+            ctx.menu.update();
+          } else {
+            await toggleSetting(chat_id, 'ru_vocabulary');
+            ctx.menu.update();
           }
-
-          await toggleSetting(chat_id, 'ru_vocabulary');
-          ctx.menu.update();
         }
       )
       .text('?', (ctx) =>
@@ -450,15 +450,15 @@ const settings_alert = new Menu<MyContext>('settings-alert')
           if (group_settings.reply_send) {
             // Set to default if turned off
             await updateChatSettingsParam(chat_id, {
-              reply_send: false,
+              reply_send: !group_settings.reply_send,
               reply_remove: DEFAULT_CHAT_SETTINGS.reply_remove,
               reply_ttl: DEFAULT_CHAT_SETTINGS.reply_ttl,
             });
-            return ctx.menu.update();
+            ctx.menu.update();
+          } else {
+            await toggleSetting(chat_id, 'reply_send');
+            ctx.menu.update();
           }
-
-          await toggleSetting(chat_id, 'reply_send');
-          ctx.menu.update();
         }
       )
       .text('?', (ctx) =>
@@ -476,14 +476,14 @@ const settings_alert = new Menu<MyContext>('settings-alert')
             if (group_settings.reply_send) {
               // Set to default reply_ttl if turn off
               await updateChatSettingsParam(chat_id, {
-                reply_remove: false,
+                reply_remove: !group_settings.reply_remove,
                 reply_ttl: DEFAULT_CHAT_SETTINGS.reply_ttl,
               });
-              return ctx.menu.update();
+              ctx.menu.update();
+            } else {
+              await toggleSetting(chat_id, 'reply_remove');
+              ctx.menu.update();
             }
-
-            await toggleSetting(chat_id, 'reply_remove');
-            ctx.menu.update();
           }
         )
         .text('?', (ctx) =>
