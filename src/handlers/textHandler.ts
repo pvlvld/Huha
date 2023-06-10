@@ -76,7 +76,11 @@ export async function textHandler(ctx: GroupTextContext) {
       return false;
   }
 
-  let messageText: string = normalizeMessage(getMessageText(ctx.msg));
+  let messageText: string = getMessageText(ctx.msg);
+
+  if (chatSettings.ru_preposition) {
+    messageText = normalizeMessage(messageText);
+  }
 
   if (chatSettings.ignore_quoted) {
     messageText = removeQuoted(messageText);
