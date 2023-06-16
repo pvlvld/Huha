@@ -143,7 +143,7 @@ const russian_filter = new Menu<MyContext>('settings-russian-filter')
   .submenu('Поріг', 'settings-russian-filter-threshold')
   .text('?', async (ctx) => {
     ctx.reply(
-      'Поріг кількості російських слів в повідомленні для реагування бота.'
+      'Поріг кількості / відсотку російських слів в повідомленні для реагування бота.'
     );
   })
   .row()
@@ -205,34 +205,75 @@ const russian_filter_threshold = new Menu<MyContext>(
     const chat_id = Number(
       ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
     );
-    const ru_threshold = (await getChatSettings(chat_id)).ru_threshold;
+    const chat_Settings = await getChatSettings(chat_id);
+    const ru_threshold_type = chat_Settings.ru_threshold_type;
+    const ru_threshold = chat_Settings.ru_threshold;
+
+    range
+      .text(
+        `${
+          ru_threshold_type === 'number'
+            ? `Кількість ${STATUS_EMOJI[0]}/ Відсоток`
+            : `Кількість / Відсоток ${STATUS_EMOJI[0]}`
+        }`,
+        async (ctx) => {
+          await updateChatSettingsParam(chat_id, {
+            ru_threshold_type:
+              ru_threshold_type === 'number' ? 'percent' : 'number',
+            // Inversed. If will turned in to the percent then set to 15(%) else to 1(word).
+            ru_threshold: ru_threshold_type === 'number' ? 15 : 1,
+          });
+
+          ctx.menu.update();
+        }
+      )
+      .row();
+
+    switch (ru_threshold_type) {
+      case 'number':
+        range
+          .text(`1${getStatusEmojiIfEqual(1)}`, async (ctx) => {
+            await updateChatSettingsParam(chat_id, { ru_threshold: 1 });
+            ctx.menu.update();
+          })
+          .text(`2${getStatusEmojiIfEqual(2)}`, async (ctx) => {
+            await updateChatSettingsParam(chat_id, { ru_threshold: 2 });
+            ctx.menu.update();
+          })
+          .text(`3${getStatusEmojiIfEqual(3)}`, async (ctx) => {
+            await updateChatSettingsParam(chat_id, { ru_threshold: 3 });
+            ctx.menu.update();
+          })
+          .text(`4${getStatusEmojiIfEqual(4)}`, async (ctx) => {
+            await updateChatSettingsParam(chat_id, { ru_threshold: 4 });
+            ctx.menu.update();
+          })
+          .text(`5${getStatusEmojiIfEqual(5)}`, async (ctx) => {
+            await updateChatSettingsParam(chat_id, { ru_threshold: 5 });
+            ctx.menu.update();
+          })
+          .row();
+        break;
+      case 'percent':
+        range
+          .text(`Поріг: ${ru_threshold}%`)
+          .row()
+          .text('Змінити', async (ctx) => {
+            await ctx.reply(`Надішліть бажаний відсоток.\nid: ${chat_id}`, {
+              reply_markup: { force_reply: true },
+            });
+            await ctx.conversation.enter('askAndSetUserInputThreshold');
+          })
+          .row();
+        break;
+      default:
+        break;
+    }
 
     function getStatusEmojiIfEqual(treshold: number) {
       return ru_threshold === treshold ? ' ' + STATUS_EMOJI[0] : '';
     }
 
-    range
-      .text(`1${getStatusEmojiIfEqual(1)}`, async (ctx) => {
-        await updateChatSettingsParam(chat_id, { ru_threshold: 1 });
-        ctx.menu.update();
-      })
-      .text(`2${getStatusEmojiIfEqual(2)}`, async (ctx) => {
-        await updateChatSettingsParam(chat_id, { ru_threshold: 2 });
-        ctx.menu.update();
-      })
-      .text(`3${getStatusEmojiIfEqual(3)}`, async (ctx) => {
-        await updateChatSettingsParam(chat_id, { ru_threshold: 3 });
-        ctx.menu.update();
-      })
-      .text(`4${getStatusEmojiIfEqual(4)}`, async (ctx) => {
-        await updateChatSettingsParam(chat_id, { ru_threshold: 4 });
-        ctx.menu.update();
-      })
-      .text(`5${getStatusEmojiIfEqual(5)}`, async (ctx) => {
-        await updateChatSettingsParam(chat_id, { ru_threshold: 5 });
-        ctx.menu.update();
-      })
-      .row();
     return range;
   })
   .back('Попереднє меню');
