@@ -36,8 +36,8 @@ function removePunctuationCharacters(text: string) {
   return text.replace(/[,.)(:;?!*"«»]/g, ' ');
 }
 
-function removeSadSmile(text: string) {
-  return text.replaceAll(/:с|с:/gi, ' ');
+function removeSsmile(text: string) {
+  return text.replaceAll(/:с|с:|с\)/gi, ' ');
 }
 
 function removeCopyrightSymbol(text: string) {
@@ -58,7 +58,7 @@ const pipe =
     fns.reduce((v, f) => f(v), x);
 
 function cleanForPreposition(message: string) {
-  return pipe(removeSadSmile, removeCopyrightSymbol)(message);
+  return pipe(removeSsmile, removeCopyrightSymbol)(message);
 }
 
 // Logic
