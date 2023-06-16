@@ -32,6 +32,7 @@ import { addGroupSettings } from './middlewares/addGroupSettings';
 import toggleSetting_cmd from './commands/toggleSetting';
 import settings_cmd from './commands/settings';
 import { askAndSetUserInputTtl } from './UI/conversations/askAndSetUserInputTtl.conversation';
+import { askAndSetUserInputThreshold } from './UI/conversations/askAndSetUserInputThreshold.conversation';
 
 const bot = new Bot<MyContext>(BOT_TOKEN);
 
@@ -49,6 +50,7 @@ bot.use(
 bot.use(conversations());
 
 bot.use(createConversation(askAndSetUserInputTtl));
+bot.use(createConversation(askAndSetUserInputThreshold));
 
 // MIDDLEWARES
 if (IS_DEBUG()) {
