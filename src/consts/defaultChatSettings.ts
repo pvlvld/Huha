@@ -15,6 +15,7 @@ export const DEFAULT_CHAT_SETTINGS = {
   ignore_ua_letters: false,
 
   ru_remove: true,
+  ru_threshold_type: 'number',
   ru_threshold: 1,
   ru_letters: true,
   ru_vocabulary: true,
