@@ -133,7 +133,13 @@ export async function textHandler(ctx: GroupTextContext) {
     ];
   }
 
-  if (RU_WORDS_IN_MESSAGE.length >= chatSettings.ru_threshold) {
+  if (
+    isAboveThreshold(
+      messageUniqueWords.length,
+      RU_WORDS_IN_MESSAGE.length,
+      chatSettings
+    )
+  ) {
     delAndReply(
       ctx,
       getDeleteReasonMessage(chat_id, RU_WORDS_IN_MESSAGE)
@@ -143,6 +149,26 @@ export async function textHandler(ctx: GroupTextContext) {
   }
 
   return true;
+}
+
+function isAboveThreshold(
+  amountOfUniqueWords: number,
+  amountOfDetected: number,
+  chatSettings: ChatSettings
+) {
+  switch (chatSettings.ru_threshold_type) {
+    case 'number':
+      return amountOfDetected >= chatSettings.ru_threshold;
+
+    case 'percent':
+      return (
+        (amountOfDetected / amountOfUniqueWords) * 100 >=
+        chatSettings.ru_threshold
+      );
+
+    default:
+      return false;
+  }
 }
 
 function findRuPrepositions(messageWords: string[]) {
