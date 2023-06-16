@@ -1,5 +1,5 @@
 import type { Message } from '@grammyjs/types';
-import type { ChatSettings } from '../consts/types';
+import type { ChatSettings } from '../types/settings';
 import type { GroupTextContext } from '../types/context';
 import { sendMessage } from '../helpers/sendMessage';
 import { deleteMessage } from '../helpers/deleteMessage';
