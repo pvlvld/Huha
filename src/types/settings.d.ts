@@ -5,7 +5,9 @@ import type {
 } from './utils';
 import { DEFAULT_CHAT_SETTINGS } from '../consts/defaultChatSettings';
 
-type ChatSettings_RW = Writeable<typeof DEFAULT_CHAT_SETTINGS>;
+type ChatSettings_RW = Writeable<typeof DEFAULT_CHAT_SETTINGS> & {
+  ru_threshold_type: 'number' | 'percent';
+};
 
 export type ChatSettings = ChatSettings_RW;
 export type ChatSettingsUnknownValue = Record<keyof ChatSettings, unknown>;
