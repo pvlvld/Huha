@@ -185,6 +185,19 @@ const russian_filter = new Menu<MyContext>('settings-russian-filter')
       .text('?', async (ctx) =>
         ctx.reply('Бот буде реагувати на похідні від слова "хохол".')
       )
+      .row()
+      .text(
+        `Трансліт ${getSettingStatusEmoji(group_settings, 'ru_translit')}`,
+        async (ctx) => {
+          await toggleSetting(chat_id, 'ru_translit');
+          ctx.menu.update();
+        }
+      )
+      .text('?', async (ctx) =>
+        ctx.reply(
+          'Бот буде перекладати translit назад в кирилицю та перевіряти його на російську.\nПрацює лише з увімкненою перевіркою по словнику.\n\nПриклад: "kak dela" - "как дела"'
+        )
+      )
       .row();
 
     return range;
