@@ -115,11 +115,14 @@ const russian_filter_mode = new Menu<MyContext>('settings-russian-filter-mode')
           if (!group_settings.ru_vocabulary) {
             await updateChatSettingsParam(chat_id, {
               ru_letters: true,
-              ru_vocabulary: !group_settings.ru_vocabulary,
+              ru_vocabulary: true,
             });
             ctx.menu.update();
           } else {
-            await toggleSetting(chat_id, 'ru_vocabulary');
+            await updateChatSettingsParam(chat_id, {
+              ru_vocabulary: false,
+              ru_translit: false,
+            });
             ctx.menu.update();
           }
         }
@@ -186,9 +189,14 @@ const russian_filter = new Menu<MyContext>('settings-russian-filter')
         ctx.reply('Бот буде реагувати на похідні від слова "хохол".')
       )
       .row()
+
       .text(
         `Трансліт ${getSettingStatusEmoji(group_settings, 'ru_translit')}`,
         async (ctx) => {
+          if (!group_settings.ru_vocabulary) {
+            ctx.reply('Фцнкція працює лише в режимі переврки по словнику.');
+            return;
+          }
           await toggleSetting(chat_id, 'ru_translit');
           ctx.menu.update();
         }
