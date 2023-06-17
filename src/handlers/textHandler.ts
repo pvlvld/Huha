@@ -96,8 +96,6 @@ export async function textHandler(ctx: GroupTextContext) {
   const messageUniqueWords: string[] = getArrayOfUniqueMsgWords(messageText);
   let RU_WORDS_IN_MESSAGE: string[] = [];
 
-  trieAnalysis(messageUniqueWords);
-
   RU_WORDS_IN_MESSAGE = findRuWordInMessage(chatSettings, messageUniqueWords);
 
   if (chatSettings.ru_preposition) {
@@ -299,19 +297,6 @@ function isPreposition(messageWords: string[], index: number) {
 
 function getRuWordsFromMessage_trie(messageWords: string[]) {
   return messageWords.filter((word) => trie.lookup(word));
-}
-
-function trieAnalysis(messageUniqueWords: string[]) {
-  messageUniqueWords.forEach((word) => {
-    if (trie.lookup(word)) TRIE_WORDS.add(word);
-  });
-  if (TRIE_WORDS.size < 5) return;
-  bot.api
-    .sendMessage(DADDY, `TRIE WORDS:\n${[...TRIE_WORDS]}`, {
-      parse_mode: 'Markdown',
-    })
-    .catch(() => console.log('Can`t send trie words'));
-  TRIE_WORDS.clear();
 }
 
 function log(
