@@ -15,14 +15,19 @@ export const DEFAULT_CHAT_SETTINGS = {
   ignore_ua_letters: false,
 
   ru_remove: true,
+
   ru_threshold_type: 'number',
   ru_threshold: 1,
+
   ru_letters: true,
   ru_vocabulary: true,
+  ru_translit: false,
+
   ignore_quoted: true,
   ignore_forward: true,
-  ru_preposition: false,
   ignore_preposition_if_ua_letters: false,
+
+  ru_preposition: false,
   restrict_hohol: false,
 
   voice_msg: false,
