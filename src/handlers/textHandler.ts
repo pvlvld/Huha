@@ -68,7 +68,8 @@ export async function textHandler(ctx: GroupTextContext) {
   const chatSettings = ctx.chat.settings;
 
   if (!chatSettings?.ru_letters) return false;
-  if (chatSettings.ignore_forward && ctx.msg.forward_date) return;
+  if (!chatSettings.ru_remove && !chatSettings.reply_send) return false;
+  if (chatSettings.ignore_forward && ctx.msg.forward_date) return false;
 
   if (chatSettings.ignore_admins) {
     if (
