@@ -8,6 +8,7 @@ import { prepareStringForMarkdown } from '../helpers/prepareStringForMarkdown';
 import { DADDY } from '../consts/const';
 import { isFromAdmin } from '../helpers/isFromAdmin';
 import { trie } from '../trie/trie';
+import { translitToCyrillic } from '../helpers/translitToCyrillic';
 
 const RU_LETTERS = ['э', 'ы', 'ё', 'ъ'] as const;
 const BELARUSIAN_LETTER = 'ў' as const;
@@ -134,6 +135,23 @@ export async function textHandler(ctx: GroupTextContext) {
   }
 
   if (
+    chatSettings.ru_translit &&
+    chatSettings.ru_vocabulary &&
+    !isAboveThreshold(
+      messageUniqueWords.length,
+      RU_WORDS_IN_MESSAGE.length,
+      chatSettings
+    )
+  ) {
+    RU_WORDS_IN_MESSAGE = [
+      ...new Set([
+        ...RU_WORDS_IN_MESSAGE,
+        ...getRuWordsFromMessage_trie(translitToCyrillic(messageUniqueWords)),
+      ]),
+    ];
+  }
+
+  if (
     isAboveThreshold(
       messageUniqueWords.length,
       RU_WORDS_IN_MESSAGE.length,
@@ -193,8 +211,8 @@ function findRuWordInMessage(
 ) {
   let RU_WORDS_IN_MESSAGE = getRuWordsFromMessage_letter(messageWords);
 
-  if (!chatSettings.ru_vocabulary || RU_WORDS_IN_MESSAGE.length >= 5)
-    return RU_WORDS_IN_MESSAGE;
+  if (!chatSettings.ru_vocabulary) return RU_WORDS_IN_MESSAGE;
+
   RU_WORDS_IN_MESSAGE.push(...getRuWordsFromMessage_trie(messageWords));
 
   return RU_WORDS_IN_MESSAGE;
