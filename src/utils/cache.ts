@@ -2,7 +2,7 @@ import NodeCache from 'node-cache';
 import type { AdminInput } from '../types/db';
 import type { ChatSettings } from '../types/settings';
 /**
- * group_id: group_title}
+ * group_id: group_title
  */
 type AdminGroups = {
   [id: number]: string;
