@@ -233,4 +233,6 @@ export const RU_STICKERS = [
   'novorussia',
   'victorydaymay9',
   'hohlo_shvajno_petuhi',
+  'solkachan',
+  'volodimir_zelenskiy',
 ];
