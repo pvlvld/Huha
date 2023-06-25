@@ -4,7 +4,6 @@ import * as cache from '../utils/cache';
 import { AdminInput } from '../types/db';
 import { formatAdmin } from '../helpers/formatAdmins';
 import * as dbAdmin from '../db/admin';
-import { filterAdminsByModerPerm } from '../helpers/filterAdminsByModerPerm';
 import { formatChatWithUniqueSettings } from '../helpers/chatSettings';
 import { bot } from '../bot';
 
@@ -87,7 +86,6 @@ async function upsertAdmin(
   }
 
   admins.add(new_admin);
-  admins = filterAdminsByModerPerm(admins);
   cache.setAdmins(chat_id, admins);
   await dbAdmin.upsertWithGroup(
     new_admin,
@@ -101,7 +99,6 @@ async function removeAdmin(
   chat_id: number
 ) {
   admins.delete(old_admin);
-  admins = filterAdminsByModerPerm(admins);
   cache.setAdmins(chat_id, admins);
   await dbAdmin.remove(old_admin.id);
 }
