@@ -33,6 +33,7 @@ import toggleSetting_cmd from './commands/toggleSetting';
 import settings_cmd from './commands/settings';
 import { askAndSetUserInputTtl } from './UI/conversations/askAndSetUserInputTtl.conversation';
 import { askAndSetUserInputThreshold } from './UI/conversations/askAndSetUserInputThreshold.conversation';
+import getChatOwnerClickable from './commands/getChatOwnerClickable';
 
 const bot = new Bot<MyContext>(BOT_TOKEN);
 
@@ -71,6 +72,9 @@ const gm = bot.chatType(['group', 'supergroup']);
 gm.drop(matchFilter('channel_post'));
 
 // COMMANDS
+gm.hears(getCommandRegExp('owner'), async (ctx) => {
+  getChatOwnerClickable(ctx);
+});
 
 pm.hears(getCommandRegExp('leave'), async (ctx) => {
   leave(ctx);
