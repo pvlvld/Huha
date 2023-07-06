@@ -16,8 +16,6 @@ import { banUser } from './commands/banUser';
 import { getChatOwner } from './helpers/getChatOwner';
 import { prepareStringForMarkdown } from './helpers/prepareStringForMarkdown';
 import { muteUser } from './commands/muteUser';
-import { isFromAdmin } from './helpers/isFromAdmin';
-import { toggleSetting } from './helpers/chatSettings';
 import { stickerHandler } from './handlers/stickerHandler';
 import { gifHandler } from './handlers/gifHandler';
 import { userHandler } from './handlers/userHandler';
@@ -87,32 +85,6 @@ gm.hears(getCommandRegExp('chat_info'), async (ctx) =>
 gm.hears(getCommandRegExp('tg'), async (ctx) =>
   getUkrainianTelegramLang(ctx.msg, ctx.chat)
 );
-
-gm.hears(getCommandRegExp('fullru'), async (ctx) => {
-  ctx.deleteMessage();
-
-  if (!(await isFromAdmin(ctx.msg, ctx.chat, ctx.from))) return;
-  const toggledValue = await toggleSetting(ctx.chat.id, 'ru_vocabulary');
-  if (toggledValue) {
-    ctx.reply('Увімкнено повнословникову перевірку.');
-    return;
-  }
-  ctx.reply('Повнословникову перевірку вимкнено.');
-});
-
-gm.hears(getCommandRegExp('hraid'), async (ctx) => {
-  if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
-  ctx.deleteMessage();
-
-  if (!(await isFromAdmin(ctx.msg, ctx.chat, ctx.from))) return;
-
-  const toggledValue = await toggleSetting(ctx.chat.id, 'raid_mode');
-  if (toggledValue) {
-    ctx.reply('Увімкнено режим рейду.');
-    return;
-  }
-  ctx.reply('Режим рейду вимкнено.');
-});
 
 gm.hears(getCommandRegExp('del'), async (ctx) => {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
