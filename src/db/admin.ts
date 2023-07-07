@@ -1,5 +1,5 @@
-import { Admin, Prisma } from '@prisma/client';
-import type * as DB from '../types/db';
+import { Prisma } from '@prisma/client';
+import type { AdminInput, AdminInputWithPerm, GroupInput } from '../types/db';
 import prisma from './prisma';
 
 export const upsert = async (admin: AdminInput) => {
@@ -145,7 +145,9 @@ export const getManyWithPerm = async (group_id: bigint) => {
   }
 };
 
-export const getAdminGroups = async (admin_id: bigint): Promise<Group[]> => {
+export const getAdminGroups = async (
+  admin_id: bigint
+): Promise<GroupInput[]> => {
   try {
     return await prisma.$queryRaw`
     SELECT
@@ -162,7 +164,7 @@ export const getAdminGroups = async (admin_id: bigint): Promise<Group[]> => {
   `;
   } catch (e) {
     console.error(e);
-    return [] as Group[];
+    return [] as GroupInput[];
   }
 };
 
