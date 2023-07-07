@@ -2,23 +2,12 @@ import { Admin, Prisma } from '@prisma/client';
 import type * as DB from '../types/db';
 import prisma from './prisma';
 
-export const create = async (admin: DB.AdminInput) => {
-  const { id, status, username, name, has_moder_perm } = admin;
-
-  return await prisma.admin
-    .create({
-      data: {
-        id: id,
-        name: name,
-        username: username,
-        status: status,
-        has_moder_perm: has_moder_perm,
-      },
-    })
-    .catch((e) => {
-      console.error(e);
-      return null;
-    });
+export const upsert = async (admin: AdminInput) => {
+  await prisma.admin.upsert({
+    create: admin,
+    update: admin,
+    where: { id: admin.id },
+  });
 };
 
 export const createAdminWithGroup = async (
