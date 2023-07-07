@@ -10,110 +10,44 @@ export const upsert = async (admin: AdminInput) => {
   });
 };
 
-export const createAdminWithGroup = async (
-  admin: DB.AdminInput,
-  group: DB.GroupInput
-): Promise<Admin | null> => {
-  const { id, status, username, name, has_moder_perm } = admin;
+export const upsertAdminWithGroup = async (
+  adminWithperm: AdminInputWithPerm,
+  group: GroupInput
+): Promise<Required<Prisma.AdminToGroupUncheckedUpdateInput>> => {
+  const has_moder_perm = adminWithperm.has_moder_perm;
+  const admin: AdminInput = (({ has_moder_perm, ...o }) => o)(adminWithperm);
+  const admin_to_group = await prisma.adminToGroup.findFirst({
+    where: { groupId: group.id, adminId: admin.id },
+  });
 
-  return await prisma.admin
-    .create({
-      data: {
-        id,
-        username,
-        name,
-        status,
+  try {
+    return await prisma.adminToGroup.upsert({
+      create: {
         has_moder_perm,
-        groups: {
+
+        admin: {
+          connectOrCreate: {
+            where: { id: admin.id },
+            create: admin,
+          },
+        },
+
+        group: {
           connectOrCreate: {
             where: { id: group.id },
-            create: {
-              id: group.id,
-              settings: group.settings,
-              username: group?.username,
-              name: group.name,
-            },
+            create: group,
           },
         },
       },
-    })
-    .catch((e) => {
-      console.error(e);
-      return null;
+
+      update: { admin: { update: admin }, group: { update: group } },
+
+      where: { id: admin_to_group?.id || -1 },
     });
-};
-
-export const createAdminAndConnectGroup = async (
-  admin: DB.AdminInput,
-  group_id: number
-): Promise<Admin | null> => {
-  const { id, status, username, name, has_moder_perm } = admin;
-
-  return await prisma.admin
-    .create({
-      data: {
-        id,
-        username,
-        name,
-        status,
-        has_moder_perm,
-        groups: {
-          connect: {
-            id: group_id,
-          },
-        },
-      },
-    })
-    .catch((e) => {
-      console.error(e);
-      return null;
-    });
-};
-
-export const upsertWithGroup = async (
-  admin: DB.AdminInput,
-  group: DB.GroupInput
-): Promise<Admin | null> => {
-  const { id, name, username, settings } = group;
-  const AdminObject = {
-    ...admin,
-    groups: {
-      connectOrCreate: {
-        where: { id },
-        create: { id, name, username, settings },
-      },
-    },
-  };
-
-  return await prisma.admin
-    .upsert({
-      create: AdminObject,
-      update: AdminObject,
-      where: { id: admin.id },
-    })
-    .catch((e) => {
-      console.error(e);
-      return null;
-    });
-};
-
-export const update = async (admin: DB.AdminInput) => {
-  const { id, status, username, name, has_moder_perm } = admin;
-
-  return await prisma.admin
-    .update({
-      where: { id },
-      data: {
-        username,
-        status,
-        name,
-        has_moder_perm,
-      },
-    })
-    .catch((e) => {
-      console.error(e);
-      return null;
-    });
+  } catch (e) {
+    console.error(e);
+    return {} as Required<Prisma.AdminToGroupUncheckedUpdateInput>;
+  }
 };
 
 export const get = async (admin_id: number) =>
