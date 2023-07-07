@@ -139,13 +139,26 @@ export const getMany = async (group_id: number) => {
     .catch((e) => console.error(e));
 };
 
-export const getAdminGroups = async (admin_id: number) =>
-  await prisma.admin
-    .findUnique({ where: { id: admin_id }, select: { groups: true } })
-    .catch((e) => {
-      console.error(e);
-      return null;
-    });
+export const getAdminGroups = async (admin_id: bigint): Promise<Group[]> => {
+  try {
+    return await prisma.$queryRaw`
+    SELECT
+      "Group".id,
+      "Group".name,
+      "Group".username,
+      "Group".settings
+    FROM
+      "Group"
+    JOIN
+      "AdminToGroup" ON "Group".id = "AdminToGroup"."groupId"
+    WHERE
+      "AdminToGroup"."adminId" = ${admin_id}
+  `;
+  } catch (e) {
+    console.error(e);
+    return [] as Group[];
+  }
+};
 
 export const remove = async (id: number) => {
   await prisma.admin.delete({ where: { id } }).catch((e) => {
