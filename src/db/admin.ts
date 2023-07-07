@@ -133,10 +133,27 @@ export const get = async (admin_id: number) =>
     return null;
   });
 
-export const getMany = async (group_id: number) => {
-  return await prisma.admin
-    .findMany({ where: { groups: { some: { id: group_id } } } })
-    .catch((e) => console.error(e));
+export const getManyWithPerm = async (group_id: bigint) => {
+  try {
+    return (
+      await prisma.adminToGroup.findMany({
+        where: { groupId: group_id },
+        include: { admin: true },
+      })
+    ).map(
+      (atg) =>
+        ({
+          id: atg.admin.id,
+          name: atg.admin.name,
+          username: atg.admin.status,
+          status: atg.admin.status,
+          has_moder_perm: atg.has_moder_perm,
+        } as AdminInputWithPerm)
+    );
+  } catch (e) {
+    console.error(e);
+    return [] as AdminInputWithPerm[];
+  }
 };
 
 export const getAdminGroups = async (admin_id: bigint): Promise<Group[]> => {
