@@ -5,6 +5,7 @@ import { formatAdminMany } from './formatAdmins';
 import * as dbAdmin from '../db/admin';
 import { formatChatWithUniqueSettings } from './chatSettings';
 
+// TODO: fix case when in the chat zero admins
 export async function getChatAdmins(
   chat_id: bigint
 ): Promise<Set<AdminInputWithPerm>> {
