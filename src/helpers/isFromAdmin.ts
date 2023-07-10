@@ -33,10 +33,10 @@ async function isAdmin(
   from: User,
   include_roles?: boolean
 ): Promise<boolean> {
-  const admins = await getChatAdmins(chat.id);
+  const admins = await getChatAdmins(BigInt(chat.id));
   if (!admins.size) return false;
   for (const admin of admins) {
-    if (admin.id === from.id) {
+    if (admin.id === BigInt(from.id)) {
       return (
         admin.status === 'creator' ||
         admin.has_moder_perm === true ||
@@ -49,11 +49,11 @@ async function isAdmin(
 }
 
 async function isFromChatCreator(chat: Chat, from: User): Promise<boolean> {
-  const admins = await getChatAdmins(chat.id);
+  const admins = await getChatAdmins(BigInt(chat.id));
   if (!admins.size) return false;
 
   for (const admin of admins) {
-    if (admin.id === from.id && admin.status === 'creator') {
+    if (admin.id === BigInt(from.id) && admin.status === 'creator') {
       return true;
     }
   }
@@ -63,6 +63,6 @@ async function isFromChatCreator(chat: Chat, from: User): Promise<boolean> {
 
 async function isFromLinkedChannel(chat: Chat, from: User, message: Message) {
   if (!message.sender_chat) return false;
-  const linked_chat_id = await getLinkedChannel(chat.id);
+  const linked_chat_id = await getLinkedChannel(BigInt(chat.id));
   return linked_chat_id === message.sender_chat.id;
 }
