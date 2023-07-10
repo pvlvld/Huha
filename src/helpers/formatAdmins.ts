@@ -1,20 +1,17 @@
-import type { Admin } from '../consts/types';
-import type { AdminInput } from '../types/db';
+import type { AdminInputWithPerm } from '../types/db';
 import type { ChatAdmin } from '../types/chatAdmin';
 
-export function formatAdmin(admin: Admin | ChatAdmin): AdminInput {
+export function formatAdmin(admin: ChatAdmin): AdminInputWithPerm {
   return Array.from(formatAdminMany([admin]))[0];
 }
 
-export function formatAdminMany(
-  admins: Admin[] | ChatAdmin[]
-): Set<Omit<AdminInput, 'settings'>> {
+export function formatAdminMany(admins: ChatAdmin[]): Set<AdminInputWithPerm> {
   return new Set(
     admins.map((admin) => {
       return {
+        id: BigInt(admin.user.id),
         name: `${admin.user.first_name} ${admin.user.last_name || ''}`.trim(),
-        id: admin.user.id,
-        username: admin.user.username,
+        username: admin.user.username || null,
         status: admin.status,
         has_moder_perm:
           admin.status === 'creator' ||
