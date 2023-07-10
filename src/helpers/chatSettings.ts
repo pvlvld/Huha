@@ -9,7 +9,7 @@ import { bot } from '../bot';
 import { GroupInput } from '../types/db';
 
 export async function getChatSettings(
-  chat_id: number
+  chat_id: bigint
 ): Promise<Settings.ChatSettings> {
   const DEFAULT_CHAT_SETTINGS_COPY = {
     ...(DEFAULT_CHAT_SETTINGS as Settings.ChatSettings),
@@ -45,7 +45,7 @@ export async function getChatSettings(
 }
 
 export async function getChatSettingsParam(
-  chat_id: number,
+  chat_id: bigint,
   param: Settings.ChatSettingsKeys
 ): Promise<string | boolean | number> {
   return (await getChatSettings(chat_id))[param];
@@ -83,7 +83,7 @@ async function dbUpsertGroup(
 }
 
 export async function updateChatSettingsParam(
-  chat_id: number,
+  chat_id: bigint,
   new_param: Partial<Settings.ChatSettings>
 ) {
   const new_settings = {
@@ -94,12 +94,12 @@ export async function updateChatSettingsParam(
 }
 
 export async function toggleSetting(
-  chat_id: number,
+  chat_id: bigint,
   param: Settings.ChatSettingsOnlyBooleanKeys
 ): Promise<boolean> {
   const settings = await getChatSettings(chat_id);
   settings[param] = !settings[param];
-  setChatSettings(formatChat(await bot.api.getChat(chat_id)), settings);
+  setChatSettings(formatChat(await bot.api.getChat(Number(chat_id))), settings);
   return settings[param];
 }
 
