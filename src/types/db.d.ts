@@ -1,17 +1,12 @@
-export interface BaseInput {
-  id: number;
-  username?: string;
-}
+import { type Admin, type Group } from '@prisma/client';
 
-export interface GroupInput extends BaseInput {
-  name: string;
-  settings: string;
-  admins?: AdminInput[];
-}
+export type GroupInput = Group;
 
-export interface AdminInput extends BaseInput {
-  name: string;
+export type GroupInputWithoutSettings = Omit<Group, 'settings'>;
+
+export type AdminInput = Admin;
+
+export type AdminInputWithPerm = Omit<Admin, 'status'> & {
   status: 'creator' | 'administrator';
   has_moder_perm: boolean;
-  groups?: GroupInput[];
-}
+};
