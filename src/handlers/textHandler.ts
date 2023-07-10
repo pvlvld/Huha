@@ -18,8 +18,6 @@ const HOHOL_RESTRICTED = ['хохл', 'хохол', 'хахл'] as const;
 
 const DEFAULT_REPLY = 'Тут спілкуються українською.';
 
-const TRIE_WORDS: Set<string> = new Set();
-
 // Helpers
 function breakLineToSpaces(str: string) {
   return str.replace(/(\r\n|\r|\n)/g, ' ');
