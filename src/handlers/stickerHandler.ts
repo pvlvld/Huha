@@ -1,16 +1,16 @@
-import type { Message, Chat, User } from '@grammyjs/types';
+import type { MyChat, MyUser } from '../types/context';
+import type { Message } from '@grammyjs/types';
 import { bot } from '../bot';
 import { errorHandler } from './errorHandler';
 import { IS_DEBUG } from '../consts/const';
 import { getChatSettingsParam } from '../helpers/chatSettings';
 import { RU_STICKERS } from '../consts/restricted.stickers';
-import { MyChat } from '../types/context';
 import { isFromAdmin } from '../helpers/isFromAdmin';
 
 export async function stickerHandler(
   message: Message,
   chat: MyChat,
-  from: User
+  from: MyUser
 ) {
   if (!message.sticker?.set_name) return false;
   if (!chat.settings?.stickers) return false;
