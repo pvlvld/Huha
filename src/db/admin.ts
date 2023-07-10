@@ -40,7 +40,11 @@ export const upsertAdminWithGroup = async (
         },
       },
 
-      update: { admin: { update: admin }, group: { update: group } },
+      update: {
+        has_moder_perm,
+        admin: { update: admin },
+        group: { update: group },
+      },
 
       where: { id: admin_to_group?.id || -1 },
     });
