@@ -1,6 +1,6 @@
 import type { MyContext } from '../types/context';
 
-const byteToMb = (byte: number) => byte / 1024 / 1024;
+const byteToMb = (byte: number) => Math.round(byte / 1024 / 1024);
 
 function getMsg(memUsage: NodeJS.MemoryUsage) {
   return `
