@@ -32,6 +32,7 @@ import settings_cmd from './commands/settings';
 import { askAndSetUserInputTtl } from './UI/conversations/askAndSetUserInputTtl.conversation';
 import { askAndSetUserInputThreshold } from './UI/conversations/askAndSetUserInputThreshold.conversation';
 import getChatOwnerClickable from './commands/getChatOwnerClickable';
+import memoryUsage from './commands/memoryUsage';
 
 const bot = new Bot<MyContext>(BOT_TOKEN);
 
@@ -104,14 +105,7 @@ gm.hears(getCommandRegExp('mute'), async (ctx) => {
 });
 
 // SERVICE COMMANDS
-gm.hears(getCommandRegExp('memory'), async (ctx) => {
-  ctx.reply(
-    `The script uses approximately ${
-      Math.round((process.memoryUsage().heapUsed / 1024 / 1024) * 100) / 100
-    } MB`
-  );
-  ctx.deleteMessage();
-});
+gm.hears(getCommandRegExp('memory'), async (ctx) => memoryUsage(ctx));
 
 gm.hears(getCommandRegExp('trie'), async (ctx) => trieCommand(ctx));
 
