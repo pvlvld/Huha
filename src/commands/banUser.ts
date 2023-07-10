@@ -18,7 +18,7 @@ export async function banUser(message: Message, chat: Chat, from: User) {
   const chat_id = chat.id;
   const command = message.text;
   const target_id = parseTargetId(command, message);
-  const chat_settings = await getChatSettings(chat_id);
+  const chat_settings = await getChatSettings(BigInt(chat_id));
 
   if (!target_id) {
     await sendMessage(
