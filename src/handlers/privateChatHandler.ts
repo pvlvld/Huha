@@ -11,7 +11,7 @@ type AdminGroups = {
   [id: number]: string;
 };
 
-export async function getAdminGroups(admin_id: number) {
+export async function getAdminGroups(admin_id: bigint) {
   let groups: AdminGroups = {};
 
   groups = Cache.getAdminGroups(admin_id);
@@ -28,14 +28,14 @@ export async function getAdminGroups(admin_id: number) {
 }
 
 export async function isGroupAdmin(
-  user_id: number,
-  group_id: number
+  user_id: bigint,
+  group_id: bigint
 ): Promise<boolean> {
   const groups = await getAdminGroups(user_id);
 
   if (!Object.keys(groups).length) return false;
 
-  return Object.hasOwn(groups, group_id);
+  return Object.hasOwn(groups, Number(group_id));
 }
 
 function convertGroupsToAdminGroups(groups_arr: Group[]): AdminGroups {
