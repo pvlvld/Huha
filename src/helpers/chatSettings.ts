@@ -1,12 +1,11 @@
+import type { GroupInput, GroupInputWithoutSettings } from '../types/db';
+import type { Chat, ChatFromGetChat } from '@grammyjs/types';
 import { DEFAULT_CHAT_SETTINGS } from '../consts/defaultChatSettings';
-import * as cache from '../utils/cache';
-import { Group } from '@prisma/client';
-import * as group from '../db/group';
 import { getChatAdmins } from './getChatAdmins';
-import * as Settings from '../types/settings';
-import { Chat, ChatFromGetChat } from '@grammyjs/types';
 import { bot } from '../bot';
-import { GroupInput } from '../types/db';
+import * as cache from '../utils/cache';
+import * as group from '../db/group';
+import * as Settings from '../types/settings';
 
 export async function getChatSettings(
   chat_id: bigint
@@ -52,7 +51,7 @@ export async function getChatSettingsParam(
 }
 
 export async function setChatSettings(
-  chat: Omit<GroupInput, 'settings'>,
+  chat: GroupInputWithoutSettings,
   settings: Partial<Settings.ChatSettings>
 ) {
   const nonDefaultSettings = removeDefaultChatSettingsKeys(settings);
@@ -61,22 +60,24 @@ export async function setChatSettings(
 }
 
 async function dbUpsertGroup(
-  chat: Omit<GroupInput, 'settings'>,
+  chat: GroupInputWithoutSettings,
   settings: Partial<Settings.ChatSettings>
-): Promise<Group | null> {
+): Promise<GroupInput | null> {
   const existingGroup = await group.get(chat.id);
 
   // Update the existing group
   if (existingGroup) {
-    return await group.update(
-      { id: chat.id, settings: JSON.stringify(settings), name: chat.name },
-      await getChatAdmins(chat.id)
-    );
+    return await group.update({
+      id: chat.id,
+      name: chat.name,
+      username: chat.username,
+      settings: JSON.stringify(settings),
+    });
 
     // Create a new group
   } else {
-    return await group.createGroupWithAdminsMany(
-      { id: chat.id, settings: JSON.stringify(settings), name: chat.name },
+    return await group.upsertGroupWithAdminsMany(
+      { ...chat, settings: JSON.stringify(settings) },
       await getChatAdmins(chat.id)
     );
   }
@@ -90,7 +91,10 @@ export async function updateChatSettingsParam(
     ...(await getChatSettings(chat_id)),
     ...new_param,
   };
-  setChatSettings(formatChat(await bot.api.getChat(chat_id)), new_settings);
+  setChatSettings(
+    formatChat(await bot.api.getChat(Number(chat_id))),
+    new_settings
+  );
 }
 
 export async function toggleSetting(
@@ -142,10 +146,11 @@ function jsonParseSettings(
 
 export function formatChat(
   chat: ChatFromGetChat | Chat
-): Omit<GroupInput, 'settings'> {
+): GroupInputWithoutSettings {
   return {
-    id: chat.id,
+    id: BigInt(chat.id),
     name: `${'title' in chat ? chat.title : '-'}`,
+    username: `${'username' in chat ? chat.username : '-'}`,
   };
 }
 
@@ -153,10 +158,11 @@ export async function formatChatWithUniqueSettings(
   chat: ChatFromGetChat | Chat
 ): Promise<GroupInput> {
   return {
-    id: chat.id,
+    id: BigInt(chat.id),
     name: `${'title' in chat ? chat.title : '-'}`,
+    username: `${'username' in chat ? chat.username : '-'}`,
     settings: JSON.stringify(
-      removeDefaultChatSettingsKeys(await getChatSettings(chat.id))
+      removeDefaultChatSettingsKeys(await getChatSettings(BigInt(chat.id)))
     ),
   };
 }
