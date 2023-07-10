@@ -1,34 +1,28 @@
-import { Group, Prisma } from '@prisma/client';
-import type * as DB from '../types/db';
-import prisma from './prisma';
+import { type Group, Prisma } from '@prisma/client';
 import { removeAdminsWithoutGroups } from './admin';
+import prisma from './prisma';
+import type * as DB from '../types/db';
 
-export const createGroupWithAdminsMany = async (
+export const upsertGroupWithAdminsMany = async (
   group: DB.GroupInput,
-  admins: Set<DB.AdminInput>
+  admins: Set<DB.AdminInputWithPerm>
 ): Promise<Group | null> => {
-  const { id, username, name, settings } = group;
-
   return await prisma.group
-    .create({
-      data: {
-        id,
-        settings,
-        name,
-        username,
+    .upsert({
+      create: {
+        ...group,
         admins: {
           connectOrCreate: [...admins].map((admin) => ({
-            where: { id: admin.id },
+            where: { id: Number(admin.id) },
             create: {
-              id: admin.id,
-              name: admin.name,
-              username: admin?.username,
-              status: admin.status,
               has_moder_perm: admin.has_moder_perm,
+              admin: { create: admin },
             },
           })),
         },
       },
+      update: { ...group },
+      where: { id: group.id },
     })
     .catch((e) => {
       console.error(e);
@@ -36,10 +30,7 @@ export const createGroupWithAdminsMany = async (
     });
 };
 
-export const update = async (
-  group: DB.GroupInput,
-  admins: Set<DB.AdminInput>
-) => {
+export const update = async (group: DB.GroupInput) => {
   const { id, username, name, settings } = group;
 
   return await prisma.group
@@ -49,18 +40,6 @@ export const update = async (
         name,
         settings,
         username,
-        admins: {
-          connectOrCreate: [...admins].map((admin) => ({
-            where: { id: admin.id },
-            create: {
-              id: admin.id,
-              name: admin.name,
-              username: admin?.username,
-              status: admin.status,
-              has_moder_perm: admin.has_moder_perm,
-            },
-          })),
-        },
       },
     })
     .catch((e) => {
