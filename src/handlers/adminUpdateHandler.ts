@@ -4,6 +4,8 @@ import { getChatAdmins } from '../helpers/getChatAdmins';
 import { formatAdmin } from '../helpers/formatAdmins';
 import * as cache from '../utils/cache';
 import * as dbAdmin from '../db/admin';
+import { formatChatWithUniqueSettings } from '../helpers/chatSettings';
+import { bot } from '../bot';
 
 export async function adminUpdateHandler(
   chatMember: ChatMemberUpdated
