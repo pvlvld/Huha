@@ -235,7 +235,7 @@ async function delAndReply(ctx: GroupTextContext, reply: string) {
   }
 
   if (ctx.chat.settings?.ru_remove) {
-    deleteMessage(ctx.chat.id, ctx.msg.message_id);
+    deleteMessage(BigInt(ctx.chat.id), ctx.msg.message_id);
   }
 }
 
