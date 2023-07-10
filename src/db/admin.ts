@@ -50,11 +50,12 @@ export const upsertAdminWithGroup = async (
   }
 };
 
-export const get = async (admin_id: bigint) =>
+export const get = async (admin_id: bigint) => {
   await prisma.admin.findUnique({ where: { id: admin_id } }).catch((e) => {
     console.error(e);
     return null;
   });
+};
 
 export const getManyWithPerm = async (group_id: bigint) => {
   try {
