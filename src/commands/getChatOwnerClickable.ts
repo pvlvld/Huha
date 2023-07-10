@@ -8,7 +8,7 @@ async function getChatOwnerClickable(ctx: MyContext) {
 
   if (!ctx.msg?.text) return;
 
-  const chat_id = parseInt(parseCmdArgs(ctx.msg.text)[0]);
+  const chat_id = BigInt(parseCmdArgs(ctx.msg.text)[0]);
 
   const chat_owner = [...(await getChatAdmins(chat_id))].filter(
     (admin) => admin.status === 'creator'
