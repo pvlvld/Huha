@@ -48,7 +48,7 @@ export function remGroup(chat_id: bigint) {
 
 // Admin groups
 export function setAdminGroups(admin_id: bigint, groups: AdminGroups) {
-  return Cache.set(getCacheKey.adminGroups(admin_id), groups, 60);
+  return Cache.set(getCacheKey.adminGroups(admin_id), groups, 300);
 }
 
 export function getAdminGroups(admin_id: bigint): AdminGroups {
