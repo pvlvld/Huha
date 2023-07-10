@@ -1,11 +1,9 @@
-import { ChatMemberUpdated } from '@grammyjs/types';
+import type { AdminInput, AdminInputWithPerm } from '../types/db';
+import type { ChatMemberUpdated } from '@grammyjs/types';
 import { getChatAdmins } from '../helpers/getChatAdmins';
-import * as cache from '../utils/cache';
-import { AdminInput } from '../types/db';
 import { formatAdmin } from '../helpers/formatAdmins';
+import * as cache from '../utils/cache';
 import * as dbAdmin from '../db/admin';
-import { formatChatWithUniqueSettings } from '../helpers/chatSettings';
-import { bot } from '../bot';
 
 export async function adminUpdateHandler(
   chatMember: ChatMemberUpdated
@@ -17,14 +15,14 @@ export async function adminUpdateHandler(
     return;
   if (chatMember.old_chat_member.user.is_bot) return;
 
-  const admins = await getChatAdmins(chatMember.chat.id);
+  const admins = await getChatAdmins(BigInt(chatMember.chat.id));
   if (!admins.size) return;
-  await updateAdmins(admins, chatMember.chat.id, chatMember);
+  await updateAdmins(admins, BigInt(chatMember.chat.id), chatMember);
 }
 
 async function updateAdmins(
-  admins: Set<AdminInput>,
-  chat_id: number,
+  admins: Set<AdminInputWithPerm>,
+  chat_id: bigint,
   chatMember: ChatMemberUpdated
 ): Promise<Set<AdminInput>> {
   const newAdmin = chatMember.new_chat_member;
@@ -46,7 +44,7 @@ async function updateAdmins(
 
     // Remove old cached permissions if has
     for (const admin of admins) {
-      if (admin.id === newAdmin.user.id) {
+      if (admin.id === BigInt(newAdmin.user.id)) {
         await removeAdmin(admin, admins, chat_id);
         break;
       }
@@ -66,7 +64,7 @@ async function updateAdmins(
 
   // Remove permissions if no longer admin
   for (const admin of admins) {
-    if (admin.id === oldAdmin.user?.id) {
+    if (admin.id === BigInt(oldAdmin.user.id)) {
       await removeAdmin(admin, admins, chat_id);
       break;
     }
@@ -76,9 +74,9 @@ async function updateAdmins(
 }
 
 async function upsertAdmin(
-  new_admin: AdminInput,
-  admins: Set<AdminInput>,
-  chat_id: number
+  new_admin: AdminInputWithPerm,
+  admins: Set<AdminInputWithPerm>,
+  chat_id: bigint
 ) {
   const old_admin = findAdminInSet(new_admin.id, admins);
   if (old_admin) {
@@ -87,16 +85,13 @@ async function upsertAdmin(
 
   admins.add(new_admin);
   cache.setAdmins(chat_id, admins);
-  await dbAdmin.upsertWithGroup(
-    new_admin,
-    await formatChatWithUniqueSettings(await bot.api.getChat(chat_id))
-  );
+  await dbAdmin.upsert(new_admin);
 }
 
 async function removeAdmin(
-  old_admin: AdminInput,
-  admins: Set<AdminInput>,
-  chat_id: number
+  old_admin: AdminInputWithPerm,
+  admins: Set<AdminInputWithPerm>,
+  chat_id: bigint
 ) {
   admins.delete(old_admin);
   cache.setAdmins(chat_id, admins);
