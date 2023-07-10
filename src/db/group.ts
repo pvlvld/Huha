@@ -69,14 +69,14 @@ export const update = async (
     });
 };
 
-export const get = async (id: number) => {
+export const get = async (id: bigint) => {
   return await prisma.group.findUnique({ where: { id } }).catch((e) => {
     console.error(e);
     return null;
   });
 };
 
-export const remove = async (id: number) => {
+export const remove = async (id: bigint) => {
   await prisma.group.delete({ where: { id } }).catch((e) => {
     if (e instanceof Prisma.PrismaClientKnownRequestError) {
       // Dont throw an error in case when admin to del is not found
