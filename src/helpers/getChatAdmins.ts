@@ -1,26 +1,29 @@
-import type { AdminInput } from '../types/db';
-import type { Admin } from '@prisma/client';
+import type { AdminInputWithPerm } from '../types/db';
 import { bot } from '../bot';
 import * as cache from '../utils/cache';
 import { formatAdminMany } from './formatAdmins';
 import * as dbAdmin from '../db/admin';
 import { formatChatWithUniqueSettings } from './chatSettings';
 
-export async function getChatAdmins(chat_id: number): Promise<Set<AdminInput>> {
+export async function getChatAdmins(
+  chat_id: bigint
+): Promise<Set<AdminInputWithPerm>> {
   let admins = cache.getAdmins(chat_id);
 
   if (!admins.size) {
     const api_admins = await bot.api
-      .getChatAdministrators(chat_id)
+      .getChatAdministrators(Number(chat_id))
       .catch((e) => {});
 
     if (api_admins) {
       admins = formatAdminMany(api_admins);
       await Promise.all(
         [...admins].map(async (admin) => {
-          return await dbAdmin.upsertWithGroup(
+          return await dbAdmin.upsertAdminWithGroup(
             admin,
-            await formatChatWithUniqueSettings(await bot.api.getChat(chat_id))
+            await formatChatWithUniqueSettings(
+              await bot.api.getChat(Number(chat_id))
+            )
           );
         })
       ).catch((e) => {
@@ -33,26 +36,12 @@ export async function getChatAdmins(chat_id: number): Promise<Set<AdminInput>> {
   }
 
   if (!admins.size) {
-    let db_admins = await dbAdmin.getMany(chat_id);
+    let db_admins = await dbAdmin.getManyWithPerm(chat_id);
 
     if (db_admins) {
-      return convertDbAdmins(db_admins);
+      return new Set(db_admins);
     }
   }
 
   return admins;
-}
-
-function convertDbAdmins(db_admins: Admin[]): Set<AdminInput> {
-  return new Set(
-    db_admins.map((admin) => {
-      return {
-        id: Number(admin.id),
-        name: admin.name,
-        username: admin.username || 'undefined',
-        status: admin.status,
-        has_moder_perm: admin.has_moder_perm,
-      } as AdminInput;
-    })
-  );
 }
