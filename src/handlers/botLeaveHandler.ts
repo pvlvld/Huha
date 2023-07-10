@@ -4,7 +4,7 @@ import * as dbGroup from '../db/group';
 import { getChatAdmins } from '../helpers/getChatAdmins';
 import * as cache from '../utils/cache';
 
-export async function botLeaveHandler(chat_id: number) {
+export async function botLeaveHandler(chat_id: bigint) {
   const admins = await getChatAdmins(chat_id);
 
   dbGroup.remove(chat_id);
