@@ -33,7 +33,7 @@ export async function gifHandler(message: Message, chat: MyChat, from: User) {
 
     console.log(`Restricted GIF\nFrom: ${JSON.stringify(from)}`);
 
-    if (await getChatSettingsParam(chat.id, 'raid_mode')) {
+    if (await getChatSettingsParam(BigInt(chat.id), 'raid_mode')) {
       bot.api.banChatMember(chat.id, from.id).catch(() => {});
       bot.api.deleteMessage(chat.id, message.message_id).catch(() => {});
       return true;
