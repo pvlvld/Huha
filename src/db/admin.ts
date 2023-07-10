@@ -2,14 +2,6 @@ import { Prisma } from '@prisma/client';
 import type { AdminInput, AdminInputWithPerm, GroupInput } from '../types/db';
 import prisma from './prisma';
 
-export const upsert = async (admin: AdminInput) => {
-  await prisma.admin.upsert({
-    create: admin,
-    update: admin,
-    where: { id: admin.id },
-  });
-};
-
 export const upsertAdminWithGroup = async (
   adminWithPerm: AdminInputWithPerm,
   group: GroupInput
