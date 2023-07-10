@@ -72,12 +72,16 @@ async function upsertAdmin(
 ) {
   const old_admin = findAdminInSet(new_admin.id, admins);
   if (old_admin) {
-    await removeAdmin(old_admin, admins, chat_id);
+    admins.delete(old_admin);
+    cache.setAdmins(chat_id, admins);
   }
 
   admins.add(new_admin);
   cache.setAdmins(chat_id, admins);
-  await dbAdmin.upsert(new_admin);
+  const group = await formatChatWithUniqueSettings(
+    await bot.api.getChat(Number(chat_id))
+  );
+  await dbAdmin.upsertAdminWithGroup(new_admin, group);
 }
 
 async function removeAdmin(
