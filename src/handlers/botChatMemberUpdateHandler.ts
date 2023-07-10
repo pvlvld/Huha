@@ -9,7 +9,7 @@ export async function botChatMemberUpdateHandler(ctx: Context) {
   if (!ctx.chat) return;
   const BOT_INFO = await botPermissionHandler(ctx.chat);
   if (!BOT_INFO) return;
-  const CHAT_OWNER = await getChatOwner(ctx.chat.id);
+  const CHAT_OWNER = await getChatOwner(BigInt(ctx.chat.id));
   if (!CHAT_OWNER) return;
 
   if (BOT_INFO.status === 'administrator')
