@@ -10,7 +10,7 @@ export async function toggleSetting_cmd(ctx: MyContext) {
   const args = parseCmdArgs(ctx.msg.text);
   if (args.length < 2) return;
 
-  const chatId = Number(args[0]);
+  const chatId = BigInt(args[0]);
   const setting = args[1] as ChatSettingsOnlyBooleanKeys;
 
   if (!chatSettings.isBooleanKey(setting)) return;
