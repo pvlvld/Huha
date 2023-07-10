@@ -14,7 +14,7 @@ const STATUS_EMOJI = ['🟢', '🔴'];
 
 export const menu_settings = new Menu<MyContext>('settings-main')
   .dynamic(async (ctx) => {
-    const groups = await getAdminGroups(ctx.from?.id || -1);
+    const groups = await getAdminGroups(BigInt(ctx.from?.id || -1));
     const range = new MenuRange<MyContext>();
 
     if (Object.keys(groups).length === 0) {
@@ -57,7 +57,7 @@ const russian = new Menu<MyContext>('settings-russin').dynamic(async (ctx) => {
   const range = new MenuRange<MyContext>();
   if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
 
-  const chat_id = Number(ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-')));
+  const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-')));
   const group_settings = await getChatSettings(chat_id);
 
   range
@@ -81,7 +81,7 @@ const russian_filter_mode = new Menu<MyContext>('settings-russian-filter-mode')
     const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
 
-    const chat_id = Number(
+    const chat_id = BigInt(
       ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
     );
     const group_settings = await getChatSettings(chat_id);
@@ -155,7 +155,7 @@ const russian_filter = new Menu<MyContext>('settings-russian-filter')
     const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
 
-    const chat_id = Number(
+    const chat_id = BigInt(
       ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
     );
     const group_settings = await getChatSettings(chat_id);
@@ -223,7 +223,7 @@ const russian_filter_threshold = new Menu<MyContext>(
     const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
 
-    const chat_id = Number(
+    const chat_id = BigInt(
       ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
     );
     const chat_Settings = await getChatSettings(chat_id);
@@ -306,7 +306,7 @@ const russian_filter_exceptions = new Menu<MyContext>(
     const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
 
-    const chat_id = Number(
+    const chat_id = BigInt(
       ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
     );
     const group_settings = await getChatSettings(chat_id);
@@ -397,7 +397,7 @@ const media = new Menu<MyContext>('settings-media')
     const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
 
-    const chat_id = Number(
+    const chat_id = BigInt(
       ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
     );
     const group_settings = await getChatSettings(chat_id);
@@ -440,7 +440,7 @@ const ignore = new Menu<MyContext>('settings-ignore')
     const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
 
-    const chat_id = Number(
+    const chat_id = BigInt(
       ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
     );
     const group_settings = await getChatSettings(chat_id);
@@ -500,7 +500,7 @@ const settings_alert = new Menu<MyContext>('settings-alert')
     const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
 
-    const chat_id = Number(
+    const chat_id = BigInt(
       ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
     );
     const group_settings = await getChatSettings(chat_id);
@@ -569,7 +569,7 @@ const settings_alert_ttl = new Menu<MyContext>('settings-alert-ttl')
     const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
 
-    const chat_id = Number(
+    const chat_id = BigInt(
       ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
     );
 
