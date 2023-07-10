@@ -103,10 +103,7 @@ async function removeAdmin(
   await dbAdmin.remove(old_admin.id);
 }
 
-function findAdminInSet(
-  admin_id: number,
-  admins: Set<AdminInput>
-): AdminInput | undefined {
+function findAdminInSet(admin_id: bigint, admins: Set<AdminInputWithPerm>) {
   for (const admin of admins) {
     if (admin.id === admin_id) {
       return admin;
