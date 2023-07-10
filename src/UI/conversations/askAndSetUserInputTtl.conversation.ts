@@ -24,12 +24,12 @@ export async function askAndSetUserInputTtl(
   const requestMsgText = chatIdMsg.text;
   if (!requestMsgText) return;
 
-  const chat_id = Number(
+  const chat_id = BigInt(
     requestMsgText.substring(requestMsgText.lastIndexOf('-'))
   );
   if (!chat_id) return;
 
-  if (!(await isGroupAdmin(ctx.chat.id, chat_id))) return;
+  if (!(await isGroupAdmin(BigInt(ctx.chat.id), chat_id))) return;
 
   await updateChatSettingsParam(chat_id, { reply_ttl: newTtl });
 

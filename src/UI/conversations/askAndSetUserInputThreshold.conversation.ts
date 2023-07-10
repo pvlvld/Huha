@@ -24,14 +24,16 @@ export async function askAndSetUserInputThreshold(
   const requestMsgText = chatIdMsg.text;
   if (!requestMsgText) return;
 
-  const chat_id = Number(
+  const chat_id = BigInt(
     requestMsgText.substring(requestMsgText.lastIndexOf('-'))
   );
   if (!chat_id) return;
 
-  if (!(await isGroupAdmin(ctx.chat.id, chat_id))) return;
+  if (!(await isGroupAdmin(BigInt(ctx.chat.id), chat_id))) return;
 
-  await updateChatSettingsParam(chat_id, { ru_threshold: newThreshold });
+  await updateChatSettingsParam(BigInt(chat_id), {
+    ru_threshold: newThreshold,
+  });
 
   ctx
     .reply(
