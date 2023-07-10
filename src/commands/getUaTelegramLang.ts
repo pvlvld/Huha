@@ -11,5 +11,5 @@ export async function getUkrainianTelegramLang(message: Message, chat: Chat) {
     false,
     0
   ).catch((err): any => errorHandler(err, chat, getUkrainianTelegramLang.name));
-  deleteMessage(chat.id, message.message_id);
+  deleteMessage(BigInt(chat.id), message.message_id);
 }
