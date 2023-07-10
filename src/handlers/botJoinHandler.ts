@@ -8,7 +8,7 @@ const CHAT_BLACKLIST = [-1001000000508];
 export async function botJoinHandler(chat: GroupChat) {
   if (CHAT_BLACKLIST.includes(chat.id)) bot.api.leaveChat(chat.id);
 
-  const admins = await getChatAdmins(chat.id);
+  const admins = await getChatAdmins(BigInt(chat.id));
 
   bot.api.sendMessage(
     DADDY,
