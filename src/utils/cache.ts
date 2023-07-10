@@ -1,6 +1,7 @@
 import NodeCache from 'node-cache';
-import type { AdminInput } from '../types/db';
+import type { AdminInputWithPerm } from '../types/db';
 import type { ChatSettings } from '../types/settings';
+
 /**
  * group_id: group_title
  */
@@ -15,12 +16,13 @@ const Cache = new NodeCache({
 });
 
 // Grop admins
-export function setAdmins(chat_id: bigint, admins: Set<AdminInput>) {
+
+export function setAdmins(chat_id: bigint, admins: Set<AdminInputWithPerm>) {
   if (!admins.size) return false;
   return Cache.set(getCacheKey.admins(chat_id), admins, 0);
 }
 
-export function getAdmins(chat_id: bigint): Set<AdminInput> {
+export function getAdmins(chat_id: bigint): Set<AdminInputWithPerm> {
   return Cache.get(getCacheKey.admins(chat_id)) || new Set([]);
 }
 
@@ -45,18 +47,18 @@ export function remGroup(chat_id: bigint) {
 }
 
 // Admin groups
-export function setAdminGroups(admin_id: number, groups: AdminGroups) {
+export function setAdminGroups(admin_id: bigint, groups: AdminGroups) {
   return Cache.set(getCacheKey.adminGroups(admin_id), groups, 60);
 }
 
-export function getAdminGroups(admin_id: number): AdminGroups {
+export function getAdminGroups(admin_id: bigint): AdminGroups {
   return Cache.get(getCacheKey.adminGroups(admin_id)) || {};
 }
 
 const getCacheKey = {
   settings: (chat_id: bigint) => `${chat_id}_settings`,
   admins: (chat_id: bigint) => `${chat_id}_admins`,
-  adminGroups: (admin_id: number) => `${admin_id}_groups`,
+  adminGroups: (admin_id: bigint) => `${admin_id}_groups`,
 };
 
 export default Cache;
