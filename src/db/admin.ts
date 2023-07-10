@@ -50,7 +50,7 @@ export const upsertAdminWithGroup = async (
   }
 };
 
-export const get = async (admin_id: number) =>
+export const get = async (admin_id: bigint) =>
   await prisma.admin.findUnique({ where: { id: admin_id } }).catch((e) => {
     console.error(e);
     return null;
@@ -102,7 +102,7 @@ export const getAdminGroups = async (
   }
 };
 
-export const remove = async (id: number) => {
+export const remove = async (id: bigint) => {
   await prisma.admin.delete({ where: { id } }).catch((e) => {
     if (e instanceof Prisma.PrismaClientKnownRequestError) {
       // Dont throw an error in case when admin to del is not found
