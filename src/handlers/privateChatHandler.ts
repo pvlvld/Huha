@@ -20,8 +20,8 @@ export async function getAdminGroups(admin_id: bigint) {
 
   const db_groups = await DB.getAdminGroups(admin_id);
 
-  if (db_groups) {
-    groups = convertGroupsToAdminGroups(db_groups.groups);
+  if (db_groups.length) {
+    return convertGroupsToAdminGroups(db_groups);
   }
 
   return groups;
