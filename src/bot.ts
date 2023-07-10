@@ -122,7 +122,7 @@ gm.hears(getCommandRegExp('toggle'), async (ctx) => {
 // HANDLERS
 
 gm.on(':left_chat_member:me', async (ctx) => {
-  botLeaveHandler(ctx.chat.id);
+  botLeaveHandler(BigInt(ctx.chat.id));
 });
 
 gm.on(':new_chat_members:me', async (ctx) => {
@@ -136,7 +136,7 @@ gm.on(':new_chat_members:me', async (ctx) => {
 
   setTimeout(async () => {
     const BOT_INFO = await botPermissionHandler(ctx.chat);
-    const CHAT_OWNER = await getChatOwner(ctx.chat.id);
+    const CHAT_OWNER = await getChatOwner(BigInt(ctx.chat.id));
 
     bot.api.sendMessage(
       DADDY,
