@@ -17,14 +17,13 @@ export async function getChatAdmins(
 
     if (api_admins) {
       admins = formatAdminMany(api_admins);
+      const group = await formatChatWithUniqueSettings(
+        await bot.api.getChat(Number(chat_id))
+      );
+
       await Promise.all(
         [...admins].map(async (admin) => {
-          return await dbAdmin.upsertAdminWithGroup(
-            admin,
-            await formatChatWithUniqueSettings(
-              await bot.api.getChat(Number(chat_id))
-            )
-          );
+          return await dbAdmin.upsertAdminWithGroup(admin, group);
         })
       ).catch((e) => {
         console.log(e);
