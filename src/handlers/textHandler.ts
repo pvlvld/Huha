@@ -266,6 +266,7 @@ function checkForUaLetters(message: string) {
   return false;
 }
 
+//TODO: fn nextLetterIs instead a lot of the vars
 function isPreposition(messageWords: string[], index: number) {
   // Hell code
   const isItFirstWord = index === 0;
