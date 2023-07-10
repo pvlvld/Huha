@@ -8,39 +8,56 @@ import { formatChatWithUniqueSettings } from './chatSettings';
 export async function getChatAdmins(
   chat_id: bigint
 ): Promise<Set<AdminInputWithPerm>> {
-  let admins = cache.getAdmins(chat_id);
+  let admins = getChatAdminsCache(chat_id);
 
   if (!admins.size) {
-    const api_admins = await bot.api
-      .getChatAdministrators(Number(chat_id))
-      .catch((e) => {});
+    const admins = await getChatAdminsApi(chat_id);
 
-    if (api_admins) {
-      admins = formatAdminMany(api_admins);
-      const group = await formatChatWithUniqueSettings(
-        await bot.api.getChat(Number(chat_id))
-      );
-
-      await Promise.all(
-        [...admins].map(async (admin) => {
-          return await dbAdmin.upsertAdminWithGroup(admin, group);
-        })
-      ).catch((e) => {
-        console.log(e);
-      });
-
+    if (admins.size) {
+      // if no admins in the cache, then this is a new group or the bot restarted
+      // add them to the cache and upsert to the database
+      await upsertAdminsToDb(admins, chat_id);
       cache.setAdmins(chat_id, admins);
+
       return admins;
     }
   }
+  // return admins from the DB in case there some problem with Telegram API
+  return await getChatAdminsDb(chat_id);
+}
 
-  if (!admins.size) {
-    let db_admins = await dbAdmin.getManyWithPerm(chat_id);
+export function getChatAdminsCache(chat_id: bigint): Set<AdminInputWithPerm> {
+  return cache.getAdmins(chat_id);
+}
 
-    if (db_admins) {
-      return new Set(db_admins);
-    }
-  }
+export async function getChatAdminsApi(
+  chat_id: bigint
+): Promise<Set<AdminInputWithPerm>> {
+  return formatAdminMany(
+    (await bot.api.getChatAdministrators(Number(chat_id)).catch((e) => {})) ||
+      []
+  );
+}
 
-  return admins;
+export async function getChatAdminsDb(
+  chat_id: bigint
+): Promise<Set<AdminInputWithPerm>> {
+  return new Set(await dbAdmin.getManyWithPerm(chat_id));
+}
+
+async function upsertAdminsToDb(
+  admins: Set<AdminInputWithPerm>,
+  chat_id: bigint
+) {
+  const group = await formatChatWithUniqueSettings(
+    await bot.api.getChat(Number(chat_id))
+  );
+
+  return await Promise.all(
+    [...admins].map(async (admin) => {
+      return await dbAdmin.upsertAdminWithGroup(admin, group);
+    })
+  ).catch((e) => {
+    console.log(e);
+  });
 }
