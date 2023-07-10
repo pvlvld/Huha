@@ -29,28 +29,23 @@ async function updateAdmins(
   const oldAdmin = chatMember.old_chat_member;
 
   // Do nothing if creator leave
-  if (oldAdmin.status === 'creator' && newAdmin.status === 'left')
+  if (oldAdmin.status === 'creator' && newAdmin.status === 'left') {
     return admins;
+  }
 
   // Upsert creator if they join / updated
   if (newAdmin.status === 'creator') {
     const adminInput = formatAdmin(newAdmin);
     upsertAdmin(adminInput, admins, chat_id);
+
     return admins;
   }
 
   if (newAdmin.status === 'administrator') {
     const adminInput = formatAdmin(newAdmin);
-
-    // Remove old cached permissions if has
-    for (const admin of admins) {
-      if (admin.id === BigInt(newAdmin.user.id)) {
-        await removeAdmin(admin, admins, chat_id);
-        break;
-      }
-    }
     // Add new permissions
     await upsertAdmin(adminInput, admins, chat_id);
+
     return admins;
   }
 
