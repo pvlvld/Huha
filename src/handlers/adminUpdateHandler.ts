@@ -49,17 +49,9 @@ async function updateAdmins(
         break;
       }
     }
-
-    // Return admins without updated admin if they dont have moder perms
-    if (!adminInput.has_moder_perm) {
-      return admins;
-    }
-
     // Add new permissions
-    if (adminInput.has_moder_perm) {
-      await upsertAdmin(adminInput, admins, chat_id);
-      return admins;
-    }
+    await upsertAdmin(adminInput, admins, chat_id);
+    return admins;
   }
 
   // Remove permissions if no longer admin
