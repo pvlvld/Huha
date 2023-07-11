@@ -64,6 +64,5 @@ export const remove = async (id: bigint) => {
     console.error(e);
     return null;
   });
-  await removeAdminsWithoutGroups();
   return null;
 };
