@@ -10,7 +10,8 @@ export async function leave(ctx: MyContext) {
 
 function parseTargetId(command: string): number | undefined {
   const cmd_elements: any[] = command.split(/\s+/, 2);
-  if (!isNaN(cmd_elements[1])) return Number(cmd_elements[1]);
+  const id = cmd_elements[1];
+  if (!isNaN(id)) return id[0] === '-' ? Number(id) : Number('-' + id);
 
   return undefined;
 }
