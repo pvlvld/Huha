@@ -4,7 +4,7 @@
 
   datasource db {
     provider = "postgresql"
-    url      = env("DATABASE_URL")
+    url      = env("TEST_DATABASE_URL")
   }
 
 model Group {
@@ -28,9 +28,9 @@ model Admin {
 // ATG-many(admin) -> inql group -> admin groups for the settings
 model AdminToGroup {
   id                Int       @id @unique @default(autoincrement())
-  admin             Admin     @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  admin             Admin     @relation(fields: [adminId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   adminId           BigInt
-  group             Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  group             Group     @relation(fields: [groupId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   groupId           BigInt
   has_moder_perm    Boolean
 }
