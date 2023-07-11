@@ -1,5 +1,4 @@
 import { type Group, Prisma } from '@prisma/client';
-import { removeAdminsWithoutGroups } from './admin';
 import prisma from './prisma';
 import type * as DB from '../types/db';
 
