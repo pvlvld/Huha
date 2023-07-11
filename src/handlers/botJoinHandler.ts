@@ -10,10 +10,10 @@ export async function botJoinHandler(chat: GroupChat) {
 
   const admins = await getChatAdmins(BigInt(chat.id));
 
-  bot.api.sendMessage(
-    DADDY,
-    `Join group id: ${chat.id}\nAdmins: ${JSON.stringify(
-      Array.from(admins.values())
-    )}`
-  );
+  // bot.api.sendMessage(
+  //   DADDY,
+  //   `Join group id: ${chat.id}\nAdmins: ${JSON.stringify(
+  //     Array.from(admins.values())
+  //   )}`
+  // );
 }
