@@ -62,7 +62,12 @@ bot.use(ignoreOldMessages);
 bot.use(addFullNameField);
 bot.use(addGroupSettings);
 
+// COMMANDS
 bot.command(['settings', 'start'], settings_cmd);
+
+bot.hears(getCommandRegExp('leave'), async (ctx) => {
+  leave(ctx);
+});
 
 const pm = bot.chatType('private');
 const gm = bot.chatType(['group', 'supergroup']);
@@ -70,13 +75,8 @@ const gm = bot.chatType(['group', 'supergroup']);
 // ignore channel posts
 gm.drop(matchFilter('channel_post'));
 
-// COMMANDS
 gm.hears(getCommandRegExp('owner'), async (ctx) => {
   getChatOwnerClickable(ctx);
-});
-
-pm.hears(getCommandRegExp('leave'), async (ctx) => {
-  leave(ctx);
 });
 
 gm.hears(getCommandRegExp('chat_info'), async (ctx) =>
