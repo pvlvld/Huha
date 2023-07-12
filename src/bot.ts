@@ -169,7 +169,7 @@ gm.on([':text', 'edited_message:text', ':caption'], async (ctx) =>
   textHandler(ctx)
 );
 
-gm.on(':sticker', async (ctx) => stickerHandler(ctx.msg, ctx.chat, ctx.from));
+gm.on(':sticker', async (ctx) => stickerHandler(ctx));
 
 gm.on(':animation', async (ctx) => gifHandler(ctx.msg, ctx.chat, ctx.from));
 
