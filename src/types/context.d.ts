@@ -15,11 +15,11 @@ export interface MyBot extends Bot {
   daddy: number;
 }
 
-type MyUser = User & {
+export type MyUser = User & {
   full_name: string;
 };
 
-type MyChat = Chat & {
+export type MyChat = Chat & {
   settings: ChatSettings | undefined;
 };
 
