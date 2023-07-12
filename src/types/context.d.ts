@@ -41,8 +41,10 @@ export type MyContext = Context &
     get chat(): MyChat | undefined;
   };
 
+export type MyGroupContext = ChatTypeContext<MyContext, 'group' | 'supergroup'>;
+
 export type GroupTextContext = Filter<
-  ChatTypeContext<MyContext, 'group' | 'supergroup'>,
+  MyGroupContext,
   ':text' | 'edited_message:text' | ':caption'
 >;
 
