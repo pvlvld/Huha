@@ -1,5 +1,5 @@
 export const DEFAULT_CHAT_SETTINGS = {
-  greeting_msg: 'Привіт, %USERNAME%! Тут спілкуються Українською.',
+  greeting_msg: 'Привіт, %NAME%! Тут спілкуються Українською.',
   reply_msg: 'Тут спілкуються Українською.',
 
   greeting: false,
