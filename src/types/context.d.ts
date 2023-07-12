@@ -19,9 +19,19 @@ export type MyUser = User & {
   full_name: string;
 };
 
-export type MyChat = Chat & {
-  settings: ChatSettings | undefined;
+type MyGroupChat = Chat.GroupChat & {
+  settings: ChatSettings;
 };
+
+type MySupergroupChat = Chat.SupergroupChat & {
+  settings: ChatSettings;
+};
+
+export type MyChat =
+  | Chat.PrivateChat
+  | Chat.ChannelChat
+  | MyGroupChat
+  | MySupergroupChat;
 
 //TODO: fix hardcoded id
 export type MyContext = Context &
