@@ -9,7 +9,7 @@ export async function stickerHandler(ctx: MyGroupContext) {
   if (!ctx.msg?.sticker?.set_name) return false;
 
   if (ctx.chat.settings.ignore_admins) {
-    if (await isFromAdmin(ctx, ctx.chat.settings.ignore_roles)) return false;
+    if (await isFromAdmin(ctx)) return false;
   }
 
   const set_name = ctx.msg.sticker.set_name.toLowerCase();
