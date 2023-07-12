@@ -7,12 +7,12 @@ import { isFromAdmin } from '../helpers/isFromAdmin';
 
 export async function gifHandler(ctx: MyGroupContext) {
   const file_unique_id = ctx.msg?.document?.file_unique_id;
-  if (!file_unique_id) return false;
+  if (!file_unique_id) return;
 
-  if (!ctx.chat.settings.gif) return false;
+  if (!ctx.chat.settings.gif) return;
 
   if (ctx.chat.settings.ignore_admins) {
-    if (await isFromAdmin(ctx)) return false;
+    if (await isFromAdmin(ctx)) return;
   }
 
   if (IS_DEBUG()) {
@@ -30,7 +30,7 @@ export async function gifHandler(ctx: MyGroupContext) {
 
     console.log(`Restricted GIF\nFrom: ${JSON.stringify(ctx.from)}`);
   }
-  return false;
+  return;
 }
 
 function isRestricted(file_unique_id: string) {
