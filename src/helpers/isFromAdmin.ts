@@ -2,14 +2,11 @@ import { getChatAdmins } from './getChatAdmins';
 import { getLinkedChannel } from './getLinkedChannel';
 import { MyGroupContext } from '../types/context';
 
-export async function isFromAdmin(
-  ctx: MyGroupContext,
-  ignore_roles?: boolean
-): Promise<boolean> {
+export async function isFromAdmin(ctx: MyGroupContext): Promise<boolean> {
   return (
     isFromThisChat(ctx) ||
     isForwardFromThisChat(ctx) ||
-    isAdmin(ctx, ignore_roles) ||
+    isAdmin(ctx) ||
     (await isFromLinkedChannel(ctx))
   );
 }
@@ -26,10 +23,7 @@ function isForwardFromThisChat(ctx: MyGroupContext): boolean {
   return false;
 }
 
-async function isAdmin(
-  ctx: MyGroupContext,
-  include_roles?: boolean
-): Promise<boolean> {
+async function isAdmin(ctx: MyGroupContext): Promise<boolean> {
   const admins = await getChatAdmins(BigInt(ctx.chat.id));
   if (!admins.size) return false;
   for (const admin of admins) {
@@ -37,7 +31,7 @@ async function isAdmin(
       return (
         admin.status === 'creator' ||
         admin.has_moder_perm === true ||
-        (!!include_roles && admin.status === 'administrator')
+        (ctx.chat.settings.ignore_roles && admin.status === 'administrator')
       );
     }
   }
