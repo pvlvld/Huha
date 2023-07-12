@@ -1,4 +1,4 @@
-import { getClickableUsername } from '../helpers/getClickableUsername';
+import { getClickableName } from '../helpers/getClickableName';
 
 type TemplateMap = {
   [template: string]: string | ((...args: any[]) => string);
@@ -6,6 +6,6 @@ type TemplateMap = {
 
 export const TEMPLATE_MAP: TemplateMap = {
   '%TEMPLATE%': 'EXAMPLE', //example
-  '%NAME%': getClickableUsername,
+  '%NAME%': getClickableName,
   '%POLINA_RULES%': '[правилами](https://t.me/c/1610224897/326265)',
 } as const;
