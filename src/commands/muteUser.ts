@@ -1,6 +1,5 @@
-import { Message, Chat, User } from '@grammyjs/types';
+import type { MyGroupContext } from '../types/context';
 import { bot } from '../bot';
-import { errorHandler } from '../handlers/errorHandler';
 import { isFromAdmin } from '../helpers/isFromAdmin';
 import { sendMessage } from '../helpers/sendMessage';
 import { getChatSettings } from '../helpers/chatSettings';
@@ -9,19 +8,19 @@ import { getChatSettings } from '../helpers/chatSettings';
 // - possibility to temporary mute user
 // - check bot restrict permissions
 
-export async function muteUser(message: Message, chat: Chat, from: User) {
-  if (!message.text) return;
-  if (!(await isFromAdmin(message, chat, from))) return;
+export async function muteUser(ctx: MyGroupContext) {
+  if (!ctx.msg?.text) return;
+  if (!(await isFromAdmin(ctx))) return;
 
-  const chat_id = chat.id;
-  const command = message.text;
+  const chat_id = ctx.chat.id;
+  const command = ctx.msg.text;
   const target_id = parseTargetId(command);
   const chat_settings = await getChatSettings(BigInt(chat_id));
 
   if (!target_id) {
     await sendMessage(
-      message.message_id,
-      chat,
+      ctx.msg.message_id,
+      ctx.chat,
       `Не вдалося розпізнати ID.\nКоманда повинна мати формат: !mute 123456..\nОтримати ID можна через бота:\n@Get_Channel_User_Telegram_ID_Bot`,
       chat_settings.reply_remove,
       30
