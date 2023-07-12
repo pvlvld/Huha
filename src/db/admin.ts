@@ -65,7 +65,7 @@ export const getManyWithPerm = async (group_id: bigint) => {
         ({
           id: atg.admin.id,
           name: atg.admin.name,
-          username: atg.admin.status,
+          username: atg.admin.username,
           status: atg.admin.status,
           has_moder_perm: atg.has_moder_perm,
         } as AdminInputWithPerm)
