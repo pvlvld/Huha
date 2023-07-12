@@ -34,10 +34,6 @@ export async function stickerHandler(
       .deleteMessage(chat.id, message.message_id)
       .catch((err: any) => errorHandler(err, chat, stickerHandler.name));
 
-    if (await getChatSettingsParam(BigInt(chat.id), 'raid_mode')) {
-      bot.api.banChatMember(chat.id, from.id).catch(() => {});
-      bot.api.deleteMessage(chat.id, message.message_id).catch(() => {});
-    }
     console.log(`Stick: ${set_name}\nFrom: ${JSON.stringify(from)}`);
     return true;
   }
