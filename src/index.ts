@@ -70,7 +70,12 @@ if (ENV !== 'production') {
 process.on('SIGINT', async () => await shutdown());
 process.on('SIGTERM', async () => await shutdown());
 
+let shutdownCounter = 0;
+
 async function shutdown() {
+  if (shutdownCounter) return;
+  shutdownCounter++;
+
   console.log('Shutting down.');
   await bot.api.deleteWebhook().then(() => {
     console.log('Webhook removed');
