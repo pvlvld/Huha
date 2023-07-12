@@ -94,13 +94,13 @@ gm.hears(getCommandRegExp('del'), async (ctx) => {
 
 gm.hears(getCommandRegExp('ban'), async (ctx) => {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
-  await banUser(ctx.msg, ctx.chat, ctx.from);
+  await banUser(ctx);
   ctx.deleteMessage();
 });
 
 gm.hears(getCommandRegExp('mute'), async (ctx) => {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
-  await muteUser(ctx.msg, ctx.chat, ctx.from);
+  await muteUser(ctx);
   ctx.deleteMessage();
 });
 
@@ -171,7 +171,7 @@ gm.on([':text', 'edited_message:text', ':caption'], async (ctx) =>
 
 gm.on(':sticker', async (ctx) => stickerHandler(ctx));
 
-gm.on(':animation', async (ctx) => gifHandler(ctx.msg, ctx.chat, ctx.from));
+gm.on(':animation', async (ctx) => gifHandler(ctx));
 
 gm.on('message', async (ctx) => {
   if (await userHandler(ctx.from, ctx.chat)) ctx.deleteMessage();
