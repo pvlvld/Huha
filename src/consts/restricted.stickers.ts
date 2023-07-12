@@ -235,4 +235,6 @@ export const RU_STICKERS = [
   'hohlo_shvajno_petuhi',
   'solkachan',
   'volodimir_zelenskiy',
+  'reload_divanich_by_no_name',
+  'batska',
 ];
