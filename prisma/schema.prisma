@@ -23,9 +23,6 @@ model Admin {
   groups   AdminToGroup[] 
 }
 
-
-// ATG-many(group) -> inql admin -> group admins for the ignore
-// ATG-many(admin) -> inql group -> admin groups for the settings
 model AdminToGroup {
   id                Int       @id @unique @default(autoincrement())
   admin             Admin     @relation(fields: [adminId], references: [id], onDelete: Cascade, onUpdate: Cascade)
