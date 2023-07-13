@@ -1,6 +1,7 @@
 import { type Group, Prisma } from '@prisma/client';
 import prisma from './prisma';
 import type * as DB from '../types/db';
+import { removeAdminsWithoutGroups } from './admin';
 
 export const upsertGroupWithAdminsMany = async (
   group: DB.GroupInput,
@@ -63,5 +64,7 @@ export const remove = async (id: bigint) => {
     console.error(e);
     return null;
   });
+
+  removeAdminsWithoutGroups();
   return null;
 };
