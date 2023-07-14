@@ -9,6 +9,7 @@ import { DADDY } from '../consts/const';
 import { isFromAdmin } from '../helpers/isFromAdmin';
 import { trie } from '../trie/trie';
 import { translitToCyrillic } from '../helpers/translitToCyrillic';
+import { insertMessageTemplate } from '../helpers/insertMessageTemplates';
 
 const RU_LETTERS = ['э', 'ы', 'ё', 'ъ'] as const;
 const BELARUSIAN_LETTER = 'ў' as const;
@@ -235,7 +236,7 @@ async function delAndReply(ctx: GroupTextContext, reply: string) {
 }
 
 function getDeleteReasonMessage(
-  chat_id: number,
+  ctx: GroupTextContext,
   RU_WORDS_IN_MESSAGE: string[]
 ) {
   // Truncate the array if it has more than 5 elements.
@@ -247,8 +248,8 @@ function getDeleteReasonMessage(
       ? ruWordsString
       : ruWordsString.substring(0, 49) + '...'
   }».`;
-  let reply = DEFAULT_REPLY;
-  if (chat_id === -1001669725265) {
+  let reply = insertMessageTemplate(ctx.chat.settings.reply_msg, ctx);
+  if (ctx.chat.id === -1001669725265) {
     reply += '\n\nПричина: Тому що іди нахуй, от чому!'; // exclusive feature
   } else {
     reply += reasonPart;
