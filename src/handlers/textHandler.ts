@@ -61,16 +61,12 @@ function cleanForPreposition(message: string) {
 
 // Logic
 export async function textHandler(ctx: GroupTextContext) {
-  const chat_id: number = ctx.chat.id;
   const chatSettings = ctx.chat.settings;
 
   if (!chatSettings?.ru_letters) return false;
   if (!chatSettings.ru_remove && !chatSettings.reply_send) return false;
   if (chatSettings.ignore_forward && ctx.msg.forward_date) return false;
-
-  if (chatSettings.ignore_admins) {
-    if (await isFromAdmin(ctx)) return false;
-  }
+  if (chatSettings.ignore_admins && (await isFromAdmin(ctx))) return false;
 
   let messageText: string = getMessageText(ctx.msg);
 
@@ -89,9 +85,10 @@ export async function textHandler(ctx: GroupTextContext) {
   }
 
   const messageUniqueWords: string[] = getArrayOfUniqueMsgWords(messageText);
-  let RU_WORDS_IN_MESSAGE: string[] = [];
-
-  RU_WORDS_IN_MESSAGE = findRuWordInMessage(chatSettings, messageUniqueWords);
+  let RU_WORDS_IN_MESSAGE: string[] = findRuWordInMessage(
+    chatSettings,
+    messageUniqueWords
+  );
 
   if (chatSettings.ru_preposition) {
     RU_WORDS_IN_MESSAGE = [
