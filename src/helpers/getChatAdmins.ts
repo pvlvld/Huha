@@ -35,8 +35,10 @@ export async function getChatAdminsApi(
   chat_id: bigint
 ): Promise<Set<AdminInputWithPerm>> {
   return formatAdminMany(
-    (await bot.api.getChatAdministrators(Number(chat_id)).catch((e) => {})) ||
+    (
+      (await bot.api.getChatAdministrators(Number(chat_id)).catch((e) => {})) ||
       []
+    ).filter((admin) => !admin.user.is_bot)
   );
 }
 
