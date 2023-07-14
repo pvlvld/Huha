@@ -38,7 +38,7 @@ export const upsertAdminWithGroup = async (
         group: { update: group },
       },
 
-      where: { id: admin_to_group?.id || -1 },
+      where: { id: admin_to_group?.id },
     });
   } catch (e) {
     console.error(e);
