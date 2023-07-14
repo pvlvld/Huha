@@ -151,10 +151,9 @@ export async function textHandler(ctx: GroupTextContext) {
       chatSettings
     )
   ) {
-    delAndReply(
-      ctx,
-      getDeleteReasonMessage(chat_id, RU_WORDS_IN_MESSAGE)
-    ).catch(() => console.log('Can`t delete msg or sent reply'));
+    delAndReply(ctx, getDeleteReasonMessage(ctx, RU_WORDS_IN_MESSAGE)).catch(
+      () => console.log('Can`t delete msg or sent reply')
+    );
 
     log(ctx, messageText, RU_WORDS_IN_MESSAGE);
   }
