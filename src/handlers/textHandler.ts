@@ -17,8 +17,6 @@ const UKRAINIAN_LETTERS = ['і', 'ї', 'є', 'ґ'] as const;
 const RU_PREPOSITIONS = ['и', 'с', 'к'] as const;
 const HOHOL_RESTRICTED = ['хохл', 'хохол', 'хахл'] as const;
 
-const DEFAULT_REPLY = 'Тут спілкуються українською.';
-
 // Helpers
 function breakLineToSpaces(str: string) {
   return str.replace(/(\r\n|\r|\n)/g, ' ');
