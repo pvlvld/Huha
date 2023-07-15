@@ -26,12 +26,17 @@ export const createAdminWithGroup = async (
 export const upsertAdminWithGroup = async (
   adminWithPerm: AdminInputWithPerm,
   group: GroupInput
-): Promise<Required<Prisma.AdminToGroupUncheckedUpdateInput>> => {
+) => {
   const has_moder_perm = adminWithPerm.has_moder_perm;
   const admin: AdminInput = (({ has_moder_perm, ...o }) => o)(adminWithPerm);
   const admin_to_group = await prisma.adminToGroup.findFirst({
     where: { groupId: group.id, adminId: admin.id },
   });
+
+  if (!admin_to_group) {
+    await createAdminWithGroup(adminWithPerm, group);
+    return;
+  }
 
   try {
     return await prisma.adminToGroup.upsert({
