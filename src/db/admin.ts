@@ -2,6 +2,27 @@ import { Prisma } from '@prisma/client';
 import type { AdminInput, AdminInputWithPerm, GroupInput } from '../types/db';
 import prisma from './prisma';
 
+export const createAdminWithGroup = async (
+  adminWithPerm: AdminInputWithPerm,
+  group: GroupInput
+) => {
+  const has_moder_perm = adminWithPerm.has_moder_perm;
+  const admin: AdminInput = (({ has_moder_perm, ...o }) => o)(adminWithPerm);
+
+  try {
+    return await prisma.adminToGroup.create({
+      data: {
+        has_moder_perm,
+        group: { connectOrCreate: { where: { id: group.id }, create: group } },
+        admin: { connectOrCreate: { where: { id: admin.id }, create: admin } },
+      },
+    });
+  } catch (e) {
+    console.error(e);
+  }
+};
+
+// Return type: Promise<Required<Prisma.AdminToGroupUncheckedUpdateInput>>
 export const upsertAdminWithGroup = async (
   adminWithPerm: AdminInputWithPerm,
   group: GroupInput
