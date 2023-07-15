@@ -10,7 +10,7 @@
 model Group {
   id       BigInt        @id @unique
   name     String
-  username String?       @unique
+  username String?
   settings String
   admins   AdminToGroup[]
 }
@@ -18,7 +18,7 @@ model Group {
 model Admin {
   id       BigInt        @id @unique
   name     String
-  username String?       @unique
+  username String?
   status   String
   groups   AdminToGroup[] 
 }
