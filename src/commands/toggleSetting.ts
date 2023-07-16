@@ -5,7 +5,8 @@ import { MyContext } from '../types/context';
 import { ChatSettingsOnlyBooleanKeys } from '../types/settings';
 
 export async function toggleSetting_cmd(ctx: MyContext) {
-  if (ctx.from?.id !== DADDY || !ctx.msg?.text) return;
+  if (ctx.from?.id !== DADDY) return;
+  if (!ctx.msg?.text) return;
 
   const args = parseCmdArgs(ctx.msg.text);
   if (args.length < 2) return;

@@ -4,7 +4,8 @@ import { parseCmdArgs } from '../helpers/parseCmdArgs';
 import { DADDY } from '../consts/const';
 
 async function getChatOwnerClickable(ctx: MyContext) {
-  if (ctx.from?.id !== DADDY || !ctx.msg?.text) return;
+  if (ctx.from?.id !== DADDY) return;
+  if (!ctx.msg?.text) return;
 
   if (!ctx.msg?.text) return;
 
