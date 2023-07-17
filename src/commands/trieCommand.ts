@@ -9,7 +9,7 @@ export function trieCommand(ctx: Context) {
   const args = parseCmdArgs(ctx.msg.text);
   if (args.length !== 2) return;
 
-  if (args[0] === 'add') trie.add(args[1]);
-  if (args[0] === 'remove') trie.remove(args[1]);
+  if (args[0] === 'a') trie.add(args[1]);
+  if (args[0] === 'r') trie.remove(args[1]);
   ctx.reply(`😉🤙🏻💅🏻💅🏻💅🏻`);
 }
