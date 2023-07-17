@@ -33,6 +33,7 @@ import { askAndSetUserInputTtl } from './UI/conversations/askAndSetUserInputTtl.
 import { askAndSetUserInputThreshold } from './UI/conversations/askAndSetUserInputThreshold.conversation';
 import getChatOwnerClickable from './commands/getChatOwnerClickable';
 import memoryUsage from './commands/memoryUsage';
+import getChatAdminsClickable from './commands/getChatAdminsClickable';
 
 const bot = new Bot<MyContext>(BOT_TOKEN);
 
@@ -77,6 +78,10 @@ gm.drop(matchFilter('channel_post'));
 
 gm.hears(getCommandRegExp('owner'), async (ctx) => {
   getChatOwnerClickable(ctx);
+});
+
+gm.hears(getCommandRegExp('admins'), async (ctx) => {
+  getChatAdminsClickable(ctx);
 });
 
 gm.hears(getCommandRegExp('chat_info'), async (ctx) =>
