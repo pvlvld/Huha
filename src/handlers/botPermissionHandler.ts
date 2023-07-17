@@ -13,13 +13,9 @@ dotenv.config({ path: `./.env` });
 // TODO:
 // 1. cache permissions onchange (?)
 
-if (!process.env.BOT_ID) throw new Error('Bot ID required');
-
-const BOT_ID = Number(process.env.BOT_ID);
-
 export async function botPermissionHandler(chat: Chat) {
   const BOT_INFO: ChatMemberAdministrator | ChatMember | void =
-    await bot.api.getChatMember(chat.id, BOT_ID);
+    await bot.api.getChatMember(chat.id, bot.botInfo.id);
 
   if (BOT_INFO.status === 'member') {
     await bot.api.sendAnimation(
