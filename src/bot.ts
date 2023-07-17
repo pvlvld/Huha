@@ -112,11 +112,11 @@ gm.hears(getCommandRegExp('mute'), async (ctx) => {
 // SERVICE COMMANDS
 gm.hears(getCommandRegExp('memory'), async (ctx) => memoryUsage(ctx));
 
-gm.hears(getCommandRegExp('t'), async (ctx) => trieCommand(ctx));
-
 gm.hears(getCommandRegExp('toggle'), async (ctx) => {
   toggleSetting_cmd(ctx);
 });
+
+gm.hears(getCommandRegExp('t'), async (ctx) => trieCommand(ctx));
 
 // HANDLERS
 
