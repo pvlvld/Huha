@@ -35,6 +35,8 @@ import getChatOwnerClickable from './commands/getChatOwnerClickable';
 import memoryUsage from './commands/memoryUsage';
 import getChatAdminsClickable from './commands/getChatAdminsClickable';
 import { wipeUser } from './commands/wipeUser';
+import { updateCounter } from './middlewares/updateCounter';
+import { getUpdatesStats } from './commands/getUpdatesStats';
 
 const bot = new Bot<MyContext>(BOT_TOKEN);
 
@@ -63,9 +65,12 @@ bot.use(menu_settings);
 bot.use(ignoreOldMessages);
 bot.use(addFullNameField);
 bot.use(addGroupSettings);
+bot.use(updateCounter);
 
 // COMMANDS
 bot.command(['settings', 'start'], settings_cmd);
+
+bot.hears(getCommandRegExp('updates'), async (ctx) => getUpdatesStats(ctx));
 
 bot.hears(getCommandRegExp('leave'), async (ctx) => {
   leave(ctx);
