@@ -237,4 +237,7 @@ export const RU_STICKERS = [
   'volodimir_zelenskiy',
   'reload_divanich_by_no_name',
   'batska',
+  'wrathhh_by_fstikbot',
+  'durrafoudvirge_by_fstikbot',
+  'oxenrawerguard_by_fstikbot',
 ];
