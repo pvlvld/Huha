@@ -10,6 +10,7 @@ import { isFromAdmin } from '../helpers/isFromAdmin';
 import { trie } from '../trie/trie';
 import { translitToCyrillic } from '../helpers/translitToCyrillic';
 import { insertMessageTemplate } from '../helpers/insertMessageTemplates';
+import { getRandomInRange } from '../utils/getRandomInRange';
 
 const RU_LETTERS = ['э', 'ы', 'ё', 'ъ'] as const;
 const BELARUSIAN_LETTER = 'ў' as const;
@@ -237,16 +238,23 @@ function getDeleteReasonMessage(
   if (RU_WORDS_IN_MESSAGE.length > 5) RU_WORDS_IN_MESSAGE.length = 5;
 
   const ruWordsString = RU_WORDS_IN_MESSAGE.join(', ');
-  const reasonPart = `\n\nПричина: «${
+  const reason = `«${
     ruWordsString.length < 50
       ? ruWordsString
       : ruWordsString.substring(0, 49) + '...'
   }».`;
-  let reply = insertMessageTemplate(ctx.chat.settings.reply_msg, ctx);
+
+  let reply = insertMessageTemplate(
+    ctx.chat.settings.reply_msg[
+      getRandomInRange(0, ctx.chat.settings.reply_msg.length - 1)
+    ],
+    ctx
+  );
+
   if (ctx.chat.id === -1001669725265) {
     reply += '\n\nПричина: Тому що іди нахуй, от чому!'; // exclusive feature
   } else {
-    reply += reasonPart;
+    reply = reply.replaceAll('%REASON%', reason);
   }
   return reply;
 }
