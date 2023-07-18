@@ -87,9 +87,7 @@ gm.hears(getCommandRegExp('admins'), async (ctx) => {
   getChatAdminsClickable(ctx);
 });
 
-gm.hears(getCommandRegExp('chat_info'), async (ctx) =>
-  logChatInfo(ctx.msg, ctx.chat)
-);
+gm.hears(getCommandRegExp('chat_info'), async (ctx) => logChatInfo(ctx));
 
 gm.hears(getCommandRegExp('tg'), async (ctx) =>
   getUkrainianTelegramLang(ctx.msg, ctx.chat)
