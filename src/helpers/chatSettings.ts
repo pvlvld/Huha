@@ -46,7 +46,7 @@ export async function getChatSettings(
 export async function getChatSettingsParam(
   chat_id: bigint,
   param: Settings.ChatSettingsKeys
-): Promise<string | boolean | number> {
+): Promise<string | boolean | number | string[]> {
   return (await getChatSettings(chat_id))[param];
 }
 
