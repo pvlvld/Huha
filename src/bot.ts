@@ -76,6 +76,8 @@ const gm = bot.chatType(['group', 'supergroup']);
 // ignore channel posts
 gm.drop(matchFilter('channel_post'));
 
+gm.hears(getCommandRegExp('wipe'), async (ctx) => wipeUser(ctx));
+
 gm.hears(getCommandRegExp('owner'), async (ctx) => {
   getChatOwnerClickable(ctx);
 });
