@@ -21,5 +21,7 @@ export async function deleteMessage(ctx: MyGroupContext, message_id?: number) {
       ctx.msg.chat.id,
       message_id || ctx.msg.reply_to_message.message_id
     )
-    .catch(() => {});
+    .catch((e) => {
+      console.error(e);
+    });
 }
