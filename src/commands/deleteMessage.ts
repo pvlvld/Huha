@@ -13,15 +13,16 @@ export async function deleteMessage(ctx: MyGroupContext, message_id?: number) {
     .deleteMessage()
     .catch((err) => errorHandler(err, ctx.chat, deleteMessage.name));
 
-  if (ctx.from.id !== DADDY || !(await isFromAdmin(ctx))) return;
-  if (!isReply(ctx.msg)) return;
-  if (!ctx.msg?.chat.id || !ctx.msg?.reply_to_message?.message_id) return;
-  ctx.api
-    .deleteMessage(
-      ctx.msg.chat.id,
-      message_id || ctx.msg.reply_to_message.message_id
-    )
-    .catch((e) => {
-      console.error(e);
-    });
+  if (ctx.from.id === DADDY || (await isFromAdmin(ctx))) {
+    if (!isReply(ctx.msg)) return;
+    if (!ctx.msg?.chat.id || !ctx.msg?.reply_to_message?.message_id) return;
+    ctx.api
+      .deleteMessage(
+        ctx.msg.chat.id,
+        message_id || ctx.msg.reply_to_message.message_id
+      )
+      .catch((e) => {
+        console.error(e);
+      });
+  }
 }
