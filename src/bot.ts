@@ -34,6 +34,7 @@ import { askAndSetUserInputThreshold } from './UI/conversations/askAndSetUserInp
 import getChatOwnerClickable from './commands/getChatOwnerClickable';
 import memoryUsage from './commands/memoryUsage';
 import getChatAdminsClickable from './commands/getChatAdminsClickable';
+import { wipeUser } from './commands/wipeUser';
 
 const bot = new Bot<MyContext>(BOT_TOKEN);
 
