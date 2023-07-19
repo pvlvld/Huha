@@ -1,4 +1,5 @@
-import type { Context, Filter } from 'grammy';
+import type { Filter } from 'grammy';
+import type { MyContext } from '../types/context';
 import { bot } from '../bot';
 import { CHAT_WELCOME_MESSAGES } from '../consts/chatWelcomeMesages';
 import { insertMessageTemplate } from '../helpers/insertMessageTemplates';
@@ -12,7 +13,7 @@ function getChatWelcomeMessage(chat_id: number): string {
 }
 
 export async function newChatMemberHandler(
-  ctx: Filter<Context, 'message:new_chat_members'>
+  ctx: Filter<MyContext, 'message:new_chat_members'>
 ) {
   const isBadUser = userHandler(ctx.msg.new_chat_members[0], ctx.chat);
 
