@@ -8,6 +8,8 @@
     "module": "NodeNext",
     "target": "ES2022",
 
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
     "removeComments": true,
     "alwaysStrict": true,
     "strict": true,
