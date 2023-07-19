@@ -9,7 +9,7 @@
     "target": "ES2022",
 
     "removeComments": true,
-    "alwaysStrict": false,
+    "alwaysStrict": true,
     "strict": true,
     "noUncheckedIndexedAccess": false,
     "noImplicitAny": true,
