@@ -14,7 +14,7 @@ export async function sendMessage(
   try {
     if (Cache.has(`${chat.id}_sendMessageLimit`)) return;
 
-    const reply = await bot.api.sendMessage(
+    let reply = await bot.api.sendMessage(
       chat.id,
       prepareStringForMarkdown(text),
       {
@@ -24,10 +24,14 @@ export async function sendMessage(
     );
 
     if (selfDestruct) {
-      setTimeout(() => {
-        bot.api.deleteMessage(chat.id, reply.message_id).catch((error) => {
-          console.error('Cannot self destruct the message. Error:', error);
-        });
+      setTimeout(async () => {
+        await bot.api
+          .deleteMessage(chat.id, reply.message_id)
+          .catch((error) => {
+            console.error('Cannot self destruct the message. Error:', error);
+          });
+        //@ts-expect-error
+        reply = null;
       }, ttl * 1000);
     }
     return reply;
