@@ -15,7 +15,7 @@ export async function wipeUser(ctx: MyGroupContext) {
   if (!target_id) return;
 
   bot.api
-    .banChatMember(chat_id, target_id, { revoke_messages: true })
+    .banChatMember(chat_id, target_id, { until_date: 0, revoke_messages: true })
     .catch((error) => {
       console.log(error);
     });
