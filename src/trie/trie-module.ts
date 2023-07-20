@@ -11,6 +11,8 @@ function Trie(data: string[]) {
   this.root = { children: {}, isFlagged: 0 };
 
   data.forEach((val) => this.add(val));
+
+  data = null;
 }
 
 /**
