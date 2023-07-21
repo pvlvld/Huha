@@ -1,7 +1,6 @@
 import { bot } from './bot';
 import express from 'express';
 import { GrammyError, webhookCallback, HttpError } from 'grammy';
-import { ENV } from './consts/const';
 import * as http from 'http';
 import prisma from './db/prisma';
 import process from 'node:process';
@@ -38,7 +37,7 @@ bot.catch((err) => {
 
 let server: http.Server = {} as http.Server;
 
-if (ENV !== 'production') {
+if (process.env.NODE_ENV !== 'production') {
   bot.api.deleteWebhook({ drop_pending_updates: true }).then(() => {
     bot.start({
       drop_pending_updates: true,
