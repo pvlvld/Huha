@@ -4,6 +4,7 @@ import { GrammyError, webhookCallback, HttpError } from 'grammy';
 import * as http from 'http';
 import prisma from './db/prisma';
 import process from 'node:process';
+import { getPublicIP } from './utils/getPublicIP';
 // TODO:
 // Write good code!
 // logging, tests(?)
@@ -57,10 +58,16 @@ if (process.env.NODE_ENV !== 'production') {
   app.use(express.json());
   app.use(`/${String(process.env.BOT_TOKEN)}`, webhookCallback(bot, 'express'));
 
-  server = app.listen(Number(process.env.PORT || 8443), async () => {
-    await bot.api.setWebhook(
-      `https://${String(process.env.DOMAIN)}/${String(process.env.BOT_TOKEN)}`
-    );
+  server = app.listen(Number(process.env.PORT || 8443));
+
+  bot.api.deleteWebhook({ drop_pending_updates: true }).then(async () => {
+    await bot.api
+      .setWebhook(
+        `https://${await getPublicIP()}/${String(process.env.BOT_TOKEN)}`
+      )
+      .catch((e) => {
+        throw new Error(e);
+      });
     console.log(`Webhook is on. ${getDate()}`);
   });
 }
