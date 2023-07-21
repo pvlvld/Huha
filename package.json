@@ -5,7 +5,7 @@
   "main": "build/index.js",
   "type": "commonjs",
   "scripts": {
-    "start": "export DEBUG='grammy*' && NODE_ENV='production' && node build/index.js",
+    "start": "export NODE_ENV='production' && npx forever start -c 'node --expose-gc' build/index.js",
     "build": "npm run clean && npm run make-build-directory && npm run copy-UI-resources && npm run copy-trie-data && npm run compile",
     "clean": "rm -rf build",
     "make-build-directory": "mkdir -p build/{UI/{img,menus/gif},commands,trie,handlers,helpers,middlewares,utils}",
