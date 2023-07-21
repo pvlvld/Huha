@@ -20,11 +20,6 @@ process.on('uncaughtException', function (err) {
 const domain = String(process.env.DOMAIN);
 const webhookPath = String(process.env.BOT_TOKEN);
 
-const app = express();
-
-app.use(express.json());
-app.use(`/${webhookPath}`, webhookCallback(bot, 'express'));
-
 function getDate() {
   return new Date().toLocaleString('uk', {
     timeZone: 'Europe/Kyiv',
@@ -60,6 +55,11 @@ if (ENV !== 'production') {
   });
   console.log('Bot is started.');
 } else {
+  const app = express();
+
+  app.use(express.json());
+  app.use(`/${webhookPath}`, webhookCallback(bot, 'express'));
+
   server = app.listen(Number(process.env.PORT || 8443), async () => {
     await bot.api.setWebhook(`https://${domain}/${webhookPath}`);
     console.log(`Webhook is on. ${getDate()}`);
