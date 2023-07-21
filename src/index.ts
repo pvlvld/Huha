@@ -39,18 +39,19 @@ bot.catch((err) => {
 let server: http.Server = {} as http.Server;
 
 if (ENV !== 'production') {
-  bot.api.deleteWebhook({ drop_pending_updates: true });
-  bot.start({
-    drop_pending_updates: true,
-    allowed_updates: [
-      'message',
-      'my_chat_member',
-      'chat_member',
-      'edited_message',
-      'callback_query',
-    ],
+  bot.api.deleteWebhook({ drop_pending_updates: true }).then(() => {
+    bot.start({
+      drop_pending_updates: true,
+      allowed_updates: [
+        'message',
+        'my_chat_member',
+        'chat_member',
+        'edited_message',
+        'callback_query',
+      ],
+    });
+    console.log('Bot is started.');
   });
-  console.log('Bot is started.');
 } else {
   const app = express();
 
