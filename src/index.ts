@@ -60,7 +60,7 @@ if (ENV !== 'production') {
   });
   console.log('Bot is started.');
 } else {
-  server = app.listen(Number(process.env.PORT), async () => {
+  server = app.listen(Number(process.env.PORT || 8443), async () => {
     await bot.api.setWebhook(`https://${domain}/${webhookPath}`);
     console.log(`Webhook is on. ${getDate()}`);
   });
