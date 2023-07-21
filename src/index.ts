@@ -17,9 +17,6 @@ process.on('uncaughtException', function (err) {
   console.log('Node NOT Exiting...');
 });
 
-const domain = String(process.env.DOMAIN);
-const webhookPath = String(process.env.BOT_TOKEN);
-
 function getDate() {
   return new Date().toLocaleString('uk', {
     timeZone: 'Europe/Kyiv',
@@ -58,10 +55,12 @@ if (ENV !== 'production') {
   const app = express();
 
   app.use(express.json());
-  app.use(`/${webhookPath}`, webhookCallback(bot, 'express'));
+  app.use(`/${String(process.env.BOT_TOKEN)}`, webhookCallback(bot, 'express'));
 
   server = app.listen(Number(process.env.PORT || 8443), async () => {
-    await bot.api.setWebhook(`https://${domain}/${webhookPath}`);
+    await bot.api.setWebhook(
+      `https://${String(process.env.DOMAIN)}/${String(process.env.BOT_TOKEN)}`
+    );
     console.log(`Webhook is on. ${getDate()}`);
   });
 }
