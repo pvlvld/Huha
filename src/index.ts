@@ -47,7 +47,7 @@ bot.catch((err) => {
 let server: http.Server = {} as http.Server;
 
 if (ENV !== 'production') {
-  bot.api.deleteWebhook();
+  bot.api.deleteWebhook({ drop_pending_updates: true });
   bot.start({
     drop_pending_updates: true,
     allowed_updates: [
