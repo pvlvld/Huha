@@ -2,7 +2,7 @@ import { Bot, matchFilter, session } from 'grammy';
 import { type MyContext } from './types/context';
 import { conversations, createConversation } from '@grammyjs/conversations';
 import { ignoreOldMessages } from './middlewares/ignoreOldMessages';
-import { BOT_TOKEN, DADDY, IS_DEBUG } from './consts/const';
+import { DADDY, IS_DEBUG } from './consts/const';
 import { getCommandRegExp } from './helpers/getCommandRegExp';
 import { logChatInfo } from './commands/logChatInfo';
 import { getUkrainianTelegramLang } from './commands/getUaTelegramLang';
@@ -38,7 +38,9 @@ import { wipeUser } from './commands/wipeUser';
 import { updateCounter } from './middlewares/updateCounter';
 import { getUpdatesStats } from './commands/getUpdatesStats';
 
-const bot = new Bot<MyContext>(BOT_TOKEN);
+if (!process.env.BOT_TOKEN) throw new Error('Token required');
+
+const bot = new Bot<MyContext>(process.env.BOT_TOKEN);
 
 // PLUGINS
 // Install the session plugin.
