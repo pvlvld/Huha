@@ -240,4 +240,9 @@ export const RU_STICKERS = [
   'wrathhh_by_fstikbot',
   'durrafoudvirge_by_fstikbot',
   'oxenrawerguard_by_fstikbot',
+  'buchinskiestickery_by_fstikbot',
+  'cumshot_chirpani',
+  'khohloshvineplngrn',
+  'ycraina',
+  'iznobky_by_stickrubot',
 ];
