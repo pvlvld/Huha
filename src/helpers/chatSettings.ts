@@ -171,7 +171,13 @@ function removeDefaultChatSettingsKeys(
   const nonDefaultSettings: Partial<Settings.ChatSettings> = {};
 
   for (const [key, value] of Object.entries(settings)) {
-    if (value !== DEFAULT_CHAT_SETTINGS[key as keyof Settings.ChatSettings]) {
+    const defaultValue =
+      DEFAULT_CHAT_SETTINGS[key as keyof Settings.ChatSettings];
+
+    if (
+      value !== defaultValue ||
+      (Array.isArray(value) && Array.isArray(defaultValue))
+    ) {
       //@ts-expect-error
       nonDefaultSettings[key as keyof Settings.ChatSettings] = value;
     }
