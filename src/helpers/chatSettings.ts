@@ -20,10 +20,7 @@ export async function getChatSettings(
   settings = cache.getSetings(chat_id);
   if (settings === 'default') return DEFAULT_CHAT_SETTINGS_COPY;
   if (settings) {
-    return {
-      ...DEFAULT_CHAT_SETTINGS_COPY,
-      ...settings,
-    };
+    return Object.assign(DEFAULT_CHAT_SETTINGS_COPY, settings);
   }
 
   //BD
@@ -31,10 +28,7 @@ export async function getChatSettings(
     settings = jsonParseSettings((await group.get(chat_id))?.settings);
   if (settings) {
     cache.setSettings(chat_id, settings);
-    return {
-      ...DEFAULT_CHAT_SETTINGS_COPY,
-      ...settings,
-    };
+    return Object.assign(DEFAULT_CHAT_SETTINGS_COPY, settings);
   }
   if (!settings) {
     cache.setSettings(chat_id, 'default');
