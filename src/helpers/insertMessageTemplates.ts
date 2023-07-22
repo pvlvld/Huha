@@ -1,4 +1,4 @@
-import type { Context } from 'grammy';
+import type { MyContext } from '../types/context';
 import { TEMPLATE_MAP } from '../consts/templateMap';
 
 // Not an optimal solution (bad at all). Can work a lot faster with a long string.
@@ -9,11 +9,11 @@ type Fn = (...args: unknown[]) => unknown;
 function getValue<
   Provided,
   T = Provided extends Fn ? ReturnType<Provided> : Provided
->(valueOrFn: Provided, ctx: Context): T {
+>(valueOrFn: Provided, ctx: MyContext): T {
   return typeof valueOrFn === 'function' ? valueOrFn(ctx) : valueOrFn;
 }
 
-export function insertMessageTemplate(message: string, ctx: Context): string {
+export function insertMessageTemplate(message: string, ctx: MyContext): string {
   let messageWithInsertedTemplate = message;
   for (let template in TEMPLATE_MAP) {
     messageWithInsertedTemplate = messageWithInsertedTemplate.replaceAll(
