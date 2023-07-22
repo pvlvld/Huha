@@ -87,10 +87,8 @@ export async function updateChatSettingsParam(
   chat_id: bigint,
   new_param: Partial<Settings.ChatSettings>
 ) {
-  const new_settings = {
-    ...(await getChatSettings(chat_id)),
-    ...new_param,
-  };
+  const new_settings = Object.assign(await getChatSettings(chat_id), new_param);
+
   setChatSettings(
     formatChat(await bot.api.getChat(Number(chat_id))),
     new_settings
