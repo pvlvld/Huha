@@ -24,12 +24,10 @@ export async function sendMessage(
     );
 
     if (selfDestruct) {
-      setTimeout(async () => {
-        await bot.api
-          .deleteMessage(chat.id, reply.message_id)
-          .catch((error) => {
-            console.error('Cannot self destruct the message. Error:', error);
-          });
+      setTimeout(() => {
+        bot.api.deleteMessage(chat.id, reply.message_id).catch((error) => {
+          console.error('Cannot self destruct the message. Error:', error);
+        });
         //@ts-expect-error
         reply = null;
       }, ttl * 1000);
