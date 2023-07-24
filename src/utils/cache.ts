@@ -42,6 +42,7 @@ export function getSetings(
 
 // Group other
 export function remGroup(chat_id: bigint) {
+  getAdmins(chat_id).forEach((admin) => delAdminGroups(admin.id));
   Cache.del(getCacheKey.admins(chat_id));
   Cache.del(getCacheKey.settings(chat_id));
 }
@@ -53,6 +54,10 @@ export function setAdminGroups(admin_id: bigint, groups: AdminGroups) {
 
 export function getAdminGroups(admin_id: bigint): AdminGroups {
   return Cache.get(getCacheKey.adminGroups(admin_id)) || {};
+}
+
+function delAdminGroups(admin_id: bigint) {
+  return Cache.del(getCacheKey.adminGroups(admin_id));
 }
 
 const getCacheKey = {
