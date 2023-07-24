@@ -56,7 +56,7 @@ export function getAdminGroups(admin_id: bigint): AdminGroups {
   return Cache.get(getCacheKey.adminGroups(admin_id)) || {};
 }
 
-function delAdminGroups(admin_id: bigint) {
+export function delAdminGroups(admin_id: bigint) {
   return Cache.del(getCacheKey.adminGroups(admin_id));
 }
 
