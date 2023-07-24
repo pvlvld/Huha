@@ -37,6 +37,7 @@ import getChatAdminsClickable from './commands/getChatAdminsClickable';
 import { wipeUser } from './commands/wipeUser';
 import { updateCounter } from './middlewares/updateCounter';
 import { getUpdatesStats } from './commands/getUpdatesStats';
+import { askAndSetUserInputReply } from './UI/conversations/askAndSetUserInputReply.conversation';
 
 if (!process.env.BOT_TOKEN) throw new Error('Token required');
 
@@ -54,7 +55,7 @@ bot.use(
 
 // Install the conversations plugin.
 bot.use(conversations());
-
+bot.use(createConversation(askAndSetUserInputReply));
 bot.use(createConversation(askAndSetUserInputTtl));
 bot.use(createConversation(askAndSetUserInputThreshold));
 
