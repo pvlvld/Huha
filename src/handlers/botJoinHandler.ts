@@ -1,6 +1,5 @@
 import type { GroupChat } from '../types/groupChat';
 import { bot } from '../bot';
-import { DADDY } from '../consts/const';
 import { getChatAdmins } from '../helpers/getChatAdmins';
 import { delAdminGroups } from '../utils/cache';
 
