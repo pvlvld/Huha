@@ -44,9 +44,9 @@ export async function askAndSetUserInputReply(
     return;
   }
 
-  if (chat_settings.reply_msg.length >= chat_settings.reply_max_count) {
+  if (chat_settings.reply_msg.length >= chat_settings.reply_max_amount) {
     ctx.reply(
-      `Досягнуто максимальної кількості відповідей ${chat_settings.reply_max_count}. Видаліть одну з наявних.`
+      `Досягнуто максимальної кількості відповідей ${chat_settings.reply_max_amount}. Видаліть одну з наявних.`
     );
     return;
   }
