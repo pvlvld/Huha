@@ -4,6 +4,9 @@ export const DEFAULT_CHAT_SETTINGS = {
 
   greeting: false,
 
+  reply_max_amount: 5,
+  reply_max_length: 150,
+
   reply_send: true,
   reply_remove: true,
   // in seconds
