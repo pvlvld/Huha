@@ -59,7 +59,7 @@ export const remove = async (id: bigint) => {
   await prisma.group.delete({ where: { id } }).catch((e) => {
     if (e instanceof Prisma.PrismaClientKnownRequestError) {
       // Dont throw an error in case when admin to del is not found
-      if (e.code === 'P2025') return;
+      // if (e.code === 'P2025') return;
     }
     console.error(e);
     return null;
