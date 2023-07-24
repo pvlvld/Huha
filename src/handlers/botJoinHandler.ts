@@ -2,6 +2,7 @@ import type { GroupChat } from '../types/groupChat';
 import { bot } from '../bot';
 import { DADDY } from '../consts/const';
 import { getChatAdmins } from '../helpers/getChatAdmins';
+import { delAdminGroups } from '../utils/cache';
 
 const CHAT_BLACKLIST = [-1001000000508];
 
@@ -10,10 +11,5 @@ export async function botJoinHandler(chat: GroupChat) {
 
   const admins = await getChatAdmins(BigInt(chat.id));
 
-  // bot.api.sendMessage(
-  //   DADDY,
-  //   `Join group id: ${chat.id}\nAdmins: ${JSON.stringify(
-  //     Array.from(admins.values())
-  //   )}`
-  // );
+  admins.forEach((admin) => delAdminGroups(admin.id));
 }
