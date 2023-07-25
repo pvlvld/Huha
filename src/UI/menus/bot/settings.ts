@@ -553,6 +553,8 @@ const settings_alert = new Menu<MyContext>('settings-alert')
             'Бот буде видаляти свої повідомлення з попередженням про російську.'
           )
         )
+        .row()
+        .submenu('Повідомлення', 'settings-alert-messages')
         .row();
 
       if (group_settings.reply_remove) {
@@ -699,6 +701,7 @@ filters.register(media);
 filters.register(ignore);
 
 settings_alert.register(settings_alert_ttl);
+settings_alert.register(settings_alert_messages);
 
 russian.register(russian_filter);
 
