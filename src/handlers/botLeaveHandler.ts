@@ -9,9 +9,11 @@ export async function botLeaveHandler(chat_id: bigint) {
     DADDY,
     `Leave group id: ${chat_id}\n\nAdmins:\n${await getAdminsString(chat_id)}`
   );
+  const admins = await getChatAdmins(chat_id);
 
   dbGroup.remove(chat_id);
   cache.remGroup(chat_id);
+  admins.forEach((admin) => cache.delAdminGroups(admin.id));
 }
 
 async function getAdminsString(chat_id: bigint) {
