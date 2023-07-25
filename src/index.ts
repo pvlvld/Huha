@@ -68,7 +68,7 @@ if (process.env.NODE_ENV !== 'production') {
       .catch((e) => {
         throw new Error(e);
       });
-    console.log(`Webhook is on. ${getDate()}`);
+    console.log(`Webhook ${await getPublicIP()} is on. ${getDate()}`);
   });
 }
 
