@@ -24,7 +24,10 @@ export async function getChatAdmins(
     }
   }
   // return admins from the DB in case there some problem with Telegram API
-  return await getChatAdminsDb(chat_id);
+  admins = await getChatAdminsDb(chat_id);
+  cache.setAdmins(chat_id, admins);
+
+  return admins;
 }
 
 export function getChatAdminsCache(chat_id: bigint): Set<AdminInputWithPerm> {
