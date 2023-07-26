@@ -57,7 +57,7 @@ if (process.env.NODE_ENV !== 'production') {
     const app = express();
     app.use(express.json());
     app.use(webhookCallback(bot, 'express'));
-    app.listen(Number(process.env.PORT || 8443));
+    // app.listen(Number(process.env.PORT || 8443));
 
     console.log(`Webhook ${await getPublicIP()} is on. ${getDate()}`);
   });
