@@ -3,10 +3,16 @@ import prisma from './prisma';
 import type * as DB from '../types/db';
 import { removeAdminsWithoutGroups } from './admin';
 
+const DEBUG = process.env.DEBUG;
+
 export const upsertGroupWithAdminsMany = async (
   group: DB.GroupInput,
   admins: Set<DB.AdminInputWithPerm>
 ): Promise<Group | null> => {
+  if (DEBUG) {
+    console.log(`group.upsertGroupWithAdminsMany\n${JSON.stringify(group)}\n`);
+  }
+
   return await prisma.group
     .upsert({
       create: {
@@ -31,6 +37,10 @@ export const upsertGroupWithAdminsMany = async (
 };
 
 export const update = async (group: DB.GroupInput) => {
+  if (DEBUG) {
+    console.log(`group.update ${JSON.stringify(group)}`);
+  }
+
   const { id, username, name, settings } = group;
 
   return await prisma.group
@@ -49,6 +59,10 @@ export const update = async (group: DB.GroupInput) => {
 };
 
 export const get = async (id: bigint) => {
+  if (DEBUG) {
+    console.log(`group.get ${id}`);
+  }
+
   return await prisma.group.findUnique({ where: { id } }).catch((e) => {
     console.error(e);
     return null;
@@ -56,6 +70,10 @@ export const get = async (id: bigint) => {
 };
 
 export const remove = async (id: bigint) => {
+  if (DEBUG) {
+    console.log(`group.remove ${id}`);
+  }
+
   await prisma.group.delete({ where: { id } }).catch((e) => {
     if (e instanceof Prisma.PrismaClientKnownRequestError) {
       // Dont throw an error in case when admin to del is not found
