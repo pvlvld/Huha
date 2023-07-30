@@ -38,6 +38,7 @@ import { wipeUser } from './commands/wipeUser';
 import { updateCounter } from './middlewares/updateCounter';
 import { getUpdatesStats } from './commands/getUpdatesStats';
 import { askAndSetUserInputReply } from './UI/conversations/askAndSetUserInputReply.conversation';
+import { autoThread } from './middlewares/autoThreads';
 
 if (!process.env.BOT_TOKEN) throw new Error('Token required');
 
@@ -69,6 +70,7 @@ bot.use(ignoreOldMessages);
 bot.use(addFullNameField);
 bot.use(addGroupSettings);
 bot.use(updateCounter);
+bot.use(autoThread());
 
 // COMMANDS
 bot.command(['settings', 'start'], settings_cmd);
