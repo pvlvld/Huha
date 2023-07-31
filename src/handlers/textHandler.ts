@@ -31,10 +31,6 @@ function removeQuoted(text: string) {
   return text.replace(/["«]((?:""|[^"])*)["»]/g, '');
 }
 
-function removePunctuationCharacters(text: string) {
-  return text.replace(/[,.)(:;?!*"«»]/g, ' ');
-}
-
 function removeSsmile(text: string) {
   return text.replace(/:с|с:|с\)/gi, ' ');
 }
