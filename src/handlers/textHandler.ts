@@ -43,10 +43,14 @@ function removeCopyrightSymbol(text: string) {
   return text.replace(/\(с\)/gi, ' ');
 }
 
+function removeAllButLettersNumsSpaces(text: string) {
+  return text.replace(/[^\d\p{L}\s]/giu, ' ');
+}
+
 function getArrayOfUniqueMsgWords(message: string) {
   return [
     ...new Set(
-      removePunctuationCharacters(breakLineToSpaces(message)).match(/\S+/g)
+      removeAllButLettersNumsSpaces(breakLineToSpaces(message)).match(/\S+/g)
     ),
   ];
 }
