@@ -28,7 +28,7 @@ function getMessageText(message: Message) {
 }
 
 function removeQuoted(text: string) {
-  return text.replaceAll(/["«]((?:""|[^"])*)["»]/g, '');
+  return text.replace(/["«]((?:""|[^"])*)["»]/g, '');
 }
 
 function removePunctuationCharacters(text: string) {
@@ -36,7 +36,7 @@ function removePunctuationCharacters(text: string) {
 }
 
 function removeSsmile(text: string) {
-  return text.replaceAll(/:с|с:|с\)/gi, ' ');
+  return text.replace(/:с|с:|с\)/gi, ' ');
 }
 
 function removeCopyrightSymbol(text: string) {
