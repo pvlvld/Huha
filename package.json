@@ -20,7 +20,7 @@
   "dependencies": {
     "@grammyjs/conversations": "^1.1.2",
     "@grammyjs/menu": "^1.2.1",
-    "@prisma/client": "^5.0.0",
+    "@prisma/client": "^5.1.0",
     "cyrillic-to-translit-js": "^3.2.1",
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
@@ -34,10 +34,10 @@
     "@types/cache-manager": "^4.0.2",
     "@types/dotenv": "^8.2.0",
     "@types/express": "^4.17.17",
-    "@types/node": "^20.4.3",
+    "@types/node": "^20.4.5",
     "benchmark": "^2.1.4",
     "nodemon": "^3.0.1",
-    "prisma": "^5.0.0",
+    "prisma": "^5.1.0",
     "ts-node": "^10.9.1",
     "typescript": "latest"
   }
