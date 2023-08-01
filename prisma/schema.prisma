@@ -19,7 +19,6 @@ model Admin {
   id       BigInt        @id @unique
   name     String
   username String?
-  status   String
   groups   AdminToGroup[] 
 }
 
@@ -29,5 +28,6 @@ model AdminToGroup {
   adminId           BigInt
   group             Group     @relation(fields: [groupId], references: [id], onDelete: Cascade, onUpdate: Cascade)
   groupId           BigInt
+  status            String?
   has_moder_perm    Boolean
 }
