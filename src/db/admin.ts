@@ -1,4 +1,4 @@
-import { Prisma } from '@prisma/client';
+import { Admin, Prisma } from '@prisma/client';
 import type { AdminInput, AdminInputWithPerm, GroupInput } from '../types/db';
 import prisma from './prisma';
 
@@ -16,13 +16,14 @@ export const createAdminWithGroup = async (
     );
   }
 
-  const has_moder_perm = adminWithPerm.has_moder_perm;
-  const admin: AdminInput = (({ has_moder_perm, ...o }) => o)(adminWithPerm);
+  const { has_moder_perm, status } = adminWithPerm;
+  const admin = (({ has_moder_perm, status, ...o }) => o)(adminWithPerm);
 
   try {
     return await prisma.adminToGroup.create({
       data: {
         has_moder_perm,
+        status,
         group: { connectOrCreate: { where: { id: group.id }, create: group } },
         admin: { connectOrCreate: { where: { id: admin.id }, create: admin } },
       },
@@ -37,8 +38,8 @@ export const upsertAdminWithGroup = async (
   adminWithPerm: AdminInputWithPerm,
   group: GroupInput
 ) => {
-  const has_moder_perm = adminWithPerm.has_moder_perm;
-  const admin: AdminInput = (({ has_moder_perm, ...o }) => o)(adminWithPerm);
+  const { has_moder_perm, status } = adminWithPerm;
+  const admin = (({ has_moder_perm, status, ...o }) => o)(adminWithPerm);
   const admin_to_group = await prisma.adminToGroup.findFirst({
     where: { groupId: group.id, adminId: admin.id },
   });
@@ -60,6 +61,7 @@ export const upsertAdminWithGroup = async (
     return await prisma.adminToGroup.upsert({
       create: {
         has_moder_perm,
+        status,
 
         admin: {
           connectOrCreate: {
@@ -118,7 +120,7 @@ export const getManyWithPerm = async (group_id: bigint) => {
           id: atg.admin.id,
           name: atg.admin.name,
           username: atg.admin.username,
-          status: atg.admin.status,
+          status: atg.status,
           has_moder_perm: atg.has_moder_perm,
         } as AdminInputWithPerm)
     );
