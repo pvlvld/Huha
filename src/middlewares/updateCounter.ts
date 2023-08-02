@@ -3,7 +3,7 @@ import type { MyContext } from '../types/context';
 
 const time_start = Date.now();
 
-export let updates = {
+export const updates = {
   count: 0,
   time_start: time_start,
   seconds_since_start: function () {
