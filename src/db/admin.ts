@@ -11,9 +11,9 @@ export const createAdminWithGroup = async (
 ) => {
   if (DEBUG) {
     console.log(
-      `admin.createAdminWithGroup\n${JSON.stringify(
-        adminWithPerm
-      )}\n${JSON.stringify(group)}`
+      `admin.createAdminWithGroup\n${stringify(adminWithPerm)}\n${stringify(
+        group
+      )}`
     );
   }
 
@@ -41,9 +41,9 @@ export const updateAdminWithGroup = async (
 ) => {
   if (DEBUG) {
     console.log(
-      `admin.updateAdminWithGroup\n${JSON.stringify(
-        adminWithPerm
-      )}\n${JSON.stringify(group)}`
+      `admin.updateAdminWithGroup\n${stringify(adminWithPerm)}\n${stringify(
+        group
+      )}`
     );
   }
 
