@@ -2,6 +2,7 @@ import { type Group, Prisma } from '@prisma/client';
 import prisma from './prisma';
 import type * as DB from '../types/db';
 import { removeAdminsWithoutGroups } from './admin';
+import { stringify } from '../utils/stringify';
 
 const DEBUG = process.env.DEBUG;
 
@@ -10,7 +11,7 @@ export const upsertGroupWithAdminsMany = async (
   admins: Set<DB.AdminInputWithPerm>
 ): Promise<Group | null> => {
   if (DEBUG) {
-    console.log(`group.upsertGroupWithAdminsMany\n${JSON.stringify(group)}\n`);
+    console.log(`group.upsertGroupWithAdminsMany\n${stringify(group)}\n`);
   }
 
   return await prisma.group
@@ -39,7 +40,7 @@ export const upsertGroupWithAdminsMany = async (
 
 export const update = async (group: DB.GroupInput) => {
   if (DEBUG) {
-    console.log(`group.update ${JSON.stringify(group)}`);
+    console.log(`group.update ${stringify(group)}`);
   }
 
   const { id, username, name, settings } = group;
