@@ -32,7 +32,7 @@ export async function getChatSettings(
   }
   if (!settings) {
     cache.setSettings(chat_id, 'default');
-    //add DB
+    dbUpsertGroup(formatChat(await bot.api.getChat(Number(chat_id))), {});
   }
   return DEFAULT_CHAT_SETTINGS_COPY;
 }
