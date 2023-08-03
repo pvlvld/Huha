@@ -1,6 +1,7 @@
 import { Admin, Prisma } from '@prisma/client';
 import type { AdminInput, AdminInputWithPerm, GroupInput } from '../types/db';
 import prisma from './prisma';
+import { stringify } from '../utils/stringify';
 
 const DEBUG = process.env.DEBUG;
 
@@ -33,62 +34,51 @@ export const createAdminWithGroup = async (
   }
 };
 
+export const updateAdminWithGroup = async (
+  adminWithPerm: AdminInputWithPerm,
+  group: GroupInput,
+  adminToGroupId: number
+) => {
+  if (DEBUG) {
+    console.log(
+      `admin.updateAdminWithGroup\n${JSON.stringify(
+        adminWithPerm
+      )}\n${JSON.stringify(group)}`
+    );
+  }
+
+  const { has_moder_perm, status } = adminWithPerm;
+  const admin = (({ has_moder_perm, status, ...o }) => o)(adminWithPerm);
+
+  try {
+    await prisma.adminToGroup.update({
+      data: {
+        status,
+        has_moder_perm,
+        admin: { connectOrCreate: { where: { id: admin.id }, create: admin } },
+        group: { connectOrCreate: { where: { id: group.id }, create: group } },
+      },
+      where: { id: adminToGroupId },
+    });
+  } catch (e) {
+    console.error(e);
+    return {} as Required<Prisma.AdminToGroupUncheckedUpdateInput>;
+  }
+};
+
 // Return type: Promise<Required<Prisma.AdminToGroupUncheckedUpdateInput>>
 export const upsertAdminWithGroup = async (
   adminWithPerm: AdminInputWithPerm,
   group: GroupInput
 ) => {
-  const { has_moder_perm, status } = adminWithPerm;
-  const admin = (({ has_moder_perm, status, ...o }) => o)(adminWithPerm);
   const admin_to_group = await prisma.adminToGroup.findFirst({
-    where: { groupId: group.id, adminId: admin.id },
+    where: { groupId: group.id, adminId: adminWithPerm.id },
   });
-
-  if (DEBUG) {
-    console.log(
-      `admin.upsertAdminWithGroup\n${JSON.stringify(
-        adminWithPerm
-      )}\n${JSON.stringify(group)}\natg:${JSON.stringify(admin_to_group)}`
-    );
-  }
 
   if (!admin_to_group) {
     await createAdminWithGroup(adminWithPerm, group);
-    return;
-  }
-
-  try {
-    return await prisma.adminToGroup.upsert({
-      create: {
-        has_moder_perm,
-        status,
-
-        admin: {
-          connectOrCreate: {
-            where: { id: admin.id },
-            create: admin,
-          },
-        },
-
-        group: {
-          connectOrCreate: {
-            where: { id: group.id },
-            create: group,
-          },
-        },
-      },
-
-      update: {
-        has_moder_perm,
-        admin: { update: admin },
-        group: { update: group },
-      },
-
-      where: { id: admin_to_group?.id },
-    });
-  } catch (e) {
-    console.error(e);
-    return {} as Required<Prisma.AdminToGroupUncheckedUpdateInput>;
+  } else {
+    await updateAdminWithGroup(adminWithPerm, group, admin_to_group.id);
   }
 };
 
