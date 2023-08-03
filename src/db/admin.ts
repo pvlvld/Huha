@@ -1,5 +1,5 @@
-import { Admin, Prisma } from '@prisma/client';
-import type { AdminInput, AdminInputWithPerm, GroupInput } from '../types/db';
+import { Prisma } from '@prisma/client';
+import type { AdminInputWithPerm, GroupInput } from '../types/db';
 import prisma from './prisma';
 import { stringify } from '../utils/stringify';
 
