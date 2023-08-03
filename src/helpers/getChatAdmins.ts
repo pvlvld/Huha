@@ -23,10 +23,10 @@ export async function getChatAdmins(
       return admins;
     }
 
+    // return admins from the DB in case there some problem with Telegram API
     admins = await getChatAdminsDb(chat_id);
     cache.setAdmins(chat_id, admins);
   }
-  // return admins from the DB in case there some problem with Telegram API
 
   return admins;
 }
