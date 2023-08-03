@@ -1,41 +1,41 @@
-  generator client {
-    provider = "prisma-client-js"
-  }
+generator client {
+  provider = "prisma-client-js"
+}
 
-  datasource db {
-    provider = "postgresql"
-    url      = env("DATABASE_URL")
-  }
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
 
 model Group {
-  id       BigInt        @id @unique
-  name     String
-  username String?
-  settings String
-  admins   AdminToGroup[]
+  id           BigInt         @id @unique
+  name         String
+  username     String?
+  settings     String
+  admins       AdminToGroup[]
 }
 
 model Admin {
-  id       BigInt        @id @unique
+  id       BigInt         @id @unique
   name     String
   username String?
-  groups   AdminToGroup[] 
+  groups   AdminToGroup[]
 }
 
 model AdminToGroup {
-  id                Int       @id @unique @default(autoincrement())
-  admin             Admin     @relation(fields: [adminId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  adminId           BigInt
-  group             Group     @relation(fields: [groupId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  groupId           BigInt
-  status            String?
-  has_moder_perm    Boolean
+  id             Int     @id @unique @default(autoincrement())
+  admin          Admin   @relation(fields: [adminId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  adminId        BigInt
+  group          Group   @relation(fields: [groupId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  groupId        BigInt
+  status         String?
+  has_moder_perm Boolean
 }
 
 model Stats {
-  day               DateTime        @unique
-  total_updates     Int
-  deleted_messages  Int
-  groups            Int
-  users             Int
+  day              DateTime @unique
+  total_updates    Int
+  deleted_messages Int
+  groups           Int
+  users            Int
 }
