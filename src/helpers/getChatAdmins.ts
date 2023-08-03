@@ -12,7 +12,7 @@ export async function getChatAdmins(
   let admins = getChatAdminsCache(chat_id);
 
   if (!admins.size) {
-    const admins = await getChatAdminsApi(chat_id);
+    admins = await getChatAdminsApi(chat_id);
 
     if (admins.size) {
       // if no admins in the cache, then this is a new group or the bot restarted
@@ -22,10 +22,11 @@ export async function getChatAdmins(
 
       return admins;
     }
+
+    admins = await getChatAdminsDb(chat_id);
+    cache.setAdmins(chat_id, admins);
   }
   // return admins from the DB in case there some problem with Telegram API
-  admins = await getChatAdminsDb(chat_id);
-  cache.setAdmins(chat_id, admins);
 
   return admins;
 }
