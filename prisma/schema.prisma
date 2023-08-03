@@ -31,3 +31,11 @@ model AdminToGroup {
   status            String?
   has_moder_perm    Boolean
 }
+
+model Stats {
+  day               DateTime        @unique
+  total_updates     Int
+  deleted_messages  Int
+  groups            Int
+  users             Int
+}
