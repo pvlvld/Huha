@@ -1,4 +1,4 @@
-export function stringify(obj: JSON): string {
+export function stringify(obj: {}): string {
   return JSON.stringify(
     obj,
     // FIX: JSON.stringify() doesn't know how to serialize a BigInt
