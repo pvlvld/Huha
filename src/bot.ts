@@ -39,6 +39,7 @@ import { updateCounter } from './middlewares/updateCounter';
 import { getUpdatesStats } from './commands/getUpdatesStats';
 import { askAndSetUserInputReply } from './UI/conversations/askAndSetUserInputReply.conversation';
 import { autoThread } from './middlewares/autoThreads';
+import { cleanGroups } from './commands/cleanGroups';
 
 if (!process.env.BOT_TOKEN) throw new Error('Token required');
 
@@ -106,6 +107,10 @@ gm.hears(getCommandRegExp('tg'), async (ctx) =>
 gm.hears(getCommandRegExp('del'), async (ctx) => {
   if (ctx.from.id === DADDY || ctx.chat?.id === -1001610224897)
     deleteMessage(ctx);
+});
+
+gm.hears(getCommandRegExp('cg'), async () => {
+  cleanGroups();
 });
 
 gm.hears(getCommandRegExp('ban'), async (ctx) => {
