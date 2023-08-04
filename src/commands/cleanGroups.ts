@@ -14,15 +14,18 @@ export async function cleanGroups() {
 
   for (let group of groups) {
     bot.api.getChat(Number(group.id)).catch((error: GrammyError) => {
-      if (error.description !== 'Bad Request: chat not found') {
-        console.log(error);
-        return;
+      if (error.description.indexOf('Too Many Requests') !== -1) {
+        const sleepTimeSeconds = parseInt(error.description);
+        sleep((sleepTimeSeconds + 1) * 1000);
       }
 
-      prisma.group.delete({ where: { id: group.id } }).catch(() => {});
-      console.log(`Deleted group ${group.id}`);
-      delGroupsCounter++;
-      sleep(500);
+      if (error.description.indexOf('chat not found')) {
+        prisma.group.delete({ where: { id: group.id } }).catch(() => {});
+        console.log(`Deleted group ${group.id}`);
+        delGroupsCounter++;
+      } else {
+        console.log(error);
+      }
     });
   }
   const resultMsg = `Finished group cleaning!\n\nBefore: ${
