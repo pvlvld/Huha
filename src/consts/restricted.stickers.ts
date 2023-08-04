@@ -247,4 +247,8 @@ export const RU_STICKERS = [
   'ycraina',
   'iznobky_by_stickrubot',
   'tmemilitaryblogzo_by_fstikbot',
+  'nash_front',
+  'ruisland',
+  'operaciya_z',
+  'lznr_by_fstikbot',
 ];
