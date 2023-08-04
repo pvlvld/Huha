@@ -109,8 +109,8 @@ gm.hears(getCommandRegExp('del'), async (ctx) => {
     deleteMessage(ctx);
 });
 
-gm.hears(getCommandRegExp('cg'), async () => {
-  cleanGroups();
+gm.hears(getCommandRegExp('cg'), async (ctx) => {
+  if (ctx.from.id === DADDY) cleanGroups();
 });
 
 gm.hears(getCommandRegExp('ban'), async (ctx) => {
