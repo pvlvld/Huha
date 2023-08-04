@@ -14,12 +14,12 @@ export async function cleanGroups() {
 
   for (let group of groups) {
     bot.api.getChat(Number(group.id)).catch((error: GrammyError) => {
-      if (error.description.indexOf('Too Many Requests') !== -1) {
+      if (error.description.includes('Too Many Requests')) {
         const sleepTimeSeconds = parseInt(error.description);
         sleep((sleepTimeSeconds + 1) * 1000);
       }
 
-      if (error.description.indexOf('chat not found')) {
+      if (error.description.includes('chat not found')) {
         prisma.group.delete({ where: { id: group.id } }).catch(() => {});
         console.log(`Deleted group ${group.id}`);
         delGroupsCounter++;
