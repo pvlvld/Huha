@@ -3,6 +3,7 @@ import { bot } from '../bot';
 import prisma from '../db/prisma';
 import sleep from '../utils/sleep';
 import { removeAdminsWithoutGroups } from '../db/admin';
+import { DADDY } from '../consts/const';
 
 export async function cleanGroups() {
   let delGroupsCounter = 0;
@@ -24,11 +25,12 @@ export async function cleanGroups() {
       sleep(500);
     });
   }
+  const resultMsg = `Finished group cleaning!\n\nBefore: ${
+    groups.length
+  }\nAfter:${groups.length - delGroupsCounter}\nDeleted:${delGroupsCounter}`;
 
-  console.log(
-    `Finished group cleaning!\n\nBefore: ${groups.length}\nAfter:${
-      groups.length - delGroupsCounter
-    }\nDeleted:${delGroupsCounter}`
-  );
+  console.log(resultMsg);
+  bot.api.sendMessage(DADDY, resultMsg);
+
   removeAdminsWithoutGroups();
 }
