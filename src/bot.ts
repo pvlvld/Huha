@@ -184,6 +184,11 @@ gm.on('chat_member', async (ctx) => adminUpdateHandler(ctx.chatMember));
 
 gm.on('message:new_chat_members', async (ctx) => newChatMemberHandler(ctx));
 
+gm.hears('test', async (ctx) => {
+  if (ctx.from.id !== DADDY) return;
+  console.log(ctx.getChatMemberCount());
+});
+
 // gm.on(':forward_date', async (ctx) => forwardHandler(ctx.msg, ctx.chat));
 
 gm.on([':text', 'edited_message:text', ':caption'], async (ctx) =>
