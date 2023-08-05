@@ -1,5 +1,6 @@
+import type { MyContext } from '../types/context';
+import { bot } from '../bot';
 import { DADDY } from '../consts/const';
-import { MyContext } from '../types/context';
 
 export async function leave(ctx: MyContext) {
   if (ctx.from?.id !== DADDY) return;
@@ -7,6 +8,17 @@ export async function leave(ctx: MyContext) {
 
   const target = parseTargetId(ctx.msg.text);
   if (!target) return;
+
+  await bot.api
+    .sendPhoto(
+      target,
+      'AgACAgIAAxkBAAIEM2TNvLEnY0ug9kSzWkfdblyBJ8qSAAJcyzEbcdVxSjL1AkiIh9rXAQADAgADeAADLwQ',
+      {
+        caption: 'В чаті занадто низький рівень русофобії',
+      }
+    )
+    .catch(() => {});
+
   ctx.api.leaveChat(target);
 }
 
