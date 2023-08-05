@@ -21,7 +21,10 @@ export async function botPermissionHandler(chat: Chat) {
     await bot.api.sendAnimation(
       chat.id,
       new InputFile(path.join(__dirname, '../UI/gif/how_to_add_bot.mp4')),
-      { caption: 'Бот має бути адміністратором.' }
+      {
+        caption:
+          'Щоб мати змогу видаляти російську та захистити чат у випадку рейду росіян, боту потрібні права адміністратора.',
+      }
     );
   }
 
