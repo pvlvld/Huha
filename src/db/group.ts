@@ -91,3 +91,10 @@ export const remove = async (id: bigint) => {
   removeAdminsWithoutGroups();
   return null;
 };
+
+export const getGroupsCount = async () => {
+  return await prisma.group.count().catch((e) => {
+    console.error(e);
+    return null;
+  });
+};
