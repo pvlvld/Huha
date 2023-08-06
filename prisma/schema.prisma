@@ -34,7 +34,7 @@ model AdminToGroup {
 
 model Stats {
   day              DateTime @unique
-  total_updates    Int
+  total_messages   Int
   deleted_messages Int
   groups           Int
   users            Int
