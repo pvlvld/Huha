@@ -40,7 +40,7 @@ function removeCopyrightSymbol(text: string) {
 }
 
 function removeAllButLettersNumsSpaces(text: string) {
-  return text.replace(/[^\d\p{L}\s]/giu, ' ');
+  return text.replace(/[^\d\p{L}+\-\s]/giu, ' ');
 }
 
 function getArrayOfUniqueMsgWords(message: string) {
