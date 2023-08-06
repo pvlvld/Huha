@@ -251,4 +251,5 @@ export const RU_STICKERS = [
   'ruisland',
   'operaciya_z',
   'lznr_by_fstikbot',
+  'pack21009095_by_katalog_stik_bot',
 ];
