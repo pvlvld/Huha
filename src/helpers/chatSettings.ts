@@ -6,6 +6,7 @@ import { bot } from '../bot';
 import * as cache from '../utils/cache';
 import * as group from '../db/group';
 import * as Settings from '../types/settings';
+import getChatMemberCount from './getChatMemberCount';
 
 export async function getChatSettings(
   chat_id: bigint
@@ -32,7 +33,7 @@ export async function getChatSettings(
   }
   if (!settings) {
     cache.setSettings(chat_id, 'default');
-    dbUpsertGroup(formatChat(await bot.api.getChat(Number(chat_id))), {});
+    dbUpsertGroup(await formatChat(await bot.api.getChat(Number(chat_id))), {});
   }
   return DEFAULT_CHAT_SETTINGS_COPY;
 }
@@ -65,6 +66,7 @@ async function dbUpsertGroup(
       id: chat.id,
       name: chat.name,
       username: chat.username,
+      member_count: await getChatMemberCount(chat.id),
       settings: JSON.stringify(settings),
     });
 
@@ -84,7 +86,7 @@ export async function updateChatSettingsParam(
   const new_settings = Object.assign(await getChatSettings(chat_id), new_param);
 
   setChatSettings(
-    formatChat(await bot.api.getChat(Number(chat_id))),
+    await formatChat(await bot.api.getChat(Number(chat_id))),
     new_settings
   );
 }
@@ -95,7 +97,10 @@ export async function toggleSetting(
 ): Promise<boolean> {
   const settings = await getChatSettings(chat_id);
   settings[param] = !settings[param];
-  setChatSettings(formatChat(await bot.api.getChat(Number(chat_id))), settings);
+  setChatSettings(
+    await formatChat(await bot.api.getChat(Number(chat_id))),
+    settings
+  );
   return settings[param];
 }
 
@@ -136,13 +141,14 @@ function jsonParseSettings(
   return undefined;
 }
 
-export function formatChat(
+export async function formatChat(
   chat: ChatFromGetChat | Chat
-): GroupInputWithoutSettings {
+): Promise<GroupInputWithoutSettings> {
   return {
     id: BigInt(chat.id),
     name: `${'title' in chat ? chat.title : '-'}`,
     username: `${'username' in chat ? chat.username : '-'}`,
+    member_count: await getChatMemberCount(chat.id),
   };
 }
 
@@ -156,6 +162,7 @@ export async function formatChatWithUniqueSettings(
     settings: JSON.stringify(
       removeDefaultChatSettingsKeys(await getChatSettings(BigInt(chat.id)))
     ),
+    member_count: await getChatMemberCount(chat.id),
   };
 }
 
