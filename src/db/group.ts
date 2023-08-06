@@ -46,7 +46,7 @@ export const update = async (group: DB.GroupInput) => {
     console.log(`group.update ${stringify(group)}`);
   }
 
-  const { id, username, name, settings } = group;
+  const { id, username, name, settings, member_count } = group;
 
   return await prisma.group
     .update({
@@ -55,6 +55,7 @@ export const update = async (group: DB.GroupInput) => {
         name,
         settings,
         username,
+        member_count,
       },
     })
     .catch((e) => {
