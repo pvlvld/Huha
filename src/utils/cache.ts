@@ -60,10 +60,28 @@ export function delAdminGroups(admin_id: bigint) {
   return Cache.del(getCacheKey.adminGroups(admin_id));
 }
 
+// Stats
+export function setChatMemberCount(
+  chat_id: number | bigint,
+  members_count: number
+) {
+  return Cache.set(
+    getCacheKey.chatMembersCount(BigInt(chat_id)),
+    members_count
+  );
+}
+
+export function getChatMemberCount(
+  chat_id: number | bigint
+): number | undefined {
+  return Cache.get(getCacheKey.chatMembersCount(BigInt(chat_id)) ?? undefined);
+}
+
 const getCacheKey = {
   settings: (chat_id: bigint) => `${chat_id}_settings`,
   admins: (chat_id: bigint) => `${chat_id}_admins`,
   adminGroups: (admin_id: bigint) => `${admin_id}_groups`,
+  chatMembersCount: (chat_id: bigint) => `${chat_id}_mc`,
 };
 
 export default Cache;
