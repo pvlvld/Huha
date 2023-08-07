@@ -56,7 +56,9 @@ function removeAllButLettersNumsSpaces(text: string) {
 function getArrayOfUniqueMsgWords(message: string) {
   return [
     ...new Set(
-      removeAllButLettersNumsSpaces(breakLineToSpaces(message)).match(/\S+/g)
+      removeAllButLettersNumsSpaces(
+        removeURL(removeUsernames(breakLineToSpaces(message)))
+      ).match(/\S+/g)
     ),
   ];
 }
