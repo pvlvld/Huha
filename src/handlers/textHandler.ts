@@ -35,6 +35,10 @@ function removeSsmile(text: string) {
   return text.replace(/:с|с:|с\)/gi, ' ');
 }
 
+function removeUsernames(text: string) {
+  return text.replace(/@\w*/g, ' ');
+}
+
 function removeCopyrightSymbol(text: string) {
   return text.replace(/\(с\)/gi, ' ');
 }
