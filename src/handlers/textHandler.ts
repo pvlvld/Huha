@@ -42,7 +42,7 @@ function removeUsernames(text: string) {
 const URLRegExp = `(?:https?):/[\\w/$.?#].[\\w/.]*|t.me/[\\w/]+|www.[\\w./]+`;
 
 function removeURL(text: string) {
-  return text.replace(RegExp(URLRegExp), ' ');
+  return text.replace(RegExp(URLRegExp, 'g'), ' ');
 }
 
 function removeCopyrightSymbol(text: string) {
