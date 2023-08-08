@@ -49,6 +49,10 @@ function removeCopyrightSymbol(text: string) {
   return text.replace(/\(с\)/gi, ' ');
 }
 
+function removeApostrophe(text: string) {
+  return text.replace(/[`']/g, '');
+}
+
 function removeAllButLettersNumsSpaces(text: string) {
   return text.replace(/[^\d\p{L}+\-\s]/giu, ' ');
 }
@@ -57,7 +61,7 @@ function getArrayOfUniqueMsgWords(message: string) {
   return [
     ...new Set(
       removeAllButLettersNumsSpaces(
-        removeURL(removeUsernames(breakLineToSpaces(message)))
+        removeURL(removeUsernames(removeApostrophe(breakLineToSpaces(message))))
       ).match(/\S+/g)
     ),
   ];
