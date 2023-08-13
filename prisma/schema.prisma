@@ -34,7 +34,7 @@ model AdminToGroup {
 }
 
 model Stats {
-  day              DateTime @unique
+  day              DateTime @unique @default(now()) @db.Date
   total_messages   Int
   deleted_messages Int
   groups           Int
