@@ -252,4 +252,7 @@ export const RU_STICKERS = [
   'operaciya_z',
   'lznr_by_fstikbot',
   'pack21009095_by_katalog_stik_bot',
+  'igrat_by_fstikbot',
+  'brawlstarshomoseksiam',
+  'germany_2288_by_fstikbot',
 ];
