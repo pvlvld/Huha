@@ -70,7 +70,6 @@ export const RU_STICKERS = [
   'bigmangust',
   'nefritsterzh',
   'antihoholaction_by_fstikbot',
-  'tmearestovichnapizdel_by_fstikbot',
   'trupi_vsu_by_fstikbot',
   'ewrgergqerg',
   'igorbezruchko',
@@ -118,8 +117,9 @@ export const RU_STICKERS = [
   'revolushn',
   'eerietenuehoned_by_fstikbot',
   'ktopozizni',
-  'pouchiliaccaul_by_fstikbot',
-  'krisss_007_by_fstikbot',
+  'pouchiliaccaul_by_fstikbot', // 255 packs
+  'krisss_007_by_fstikbot', // +1
+  'rvvoenkor_by_fstikbot', // +
   'donbass_crimea_russai',
   'ukrpigs',
   'sticked_5307774398_9_by_stickedapp_bot',
@@ -159,7 +159,7 @@ export const RU_STICKERS = [
   'yablanb',
   'dedinsidegovno_by_fstikbot',
   'milwarrior',
-  'tmedoomerpgjddoomersjdo_by_fstikbot',
+  'tmedoomerpgjddoomersjdo_by_fstikbot', // 2/4
   'belyshum_by_fstikbot',
   'putins1ick3r',
   'strelkovii',
@@ -180,7 +180,8 @@ export const RU_STICKERS = [
   'killimlike2dtyan',
   'noviopus_vulgaris',
   'rjombasmex',
-  'withlovefromrussia_by_fstikbot',
+  'withlovefromrussia_by_fstikbot', // +1/31 @fStikBot
+  'nerusskiesosyt_by_fstikbot', // +
   'hohlysmert_by_fstikbot',
   'rvdv_ru',
   'plavleniyze',
@@ -204,7 +205,9 @@ export const RU_STICKERS = [
   'dllhlxyzhs_by_stikeri_stikeri_bot',
   'oxunkovrts_by_stikeri_stikeri_bot',
   'rusopornikvideo_by_fstikbot',
-  'gikilirov_by_fstikbot',
+  'gikilirov_by_fstikbot', // +2/4 @fStikBot
+  'arijskayarasa', // +
+  'tolerantnost88', // +
   'russiantoplove',
   'eleet1337',
   'zovbetav',
@@ -255,4 +258,15 @@ export const RU_STICKERS = [
   'igrat_by_fstikbot',
   'brawlstarshomoseksiam',
   'germany_2288_by_fstikbot',
+  'russiannationalguard',
+  'aleetemesbeet_by_fstikbot',
+  'militaryhub',
+  'militaryhub2',
+  'militaryhub3',
+  'militaryhub4',
+  'voin_dv_anim',
+  'ilkvv',
+  'wj88_qq_by_fstikbot',
+  'format_18',
+  'samuray1488_nazi_stik_by_fstikbot',
 ];
