@@ -1,7 +1,7 @@
 import type { NextFunction } from 'grammy';
 import type { MyContext } from '../types/context';
 
-const time_start = Date.now();
+let time_start = Date.now();
 
 type Updates = {
   count: number;
