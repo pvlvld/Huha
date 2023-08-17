@@ -39,5 +39,4 @@ model Stats {
   deleted_messages Int
   groups           Int
   users            Int
-  unique_users     Int
 }
