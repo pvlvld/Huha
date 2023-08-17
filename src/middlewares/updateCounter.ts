@@ -14,7 +14,7 @@ export const updates: Updates = {
   count: 0,
   time_start: time_start,
   seconds_since_start: function () {
-    return (Date.now() - time_start) / 1000;
+    return (Date.now() - time_start) / 1000 || 0;
   },
   reset: () => {
     time_start = Date.now();
