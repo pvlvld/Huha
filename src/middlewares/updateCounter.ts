@@ -5,8 +5,9 @@ const time_start = Date.now();
 
 type Updates = {
   count: number;
-  readonly time_start: number;
+  time_start: number;
   seconds_since_start: () => number;
+  reset: () => void;
 };
 
 export const updates: Updates = {
@@ -14,6 +15,10 @@ export const updates: Updates = {
   time_start: time_start,
   seconds_since_start: function () {
     return (Date.now() - time_start) / 1000;
+  },
+  reset: () => {
+    time_start = Date.now();
+    updates.count = 0;
   },
 };
 
