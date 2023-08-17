@@ -94,6 +94,10 @@ export const remove = async (id: bigint) => {
 };
 
 export const getGroupsCount = async () => {
+  if (DEBUG) {
+    console.log(`group.getGroupsCount`);
+  }
+
   return await prisma.group.count().catch((e) => {
     console.error(e);
     return null;
