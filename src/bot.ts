@@ -10,7 +10,6 @@ import { deleteMessage } from './commands/deleteMessage';
 import { newChatMemberHandler } from './handlers/newChatMemberHandler';
 import { textHandler } from './handlers/textHandler';
 import { responseTimeLog } from './middlewares/responseTimeLog';
-import { forwardHandler } from './handlers/forwardHandler';
 import { botPermissionHandler } from './handlers/botPermissionHandler';
 import { banUser } from './commands/banUser';
 import { getChatOwner } from './helpers/getChatOwner';
