@@ -270,4 +270,5 @@ export const RU_STICKERS = [
   'wj88_qq_by_fstikbot',
   'format_18',
   'samuray1488_nazi_stik_by_fstikbot',
+  'f_lgjgax9_1232290874_by_fstikbot',
 ];
