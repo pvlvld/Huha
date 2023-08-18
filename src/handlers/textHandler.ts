@@ -11,6 +11,7 @@ import { trie } from '../trie/trie';
 import { translitToCyrillic } from '../helpers/translitToCyrillic';
 import { insertMessageTemplate } from '../helpers/insertMessageTemplates';
 import { getRandomInRange } from '../utils/getRandomInRange';
+import DeletedMsgCounter from '../utils/deletedMsgCounter';
 
 const RU_LETTERS = ['э', 'ы', 'ё', 'ъ'] as const;
 const BELARUSIAN_LETTER = 'ў' as const;
@@ -168,6 +169,8 @@ export async function textHandler(ctx: GroupTextContext) {
     delAndReply(ctx, getDeleteReasonMessage(ctx, RU_WORDS_IN_MESSAGE)).catch(
       () => console.log('Can`t delete msg or sent reply')
     );
+
+    DeletedMsgCounter.count_msg();
 
     log(ctx, messageText, RU_WORDS_IN_MESSAGE);
   }

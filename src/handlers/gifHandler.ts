@@ -4,6 +4,7 @@ import { errorHandler } from './errorHandler';
 import { IS_DEBUG } from '../consts/const';
 import { RU_GIFS } from '../consts/restricted.gifs';
 import { isFromAdmin } from '../helpers/isFromAdmin';
+import DeletedMsgCounter from '../utils/deletedMsgCounter';
 
 export async function gifHandler(ctx: MyGroupContext) {
   const file_unique_id = ctx.msg?.document?.file_unique_id;
@@ -27,6 +28,8 @@ export async function gifHandler(ctx: MyGroupContext) {
     bot.api
       .deleteMessage(ctx.chat.id, ctx.msg?.message_id || -1)
       .catch((err: any) => errorHandler(err, ctx.chat, gifHandler.name));
+
+    DeletedMsgCounter.count_msg();
 
     console.log(`Restricted GIF\nFrom: ${JSON.stringify(ctx.from)}`);
   }
