@@ -63,11 +63,13 @@ export function delAdminGroups(admin_id: bigint) {
 // Stats
 export function setChatMemberCount(
   chat_id: number | bigint,
-  members_count: number
+  members_count: number,
+  ttl_seconds: number
 ) {
   return Cache.set(
     getCacheKey.chatMembersCount(BigInt(chat_id)),
-    members_count
+    members_count,
+    ttl_seconds
   );
 }
 
