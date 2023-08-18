@@ -1,0 +1,76 @@
+import type { StatsInput } from '../types/db';
+import * as DBStats from '../db/stats';
+import * as DBGroups from '../db/group';
+import { updates } from '../middlewares/updateCounter';
+import DeletedMsgCounter from './deletedMsgCounter';
+
+let isCollecting = false;
+
+export async function startStatsCollecting() {
+  if (isCollecting) {
+    console.log('Stats already collecting.');
+    return;
+  }
+
+  isCollecting = true;
+
+  // First call immediately
+  statsCollector();
+  // 1hr interval
+  setInterval(statsCollector, 3_600_000);
+}
+
+async function statsCollector() {
+  const todayFromDb = await DBStats.get(new Date());
+  const isTodayInDb = Boolean(todayFromDb);
+
+  switch (isTodayInDb) {
+    case true:
+      //@ts-expect-error // todayFromDb "may be" null
+      DBStats.update(mergeLiveAndDbStats(await getStats(), todayFromDb));
+      break;
+
+    case false:
+      startNewStatsDay();
+      DBStats.create(await getStats());
+      break;
+  }
+}
+
+function startNewStatsDay() {
+  DeletedMsgCounter.reset();
+  updates.reset();
+}
+
+async function getStats(): Promise<StatsInput> {
+  return {
+    day: new Date(),
+    total_messages: updates.count,
+    deleted_messages: DeletedMsgCounter.counter,
+    groups: (await DBGroups.getGroupsCount()) ?? 0,
+    users: await DBGroups.getTotalMembersCount(),
+  };
+}
+
+function mergeLiveAndDbStats(
+  live_stats: StatsInput,
+  db_stats: StatsInput
+): StatsInput {
+  return {
+    day: db_stats.day,
+    total_messages: getBiggerFromDbOrSum(
+      db_stats.total_messages,
+      live_stats.total_messages
+    ),
+    deleted_messages: getBiggerFromDbOrSum(
+      db_stats.deleted_messages,
+      live_stats.deleted_messages
+    ),
+    groups: live_stats.groups,
+    users: live_stats.users,
+  };
+}
+
+function getBiggerFromDbOrSum(db_val: number, live_val: number) {
+  return db_val > live_val ? db_val + live_val : live_val;
+}
