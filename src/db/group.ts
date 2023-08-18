@@ -103,3 +103,19 @@ export const getGroupsCount = async () => {
     return null;
   });
 };
+
+type MemberCountSum = [{ sum: BigInt }];
+export const getTotalMembersCount = async () => {
+  if (DEBUG) {
+    console.log(`group.getTotalMembersCount`);
+  }
+
+  try {
+    const member_count =
+      (await prisma.$queryRaw`SELECT SUM("member_count") FROM "Group"`) as MemberCountSum;
+    return Number(member_count[0].sum);
+  } catch (e) {
+    console.error(e);
+    return 0;
+  }
+};
