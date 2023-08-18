@@ -3,6 +3,7 @@ export const RU_STICKERS = [
   'kotec_sasmv8g_by_memocytebot', //raid
   'trojansteal_by_fstikbot', //raid
   'cruuuuushhh', //raid
+  'loshara_ahahah_by_fstikbot', // raid
   'totallynormalstickerpackk_by_fstikbot', //raid
   'totallynormalvideostickers', //raid
   'killstickersa2lsbcbzdglja2vycgfjawo', //raid
