@@ -5,6 +5,7 @@ import * as http from 'http';
 import prisma from './db/prisma';
 import process from 'node:process';
 import { getPublicIP } from './utils/getPublicIP';
+import { startStatsCollecting } from './utils/statsCollector';
 // TODO:
 // Write good code!
 // logging, tests(?)
@@ -50,6 +51,8 @@ if (process.env.NODE_ENV !== 'production') {
         'callback_query',
       ],
     });
+
+    startStatsCollecting();
     console.log('Bot is started.');
   });
 } else {
