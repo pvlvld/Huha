@@ -19,7 +19,7 @@ export async function leave(ctx: MyContext) {
     )
     .catch(() => {});
 
-  ctx.api.leaveChat(target);
+  ctx.api.leaveChat(target).catch((err) => {});
 }
 
 function parseTargetId(command: string): number | undefined {
