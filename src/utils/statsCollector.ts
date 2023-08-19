@@ -31,15 +31,16 @@ async function statsCollector() {
       break;
 
     case false:
-      startNewStatsDay();
+      await startNewStatsDay();
       DBStats.create(await getStats());
       break;
   }
 }
 
-function startNewStatsDay() {
+async function startNewStatsDay() {
   DeletedMsgCounter.reset();
   updates.reset();
+  await DBGroups.updateGroupsMemberCount();
 }
 
 async function getStats(): Promise<StatsInput> {
