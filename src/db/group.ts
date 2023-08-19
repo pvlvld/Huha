@@ -3,6 +3,8 @@ import prisma from './prisma';
 import type * as DB from '../types/db';
 import { removeAdminsWithoutGroups } from './admin';
 import { stringify } from '../utils/stringify';
+import { bot } from '../bot';
+import { DADDY } from '../consts/const';
 
 const DEBUG = process.env.DEBUG;
 
@@ -102,6 +104,36 @@ export const getGroupsCount = async () => {
     console.error(e);
     return null;
   });
+};
+
+export const updateGroupsMemberCount = async () => {
+  try {
+    const groups_id = await prisma.group.findMany({ select: { id: true } });
+
+    for (let group of groups_id) {
+      const group_members_count = await bot.api
+        .getChatMemberCount(Number(group.id))
+        .catch(() => 0);
+
+      if (group_members_count === 0) continue;
+
+      await prisma.group
+        .update({
+          where: { id: group.id },
+          data: { member_count: group_members_count },
+        })
+        .catch(() => {});
+    }
+
+    return true;
+  } catch (e) {
+    bot.api
+      .sendMessage(DADDY, `updateGroupsMemberCount error:\n${e}`)
+      .catch(() => {});
+    console.error(e);
+
+    return false;
+  }
 };
 
 type MemberCountSum = [{ sum: BigInt }];
