@@ -39,11 +39,18 @@ import { getUpdatesStats } from './commands/getUpdatesStats';
 import { askAndSetUserInputReply } from './UI/conversations/askAndSetUserInputReply.conversation';
 import { autoThread } from './middlewares/autoThreads';
 import { cleanGroups } from './commands/cleanGroups';
+import { autoRetry } from '@grammyjs/auto-retry';
 import ping from './commands/ping';
 
 if (!process.env.BOT_TOKEN) throw new Error('Token required');
 
 const bot = new Bot<MyContext>(process.env.BOT_TOKEN);
+
+const autoRetryTransformer = autoRetry({
+  maxDelaySeconds: 60,
+  maxRetryAttempts: 3,
+  retryOnInternalServerErrors: false,
+});
 
 // PLUGINS
 // Install the session plugin.
@@ -60,6 +67,16 @@ bot.use(conversations());
 bot.use(createConversation(askAndSetUserInputReply));
 bot.use(createConversation(askAndSetUserInputTtl));
 bot.use(createConversation(askAndSetUserInputThreshold));
+
+// API TRANSFORMERS
+
+bot.api.config.use(async (prev, method, payload, signal) => {
+  if (method === 'getChat' || method === 'getChatMemberCount') {
+    return autoRetryTransformer(prev, method, payload, signal);
+  }
+
+  return prev(method, payload, signal);
+});
 
 // MIDDLEWARES
 if (IS_DEBUG()) {
