@@ -6,7 +6,7 @@ import { RU_STICKERS } from '../consts/restricted.stickers';
 import { isFromAdmin } from '../helpers/isFromAdmin';
 import DeletedMsgCounter from '../utils/deletedMsgCounter';
 import { Filter } from 'grammy';
-import restrictMember from './restrictMember';
+import restrictMember from '../helpers/restrictMember';
 
 export async function stickerHandler(ctx: Filter<MyGroupContext, ':sticker'>) {
   if (!ctx.msg?.sticker?.set_name) return false;
@@ -25,6 +25,8 @@ export async function stickerHandler(ctx: Filter<MyGroupContext, ':sticker'>) {
   }
 
   if (restricted) {
+    restrictMember.settings_based(ctx);
+
     bot.api
       .deleteMessage(ctx.chat.id, ctx.msg.message_id)
       .catch((err: any) => errorHandler(err, ctx.chat, stickerHandler.name));
