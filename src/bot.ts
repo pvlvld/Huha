@@ -103,6 +103,10 @@ bot.hears(getCommandRegExp('leave'), async (ctx) => {
   leave(ctx);
 });
 
+bot.hears(getCommandRegExp('setLocaleBotName'), (ctx) => {
+  if (matchFilter(':text')(ctx)) setLocaleBotName(ctx);
+});
+
 const pm = bot.chatType('private');
 const gm = bot.chatType(['group', 'supergroup']);
 
