@@ -5,8 +5,10 @@ import { IS_DEBUG } from '../consts/const';
 import { RU_STICKERS } from '../consts/restricted.stickers';
 import { isFromAdmin } from '../helpers/isFromAdmin';
 import DeletedMsgCounter from '../utils/deletedMsgCounter';
+import { Filter } from 'grammy';
+import restrictMember from './restrictMember';
 
-export async function stickerHandler(ctx: MyGroupContext) {
+export async function stickerHandler(ctx: Filter<MyGroupContext, ':sticker'>) {
   if (!ctx.msg?.sticker?.set_name) return false;
 
   if (ctx.chat.settings.ignore_admins) {
