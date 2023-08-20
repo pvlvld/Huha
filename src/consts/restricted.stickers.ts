@@ -3,6 +3,7 @@ export const RU_STICKERS = [
   'kotec_sasmv8g_by_memocytebot', //raid
   'trojansteal_by_fstikbot', //raid
   'cruuuuushhh', //raid
+  'st_kac5hdmytazx4xnw56jy_owilqazd8tojgu6_by_stickerspackrobot',
   'loshara_ahahah_by_fstikbot', // raid
   'totallynormalstickerpackk_by_fstikbot', //raid
   'totallynormalvideostickers', //raid
@@ -271,4 +272,11 @@ export const RU_STICKERS = [
   'format_18',
   'samuray1488_nazi_stik_by_fstikbot',
   'f_lgjgax9_1232290874_by_fstikbot',
+  'katowagner',
+  'eygqpjyw_by_stickrubot',
+  'kuvaldanew',
+  'whitepowerunite_by_fstikbot',
+  'ukrussia_uffchat',
+  'xiiwelanim_by_fstikbot',
+  'monkeyzxc_amnyam',
 ];
