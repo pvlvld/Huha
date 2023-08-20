@@ -71,7 +71,11 @@ bot.use(createConversation(askAndSetUserInputThreshold));
 // API TRANSFORMERS
 
 bot.api.config.use(async (prev, method, payload, signal) => {
-  if (method === 'getChat' || method === 'getChatMemberCount') {
+  if (
+    method === 'getChat' ||
+    method === 'getChatMemberCount' ||
+    method === 'deleteMessage'
+  ) {
     return autoRetryTransformer(prev, method, payload, signal);
   }
 
