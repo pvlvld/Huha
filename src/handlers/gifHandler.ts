@@ -27,6 +27,7 @@ export async function gifHandler(ctx: Filter<MyGroupContext, ':animation'>) {
   }
 
   if (isRestricted(file_unique_id)) {
+    //TODO: ignore admins
     restrictMember.settings_based(ctx);
 
     bot.api

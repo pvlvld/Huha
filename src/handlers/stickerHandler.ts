@@ -25,6 +25,7 @@ export async function stickerHandler(ctx: Filter<MyGroupContext, ':sticker'>) {
   }
 
   if (restricted) {
+    //TODO: ignore admins
     restrictMember.settings_based(ctx);
 
     bot.api
