@@ -41,6 +41,7 @@ import { autoThread } from './middlewares/autoThreads';
 import { cleanGroups } from './commands/cleanGroups';
 import { autoRetry } from '@grammyjs/auto-retry';
 import ping from './commands/ping';
+import setLocaleBotName from './commands/setLocaleBotName';
 
 if (!process.env.BOT_TOKEN) throw new Error('Token required');
 
