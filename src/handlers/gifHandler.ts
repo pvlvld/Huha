@@ -33,7 +33,6 @@ export async function gifHandler(ctx: MyGroupContext) {
 
     console.log(`Restricted GIF\nFrom: ${JSON.stringify(ctx.from)}`);
   }
-  return;
 }
 
 function isRestricted(file_unique_id: string) {
