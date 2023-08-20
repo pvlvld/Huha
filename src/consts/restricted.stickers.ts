@@ -285,4 +285,7 @@ export const RU_STICKERS = [
   'govnopakk',
   'hohly_rabi_ebanie_by_fstikbot',
   'sticked_1475574577_1_by_stickedapp_bot',
+  'zovru_by_fstikbot',
+  'mydroooo',
+  'serbstrong_by_fstikbot',
 ];
