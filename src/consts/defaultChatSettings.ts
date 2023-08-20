@@ -41,6 +41,7 @@ export const DEFAULT_CHAT_SETTINGS = {
   gif: true,
 
   media_restrict_type: 'mute',
+  // in seconds
   media_restrict_time: 60,
 
   profile_pic: false,
