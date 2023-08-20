@@ -16,8 +16,8 @@ export async function startStatsCollecting() {
 
   // First call immediately
   statsCollector();
-  // 30m interval
-  setInterval(statsCollector, 1_800_000);
+  // 10m interval
+  setInterval(statsCollector, 600_000);
 }
 
 async function statsCollector() {
