@@ -5,8 +5,10 @@ import { IS_DEBUG } from '../consts/const';
 import { RU_GIFS } from '../consts/restricted.gifs';
 import { isFromAdmin } from '../helpers/isFromAdmin';
 import DeletedMsgCounter from '../utils/deletedMsgCounter';
+import { Filter } from 'grammy';
+import restrictMember from './restrictMember';
 
-export async function gifHandler(ctx: MyGroupContext) {
+export async function gifHandler(ctx: Filter<MyGroupContext, ':animation'>) {
   const file_unique_id = ctx.msg?.document?.file_unique_id;
   if (!file_unique_id) return;
 
@@ -18,7 +20,7 @@ export async function gifHandler(ctx: MyGroupContext) {
 
   if (IS_DEBUG()) {
     console.debug(
-      `\nGIF ID: ${file_unique_id}\nFromID: ${ctx.from?.id} username: ${
+      `\nGIF ID: ${file_unique_id}\nFromID: ${ctx.from.id} username: ${
         ctx.from?.username
       }\nRestricted: ${isRestricted(file_unique_id)}`
     );
@@ -26,7 +28,7 @@ export async function gifHandler(ctx: MyGroupContext) {
 
   if (isRestricted(file_unique_id)) {
     bot.api
-      .deleteMessage(ctx.chat.id, ctx.msg?.message_id || -1)
+      .deleteMessage(ctx.chat.id, ctx.msg.message_id || -1)
       .catch((err: any) => errorHandler(err, ctx.chat, gifHandler.name));
 
     DeletedMsgCounter.count_msg();
