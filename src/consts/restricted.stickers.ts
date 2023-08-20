@@ -279,4 +279,6 @@ export const RU_STICKERS = [
   'ukrussia_uffchat',
   'xiiwelanim_by_fstikbot',
   'monkeyzxc_amnyam',
+  'pack_518421_by_ctikerubot',
+  'pack575200774184400_by_sozdat_stikery_bot',
 ];
