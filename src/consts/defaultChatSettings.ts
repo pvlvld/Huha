@@ -40,6 +40,9 @@ export const DEFAULT_CHAT_SETTINGS = {
   stickers: true,
   gif: true,
 
+  media_restrict_type: 'mute',
+  media_restrict_time: 60,
+
   profile_pic: false,
   ban_raiders: true,
 
