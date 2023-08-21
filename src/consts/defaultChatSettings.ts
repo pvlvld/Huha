@@ -35,6 +35,10 @@ export const DEFAULT_CHAT_SETTINGS = {
   ru_preposition: false,
   restrict_hohol: false,
 
+  ru_restrict_type: 'off',
+  // in seconds
+  ru_restrict_time: 0,
+
   voice_msg: false,
   video_msg: false,
   stickers: true,
