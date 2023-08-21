@@ -429,6 +429,106 @@ const media = new Menu<MyContext>('settings-media')
           'Видалення українофобних та рейдерських гіфок зі списку Хухи.'
         )
       )
+      .row()
+      .submenu('Покарання', 'settings-media-restriction')
+      .row();
+
+    return range;
+  })
+  .back('Попереднє меню');
+
+const settings_media_restriction = new Menu<MyContext>(
+  'settings-media-restriction'
+)
+  .dynamic(async (ctx) => {
+    const range = new MenuRange<MyContext>();
+    if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
+
+    const chat_id = BigInt(
+      ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
+    );
+    const group_settings = await getChatSettings(chat_id);
+
+    range
+      .text(
+        `Вимкнути ${isSettingStatusEqual(
+          group_settings,
+          'media_restrict_type',
+          'off'
+        )}`,
+        async (ctx) => {
+          await updateChatSettingsParam(chat_id, {
+            media_restrict_type: 'off',
+          });
+          ctx.menu.update();
+        }
+      )
+      .row()
+      .text(
+        `Мут  ${isSettingStatusEqual(
+          group_settings,
+          'media_restrict_type',
+          'mute'
+        )}`,
+        async (ctx) => {
+          await updateChatSettingsParam(chat_id, {
+            media_restrict_type: 'mute',
+          });
+          ctx.menu.update();
+        }
+      )
+      .row()
+      .text(
+        `Бан  ${isSettingStatusEqual(
+          group_settings,
+          'media_restrict_type',
+          'ban'
+        )}`,
+        async (ctx) => {
+          await updateChatSettingsParam(chat_id, {
+            media_restrict_type: 'ban',
+          });
+          ctx.menu.update();
+        }
+      )
+      .row()
+      .submenu('Терімн покарання', 'settings-media-restriction-time')
+      .row();
+
+    return range;
+  })
+  .back('Попереднє меню');
+
+const settings_media_restriction_time = new Menu<MyContext>(
+  'settings-media-restriction-time'
+)
+  .dynamic(async (ctx) => {
+    const range = new MenuRange<MyContext>();
+    if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
+
+    const chat_id = BigInt(
+      ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
+    );
+
+    range
+      .text(
+        `Термін: ${await getChatSettingsParam(
+          chat_id,
+          'media_restrict_time'
+        )} секунд`
+      )
+      .row()
+      .text('Змінити', async (ctx) => {
+        await ctx.reply(
+          `Надішліть бажаний термін покарання в секундах.\nЯкщо термін покарання менше 30с або більше року, тоді воно [буде вічним](https://core.telegram.org/bots/api#restrictchatmember).\nid: ${chat_id}`,
+          {
+            reply_markup: { force_reply: true },
+            parse_mode: 'Markdown',
+            disable_web_page_preview: true,
+          }
+        );
+        await ctx.conversation.enter('askAndSetUserInputRestrictionTime');
+      })
       .row();
 
     return range;
@@ -686,6 +786,14 @@ async function removeReply(chat_id: bigint, index: number) {
   });
 }
 
+function isSettingStatusEqual(
+  settings: Settings.ChatSettings,
+  param: Settings.ChatSettingsKeys,
+  equal: string | boolean
+) {
+  return settings[param] === equal ? STATUS_EMOJI[0] : STATUS_EMOJI[1];
+}
+
 function getSettingStatusEmoji(
   settings: Settings.ChatSettings,
   setting: Settings.ChatSettingsOnlyBooleanKeys
@@ -699,6 +807,10 @@ filters.register(russian);
 filters.register(settings_alert);
 filters.register(media);
 filters.register(ignore);
+
+media.register(settings_media_restriction);
+
+settings_media_restriction.register(settings_media_restriction_time);
 
 settings_alert.register(settings_alert_ttl);
 settings_alert.register(settings_alert_messages);
