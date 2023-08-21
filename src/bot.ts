@@ -42,6 +42,7 @@ import { cleanGroups } from './commands/cleanGroups';
 import { autoRetry } from '@grammyjs/auto-retry';
 import ping from './commands/ping';
 import setLocaleBotName from './commands/setLocaleBotName';
+import { askAndSetUserInputRestrictionTime } from './UI/conversations/askAndSetUserInputRestrictionTime.conversation';
 
 if (!process.env.BOT_TOKEN) throw new Error('Token required');
 
@@ -68,6 +69,7 @@ bot.use(conversations());
 bot.use(createConversation(askAndSetUserInputReply));
 bot.use(createConversation(askAndSetUserInputTtl));
 bot.use(createConversation(askAndSetUserInputThreshold));
+bot.use(createConversation(askAndSetUserInputRestrictionTime));
 
 // API TRANSFORMERS
 
