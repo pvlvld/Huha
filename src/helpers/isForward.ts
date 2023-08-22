@@ -1,5 +1,6 @@
-import type { Message } from '@grammyjs/types';
+import { matchFilter } from 'grammy';
+import { MyContext } from '../types/context';
 
-export function isForward(message: Message) {
-  return !!message.forward_date;
+export function isForward(ctx: MyContext) {
+  return matchFilter(':forward_date')(ctx);
 }
