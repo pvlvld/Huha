@@ -57,21 +57,24 @@ function mergeLiveAndDbStats(
   live_stats: StatsInput,
   db_stats: StatsInput
 ): StatsInput {
+  if (db_stats.total_messages > live_stats.total_messages) {
+    const total_messages = db_stats.total_messages + live_stats.total_messages;
+    live_stats.total_messages = total_messages;
+    updates.count = total_messages;
+  }
+
+  if (db_stats.deleted_messages > live_stats.deleted_messages) {
+    const deleted_messages =
+      db_stats.deleted_messages + live_stats.deleted_messages;
+    live_stats.deleted_messages = deleted_messages;
+    DeletedMsgCounter.counter = deleted_messages;
+  }
+
   return {
     day: db_stats.day,
-    total_messages: getBiggerFromDbOrSum(
-      db_stats.total_messages,
-      live_stats.total_messages
-    ),
-    deleted_messages: getBiggerFromDbOrSum(
-      db_stats.deleted_messages,
-      live_stats.deleted_messages
-    ),
+    total_messages: live_stats.total_messages,
+    deleted_messages: live_stats.deleted_messages,
     groups: live_stats.groups,
     users: live_stats.users,
   };
-}
-
-function getBiggerFromDbOrSum(db_val: number, live_val: number) {
-  return db_val > live_val ? db_val + live_val : live_val;
 }
