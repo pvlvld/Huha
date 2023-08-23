@@ -51,7 +51,7 @@ const filters = new Menu<MyContext>('settings-filters')
   .row()
   .submenu('Ігнорування', 'settings-ignore')
   .row()
-  .back('Попереднє меню', (ctx) => ctx.editMessageText('Налаштування'));
+  .back('🔙 Назад', (ctx) => ctx.editMessageText('Налаштування'));
 
 const russian = new Menu<MyContext>('settings-russin').dynamic(async (ctx) => {
   const range = new MenuRange<MyContext>();
@@ -73,7 +73,7 @@ const russian = new Menu<MyContext>('settings-russin').dynamic(async (ctx) => {
     .row()
     .submenu('Покарання', 'settings-russian-restriction')
     .row()
-    .back('Попереднє меню');
+    .back('🔙 Назад');
 
   return range;
 });
@@ -138,7 +138,7 @@ const settings_russian_restriction = new Menu<MyContext>(
 
     return range;
   })
-  .back('Попереднє меню');
+  .back('🔙 Назад');
 
 const settings_russian_restriction_time = new Menu<MyContext>(
   'settings-russian-restriction-time'
@@ -174,7 +174,7 @@ const settings_russian_restriction_time = new Menu<MyContext>(
 
     return range;
   })
-  .back('Попереднє меню');
+  .back('🔙 Назад');
 
 const russian_filter_mode = new Menu<MyContext>('settings-russian-filter-mode')
   .dynamic(async (ctx) => {
@@ -237,7 +237,7 @@ const russian_filter_mode = new Menu<MyContext>('settings-russian-filter-mode')
     return range;
   })
 
-  .back('Попереднє меню');
+  .back('🔙 Назад');
 
 const russian_filter = new Menu<MyContext>('settings-russian-filter')
   .submenu('Режим фільтру', 'settings-russian-filter-mode')
@@ -314,7 +314,7 @@ const russian_filter = new Menu<MyContext>('settings-russian-filter')
   .submenu('Виключення', 'settings-russian-filter-exceptions')
   .row()
 
-  .back('Попереднє меню');
+  .back('🔙 Назад');
 
 const russian_filter_threshold = new Menu<MyContext>(
   'settings-russian-filter-threshold'
@@ -397,7 +397,7 @@ const russian_filter_threshold = new Menu<MyContext>(
 
     return range;
   })
-  .back('Попереднє меню');
+  .back('🔙 Назад');
 
 const russian_filter_exceptions = new Menu<MyContext>(
   'settings-russian-filter-exceptions'
@@ -490,7 +490,7 @@ const russian_filter_exceptions = new Menu<MyContext>(
 
     return range;
   })
-  .back('Попереднє меню');
+  .back('🔙 Назад');
 
 const media = new Menu<MyContext>('settings-media')
   .dynamic(async (ctx) => {
@@ -535,7 +535,7 @@ const media = new Menu<MyContext>('settings-media')
 
     return range;
   })
-  .back('Попереднє меню');
+  .back('🔙 Назад');
 
 const settings_media_restriction = new Menu<MyContext>(
   'settings-media-restriction'
@@ -597,7 +597,7 @@ const settings_media_restriction = new Menu<MyContext>(
 
     return range;
   })
-  .back('Попереднє меню');
+  .back('🔙 Назад');
 
 const settings_media_restriction_time = new Menu<MyContext>(
   'settings-media-restriction-time'
@@ -633,7 +633,7 @@ const settings_media_restriction_time = new Menu<MyContext>(
 
     return range;
   })
-  .back('Попереднє меню');
+  .back('🔙 Назад');
 
 const ignore = new Menu<MyContext>('settings-ignore')
   .dynamic(async (ctx) => {
@@ -693,7 +693,7 @@ const ignore = new Menu<MyContext>('settings-ignore')
 
     return range;
   })
-  .back('Попереднє меню');
+  .back('🔙 Назад');
 
 const settings_alert = new Menu<MyContext>('settings-alert')
   .dynamic(async (ctx) => {
@@ -764,7 +764,7 @@ const settings_alert = new Menu<MyContext>('settings-alert')
 
     return range;
   })
-  .back('Попереднє меню');
+  .back('🔙 Назад');
 
 const settings_alert_ttl = new Menu<MyContext>('settings-alert-ttl')
   .dynamic(async (ctx) => {
@@ -793,7 +793,7 @@ const settings_alert_ttl = new Menu<MyContext>('settings-alert-ttl')
 
     return range;
   })
-  .back('Попереднє меню');
+  .back('🔙 Назад');
 
 export const settings_alert_messages = new Menu<MyContext>(
   'settings-alert-messages'
@@ -870,7 +870,7 @@ export const settings_alert_messages = new Menu<MyContext>(
       .row();
   }
 
-  range.back('Попереднє меню');
+  range.back('🔙 Назад');
   return range;
 });
 
