@@ -1,19 +1,31 @@
 import { Filter, GrammyError } from 'grammy';
 import { bot } from '../bot';
-import { parseCmdArgs } from '../helpers/parseCmdArgs';
 import { MyContext } from '../types/context';
 import { DADDY } from '../consts/const';
 
 async function setLocaleBotName(ctx: Filter<MyContext, ':text'>) {
   if (ctx.from?.id !== DADDY) return;
 
-  const args = parseCmdArgs(ctx.msg.text);
+  const cmd_text = ctx.msg.text;
+  const cmd_arr = cmd_text.split(' ');
+  const lang_code = cmd_arr.at(-1);
 
-  if (args.length !== 2) {
+  if (cmd_arr.length < 3) {
     ctx.reply("Вірний формат: setLocaleBotName ім'я локаль");
+    return;
   }
+
+  const new_name = cmd_text.slice(
+    //@ts-expect-error
+    cmd_arr.at(0).length + 1,
+    //@ts-expect-error
+    cmd_text.indexOf(lang_code) - 1
+  );
+
   try {
-    const status = await bot.api.setMyName(args[0], { language_code: args[1] });
+    const status = await bot.api.setMyName(new_name, {
+      language_code: lang_code,
+    });
 
     if (status) ctx.reply("Ім'я успішно оновлено!");
   } catch (e) {
