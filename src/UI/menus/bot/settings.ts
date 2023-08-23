@@ -133,7 +133,7 @@ const settings_russian_restriction = new Menu<MyContext>(
         }
       )
       .row()
-      .submenu('Терімн покарання', 'settings-russian-restriction-time')
+      .submenu('Термін покарання', 'settings-russian-restriction-time')
       .row();
 
     return range;
@@ -592,7 +592,7 @@ const settings_media_restriction = new Menu<MyContext>(
         }
       )
       .row()
-      .submenu('Терімн покарання', 'settings-media-restriction-time')
+      .submenu('Термін покарання', 'settings-media-restriction-time')
       .row();
 
     return range;
