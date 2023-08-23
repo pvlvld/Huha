@@ -527,7 +527,7 @@ const settings_media_restriction_time = new Menu<MyContext>(
             disable_web_page_preview: true,
           }
         );
-        await ctx.conversation.enter('askAndSetUserInputRestrictionTime');
+        await ctx.conversation.enter('askAndSetUserInputMediaRestrictionTime');
       })
       .row();
 
