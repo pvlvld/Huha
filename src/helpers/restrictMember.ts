@@ -1,3 +1,4 @@
+import { matchFilter } from 'grammy';
 import { MyGroupContext } from '../types/context';
 
 const mute_permissions = {
@@ -20,13 +21,20 @@ const restrictMember = {
       .restrictAuthor(mute_permissions, { until_date: getUntilDate(ctx) })
       .catch((e) => console.error(e));
   },
+
   ban: (ctx: MyGroupContext) => {
     ctx
       .banAuthor({ until_date: getUntilDate(ctx) })
       .catch((e) => console.error(e));
   },
+
   settings_based: (ctx: MyGroupContext) => {
-    switch (ctx.chat.settings.media_restrict_type) {
+    const restrict_type =
+      matchFilter(':text')(ctx) || matchFilter(':caption')(ctx)
+        ? ctx.chat.settings.ru_restrict_type
+        : ctx.chat.settings.media_restrict_type;
+
+    switch (restrict_type) {
       case 'off':
         return;
 
