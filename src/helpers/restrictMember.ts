@@ -17,18 +17,22 @@ const mute_permissions = {
 
 const restrictMember = {
   mute: (ctx: MyGroupContext) => {
-    ctx
+    return ctx
       .restrictAuthor(mute_permissions, { until_date: getUntilDate(ctx) })
-      .catch((e) => console.error(e));
+      .catch((e) => {
+        console.error(e);
+        return false;
+      });
   },
 
   ban: (ctx: MyGroupContext) => {
-    ctx
-      .banAuthor({ until_date: getUntilDate(ctx) })
-      .catch((e) => console.error(e));
+    return ctx.banAuthor({ until_date: getUntilDate(ctx) }).catch((e) => {
+      console.error(e);
+      return false;
+    });
   },
 
-  settings_based: (ctx: MyGroupContext) => {
+  settings_based: (ctx: MyGroupContext): Promise<boolean> => {
     const restrict_type =
       matchFilter(':text')(ctx) || matchFilter(':caption')(ctx)
         ? ctx.chat.settings.ru_restrict_type
@@ -36,7 +40,7 @@ const restrictMember = {
 
     switch (restrict_type) {
       case 'off':
-        return;
+        return new Promise(() => false);
 
       case 'mute':
         return restrictMember.mute(ctx);
