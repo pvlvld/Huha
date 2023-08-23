@@ -1,5 +1,6 @@
 import type {
   ExcludeNonBooleanProperties,
+  ExcludeNonNumberProperties,
   PossiblyValues,
   Writeable,
 } from './utils';
@@ -18,3 +19,5 @@ export type ChatSettingsKeys = keyof ChatSettings;
 export type ChatSettingsValues = PossiblyValues<ChatSettings>;
 export type ChatSettingsOnlyBooleanKeys =
   keyof ExcludeNonBooleanProperties<ChatSettings>;
+export type ChatSettingsOnlyNumberKeys =
+  keyof ExcludeNonNumberProperties<ChatSettings>;
