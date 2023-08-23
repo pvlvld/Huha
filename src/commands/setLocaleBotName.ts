@@ -27,7 +27,7 @@ async function setLocaleBotName(ctx: Filter<MyContext, ':text'>) {
       language_code: lang_code,
     });
 
-    if (status) ctx.reply("Ім'я успішно оновлено!");
+    if (status) ctx.reply(`Ім'я успішно оновлено на: ${new_name}`);
   } catch (e) {
     if (e instanceof GrammyError) {
       ctx.reply(e.description);
