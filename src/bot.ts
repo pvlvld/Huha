@@ -43,6 +43,7 @@ import { autoRetry } from '@grammyjs/auto-retry';
 import ping from './commands/ping';
 import setLocaleBotName from './commands/setLocaleBotName';
 import { askAndSetUserInputRestrictionTime } from './UI/conversations/askAndSetUserInputRestrictionTime.conversation';
+import broadcast from './commands/broadcast';
 
 if (!process.env.BOT_TOKEN) throw new Error('Token required');
 
@@ -108,6 +109,10 @@ bot.hears(getCommandRegExp('leave'), async (ctx) => {
 
 bot.hears(getCommandRegExp('setLocaleBotName'), (ctx) => {
   if (matchFilter(':text')(ctx)) setLocaleBotName(ctx);
+});
+
+bot.hears(getCommandRegExp('broadcast'), async (ctx) => {
+  if (matchFilter(':text')(ctx)) broadcast(ctx);
 });
 
 const pm = bot.chatType('private');
