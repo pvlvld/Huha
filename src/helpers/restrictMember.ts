@@ -1,5 +1,6 @@
 import { matchFilter } from 'grammy';
 import { MyGroupContext } from '../types/context';
+import { isFromAdmin } from './isFromAdmin';
 
 const mute_permissions = {
   can_send_messages: false,
@@ -16,7 +17,9 @@ const mute_permissions = {
 };
 
 const restrictMember = {
-  mute: (ctx: MyGroupContext) => {
+  mute: async (ctx: MyGroupContext) => {
+    if (await isFromAdmin(ctx)) return false;
+
     return ctx
       .restrictAuthor(mute_permissions, { until_date: getUntilDate(ctx) })
       .catch((e) => {
@@ -25,14 +28,18 @@ const restrictMember = {
       });
   },
 
-  ban: (ctx: MyGroupContext) => {
+  ban: async (ctx: MyGroupContext) => {
+    if (await isFromAdmin(ctx)) return false;
+
     return ctx.banAuthor({ until_date: getUntilDate(ctx) }).catch((e) => {
       console.error(e);
       return false;
     });
   },
 
-  settings_based: (ctx: MyGroupContext): Promise<boolean> => {
+  settings_based: async (ctx: MyGroupContext): Promise<boolean> => {
+    if (await isFromAdmin(ctx)) return false;
+
     const restrict_type =
       matchFilter(':text')(ctx) || matchFilter(':caption')(ctx)
         ? ctx.chat.settings.ru_restrict_type
