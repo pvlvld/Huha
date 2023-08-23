@@ -71,10 +71,110 @@ const russian = new Menu<MyContext>('settings-russin').dynamic(async (ctx) => {
     .row()
     .submenu('Налаштування фільтру', 'settings-russian-filter')
     .row()
+    .submenu('Покарання', 'settings-russian-restriction')
+    .row()
     .back('Попереднє меню');
 
   return range;
 });
+
+const settings_russian_restriction = new Menu<MyContext>(
+  'settings-russian-restriction'
+)
+  .dynamic(async (ctx) => {
+    const range = new MenuRange<MyContext>();
+    if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
+
+    const chat_id = BigInt(
+      ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
+    );
+    const group_settings = await getChatSettings(chat_id);
+
+    range
+      .text(
+        `Вимкнути ${isSettingStatusEqual(
+          group_settings,
+          'ru_restrict_type',
+          'off'
+        )}`,
+        async (ctx) => {
+          await updateChatSettingsParam(chat_id, {
+            ru_restrict_type: 'off',
+          });
+          ctx.menu.update();
+        }
+      )
+      .row()
+      .text(
+        `Мут  ${isSettingStatusEqual(
+          group_settings,
+          'ru_restrict_type',
+          'mute'
+        )}`,
+        async (ctx) => {
+          await updateChatSettingsParam(chat_id, {
+            ru_restrict_type: 'mute',
+          });
+          ctx.menu.update();
+        }
+      )
+      .row()
+      .text(
+        `Бан  ${isSettingStatusEqual(
+          group_settings,
+          'ru_restrict_type',
+          'ban'
+        )}`,
+        async (ctx) => {
+          await updateChatSettingsParam(chat_id, {
+            ru_restrict_type: 'ban',
+          });
+          ctx.menu.update();
+        }
+      )
+      .row()
+      .submenu('Терімн покарання', 'settings-russian-restriction-time')
+      .row();
+
+    return range;
+  })
+  .back('Попереднє меню');
+
+const settings_russian_restriction_time = new Menu<MyContext>(
+  'settings-russian-restriction-time'
+)
+  .dynamic(async (ctx) => {
+    const range = new MenuRange<MyContext>();
+    if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
+
+    const chat_id = BigInt(
+      ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
+    );
+
+    range
+      .text(
+        `Термін: ${await getChatSettingsParam(
+          chat_id,
+          'ru_restrict_time'
+        )} секунд`
+      )
+      .row()
+      .text('Змінити', async (ctx) => {
+        await ctx.reply(
+          `Надішліть бажаний термін покарання в секундах.\nЯкщо термін покарання менше 30с або більше року, тоді воно [буде вічним](https://core.telegram.org/bots/api#restrictchatmember).\nid: ${chat_id}`,
+          {
+            reply_markup: { force_reply: true },
+            parse_mode: 'Markdown',
+            disable_web_page_preview: true,
+          }
+        );
+        await ctx.conversation.enter('askAndSetUserInputRuRestrictionTime');
+      })
+      .row();
+
+    return range;
+  })
+  .back('Попереднє меню');
 
 const russian_filter_mode = new Menu<MyContext>('settings-russian-filter-mode')
   .dynamic(async (ctx) => {
@@ -816,6 +916,9 @@ settings_alert.register(settings_alert_ttl);
 settings_alert.register(settings_alert_messages);
 
 russian.register(russian_filter);
+russian.register(settings_russian_restriction);
+
+settings_russian_restriction.register(settings_russian_restriction_time);
 
 russian_filter.register(russian_filter_mode);
 russian_filter.register(russian_filter_threshold);
