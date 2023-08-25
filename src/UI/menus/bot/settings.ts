@@ -9,8 +9,9 @@ import {
 import * as Settings from '../../../types/settings';
 import { DEFAULT_CHAT_SETTINGS } from '../../../consts/defaultChatSettings';
 import { type MyContext } from '../../../types/context';
-
-const STATUS_EMOJI = ['🟢', '🔴'];
+import getSettingsStatus, {
+  STATUS_EMOJI,
+} from '../../../helpers/getSettingsStatus';
 
 export const menu_settings = new Menu<MyContext>('settings-main')
   .dynamic(async (ctx) => {
@@ -62,7 +63,7 @@ const russian = new Menu<MyContext>('settings-russin').dynamic(async (ctx) => {
 
   range
     .text(
-      `Видаляти ${getSettingStatusEmoji(group_settings, 'ru_remove')}`,
+      `Видаляти ${getSettingsStatus.emoji(group_settings, 'ru_remove')}`,
       async (ctx) => {
         await toggleSetting(chat_id, 'ru_remove');
         ctx.menu.update();
@@ -188,7 +189,7 @@ const russian_filter_mode = new Menu<MyContext>('settings-russian-filter-mode')
 
     range
       .text(
-        `Літери ${getSettingStatusEmoji(group_settings, 'ru_letters')}`,
+        `Літери ${getSettingsStatus.emoji(group_settings, 'ru_letters')}`,
         async (ctx) => {
           if (group_settings.ru_letters) {
             await updateChatSettingsParam(chat_id, {
@@ -210,7 +211,7 @@ const russian_filter_mode = new Menu<MyContext>('settings-russian-filter-mode')
       .row()
 
       .text(
-        `Словник ${getSettingStatusEmoji(group_settings, 'ru_vocabulary')}`,
+        `Словник ${getSettingsStatus.emoji(group_settings, 'ru_vocabulary')}`,
         async (ctx) => {
           if (!group_settings.ru_vocabulary) {
             await updateChatSettingsParam(chat_id, {
@@ -262,7 +263,7 @@ const russian_filter = new Menu<MyContext>('settings-russian-filter')
 
     range
       .text(
-        `Прийменники ${getSettingStatusEmoji(
+        `Прийменники ${getSettingsStatus.emoji(
           group_settings,
           'ru_preposition'
         )}`,
@@ -279,7 +280,7 @@ const russian_filter = new Menu<MyContext>('settings-russian-filter')
       .row()
 
       .text(
-        `"Хохол" ${getSettingStatusEmoji(group_settings, 'restrict_hohol')}`,
+        `"Хохол" ${getSettingsStatus.emoji(group_settings, 'restrict_hohol')}`,
         async (ctx) => {
           await toggleSetting(chat_id, 'restrict_hohol');
           ctx.menu.update();
@@ -291,7 +292,7 @@ const russian_filter = new Menu<MyContext>('settings-russian-filter')
       .row()
 
       .text(
-        `Трансліт ${getSettingStatusEmoji(group_settings, 'ru_translit')}`,
+        `Трансліт ${getSettingsStatus.emoji(group_settings, 'ru_translit')}`,
         async (ctx) => {
           if (!group_settings.ru_vocabulary) {
             ctx.reply('Фцнкція працює лише в режимі переврки по словнику.');
@@ -413,7 +414,7 @@ const russian_filter_exceptions = new Menu<MyContext>(
 
     range
       .text(
-        `Текст в лапках  ${getSettingStatusEmoji(
+        `Текст в лапках  ${getSettingsStatus.emoji(
           group_settings,
           'ignore_quoted'
         )}`,
@@ -427,7 +428,7 @@ const russian_filter_exceptions = new Menu<MyContext>(
       })
       .row()
       .text(
-        `Українські літери  ${getSettingStatusEmoji(
+        `Українські літери  ${getSettingsStatus.emoji(
           group_settings,
           'ignore_ua_letters'
         )}`,
@@ -443,7 +444,7 @@ const russian_filter_exceptions = new Menu<MyContext>(
       })
       .row()
       .text(
-        `Білоруська "Ў"  ${getSettingStatusEmoji(
+        `Білоруська "Ў"  ${getSettingsStatus.emoji(
           group_settings,
           'ignore_bel_letters'
         )}`,
@@ -459,7 +460,10 @@ const russian_filter_exceptions = new Menu<MyContext>(
       })
       .row()
       .text(
-        `Переслане ${getSettingStatusEmoji(group_settings, 'ignore_forward')}`,
+        `Переслане ${getSettingsStatus.emoji(
+          group_settings,
+          'ignore_forward'
+        )}`,
         async (ctx) => {
           await toggleSetting(chat_id, 'ignore_forward');
           ctx.menu.update();
@@ -472,7 +476,7 @@ const russian_filter_exceptions = new Menu<MyContext>(
       })
       .row()
       .text(
-        `Прийменники ${getSettingStatusEmoji(
+        `Прийменники ${getSettingsStatus.emoji(
           group_settings,
           'ignore_preposition_if_ua_letters'
         )}`,
@@ -504,7 +508,7 @@ const media = new Menu<MyContext>('settings-media')
 
     range
       .text(
-        `Стікерпаки ${getSettingStatusEmoji(group_settings, 'stickers')}`,
+        `Стікерпаки ${getSettingsStatus.emoji(group_settings, 'stickers')}`,
         async (ctx) => {
           await toggleSetting(chat_id, 'stickers');
           ctx.menu.update();
@@ -518,7 +522,7 @@ const media = new Menu<MyContext>('settings-media')
       .row()
 
       .text(
-        `Гіфки ${getSettingStatusEmoji(group_settings, 'gif')}`,
+        `Гіфки ${getSettingsStatus.emoji(group_settings, 'gif')}`,
         async (ctx) => {
           await toggleSetting(chat_id, 'gif');
           ctx.menu.update();
@@ -647,7 +651,7 @@ const ignore = new Menu<MyContext>('settings-ignore')
 
     range
       .text(
-        `Адміністратори ${getSettingStatusEmoji(
+        `Адміністратори ${getSettingsStatus.emoji(
           group_settings,
           'ignore_admins'
         )}`,
@@ -671,7 +675,7 @@ const ignore = new Menu<MyContext>('settings-ignore')
       .row()
 
       .text(
-        `Ролі ${getSettingStatusEmoji(group_settings, 'ignore_roles')}`,
+        `Ролі ${getSettingsStatus.emoji(group_settings, 'ignore_roles')}`,
         async (ctx) => {
           if (!group_settings.ignore_admins && !group_settings.ignore_roles) {
             await updateChatSettingsParam(chat_id, {
@@ -707,7 +711,7 @@ const settings_alert = new Menu<MyContext>('settings-alert')
 
     range
       .text(
-        `Надсилати ${getSettingStatusEmoji(group_settings, 'reply_send')}`,
+        `Надсилати ${getSettingsStatus.emoji(group_settings, 'reply_send')}`,
         async (ctx) => {
           if (group_settings.reply_send) {
             // Set to default if turned off
@@ -733,7 +737,7 @@ const settings_alert = new Menu<MyContext>('settings-alert')
     if (group_settings.reply_send) {
       range
         .text(
-          `Видаляти ${getSettingStatusEmoji(group_settings, 'reply_remove')}`,
+          `Видаляти ${getSettingsStatus.emoji(group_settings, 'reply_remove')}`,
           async (ctx) => {
             if (group_settings.reply_send) {
               // Set to default reply_ttl if turn off
@@ -892,13 +896,6 @@ function isSettingStatusEqual(
   equal: string | boolean
 ) {
   return settings[param] === equal ? STATUS_EMOJI[0] : STATUS_EMOJI[1];
-}
-
-function getSettingStatusEmoji(
-  settings: Settings.ChatSettings,
-  setting: Settings.ChatSettingsOnlyBooleanKeys
-) {
-  return settings[setting] ? STATUS_EMOJI[0] : STATUS_EMOJI[1];
 }
 
 menu_settings.register(filters);
