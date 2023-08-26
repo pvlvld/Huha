@@ -39,6 +39,10 @@ export const DEFAULT_CHAT_SETTINGS = {
   // in seconds
   ru_restrict_time: 0,
 
+  join_allow_uk: false,
+  join_allow_other: false,
+  join_decline_ru: false,
+
   voice_msg: false,
   video_msg: false,
   stickers: true,
