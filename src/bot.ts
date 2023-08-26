@@ -45,6 +45,7 @@ import setLocaleBotName from './commands/setLocaleBotName';
 import askAndSetUserInputMediaRestrictionTime from './UI/conversations/askAndSetUserInputMediaRestrictionTime';
 import askAndSetUserInputRuRestrictionTime from './UI/conversations/askAndSetUserInputRuRestrictionTime';
 import broadcast from './commands/broadcast';
+import ruRemove from './commands/ruRemove';
 
 if (!process.env.BOT_TOKEN) throw new Error('Token required');
 
@@ -102,6 +103,10 @@ bot.use(autoThread());
 
 // COMMANDS
 bot.command(['settings', 'start'], settings_cmd);
+
+bot.chatType(['group', 'supergroup']).command('ru_remove', async (ctx) => {
+  if (matchFilter(':text')) ruRemove(ctx);
+});
 
 bot.hears(getCommandRegExp('updates'), async (ctx) => getUpdatesStats(ctx));
 
