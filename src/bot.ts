@@ -180,6 +180,10 @@ gm.on(':left_chat_member:me', async (ctx) => {
   botLeaveHandler(BigInt(ctx.chat.id));
 });
 
+gm.on('chat_join_request', async (ctx) => {
+  joinRequestHandler(ctx);
+});
+
 gm.on(':new_chat_members:me', async (ctx) => {
   if (ctx.chatMember?.new_chat_member.status === 'left') return;
   await ctx.reply('Слава Україні!');
