@@ -49,6 +49,7 @@ if (process.env.NODE_ENV !== 'production') {
         'chat_member',
         'edited_message',
         'callback_query',
+        'chat_join_request',
       ],
     });
 
