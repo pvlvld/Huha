@@ -80,9 +80,12 @@ bot.use(createConversation(askAndSetUserInputRuRestrictionTime));
 
 bot.api.config.use(async (prev, method, payload, signal) => {
   if (
-    method === 'getChat' ||
-    method === 'getChatMemberCount' ||
-    method === 'deleteMessage'
+    [
+      'getChat',
+      'getChatMemberCount',
+      'deleteMessage',
+      'answerCallbackQuery',
+    ].includes(method)
   ) {
     return autoRetryTransformer(prev, method, payload, signal);
   }
