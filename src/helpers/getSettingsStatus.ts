@@ -8,13 +8,13 @@ const getSettingsStatus = {
     settings: Settings.ChatSettings,
     setting: Settings.ChatSettingsKeys
   ) => {
-    return settings[setting] ? STATUS_UK[1] : STATUS_UK[0];
+    return settings[setting] ? STATUS_EMOJI[1] : STATUS_EMOJI[0];
   },
   text: (
     settings: Settings.ChatSettings,
     setting: Settings.ChatSettingsKeys
   ) => {
-    return settings[setting] ? STATUS_EMOJI[1] : STATUS_EMOJI[0];
+    return settings[setting] ? STATUS_UK[1] : STATUS_UK[0];
   },
 };
 
