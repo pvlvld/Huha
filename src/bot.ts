@@ -140,9 +140,7 @@ gm.hears(getCommandRegExp('admins'), async (ctx) => {
 
 gm.hears(getCommandRegExp('chat_info'), async (ctx) => logChatInfo(ctx));
 
-gm.hears(getCommandRegExp('tg'), async (ctx) =>
-  getUkrainianTelegramLang(ctx.msg, ctx.chat)
-);
+gm.command('uatg', async (ctx) => getUkrainianTelegramLang(ctx));
 
 gm.hears(getCommandRegExp('del'), async (ctx) => {
   if (ctx.from.id === DADDY || ctx.chat?.id === -1001610224897)
