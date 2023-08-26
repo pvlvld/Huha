@@ -51,6 +51,8 @@ const filters = new Menu<MyContext>('settings-filters')
   .row()
   .submenu('Медіа', 'settings-media')
   .row()
+  .submenu('Запити на вступ', 'settings-joinRequests')
+  .row()
   .submenu('Ігнорування', 'settings-ignore')
   .row()
   .text('Скинути налаштування', (ctx) => {
@@ -64,6 +66,61 @@ const filters = new Menu<MyContext>('settings-filters')
   })
   .row()
   .back('🔙 Назад', (ctx) => ctx.editMessageText('Налаштування'));
+
+const settings_joinRequests = new Menu<MyContext>(
+  'settings-joinRequests'
+).dynamic(async (ctx) => {
+  const range = new MenuRange<MyContext>();
+  if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
+
+  const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-')));
+  const group_settings = await getChatSettings(chat_id);
+
+  range
+    .text(
+      `Приймати українську ${getSettingsStatus.emoji(
+        group_settings,
+        'join_allow_uk'
+      )}`,
+      async (ctx) => {
+        await toggleSetting(chat_id, 'join_allow_uk');
+        ctx.menu.update();
+      }
+    )
+    .row()
+    .text(
+      `Відхиляти російську ${getSettingsStatus.emoji(
+        group_settings,
+        'join_decline_ru'
+      )}`,
+      async (ctx) => {
+        await toggleSetting(chat_id, 'join_decline_ru');
+        ctx.menu.update();
+      }
+    )
+    .row()
+    .text(
+      `Приймати інші ${getSettingsStatus.emoji(
+        group_settings,
+        'join_allow_other'
+      )}`,
+      async (ctx) => {
+        await toggleSetting(chat_id, 'join_allow_other');
+        ctx.menu.update();
+      }
+    )
+    .row()
+    .text('?', async (ctx) => {
+      ctx.answerCallbackQuery({
+        show_alert: true,
+        text: 'Бот буде приймати / відхиляти заявки на вступ у ваш чат за посиланням залежно від мови застосунку телеграм у користувача.',
+      });
+    })
+    .row()
+    .back('🔙 Назад');
+
+  return range;
+});
 
 const russian = new Menu<MyContext>('settings-russin').dynamic(async (ctx) => {
   const range = new MenuRange<MyContext>();
@@ -914,6 +971,7 @@ menu_settings.register(filters);
 filters.register(russian);
 filters.register(settings_alert);
 filters.register(media);
+filters.register(settings_joinRequests);
 filters.register(ignore);
 
 media.register(settings_media_restriction);
