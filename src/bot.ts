@@ -46,6 +46,7 @@ import askAndSetUserInputMediaRestrictionTime from './UI/conversations/askAndSet
 import askAndSetUserInputRuRestrictionTime from './UI/conversations/askAndSetUserInputRuRestrictionTime';
 import broadcast from './commands/broadcast';
 import ruRemove from './commands/ruRemove';
+import joinRequestHandler from './handlers/joinRequestHandler';
 
 if (!process.env.BOT_TOKEN) throw new Error('Token required');
 
