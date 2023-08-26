@@ -335,8 +335,8 @@ const russian_filter_threshold = new Menu<MyContext>(
       .text(
         `${
           ru_threshold_type === 'number'
-            ? `Кількість ${STATUS_EMOJI[0]}/ Відсоток`
-            : `Кількість / Відсоток ${STATUS_EMOJI[0]}`
+            ? `Кількість ${STATUS_EMOJI[1]}/ Відсоток`
+            : `Кількість / Відсоток ${STATUS_EMOJI[1]}`
         }`,
         async (ctx) => {
           await updateChatSettingsParam(chat_id, {
@@ -393,7 +393,7 @@ const russian_filter_threshold = new Menu<MyContext>(
     }
 
     function getStatusEmojiIfEqual(treshold: number) {
-      return ru_threshold === treshold ? ' ' + STATUS_EMOJI[0] : '';
+      return ru_threshold === treshold ? ' ' + STATUS_EMOJI[1] : '';
     }
 
     return range;
@@ -895,7 +895,7 @@ function isSettingStatusEqual(
   param: Settings.ChatSettingsKeys,
   equal: string | boolean
 ) {
-  return settings[param] === equal ? STATUS_EMOJI[0] : STATUS_EMOJI[1];
+  return settings[param] === equal ? STATUS_EMOJI[1] : STATUS_EMOJI[0];
 }
 
 menu_settings.register(filters);
