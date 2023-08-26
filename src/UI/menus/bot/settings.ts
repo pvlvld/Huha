@@ -12,6 +12,7 @@ import { type MyContext } from '../../../types/context';
 import getSettingsStatus, {
   STATUS_EMOJI,
 } from '../../../helpers/getSettingsStatus';
+import resetChatSettings from '../../../helpers/resetChatSettings';
 
 export const menu_settings = new Menu<MyContext>('settings-main')
   .dynamic(async (ctx) => {
@@ -51,6 +52,16 @@ const filters = new Menu<MyContext>('settings-filters')
   .submenu('Медіа', 'settings-media')
   .row()
   .submenu('Ігнорування', 'settings-ignore')
+  .row()
+  .text('Скинути налаштування', (ctx) => {
+    if (!ctx.msg?.text) return ctx.reply('Щось пішло не так');
+
+    const chat_id = BigInt(
+      ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
+    );
+
+    resetChatSettings(BigInt(ctx.from.id), chat_id);
+  })
   .row()
   .back('🔙 Назад', (ctx) => ctx.editMessageText('Налаштування'));
 
