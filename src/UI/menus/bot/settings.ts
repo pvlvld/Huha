@@ -67,9 +67,9 @@ const filters = new Menu<MyContext>('settings-filters')
   .row()
   .back('🔙 Назад', (ctx) => ctx.editMessageText('Налаштування'));
 
-const settings_joinRequests = new Menu<MyContext>(
-  'settings-joinRequests'
-).dynamic(async (ctx) => {
+const settings_joinRequests = new Menu<MyContext>('settings-joinRequests', {
+  autoAnswer: false,
+}).dynamic(async (ctx) => {
   const range = new MenuRange<MyContext>();
   if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
 
