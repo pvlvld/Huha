@@ -75,7 +75,6 @@ if (process.env.NODE_ENV !== 'production') {
   });
 }
 
-// TODO: disable webhook if exist
 process.on('SIGINT', async () => await shutdown());
 process.on('SIGTERM', async () => await shutdown());
 
