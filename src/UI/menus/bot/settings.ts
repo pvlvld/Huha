@@ -113,7 +113,7 @@ const settings_joinRequests = new Menu<MyContext>('settings-joinRequests', {
     .text('?', async (ctx) => {
       ctx.answerCallbackQuery({
         show_alert: true,
-        text: 'Бот буде приймати / відхиляти заявки на вступ у ваш чат за посиланням залежно від мови застосунку телеграм у користувача.',
+        text: 'Бот буде схвалювати / відхиляти запити на вступ у ваш чат за посиланням залежно від мови застосунку телеграм у користувача.',
       });
     })
     .row()
