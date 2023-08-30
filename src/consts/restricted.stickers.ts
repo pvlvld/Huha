@@ -288,4 +288,5 @@ export const RU_STICKERS = [
   'zovru_by_fstikbot',
   'mydroooo',
   'serbstrong_by_fstikbot',
+  'white_wave',
 ];
