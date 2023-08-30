@@ -87,10 +87,12 @@ export const get = async (admin_id: bigint) => {
     console.log(`admin.get\n${admin_id}`);
   }
 
-  await prisma.admin.findUnique({ where: { id: admin_id } }).catch((e) => {
-    console.error(e);
-    return null;
-  });
+  return await prisma.admin
+    .findUnique({ where: { id: admin_id } })
+    .catch((e) => {
+      console.error(e);
+      return null;
+    });
 };
 
 export const getManyWithPerm = async (group_id: bigint) => {
