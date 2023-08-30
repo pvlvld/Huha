@@ -7,8 +7,6 @@ import { ChatSettings } from './settings';
 import {
   type Conversation,
   type ConversationFlavor,
-  conversations,
-  createConversation,
 } from '@grammyjs/conversations';
 
 export interface MyBot extends Bot {
