@@ -321,6 +321,16 @@ function getRuWordsFromMessage_trie(messageWords: string[]) {
   return messageWords.filter((word) => trie.lookup(word));
 }
 
+function makeSet(data: string | string[]) {
+  const set = new Set();
+
+  for (let i = 0; i < data.length; i++) {
+    set.add(data.at(i));
+  }
+
+  return set;
+}
+
 function log(
   ctx: GroupTextContext,
   messageText: string,
