@@ -321,11 +321,11 @@ function getRuWordsFromMessage_trie(messageWords: string[]) {
   return messageWords.filter((word) => trie.lookup(word));
 }
 
-function makeSet(data: string | string[]) {
-  const set = new Set();
+function makeSet(data: string | string[]): Set<string> {
+  const set: Set<string> = new Set();
 
   for (let i = 0; i < data.length; i++) {
-    set.add(data.at(i));
+    set.add(data.at(i) as string);
   }
 
   return set;
