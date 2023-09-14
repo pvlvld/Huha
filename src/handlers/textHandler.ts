@@ -99,11 +99,14 @@ export async function textHandler(ctx: GroupTextContext) {
 
   if (messageText.length === 0) return false;
 
+  const message_letters_set = makeSet(messageText);
+
   if (chatSettings.ignore_bel_letters) {
-    if (messageText.includes(BELARUSIAN_LETTER)) return false;
+    if (message_letters_set.has(BELARUSIAN_LETTER)) return false;
   }
 
   const messageUniqueWords: string[] = getArrayOfUniqueMsgWords(messageText);
+
   let RU_WORDS_IN_MESSAGE: string[] = findRuWordInMessage(
     chatSettings,
     messageUniqueWords
@@ -120,7 +123,7 @@ export async function textHandler(ctx: GroupTextContext) {
     chatSettings.ignore_ua_letters ||
     chatSettings.ignore_preposition_if_ua_letters
   ) {
-    const has_ua_letters = checkForUaLetters(messageText);
+    const has_ua_letters = checkForUaLetters(message_letters_set);
 
     if (chatSettings.ignore_ua_letters && has_ua_letters) return false;
 
@@ -281,10 +284,11 @@ function getDeleteReasonMessage(
   return reply;
 }
 
-function checkForUaLetters(message: string) {
+function checkForUaLetters(letters: Set<string>) {
   for (const letter of UKRAINIAN_LETTERS) {
-    if (message.includes(letter)) return true;
+    if (letters.has(letter)) return true;
   }
+
   return false;
 }
 
