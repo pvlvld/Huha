@@ -216,7 +216,8 @@ function findHoholWords(messageWords: string[]) {
   return messageWords.filter(
     (word) =>
       word.startsWith(HOHOL_RESTRICTED[0]) ||
-      word.startsWith(HOHOL_RESTRICTED[1])
+      word.startsWith(HOHOL_RESTRICTED[1]) ||
+      word.startsWith(HOHOL_RESTRICTED[2])
   );
 }
 
