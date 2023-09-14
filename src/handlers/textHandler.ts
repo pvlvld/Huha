@@ -14,7 +14,7 @@ import { getRandomInRange } from '../utils/getRandomInRange';
 import DeletedMsgCounter from '../utils/deletedMsgCounter';
 import restrictMember from '../helpers/restrictMember';
 
-const RU_LETTERS = ['э', 'ы', 'ё', 'ъ'] as const;
+const RU_LETTERS = ['ы', 'э', 'ё', 'ъ'] as const;
 const BELARUSIAN_LETTER = 'ў' as const;
 const UKRAINIAN_LETTERS = ['і', 'ї', 'є', 'ґ'] as const;
 const RU_PREPOSITIONS = ['и', 'с', 'к'] as const;
