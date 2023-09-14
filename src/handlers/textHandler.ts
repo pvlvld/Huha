@@ -227,6 +227,14 @@ function findRuWordInMessage(
   let RU_WORDS_IN_MESSAGE = getRuWordsFromMessage_letter(messageWords);
 
   if (!chatSettings.ru_vocabulary) return RU_WORDS_IN_MESSAGE;
+  if (
+    isAboveThreshold(
+      messageWords.length,
+      RU_WORDS_IN_MESSAGE.length,
+      chatSettings
+    )
+  )
+    return RU_WORDS_IN_MESSAGE;
 
   RU_WORDS_IN_MESSAGE.push(...getRuWordsFromMessage_trie(messageWords));
 
