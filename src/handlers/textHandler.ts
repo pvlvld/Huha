@@ -113,10 +113,7 @@ export async function textHandler(ctx: GroupTextContext) {
   );
 
   if (chatSettings.ru_preposition) {
-    RU_WORDS_IN_MESSAGE = [
-      ...RU_WORDS_IN_MESSAGE,
-      ...findRuPrepositions(messageUniqueWords),
-    ];
+    RU_WORDS_IN_MESSAGE.push(...findRuPrepositions(messageUniqueWords));
   }
 
   if (
@@ -141,10 +138,7 @@ export async function textHandler(ctx: GroupTextContext) {
   }
 
   if (chatSettings.restrict_hohol) {
-    RU_WORDS_IN_MESSAGE = [
-      ...RU_WORDS_IN_MESSAGE,
-      ...findHoholWords(messageUniqueWords),
-    ];
+    RU_WORDS_IN_MESSAGE.push(...findHoholWords(messageUniqueWords));
   }
 
   if (
@@ -156,12 +150,9 @@ export async function textHandler(ctx: GroupTextContext) {
       chatSettings
     )
   ) {
-    RU_WORDS_IN_MESSAGE = [
-      ...new Set([
-        ...RU_WORDS_IN_MESSAGE,
-        ...getRuWordsFromMessage_trie(translitToCyrillic(messageUniqueWords)),
-      ]),
-    ];
+    RU_WORDS_IN_MESSAGE.push(
+      ...getRuWordsFromMessage_trie(translitToCyrillic(messageUniqueWords))
+    );
   }
 
   if (
