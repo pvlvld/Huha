@@ -208,8 +208,10 @@ function isAboveThreshold(
 function findRuPrepositions(messageWords: string[]) {
   return messageWords.filter(
     (word, index) =>
+      word.length === 1 &&
       RU_PREPOSITIONS.indexOf(word as (typeof RU_PREPOSITIONS)[number]) !==
-        -1 && isPreposition(messageWords, index)
+        -1 &&
+      isPreposition(messageWords, index)
   );
 }
 
