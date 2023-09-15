@@ -1,5 +1,4 @@
 import { bot } from './bot';
-import express from 'express';
 import { GrammyError, webhookCallback, HttpError } from 'grammy';
 import * as http from 'http';
 import prisma from './db/prisma';
@@ -57,12 +56,9 @@ if (process.env.NODE_ENV !== 'production') {
     console.log('Bot is started.');
   });
 } else {
-  const app = express();
+  const app = http.createServer(webhookCallback(bot, 'http'));
 
-  app.use(express.json());
-  app.use(`/${String(process.env.BOT_TOKEN)}`, webhookCallback(bot, 'express'));
-
-  server = app.listen(Number(process.env.PORT || 8443));
+  server = app.listen(Number(process.env.PORT ?? 8443));
 
   bot.api.deleteWebhook({ drop_pending_updates: true }).then(async () => {
     await bot.api
