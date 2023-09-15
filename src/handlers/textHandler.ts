@@ -134,7 +134,8 @@ export async function textHandler(ctx: GroupTextContext) {
     ) {
       RU_WORDS_IN_MESSAGE = RU_WORDS_IN_MESSAGE.filter(
         (word) =>
-          !RU_PREPOSITIONS.includes(word as (typeof RU_PREPOSITIONS)[number])
+          RU_PREPOSITIONS.indexOf(word as (typeof RU_PREPOSITIONS)[number]) ===
+          -1
       );
     }
   }
@@ -207,8 +208,8 @@ function isAboveThreshold(
 function findRuPrepositions(messageWords: string[]) {
   return messageWords.filter(
     (word, index) =>
-      RU_PREPOSITIONS.includes(word as (typeof RU_PREPOSITIONS)[number]) &&
-      isPreposition(messageWords, index)
+      RU_PREPOSITIONS.indexOf(word as (typeof RU_PREPOSITIONS)[number]) !==
+        -1 && isPreposition(messageWords, index)
   );
 }
 
@@ -244,7 +245,7 @@ function findRuWordInMessage(
 
 function getRuWordsFromMessage_letter(messageWords: string[]) {
   return messageWords.filter((word) =>
-    RU_LETTERS.some((letter) => word.includes(letter))
+    RU_LETTERS.some((letter) => word.indexOf(letter) !== -1)
   );
 }
 
