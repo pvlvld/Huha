@@ -36,8 +36,7 @@ export const createAdminWithGroup = async (
 
 export const updateAdminWithGroup = async (
   adminWithPerm: AdminInputWithPerm,
-  group: GroupInput,
-  adminToGroupId: number
+  group: GroupInput
 ) => {
   if (DEBUG) {
     console.log(
@@ -58,7 +57,9 @@ export const updateAdminWithGroup = async (
         admin: { connectOrCreate: { where: { id: admin.id }, create: admin } },
         group: { connectOrCreate: { where: { id: group.id }, create: group } },
       },
-      where: { id: adminToGroupId },
+      where: {
+        adminId_groupId: { adminId: adminWithPerm.id, groupId: group.id },
+      },
     });
   } catch (e) {
     console.error(e);
@@ -71,14 +72,16 @@ export const upsertAdminWithGroup = async (
   adminWithPerm: AdminInputWithPerm,
   group: GroupInput
 ) => {
-  const admin_to_group = await prisma.adminToGroup.findFirst({
-    where: { groupId: group.id, adminId: adminWithPerm.id },
+  const admin_to_group = await prisma.adminToGroup.findUnique({
+    where: {
+      adminId_groupId: { adminId: adminWithPerm.id, groupId: group.id },
+    },
   });
 
   if (!admin_to_group) {
     await createAdminWithGroup(adminWithPerm, group);
   } else {
-    await updateAdminWithGroup(adminWithPerm, group, admin_to_group.id);
+    await updateAdminWithGroup(adminWithPerm, group);
   }
 };
 

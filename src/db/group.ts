@@ -22,7 +22,9 @@ export const upsertGroupWithAdminsMany = async (
         ...group,
         admins: {
           connectOrCreate: [...admins].map((admin) => ({
-            where: { id: Number(admin.id) },
+            where: {
+              adminId_groupId: { adminId: admin.id, groupId: group.id },
+            },
             create: {
               status: admin.status,
               has_moder_perm: admin.has_moder_perm,
