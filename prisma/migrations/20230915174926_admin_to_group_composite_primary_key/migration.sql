@@ -10,5 +10,6 @@ DROP INDEX "AdminToGroup_id_key";
 
 -- AlterTable
 ALTER TABLE "AdminToGroup" DROP CONSTRAINT "AdminToGroup_pkey",
-DROP COLUMN "id",
 ADD CONSTRAINT "AdminToGroup_pkey" PRIMARY KEY ("adminId", "groupId");
+
+ALTER TABLE "AdminToGroup" DROP COLUMN "id"
