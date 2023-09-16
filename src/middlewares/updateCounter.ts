@@ -16,8 +16,8 @@ export const updates: Updates = {
   seconds_since_start: function () {
     return (Date.now() - time_start) / 1000 || 0;
   },
-  reset: () => {
-    time_start = Date.now();
+  reset: (date?: Date) => {
+    time_start = date?.getMilliseconds() ?? Date.now();
     updates.count = 0;
   },
 };
