@@ -5,16 +5,18 @@ import { MyContext } from '../types/context';
 export async function getUpdatesStats(ctx: MyContext) {
   if (ctx.from?.id !== DADDY) return;
 
-  ctx.deleteMessage();
+  ctx.deleteMessage().catch(() => {});
 
-  await ctx.reply(
-    `${updates.count} updates in ${(
-      updates.seconds_since_start() /
-      60 /
-      60
-    ).toFixed(2)}h\nawg ${(
-      updates.count /
-      (updates.seconds_since_start() / 60 / 60)
-    ).toFixed(2)} per hour`
-  );
+  ctx
+    .reply(
+      `${updates.count} updates in ${(
+        updates.seconds_since_start() /
+        60 /
+        60
+      ).toFixed(2)}h\nawg ${(
+        updates.count /
+        (updates.seconds_since_start() / 60 / 60)
+      ).toFixed(2)} per hour`
+    )
+    .catch((e) => console.log('cant send stats'));
 }
