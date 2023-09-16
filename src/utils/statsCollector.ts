@@ -28,6 +28,8 @@ async function statsCollector() {
     case true:
       //@ts-expect-error // todayFromDb "may be" null
       DBStats.update(mergeLiveAndDbStats(await getStats(), todayFromDb));
+      //@ts-expect-error // same. In case if bot restarted date will be set to correct
+      updates.time_start = todayFromDb?.day.getMilliseconds();
       break;
 
     case false:
