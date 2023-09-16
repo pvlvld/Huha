@@ -78,6 +78,8 @@ function cleanForPreposition(message: string) {
   return pipe(removeSsmile, removeCopyrightSymbol)(message);
 }
 
+// TODO: ignore polish setting
+
 // Logic
 export async function textHandler(ctx: GroupTextContext) {
   const chatSettings = ctx.chat.settings;
