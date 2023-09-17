@@ -27,7 +27,12 @@ export const updates: Updates = {
 
 export async function updateCounter(ctx: MyContext, next: NextFunction) {
   updates.count++;
-  if (ctx.msg?.text || ctx.msg?.caption) {
+  if (
+    ctx.msg?.text ||
+    ctx.msg?.caption ||
+    ctx.msg?.animation ||
+    ctx.msg?.document
+  ) {
     updates.messages++;
   }
   await next();
