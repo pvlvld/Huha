@@ -48,7 +48,7 @@ async function startNewStatsDay() {
 async function getStats(): Promise<StatsInput> {
   return {
     day: new Date(),
-    total_messages: updates.count,
+    total_messages: updates.messages,
     deleted_messages: DeletedMsgCounter.counter,
     groups: (await DBGroups.getGroupsCount()) ?? 0,
     users: await DBGroups.getTotalMembersCount(),
@@ -62,7 +62,7 @@ function mergeLiveAndDbStats(
   if (db_stats.total_messages > live_stats.total_messages) {
     const total_messages = db_stats.total_messages + live_stats.total_messages;
     live_stats.total_messages = total_messages;
-    updates.count = total_messages;
+    updates.messages = total_messages;
   }
 
   if (db_stats.deleted_messages > live_stats.deleted_messages) {
