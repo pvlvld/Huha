@@ -1,6 +1,6 @@
 import { DADDY } from '../consts/const';
-import { updates } from '../middlewares/messageCounter';
 import { MyContext } from '../types/context';
+import MessageStats from '../utils/messageStats';
 
 export async function getUpdatesStats(ctx: MyContext) {
   if (ctx.from?.id !== DADDY) return;
@@ -9,14 +9,14 @@ export async function getUpdatesStats(ctx: MyContext) {
 
   ctx
     .reply(
-      `${updates.count} updates in ${(
-        updates.seconds_since_start() /
+      `${MessageStats.get_msg()} messages in ${(
+        MessageStats.seconds_since_midnight() /
         60 /
         60
       ).toFixed(2)}h\navg ${(
-        updates.count /
-        (updates.seconds_since_start() / 60 / 60)
-      ).toFixed(2)} per hour\n${updates.messages} of it are messages`
+        MessageStats.get_msg() /
+        (MessageStats.seconds_since_midnight() / 60 / 60)
+      ).toFixed(2)} per hour\n${MessageStats.get_del_msg()} deleted`
     )
     .catch((e) => console.log('cant send stats'));
 }

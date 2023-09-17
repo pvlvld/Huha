@@ -4,9 +4,9 @@ import { errorHandler } from './errorHandler';
 import { IS_DEBUG } from '../consts/const';
 import { RU_STICKERS } from '../consts/restricted.stickers';
 import { isFromAdmin } from '../helpers/isFromAdmin';
-import DeletedMsgCounter from '../utils/deletedMsgCounter';
 import { Filter } from 'grammy';
 import restrictMember from '../helpers/restrictMember';
+import MessageStats from '../utils/messageStats';
 
 export async function stickerHandler(ctx: Filter<MyGroupContext, ':sticker'>) {
   if (!ctx.msg?.sticker?.set_name) return false;
@@ -32,7 +32,7 @@ export async function stickerHandler(ctx: Filter<MyGroupContext, ':sticker'>) {
       .deleteMessage(ctx.chat.id, ctx.msg.message_id)
       .catch((err: any) => errorHandler(err, ctx.chat, stickerHandler.name));
 
-    DeletedMsgCounter.count_msg();
+    MessageStats.count_del_msg();
 
     console.log(`Stick: ${set_name}\nFrom: ${JSON.stringify(ctx.from)}`);
     return true;
