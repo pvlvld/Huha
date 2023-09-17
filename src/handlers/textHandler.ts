@@ -303,11 +303,8 @@ function getDeleteReasonMessage(
     ctx
   );
 
-  if (ctx.chat.id === -1001669725265) {
-    reply += '\n\nПричина: Тому що іди нахуй, от чому!'; // exclusive feature
-  } else {
-    reply = reply.replace(/%REASON%/g, reason);
-  }
+  reply = reply.replace(/%REASON%/g, reason);
+
   return reply;
 }
 
