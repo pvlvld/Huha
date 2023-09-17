@@ -13,7 +13,7 @@ export async function getUpdatesStats(ctx: MyContext) {
         updates.seconds_since_start() /
         60 /
         60
-      ).toFixed(2)}h\nawg ${(
+      ).toFixed(2)}h\navg ${(
         updates.count /
         (updates.seconds_since_start() / 60 / 60)
       ).toFixed(2)} per hour\n${updates.messages} of it are messages`
