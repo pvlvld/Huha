@@ -1,5 +1,5 @@
 import { DADDY } from '../consts/const';
-import { updates } from '../middlewares/updateCounter';
+import { updates } from '../middlewares/messageCounter';
 import { MyContext } from '../types/context';
 
 export async function getUpdatesStats(ctx: MyContext) {

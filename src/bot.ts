@@ -34,7 +34,7 @@ import getChatOwnerClickable from './commands/getChatOwnerClickable';
 import memoryUsage from './commands/memoryUsage';
 import getChatAdminsClickable from './commands/getChatAdminsClickable';
 import { wipeUser } from './commands/wipeUser';
-import { updateCounter } from './middlewares/updateCounter';
+import { updateCounter } from './middlewares/messageCounter';
 import { getUpdatesStats } from './commands/getUpdatesStats';
 import { askAndSetUserInputReply } from './UI/conversations/askAndSetUserInputReply.conversation';
 import { autoThread } from './middlewares/autoThreads';

@@ -1,7 +1,7 @@
 import type { StatsInput } from '../types/db';
 import * as DBStats from '../db/stats';
 import * as DBGroups from '../db/group';
-import { updates } from '../middlewares/updateCounter';
+import { updates } from '../middlewares/messageCounter';
 import DeletedMsgCounter from './deletedMsgCounter';
 
 let isCollecting = false;
