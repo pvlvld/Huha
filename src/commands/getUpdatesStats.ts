@@ -16,7 +16,7 @@ export async function getUpdatesStats(ctx: MyContext) {
       ).toFixed(2)}h\nawg ${(
         updates.count /
         (updates.seconds_since_start() / 60 / 60)
-      ).toFixed(2)} per hour`
+      ).toFixed(2)} per hour\n${updates.messages} of it are messages`
     )
     .catch((e) => console.log('cant send stats'));
 }
