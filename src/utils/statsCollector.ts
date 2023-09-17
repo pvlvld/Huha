@@ -1,8 +1,7 @@
 import type { StatsInput } from '../types/db';
 import * as DBStats from '../db/stats';
 import * as DBGroups from '../db/group';
-import { updates } from '../middlewares/messageCounter';
-import DeletedMsgCounter from './deletedMsgCounter';
+import MessageStats from './messageStats';
 
 let isCollecting = false;
 
@@ -26,10 +25,9 @@ async function statsCollector() {
 
   switch (isTodayInDb) {
     case true:
-      //@ts-expect-error // todayFromDb "may be" null
-      DBStats.update(mergeLiveAndDbStats(await getStats(), todayFromDb));
-      //@ts-expect-error // same. In case if bot restarted date will be set to correct
-      updates.time_start = todayFromDb?.day.getMilliseconds();
+      DBStats.update(
+        mergeLiveAndDbStats(await getStats(), todayFromDb as StatsInput)
+      );
       break;
 
     case false:
@@ -40,16 +38,15 @@ async function statsCollector() {
 }
 
 async function startNewStatsDay() {
-  DeletedMsgCounter.reset();
-  updates.reset();
+  MessageStats.reset();
   await DBGroups.updateGroupsMemberCount();
 }
 
 async function getStats(): Promise<StatsInput> {
   return {
     day: new Date(),
-    total_messages: updates.messages,
-    deleted_messages: DeletedMsgCounter.counter,
+    total_messages: MessageStats.get_msg(),
+    deleted_messages: MessageStats.get_del_msg(),
     groups: (await DBGroups.getGroupsCount()) ?? 0,
     users: await DBGroups.getTotalMembersCount(),
   };
@@ -60,16 +57,13 @@ function mergeLiveAndDbStats(
   db_stats: StatsInput
 ): StatsInput {
   if (db_stats.total_messages > live_stats.total_messages) {
-    const total_messages = db_stats.total_messages + live_stats.total_messages;
-    live_stats.total_messages = total_messages;
-    updates.messages = total_messages;
+    live_stats.total_messages += db_stats.total_messages;
+    MessageStats.add_msg(db_stats.total_messages);
   }
 
   if (db_stats.deleted_messages > live_stats.deleted_messages) {
-    const deleted_messages =
-      db_stats.deleted_messages + live_stats.deleted_messages;
-    live_stats.deleted_messages = deleted_messages;
-    DeletedMsgCounter.counter = deleted_messages;
+    live_stats.deleted_messages += live_stats.deleted_messages;
+    MessageStats.add_del_msg(db_stats.deleted_messages);
   }
 
   return {
