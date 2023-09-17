@@ -14,9 +14,27 @@ import { getRandomInRange } from '../utils/getRandomInRange';
 import restrictMember from '../helpers/restrictMember';
 import MessageStats from '../utils/messageStats';
 
+const UK_LETTERS = ['і', 'ї', 'є', 'ґ'] as const;
 const RU_LETTERS = ['ы', 'э', 'ё', 'ъ'] as const;
-const BELARUSIAN_LETTER = 'ў' as const;
-const UKRAINIAN_LETTERS = ['і', 'ї', 'є', 'ґ'] as const;
+const POL_LETTERS = ['ą', 'ć', 'ę', 'ł', 'ń', 'ó', 'ś', 'ź', 'ż'] as const;
+const CZE_LETTERS = [
+  'á',
+  'č',
+  'ď',
+  'é',
+  'ě',
+  'í',
+  'ň',
+  'ó',
+  'ř',
+  'š',
+  'ť',
+  'ú',
+  'ů',
+  'ý',
+  'ž',
+] as const;
+const BEL_LETTER = 'ў' as const;
 const RU_PREPOSITIONS = ['и', 'с', 'к'] as const;
 const HOHOL_RESTRICTED = ['хохл', 'хохол', 'хахл'] as const;
 
@@ -104,7 +122,15 @@ export async function textHandler(ctx: GroupTextContext) {
   const message_letters_set = makeSet(messageText);
 
   if (chatSettings.ignore_bel_letters) {
-    if (message_letters_set.has(BELARUSIAN_LETTER)) return false;
+    if (message_letters_set.has(BEL_LETTER)) return false;
+  }
+
+  if (chatSettings.ignore_pol_letters) {
+    if (POL_LETTERS.some((l) => message_letters_set.has(l))) return false;
+  }
+
+  if (chatSettings.ignore_cze_letters) {
+    if (CZE_LETTERS.some((l) => message_letters_set.has(l))) return false;
   }
 
   const messageUniqueWords: string[] = getArrayOfUniqueMsgWords(messageText);
@@ -290,7 +316,7 @@ function getDeleteReasonMessage(
 }
 
 function checkForUaLetters(letters: Set<string>) {
-  for (const letter of UKRAINIAN_LETTERS) {
+  for (const letter of UK_LETTERS) {
     if (letters.has(letter)) return true;
   }
 
