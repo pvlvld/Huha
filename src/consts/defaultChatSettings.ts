@@ -18,6 +18,8 @@ export const DEFAULT_CHAT_SETTINGS = {
   ignore_admins: true,
   ignore_bel_letters: false,
   ignore_ua_letters: false,
+  ignore_pol_letters: false,
+  ignore_cze_letters: false,
 
   ru_remove: true,
 
