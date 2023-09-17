@@ -13,28 +13,9 @@ import { insertMessageTemplate } from '../helpers/insertMessageTemplates';
 import { getRandomInRange } from '../utils/getRandomInRange';
 import restrictMember from '../helpers/restrictMember';
 import MessageStats from '../utils/messageStats';
+import LANG_LETTERS from '../consts/langLetters';
+import isHasLetters from '../helpers/isHasLangLetters';
 
-const UK_LETTERS = ['і', 'ї', 'є', 'ґ'] as const;
-const RU_LETTERS = ['ы', 'э', 'ё', 'ъ'] as const;
-const POL_LETTERS = ['ą', 'ć', 'ę', 'ł', 'ń', 'ó', 'ś', 'ź', 'ż'] as const;
-const CZE_LETTERS = [
-  'á',
-  'č',
-  'ď',
-  'é',
-  'ě',
-  'í',
-  'ň',
-  'ó',
-  'ř',
-  'š',
-  'ť',
-  'ú',
-  'ů',
-  'ý',
-  'ž',
-] as const;
-const BEL_LETTER = 'ў' as const;
 const RU_PREPOSITIONS = ['и', 'с', 'к'] as const;
 const HOHOL_RESTRICTED = ['хохл', 'хохол', 'хахл'] as const;
 
@@ -119,18 +100,27 @@ export async function textHandler(ctx: GroupTextContext) {
 
   if (messageText.length === 0) return false;
 
-  const message_letters_set = makeSet(messageText);
+  const msg_letters_set = makeSet(messageText);
 
-  if (chatSettings.ignore_bel_letters) {
-    if (message_letters_set.has(BEL_LETTER)) return false;
+  if (
+    chatSettings.ignore_bel_letters &&
+    isHasLetters.BEL_LETTERS(msg_letters_set)
+  ) {
+    return false;
   }
 
-  if (chatSettings.ignore_pol_letters) {
-    if (POL_LETTERS.some((l) => message_letters_set.has(l))) return false;
+  if (
+    chatSettings.ignore_pol_letters &&
+    isHasLetters.POL_LETTERS(msg_letters_set)
+  ) {
+    return false;
   }
 
-  if (chatSettings.ignore_cze_letters) {
-    if (CZE_LETTERS.some((l) => message_letters_set.has(l))) return false;
+  if (
+    chatSettings.ignore_cze_letters &&
+    isHasLetters.CZE_LETTERS(msg_letters_set)
+  ) {
+    return false;
   }
 
   const messageUniqueWords: string[] = getArrayOfUniqueMsgWords(messageText);
@@ -148,7 +138,7 @@ export async function textHandler(ctx: GroupTextContext) {
     chatSettings.ignore_ua_letters ||
     chatSettings.ignore_preposition_if_ua_letters
   ) {
-    const has_ua_letters = checkForUaLetters(message_letters_set);
+    const has_ua_letters = isHasLetters.UK_LETTERS(msg_letters_set);
 
     if (chatSettings.ignore_ua_letters && has_ua_letters) return false;
 
@@ -266,7 +256,7 @@ function findRuWordInMessage(
 
 function getRuWordsFromMessage_letter(messageWords: string[]) {
   return messageWords.filter((word) =>
-    RU_LETTERS.some((letter) => word.indexOf(letter) !== -1)
+    LANG_LETTERS.RU_LETTERS.some((letter) => word.indexOf(letter) !== -1)
   );
 }
 
@@ -313,14 +303,6 @@ function getDeleteReasonMessage(
     reply = reply.replace(/%REASON%/g, reason);
   }
   return reply;
-}
-
-function checkForUaLetters(letters: Set<string>) {
-  for (const letter of UK_LETTERS) {
-    if (letters.has(letter)) return true;
-  }
-
-  return false;
 }
 
 //TODO: fn nextLetterIs instead a lot of the vars
