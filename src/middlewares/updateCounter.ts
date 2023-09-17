@@ -5,6 +5,7 @@ let time_start = Date.now();
 
 type Updates = {
   count: number;
+  messages: number;
   time_start: number;
   seconds_since_start: () => number;
   reset: () => void;
@@ -12,6 +13,7 @@ type Updates = {
 
 export const updates: Updates = {
   count: 0,
+  messages: 0,
   time_start: time_start,
   seconds_since_start: function () {
     return (Date.now() - time_start) / 1000 || 0;
@@ -19,10 +21,14 @@ export const updates: Updates = {
   reset: (date?: Date) => {
     time_start = date?.getMilliseconds() ?? Date.now();
     updates.count = 0;
+    updates.messages = 0;
   },
 };
 
 export async function updateCounter(ctx: MyContext, next: NextFunction) {
   updates.count++;
+  if (ctx.msg?.text || ctx.msg?.caption) {
+    updates.messages++;
+  }
   await next();
 }
