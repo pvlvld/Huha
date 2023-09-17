@@ -102,26 +102,7 @@ export async function textHandler(ctx: GroupTextContext) {
 
   const msg_letters_set = makeSet(messageText);
 
-  if (
-    chatSettings.ignore_bel_letters &&
-    isHasLetters.BEL_LETTERS(msg_letters_set)
-  ) {
-    return false;
-  }
-
-  if (
-    chatSettings.ignore_pol_letters &&
-    isHasLetters.POL_LETTERS(msg_letters_set)
-  ) {
-    return false;
-  }
-
-  if (
-    chatSettings.ignore_cze_letters &&
-    isHasLetters.CZE_LETTERS(msg_letters_set)
-  ) {
-    return false;
-  }
+  if (langLettersChecks(chatSettings, msg_letters_set)) return false;
 
   const messageUniqueWords: string[] = getArrayOfUniqueMsgWords(messageText);
 
@@ -134,18 +115,11 @@ export async function textHandler(ctx: GroupTextContext) {
     RU_WORDS_IN_MESSAGE.push(...findRuPrepositions(messageUniqueWords));
   }
 
-  if (
-    chatSettings.ignore_ua_letters ||
-    chatSettings.ignore_preposition_if_ua_letters
-  ) {
-    const has_ua_letters = isHasLetters.UK_LETTERS(msg_letters_set);
-
-    if (chatSettings.ignore_ua_letters && has_ua_letters) return false;
-
+  if (chatSettings.ignore_preposition_if_ua_letters) {
     if (
       chatSettings.ru_preposition &&
       chatSettings.ignore_preposition_if_ua_letters &&
-      has_ua_letters
+      isHasLetters.UK_LETTERS(msg_letters_set)
     ) {
       RU_WORDS_IN_MESSAGE = RU_WORDS_IN_MESSAGE.filter(
         (word) =>
@@ -192,6 +166,38 @@ export async function textHandler(ctx: GroupTextContext) {
   }
 
   return true;
+}
+
+function langLettersChecks(
+  chatSettings: ChatSettings,
+  msg_letters: Set<string>
+) {
+  if (chatSettings.ignore_ua_letters && isHasLetters.UK_LETTERS(msg_letters)) {
+    return true;
+  }
+
+  if (
+    chatSettings.ignore_bel_letters &&
+    isHasLetters.BEL_LETTERS(msg_letters)
+  ) {
+    return true;
+  }
+
+  if (
+    chatSettings.ignore_pol_letters &&
+    isHasLetters.POL_LETTERS(msg_letters)
+  ) {
+    return true;
+  }
+
+  if (
+    chatSettings.ignore_cze_letters &&
+    isHasLetters.CZE_LETTERS(msg_letters)
+  ) {
+    return true;
+  }
+
+  return false;
 }
 
 function isAboveThreshold(
