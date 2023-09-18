@@ -1,4 +1,5 @@
 import menu_settings from '../UI/menus/bot/settings';
+import settings_button from '../UI/menus/bot/settings-button';
 import { MyContext } from '../types/context';
 
 export function settings_cmd(ctx: MyContext) {
@@ -7,9 +8,11 @@ export function settings_cmd(ctx: MyContext) {
     return;
   }
   ctx.reply(
-    'Налаштування доступні в [діалозі з ботом.](tg://resolve?domain=ua_cleaner_bot&start=start)',
+    'Налаштування доступні в [діалозі з ботом.](tg://resolve?domain=ua_cleaner_bot)',
     {
       parse_mode: 'Markdown',
+      reply_markup: settings_button,
+      disable_web_page_preview: true,
     }
   );
 }
