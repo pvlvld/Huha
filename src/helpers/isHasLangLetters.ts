@@ -6,15 +6,18 @@ function createIsHasLetters() {
   const check = (lang_letters: string[], msg_letters: Set<string>) =>
     lang_letters.some((l) => msg_letters.has(l));
 
-  const result: Record<LanguageKey, (msg_letters: Set<string>) => boolean> =
-    {} as any;
+  const isHasLetters: Record<
+    LanguageKey,
+    (msg_letters: Set<string>) => boolean
+  > = {} as any;
 
   Object.entries(LANG_LETTERS).forEach(([key, value]) => {
     const langKey = key as LanguageKey;
-    result[langKey] = (msg_letters: Set<string>) => check(value, msg_letters);
+    isHasLetters[langKey] = (msg_letters: Set<string>) =>
+      check(value, msg_letters);
   });
 
-  return result;
+  return isHasLetters;
 }
 
 const isHasLetters = createIsHasLetters();
