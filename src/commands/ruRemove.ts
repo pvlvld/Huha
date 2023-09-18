@@ -1,6 +1,6 @@
+import { STATUS_UK } from '../UI/menus/bot/utils';
 import { DADDY } from '../consts/const';
 import { toggleSetting } from '../helpers/chatSettings';
-import { STATUS_UK } from '../helpers/getSettingsStatus';
 import { isFromAdmin } from '../helpers/isFromAdmin';
 import { MyGroupContext } from '../types/context';
 
