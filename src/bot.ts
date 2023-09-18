@@ -47,6 +47,7 @@ import askAndSetUserInputRuRestrictionTime from './UI/conversations/askAndSetUse
 import broadcast from './commands/broadcast';
 import ruRemove from './commands/ruRemove';
 import joinRequestHandler from './handlers/joinRequestHandler';
+import settings_button from './UI/menus/bot/settings-button';
 
 if (!process.env.BOT_TOKEN) throw new Error('Token required');
 
@@ -99,6 +100,7 @@ if (IS_DEBUG()) {
 }
 
 bot.use(menu_settings);
+bot.use(settings_button);
 bot.use(ignoreOldMessages);
 bot.use(addFullNameField);
 bot.use(addGroupSettings);
