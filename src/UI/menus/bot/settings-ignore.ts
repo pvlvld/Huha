@@ -1,0 +1,70 @@
+import { Menu, MenuRange } from '@grammyjs/menu';
+import { MyContext } from '../../../types/context';
+import {
+  getChatSettings,
+  toggleSetting,
+  updateChatSettingsParam,
+} from '../../../helpers/chatSettings';
+import { getSettingsStatus } from './utils';
+
+const settings_ignore = new Menu<MyContext>('settings-ignore')
+  .dynamic(async (ctx) => {
+    const range = new MenuRange<MyContext>();
+    if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
+
+    const chat_id = BigInt(
+      ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
+    );
+    const group_settings = await getChatSettings(chat_id);
+
+    range
+      .text(
+        `Адміністратори ${getSettingsStatus.emoji(
+          group_settings,
+          'ignore_admins'
+        )}`,
+        async (ctx) => {
+          if (group_settings.ignore_admins && group_settings.ignore_roles) {
+            await updateChatSettingsParam(chat_id, {
+              ignore_admins: false,
+              ignore_roles: false,
+            });
+            return ctx.menu.update();
+          }
+          await toggleSetting(chat_id, 'ignore_admins');
+          ctx.menu.update();
+        }
+      )
+      .text('?', (ctx) =>
+        ctx.reply(
+          "Ігнорування адміністраторів з правом на видалення повідомлень та бан учасників.\nПовідомлення від прив'язаного каналу будуть проігноровані в будь-якому випадку."
+        )
+      )
+      .row()
+
+      .text(
+        `Ролі ${getSettingsStatus.emoji(group_settings, 'ignore_roles')}`,
+        async (ctx) => {
+          if (!group_settings.ignore_admins && !group_settings.ignore_roles) {
+            await updateChatSettingsParam(chat_id, {
+              ignore_admins: true,
+              ignore_roles: true,
+            });
+            return ctx.menu.update();
+          }
+          await toggleSetting(chat_id, 'ignore_roles');
+          ctx.menu.update();
+        }
+      )
+      .text('?', (ctx) =>
+        ctx.reply(
+          'Ігнорування всіх адміністраторів (ролей) з будь-якими правами.'
+        )
+      )
+      .row();
+
+    return range;
+  })
+  .back('🔙 Назад');
+
+export default settings_ignore;

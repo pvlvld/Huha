@@ -1,0 +1,69 @@
+import { Menu, MenuRange } from '@grammyjs/menu';
+import { MyContext } from '../../../types/context';
+import {
+  getChatSettings,
+  updateChatSettingsParam,
+} from '../../../helpers/chatSettings';
+import { isSettingStatusEqual } from './utils';
+
+const settings_ru_restriction = new Menu<MyContext>('settings-ru-restriction')
+  .dynamic(async (ctx) => {
+    const range = new MenuRange<MyContext>();
+    if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
+
+    const chat_id = BigInt(
+      ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
+    );
+    const group_settings = await getChatSettings(chat_id);
+
+    range
+      .text(
+        `Вимкнути ${isSettingStatusEqual(
+          group_settings,
+          'ru_restrict_type',
+          'off'
+        )}`,
+        async (ctx) => {
+          await updateChatSettingsParam(chat_id, {
+            ru_restrict_type: 'off',
+          });
+          ctx.menu.update();
+        }
+      )
+      .row()
+      .text(
+        `Мут  ${isSettingStatusEqual(
+          group_settings,
+          'ru_restrict_type',
+          'mute'
+        )}`,
+        async (ctx) => {
+          await updateChatSettingsParam(chat_id, {
+            ru_restrict_type: 'mute',
+          });
+          ctx.menu.update();
+        }
+      )
+      .row()
+      .text(
+        `Бан  ${isSettingStatusEqual(
+          group_settings,
+          'ru_restrict_type',
+          'ban'
+        )}`,
+        async (ctx) => {
+          await updateChatSettingsParam(chat_id, {
+            ru_restrict_type: 'ban',
+          });
+          ctx.menu.update();
+        }
+      )
+      .row()
+      .submenu('Термін покарання', 'settings-ru-restriction-time')
+      .row();
+
+    return range;
+  })
+  .back('🔙 Назад');
+
+export default settings_ru_restriction;

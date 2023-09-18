@@ -1,0 +1,51 @@
+import { Menu, MenuRange } from '@grammyjs/menu';
+import { MyContext } from '../../../types/context';
+import { getChatSettings, toggleSetting } from '../../../helpers/chatSettings';
+import { getSettingsStatus } from './utils';
+
+const settings_media = new Menu<MyContext>('settings-media')
+  .dynamic(async (ctx) => {
+    const range = new MenuRange<MyContext>();
+    if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
+
+    const chat_id = BigInt(
+      ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
+    );
+    const group_settings = await getChatSettings(chat_id);
+
+    range
+      .text(
+        `Стікерпаки ${getSettingsStatus.emoji(group_settings, 'stickers')}`,
+        async (ctx) => {
+          await toggleSetting(chat_id, 'stickers');
+          ctx.menu.update();
+        }
+      )
+      .text('?', (ctx) =>
+        ctx.reply(
+          'Видалення українофобних та рейдерських стікерпаків зі списку Хухи.'
+        )
+      )
+      .row()
+
+      .text(
+        `Гіфки ${getSettingsStatus.emoji(group_settings, 'gif')}`,
+        async (ctx) => {
+          await toggleSetting(chat_id, 'gif');
+          ctx.menu.update();
+        }
+      )
+      .text('?', (ctx) =>
+        ctx.reply(
+          'Видалення українофобних та рейдерських гіфок зі списку Хухи.'
+        )
+      )
+      .row()
+      .submenu('Покарання', 'settings-media-restriction')
+      .row();
+
+    return range;
+  })
+  .back('🔙 Назад');
+
+export default settings_media;

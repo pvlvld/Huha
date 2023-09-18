@@ -1,0 +1,41 @@
+import { Menu, MenuRange } from '@grammyjs/menu';
+import { MyContext } from '../../../types/context';
+import { getChatSettingsParam } from '../../../helpers/chatSettings';
+
+const settings_media_restrictions_time = new Menu<MyContext>(
+  'settings-media-restriction-time'
+)
+  .dynamic(async (ctx) => {
+    const range = new MenuRange<MyContext>();
+    if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
+
+    const chat_id = BigInt(
+      ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
+    );
+
+    range
+      .text(
+        `Термін: ${await getChatSettingsParam(
+          chat_id,
+          'media_restrict_time'
+        )} секунд`
+      )
+      .row()
+      .text('Змінити', async (ctx) => {
+        await ctx.reply(
+          `Надішліть бажаний термін покарання в секундах.\nЯкщо термін покарання менше 30с або більше року, тоді воно [буде вічним](https://core.telegram.org/bots/api#restrictchatmember).\nid: ${chat_id}`,
+          {
+            reply_markup: { force_reply: true },
+            parse_mode: 'Markdown',
+            disable_web_page_preview: true,
+          }
+        );
+        await ctx.conversation.enter('askAndSetUserInputMediaRestrictionTime');
+      })
+      .row();
+
+    return range;
+  })
+  .back('🔙 Назад');
+
+export default settings_media_restrictions_time;
