@@ -528,6 +528,38 @@ const russian_filter_exceptions = new Menu<MyContext>(
       })
       .row()
       .text(
+        `Польські літери"  ${getSettingsStatus.emoji(
+          group_settings,
+          'ignore_bel_letters'
+        )}`,
+        async (ctx) => {
+          await toggleSetting(chat_id, 'ignore_pol_letters');
+          ctx.menu.update();
+        }
+      )
+      .text('?', (ctx) => {
+        ctx.reply(
+          'Якщо в повідомленні є хоча б одна з літер: "ą, ć, ę, ł, ń, ó, ś, ź, ż", воно буде проігноровано.'
+        );
+      })
+      .row()
+      .text(
+        `Чеські літери"  ${getSettingsStatus.emoji(
+          group_settings,
+          'ignore_cze_letters'
+        )}`,
+        async (ctx) => {
+          await toggleSetting(chat_id, 'ignore_bel_letters');
+          ctx.menu.update();
+        }
+      )
+      .text('?', (ctx) => {
+        ctx.reply(
+          'Якщо в повідомленні є хоча б одна з літер: "á, č, ď, é, ě, í, ň, ó, ř, š, ť, ú, ů, ý, ž", воно буде проігноровано.'
+        );
+      })
+      .row()
+      .text(
         `Переслане ${getSettingsStatus.emoji(
           group_settings,
           'ignore_forward'
