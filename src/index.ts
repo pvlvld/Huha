@@ -38,7 +38,26 @@ bot.catch((err) => {
 
 let server: http.Server = {} as http.Server;
 
-if (process.env.NODE_ENV !== 'production') {
+if (process.env.NODE_ENV === 'production') {
+  const app = http.createServer(webhookCallback(bot, 'http'));
+
+  server = app.listen(Number(process.env.PORT ?? 8443));
+
+  bot.api.deleteWebhook({ drop_pending_updates: true }).then(async () => {
+    await bot.api
+      .setWebhook(
+        `https://${await getPublicIP()}/${String(process.env.BOT_TOKEN)}`
+      )
+      .catch((e) => {
+        throw new Error(e);
+      });
+  });
+} else if (process.env.NODE_ENV === 'test') {
+  const app = http.createServer(webhookCallback(bot, 'http'));
+  server = app.listen(Number(process.env.PORT ?? 8443));
+
+  console.log('Started in test mode');
+} else {
   bot.api.deleteWebhook({ drop_pending_updates: true }).then(() => {
     bot.start({
       drop_pending_updates: true,
@@ -54,20 +73,6 @@ if (process.env.NODE_ENV !== 'production') {
 
     startStatsCollecting();
     console.log('Bot is started.');
-  });
-} else {
-  const app = http.createServer(webhookCallback(bot, 'http'));
-
-  server = app.listen(Number(process.env.PORT ?? 8443));
-
-  bot.api.deleteWebhook({ drop_pending_updates: true }).then(async () => {
-    await bot.api
-      .setWebhook(
-        `https://${await getPublicIP()}/${String(process.env.BOT_TOKEN)}`
-      )
-      .catch((e) => {
-        throw new Error(e);
-      });
   });
 }
 
