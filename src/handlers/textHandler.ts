@@ -105,13 +105,12 @@ export async function textHandler(ctx: GroupTextContext) {
 
   const messageUniqueWords: string[] = getArrayOfUniqueMsgWords(messageText);
 
-  let RU_WORDS_IN_MESSAGE: string[] = findRuWordInMessage(
-    chatSettings,
-    messageUniqueWords
-  );
+  let RU_WORDS_IN_MESSAGE: string[] = [];
+
+  addRuWordsFromMessage(chatSettings, messageUniqueWords, RU_WORDS_IN_MESSAGE);
 
   if (chatSettings.ru_preposition) {
-    RU_WORDS_IN_MESSAGE.push(...findRuPrepositions(messageUniqueWords));
+    addRuPrepositions(messageUniqueWords, RU_WORDS_IN_MESSAGE);
   }
 
   if (chatSettings.ignore_preposition_if_ua_letters) {
@@ -139,8 +138,9 @@ export async function textHandler(ctx: GroupTextContext) {
       chatSettings
     )
   ) {
-    RU_WORDS_IN_MESSAGE.push(
-      ...getRuWordsFromMessage_trie(translitToCyrillic(messageUniqueWords))
+    addRuWordsFromMessage_trie(
+      translitToCyrillic(messageUniqueWords),
+      RU_WORDS_IN_MESSAGE
     );
   }
 
@@ -217,9 +217,9 @@ function isAboveThreshold(
   }
 }
 
-function findRuPrepositions(messageWords: string[]) {
-  return messageWords.filter((e, index) => {
-    return isPreposition(messageWords, index);
+function addRuPrepositions(messageWords: string[], ru_words: string[]) {
+  messageWords.forEach((word, index) => {
+    if (isPreposition(messageWords, index)) ru_words.push(word);
   });
 }
 
@@ -232,31 +232,26 @@ function findHoholWords(messageWords: string[]) {
   );
 }
 
-function findRuWordInMessage(
+function addRuWordsFromMessage(
   chatSettings: ChatSettings,
-  messageWords: string[]
+  messageWords: string[],
+  ru_words: string[]
 ) {
-  let RU_WORDS_IN_MESSAGE = getRuWordsFromMessage_letter(messageWords);
+  addRuWordsFromMessage_letter(messageWords, ru_words);
 
-  if (!chatSettings.ru_vocabulary) return RU_WORDS_IN_MESSAGE;
-  if (
-    isAboveThreshold(
-      messageWords.length,
-      RU_WORDS_IN_MESSAGE.length,
-      chatSettings
-    )
-  )
-    return RU_WORDS_IN_MESSAGE;
-
-  RU_WORDS_IN_MESSAGE.push(...getRuWordsFromMessage_trie(messageWords));
-
-  return RU_WORDS_IN_MESSAGE;
+  if (!chatSettings.ru_vocabulary) return;
+  addRuWordsFromMessage_trie(messageWords, ru_words);
 }
 
-function getRuWordsFromMessage_letter(messageWords: string[]) {
-  return messageWords.filter((word) =>
-    LANG_LETTERS.RU_LETTERS.some((letter) => word.indexOf(letter) !== -1)
-  );
+function addRuWordsFromMessage_letter(
+  messageWords: string[],
+  ru_words: string[]
+) {
+  messageWords.forEach((word) => {
+    if (LANG_LETTERS.RU_LETTERS.some((l) => word.indexOf(l) !== -1)) {
+      ru_words.push(word);
+    }
+  });
 }
 
 async function delAndReply(ctx: GroupTextContext, reply: string) {
@@ -324,8 +319,13 @@ function isPreposition(messageWords: string[], index: number) {
   );
 }
 
-function getRuWordsFromMessage_trie(messageWords: string[]) {
-  return messageWords.filter((word) => trie.lookup(word));
+function addRuWordsFromMessage_trie(
+  messageWords: string[],
+  ru_words: string[]
+) {
+  messageWords.forEach((w) => {
+    if (trie.lookup(w)) ru_words.push(w);
+  });
 }
 
 function makeSet(data: string | string[]): Set<string> {
