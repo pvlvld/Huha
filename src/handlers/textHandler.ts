@@ -120,10 +120,8 @@ export async function textHandler(ctx: GroupTextContext) {
       chatSettings.ignore_preposition_if_ua_letters &&
       isHasLetters.UK_LETTERS(msg_letters_set)
     ) {
-      RU_WORDS_IN_MESSAGE = RU_WORDS_IN_MESSAGE.filter(
-        (word) =>
-          RU_PREPOSITIONS.indexOf(word as (typeof RU_PREPOSITIONS)[number]) ===
-          -1
+      RU_WORDS_IN_MESSAGE = RU_WORDS_IN_MESSAGE.filter((word) =>
+        RU_PREPOSITIONS_SET.has(word as (typeof RU_PREPOSITIONS)[number])
       );
     }
   }
