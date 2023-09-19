@@ -17,6 +17,7 @@ import LANG_LETTERS from '../consts/langLetters';
 import isHasLetters from '../helpers/isHasLangLetters';
 
 const RU_PREPOSITIONS = ['и', 'с', 'к'] as const;
+const RU_PREPOSITIONS_SET = new Set(RU_PREPOSITIONS);
 const HOHOL_RESTRICTED = ['хохл', 'хохол', 'хахл'] as const;
 
 // Helpers
@@ -219,13 +220,9 @@ function isAboveThreshold(
 }
 
 function findRuPrepositions(messageWords: string[]) {
-  return messageWords.filter(
-    (word, index) =>
-      word.length === 1 &&
-      RU_PREPOSITIONS.indexOf(word as (typeof RU_PREPOSITIONS)[number]) !==
-        -1 &&
-      isPreposition(messageWords, index)
-  );
+  return messageWords.filter((e, index) => {
+    return isPreposition(messageWords, index);
+  });
 }
 
 function findHoholWords(messageWords: string[]) {
@@ -306,33 +303,27 @@ function getDeleteReasonMessage(
   return reply;
 }
 
-//TODO: fn nextLetterIs instead a lot of the vars
 function isPreposition(messageWords: string[], index: number) {
-  // Hell code
-  const isItFirstWord = index === 0;
-  const isItLastWord = messageWords.length === index + 1;
-  const isPreviousWordOneLetter = isItFirstWord
-    ? false
-    : messageWords[index - 1].length === 1;
-  const isNextWordOneLetter = isItLastWord
-    ? false
-    : messageWords[index + 1].length === 1;
-  const isItK = messageWords[index] === 'к';
-  const isItS = messageWords[index] === 'с';
-  const isItNextToNumber = isItFirstWord
-    ? false
-    : !isNaN(parseInt(messageWords[index - 1]));
+  if (messageWords[index].length !== 1) return false;
+
+  // false if previous or next word 1 letter length
+  if (
+    messageWords.at(index + 1)?.length === 1 ||
+    messageWords.at(index - 1)?.length === 1
+  )
+    return false;
 
   //The exception for the case is when each letter in the word is
   //written through space or it is the letter "K" for thousand / letter "C" for seconds
   if (
-    isPreviousWordOneLetter ||
-    isNextWordOneLetter ||
-    ((isItK || isItS) && isItNextToNumber)
+    ['к', 'с'].includes(messageWords[index]) &&
+    !isNaN(parseInt(messageWords.at(index - 1) ?? ''))
   )
     return false;
 
-  return true;
+  return RU_PREPOSITIONS_SET.has(
+    messageWords[index] as (typeof RU_PREPOSITIONS)[number]
+  );
 }
 
 function getRuWordsFromMessage_trie(messageWords: string[]) {
