@@ -62,7 +62,7 @@ function mergeLiveAndDbStats(
   }
 
   if (db_stats.deleted_messages > live_stats.deleted_messages) {
-    live_stats.deleted_messages += live_stats.deleted_messages;
+    live_stats.deleted_messages += db_stats.deleted_messages;
     MessageStats.add_del_msg(db_stats.deleted_messages);
   }
 
