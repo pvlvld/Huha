@@ -3,7 +3,7 @@ const MessageStats = createMessageStats();
 function createMessageStats() {
   let messages = 0;
   let deleted_messages = 0;
-  let today_midnight = new Date().setHours(0, 0, 0, 0);
+  let today_midnight = getTodayMidnightUnixTime();
 
   return {
     count_msg: () => {
@@ -26,8 +26,13 @@ function createMessageStats() {
     reset: () => {
       messages = 0;
       deleted_messages = 0;
+      today_midnight = getTodayMidnightUnixTime();
     },
   };
+}
+
+function getTodayMidnightUnixTime() {
+  return new Date().setHours(0, 0, 0, 0);
 }
 
 export default MessageStats;
