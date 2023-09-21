@@ -3,10 +3,10 @@ import type { Chat, ChatFromGetChat } from '@grammyjs/types';
 import { DEFAULT_CHAT_SETTINGS } from '../consts/defaultChatSettings';
 import { getChatAdmins } from './getChatAdmins';
 import { bot } from '../bot';
-import * as cache from '../utils/cache';
 import * as group from '../db/group';
 import * as Settings from '../types/settings';
 import getChatMemberCount from './getChatMemberCount';
+import CACHE from '../utils/cache';
 
 export async function getChatSettings(
   chat_id: bigint
@@ -18,7 +18,7 @@ export async function getChatSettings(
   let settings: Partial<Settings.ChatSettings> | undefined | 'default';
 
   //Cache
-  settings = cache.getSetings(chat_id);
+  settings = CACHE.chat.settings.get(chat_id);
   if (settings === 'default') return DEFAULT_CHAT_SETTINGS_COPY;
   if (settings) {
     return Object.assign(DEFAULT_CHAT_SETTINGS_COPY, settings);
@@ -28,11 +28,11 @@ export async function getChatSettings(
   if (!settings)
     settings = jsonParseSettings((await group.get(chat_id))?.settings);
   if (settings) {
-    cache.setSettings(chat_id, settings);
+    CACHE.chat.settings.set(chat_id, settings);
     return Object.assign(DEFAULT_CHAT_SETTINGS_COPY, settings);
   }
   if (!settings) {
-    cache.setSettings(chat_id, 'default');
+    CACHE.chat.settings.set(chat_id, 'default');
     dbUpsertGroup(await formatChat(await bot.api.getChat(Number(chat_id))), {});
   }
   return DEFAULT_CHAT_SETTINGS_COPY;
@@ -50,7 +50,7 @@ export async function setChatSettings(
   settings: Partial<Settings.ChatSettings>
 ) {
   const nonDefaultSettings = removeDefaultChatSettingsKeys(settings);
-  cache.setSettings(chat.id, nonDefaultSettings);
+  CACHE.chat.settings.set(chat.id, nonDefaultSettings);
   dbUpsertGroup(chat, nonDefaultSettings);
 }
 

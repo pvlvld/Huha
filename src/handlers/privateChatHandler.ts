@@ -1,8 +1,8 @@
 import type { Context } from 'grammy';
-import * as Cache from '../utils/cache';
 import * as DB from '../db/admin';
 import { Group } from '@prisma/client';
 import { menu_settings } from '../UI/menus/bot/settings';
+import CACHE from '../utils/cache';
 
 export async function privateChatHandler(ctx: Context) {
   ctx.reply('🇺🇦', { reply_markup: menu_settings });
@@ -15,7 +15,7 @@ type AdminGroups = {
 export async function getAdminGroups(admin_id: bigint) {
   let groups: AdminGroups = {};
 
-  groups = Cache.getAdminGroups(admin_id);
+  groups = CACHE.admin.chats.get(admin_id);
 
   if (Object.keys(groups).length > 0) return groups;
 
@@ -23,7 +23,7 @@ export async function getAdminGroups(admin_id: bigint) {
 
   if (db_groups.length) {
     groups = convertGroupsToAdminGroups(db_groups);
-    Cache.setAdminGroups(admin_id, groups);
+    CACHE.admin.chats.set(admin_id, groups);
     return groups;
   }
 

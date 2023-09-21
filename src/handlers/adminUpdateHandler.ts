@@ -2,18 +2,18 @@ import type { AdminInput, AdminInputWithPerm } from '../types/db';
 import type { ChatMemberUpdated } from '@grammyjs/types';
 import { getChatAdmins } from '../helpers/getChatAdmins';
 import { formatAdmin } from '../helpers/formatAdmins';
-import * as cache from '../utils/cache';
 import * as dbAdmin from '../db/admin';
 import { formatChatWithUniqueSettings } from '../helpers/chatSettings';
 import { bot } from '../bot';
 import chatMemberToAdminPermissions from '../utils/chatMemberToAdminPermissions';
+import CACHE from '../utils/cache';
 
 export async function adminUpdateHandler(
   chatMember: ChatMemberUpdated
 ): Promise<void> {
   // Update cached bot perm
   if (chatMember.from.id === bot.botInfo.id) {
-    cache.setBotPermissions(
+    CACHE.bot.permissions.set(
       BigInt(chatMember.chat.id),
       chatMemberToAdminPermissions(chatMember.new_chat_member)
     );
@@ -41,7 +41,7 @@ async function updateAdmins(
 
   // Reset admin chats if status changed
   if (newAdmin.status !== oldAdmin.status) {
-    cache.delAdminGroups(BigInt(newAdmin.user.id));
+    CACHE.admin.chats.del(BigInt(newAdmin.user.id));
   }
 
   // Do nothing if creator leave
@@ -84,11 +84,11 @@ async function upsertAdmin(
   const old_admin = findAdminInSet(new_admin.id, admins);
   if (old_admin) {
     admins.delete(old_admin);
-    cache.setAdmins(chat_id, admins);
+    CACHE.chat.admins.set(chat_id, admins);
   }
 
   admins.add(new_admin);
-  cache.setAdmins(chat_id, admins);
+  CACHE.chat.admins.set(chat_id, admins);
   const group = await formatChatWithUniqueSettings(
     await bot.api.getChat(Number(chat_id))
   );
@@ -101,7 +101,7 @@ async function removeAdmin(
   chat_id: bigint
 ) {
   admins.delete(old_admin);
-  cache.setAdmins(chat_id, admins);
+  CACHE.chat.admins.set(chat_id, admins);
   await dbAdmin.remove(old_admin.id);
 }
 

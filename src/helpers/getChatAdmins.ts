@@ -1,9 +1,9 @@
 import type { AdminInputWithPerm } from '../types/db';
 import { bot } from '../bot';
-import * as cache from '../utils/cache';
 import { formatAdminMany } from './formatAdmins';
 import * as dbAdmin from '../db/admin';
 import { formatChatWithUniqueSettings } from './chatSettings';
+import CACHE from '../utils/cache';
 
 // TODO: fix case when in the chat zero admins
 export async function getChatAdmins(
@@ -18,21 +18,21 @@ export async function getChatAdmins(
       // if no admins in the cache, then this is a new group or the bot restarted
       // add them to the cache and upsert to the database
       await upsertAdminsToDb(admins, chat_id);
-      cache.setAdmins(chat_id, admins);
+      CACHE.chat.admins.set(chat_id, admins);
 
       return admins;
     }
 
     // return admins from the DB in case there some problem with Telegram API
     admins = await getChatAdminsDb(chat_id);
-    cache.setAdmins(chat_id, admins);
+    CACHE.chat.admins.set(chat_id, admins);
   }
 
   return admins;
 }
 
 export function getChatAdminsCache(chat_id: bigint): Set<AdminInputWithPerm> {
-  return cache.getAdmins(chat_id);
+  return CACHE.chat.admins.get(chat_id);
 }
 
 export async function getChatAdminsApi(

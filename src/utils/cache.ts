@@ -3,103 +3,162 @@ import type { AdminInputWithPerm } from '../types/db';
 import type { ChatSettings } from '../types/settings';
 import NodeCache from 'node-cache';
 
-/**
- * group_id: group_title
- */
+/**chat_id: chat_title*/
 type AdminGroups = {
   [id: number]: string;
 };
 
-const Cache = new NodeCache({
+const MyCache = new NodeCache({
   stdTTL: 300,
   checkperiod: 10,
   maxKeys: 15000,
 });
 
-// Grop admins
+const chat = {
+  settings: {
+    set: (
+      chat_id: bigint | number,
+      settings: Partial<ChatSettings> | 'default'
+    ) => {
+      return MyCache.set(getCacheKey.settings(BigInt(chat_id)), settings, 0);
+    },
+    get: (
+      chat_id: bigint | number
+    ): Partial<ChatSettings> | 'default' | undefined => {
+      return MyCache.get(getCacheKey.settings(BigInt(chat_id)));
+    },
+    del: (chat_id: bigint | number) => {
+      MyCache.del(getCacheKey.settings(BigInt(chat_id)));
+    },
+  },
 
-export function setAdmins(chat_id: bigint, admins: Set<AdminInputWithPerm>) {
-  if (!admins.size) return false;
-  return Cache.set(getCacheKey.admins(chat_id), admins, 0);
-}
+  admins: {
+    set: (chat_id: bigint | number, admins: Set<AdminInputWithPerm>) => {
+      if (!admins.size) return false;
+      return MyCache.set(getCacheKey.admins(BigInt(chat_id)), admins, 0);
+    },
+    get: (chat_id: bigint | number): Set<AdminInputWithPerm> => {
+      return MyCache.get(getCacheKey.admins(BigInt(chat_id))) ?? new Set([]);
+    },
+    del: (chat_id: bigint | number) => {
+      MyCache.del(getCacheKey.admins(BigInt(chat_id)));
+    },
+  },
 
-export function getAdmins(chat_id: bigint): Set<AdminInputWithPerm> {
-  return Cache.get(getCacheKey.admins(chat_id)) || new Set([]);
-}
+  memberCount: {
+    set: (
+      chat_id: number | bigint,
+      members_count: number,
+      ttl_seconds: number
+    ) => {
+      return MyCache.set(
+        getCacheKey.chatMembersCount(BigInt(chat_id)),
+        members_count,
+        ttl_seconds
+      );
+    },
+    get: (chat_id: number | bigint): number | undefined => {
+      return (
+        MyCache.get(getCacheKey.chatMembersCount(BigInt(chat_id))) ?? undefined
+      );
+    },
+    del: (chat_id: number | bigint) => {
+      return MyCache.del(getCacheKey.chatMembersCount(BigInt(chat_id)));
+    },
+  },
 
-// Group settings
-export function setSettings(
-  chat_id: bigint,
-  settings: Partial<ChatSettings> | 'default'
-) {
-  return Cache.set(getCacheKey.settings(chat_id), settings, 0);
-}
+  linkedChannel: {
+    set: (chat_id: bigint | number, linkedChannel: number) => {
+      return MyCache.set(
+        getCacheKey.linkedChannel(BigInt(chat_id)),
+        linkedChannel,
+        0
+      );
+    },
+    get: (chat_id: bigint | number): number | undefined => {
+      return MyCache.get(getCacheKey.linkedChannel(BigInt(chat_id)));
+    },
+    del: (chat_id: bigint | number) => {
+      return MyCache.del(getCacheKey.linkedChannel(BigInt(chat_id)));
+    },
+  },
 
-export function getSetings(
-  chat_id: bigint
-): Partial<ChatSettings> | 'default' | undefined {
-  return Cache.get(getCacheKey.settings(chat_id));
-}
+  sendMessageLimit: {
+    set: (chat_id: bigint | number, ttl_seconds: number) => {
+      return MyCache.set(
+        getCacheKey.sendMessageLimit(BigInt(chat_id)),
+        true,
+        ttl_seconds
+      );
+    },
+    get: (chat_id: bigint | number): boolean => {
+      return (
+        MyCache.get(getCacheKey.sendMessageLimit(BigInt(chat_id))) ?? false
+      );
+    },
+  },
 
-// Group other
-export function remGroup(chat_id: bigint) {
-  getAdmins(chat_id).forEach((admin) => delAdminGroups(admin.id));
-  Cache.del(getCacheKey.admins(chat_id));
-  Cache.del(getCacheKey.settings(chat_id));
-}
+  del_chat: (chat_id: bigint | number) => {
+    CACHE.chat.admins
+      .get(chat_id)
+      .forEach((admin) => CACHE.admin.chats.del(admin.id));
+    CACHE.chat.admins.del(chat_id);
+    CACHE.chat.linkedChannel.del(chat_id);
+    CACHE.chat.memberCount.del(chat_id);
+    CACHE.chat.settings.del(chat_id);
+  },
+};
 
-// Admin groups
-export function setAdminGroups(admin_id: bigint, groups: AdminGroups) {
-  return Cache.set(getCacheKey.adminGroups(admin_id), groups, 300);
-}
+const admin = {
+  chats: {
+    set: (admin_id: bigint | number, chats: AdminGroups) => {
+      return MyCache.set(getCacheKey.adminChats(BigInt(admin_id)), chats, 300);
+    },
+    get: (admin_id: bigint | number): AdminGroups => {
+      return MyCache.get(getCacheKey.adminChats(BigInt(admin_id))) ?? {};
+    },
+    del: (admin_id: bigint | number) => {
+      return MyCache.del(getCacheKey.adminChats(BigInt(admin_id)));
+    },
+  },
+};
 
-export function getAdminGroups(admin_id: bigint): AdminGroups {
-  return Cache.get(getCacheKey.adminGroups(admin_id)) || {};
-}
+const bot = {
+  permissions: {
+    set: (
+      chat_id: bigint | number,
+      permissions: Partial<GroupAdministratorPermissions>
+    ) => {
+      return MyCache.set(
+        getCacheKey.botPermissions(BigInt(chat_id)),
+        permissions,
+        180
+      );
+    },
+    get: (
+      chat_id: bigint | number
+    ): GroupAdministratorPermissions | undefined => {
+      return MyCache.get(getCacheKey.botPermissions(BigInt(chat_id)));
+    },
+  },
+};
 
-export function delAdminGroups(admin_id: bigint) {
-  return Cache.del(getCacheKey.adminGroups(admin_id));
-}
-
-// Stats
-export function setChatMemberCount(
-  chat_id: number | bigint,
-  members_count: number,
-  ttl_seconds: number
-) {
-  return Cache.set(
-    getCacheKey.chatMembersCount(BigInt(chat_id)),
-    members_count,
-    ttl_seconds
-  );
-}
-
-export function getChatMemberCount(
-  chat_id: number | bigint
-): number | undefined {
-  return Cache.get(getCacheKey.chatMembersCount(BigInt(chat_id)) ?? undefined);
-}
-
-// Bot permissions
-export function setBotPermissions(
-  chat_id: bigint,
-  permissions: Partial<GroupAdministratorPermissions>
-) {
-  return Cache.set(getCacheKey.botPermissions(chat_id), permissions, 180);
-}
-
-export function getBotPermissions(
-  chat_id: bigint
-): Partial<GroupAdministratorPermissions> | undefined {
-  return Cache.get(getCacheKey.botPermissions(chat_id));
-}
+const CACHE = {
+  chat,
+  admin,
+  bot,
+  /**TTL: 300s | 5m*/
+  raw_cache: MyCache,
+};
 
 const getCacheKey = {
   settings: (chat_id: bigint) => `${chat_id}_settings`,
   admins: (chat_id: bigint) => `${chat_id}_admins`,
-  adminGroups: (admin_id: bigint) => `${admin_id}_groups`,
+  adminChats: (admin_id: bigint) => `${admin_id}_chats`,
   chatMembersCount: (chat_id: bigint) => `${chat_id}_mc`,
   botPermissions: (chat_id: bigint) => `${chat_id}_bot_perm`,
+  linkedChannel: (chat_id: bigint) => `${chat_id}_linkedChannel`,
+  sendMessageLimit: (chat_id: bigint) => `${chat_id}_sendMessageLimit`,
 };
 
-export default Cache;
+export default CACHE;

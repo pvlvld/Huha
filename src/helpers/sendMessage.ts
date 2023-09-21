@@ -1,8 +1,8 @@
 import type { Chat } from '@grammyjs/types';
 import { bot } from '../bot';
 import { errorHandler } from '../handlers/errorHandler';
-import Cache from '../utils/cache';
 import { prepareStringForMarkdown } from './prepareStringForMarkdown';
+import CACHE from '../utils/cache';
 
 export async function sendMessage(
   message_id: number,
@@ -12,7 +12,7 @@ export async function sendMessage(
   ttl: number
 ) {
   try {
-    if (Cache.has(`${chat.id}_sendMessageLimit`)) return;
+    if (CACHE.chat.sendMessageLimit.get(BigInt(chat.id))) return;
 
     let reply = await bot.api.sendMessage(
       chat.id,
@@ -37,7 +37,7 @@ export async function sendMessage(
   } catch (error: any) {
     errorHandler(error, chat, sendMessage.name);
     if (error.error_code == 429) {
-      Cache.set(`${chat.id}_sendMessageLimit`, true, 120);
+      CACHE.chat.sendMessageLimit.set(BigInt(chat.id), 120);
     }
     return;
   }
