@@ -1,7 +1,7 @@
-import type { ChatMember } from 'grammy/types';
 import { bot } from '../bot';
 import * as Cache from '../utils/cache';
 import { GroupAdministratorPermissions } from '../types/chatAdmin';
+import chatMemberToAdminPermissions from '../utils/chatMemberToAdminPermissions';
 
 async function getBotPermissions(chat_id: bigint) {
   let permissions: Partial<GroupAdministratorPermissions> | undefined =
@@ -15,15 +15,6 @@ async function getBotPermissions(chat_id: bigint) {
   }
 
   return permissions;
-}
-
-function chatMemberToAdminPermissions(
-  chatMember: ChatMember
-): Partial<GroupAdministratorPermissions> {
-  if (chatMember.status === 'administrator') {
-    return (({ user, status, ...chatMember }) => chatMember)(chatMember);
-  }
-  return {};
 }
 
 export default getBotPermissions;
