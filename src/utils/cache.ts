@@ -1,6 +1,7 @@
-import NodeCache from 'node-cache';
+import type { GroupAdministratorPermissions } from '../types/chatAdmin';
 import type { AdminInputWithPerm } from '../types/db';
 import type { ChatSettings } from '../types/settings';
+import NodeCache from 'node-cache';
 
 /**
  * group_id: group_title
@@ -79,11 +80,26 @@ export function getChatMemberCount(
   return Cache.get(getCacheKey.chatMembersCount(BigInt(chat_id)) ?? undefined);
 }
 
+// Bot permissions
+export function setBotPermissions(
+  chat_id: bigint,
+  permissions: Partial<GroupAdministratorPermissions>
+) {
+  return Cache.set(getCacheKey.botPermissions(chat_id), permissions, 180);
+}
+
+export function getBotPermissions(
+  chat_id: bigint
+): Partial<GroupAdministratorPermissions> | undefined {
+  return Cache.get(getCacheKey.botPermissions(chat_id));
+}
+
 const getCacheKey = {
   settings: (chat_id: bigint) => `${chat_id}_settings`,
   admins: (chat_id: bigint) => `${chat_id}_admins`,
   adminGroups: (admin_id: bigint) => `${admin_id}_groups`,
   chatMembersCount: (chat_id: bigint) => `${chat_id}_mc`,
+  botPermissions: (chat_id: bigint) => `${chat_id}_bot_perm`,
 };
 
 export default Cache;
