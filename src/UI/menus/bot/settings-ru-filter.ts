@@ -3,15 +3,18 @@ import { MyContext } from '../../../types/context';
 import { getChatSettings, toggleSetting } from '../../../helpers/chatSettings';
 import { getSettingsStatus } from './utils';
 
-const settings_ru_filter = new Menu<MyContext>('settings-ru-filter')
+const settings_ru_filter = new Menu<MyContext>('settings-ru-filter', {
+  autoAnswer: false,
+})
   .submenu('Режим фільтру', 'settings-ru-filter-mode')
   .row()
 
   .submenu('Поріг', 'settings-ru-filter-threshold')
   .text('?', async (ctx) => {
-    ctx.reply(
-      'Поріг кількості / відсотку російських слів в повідомленні для реагування бота.'
-    );
+    ctx.answerCallbackQuery({
+      show_alert: true,
+      text: 'Поріг кількості / відсотку російських слів в повідомленні для реагування бота.',
+    });
   })
   .row()
 
@@ -36,9 +39,10 @@ const settings_ru_filter = new Menu<MyContext>('settings-ru-filter')
         }
       )
       .text('?', async (ctx) =>
-        ctx.reply(
-          'Бот буде реагувати на російські прийменники: "и", "с" та "к".'
-        )
+        ctx.answerCallbackQuery({
+          show_alert: true,
+          text: 'Бот буде реагувати на російські прийменники: "и", "с" та "к".',
+        })
       )
       .row()
 
@@ -50,7 +54,10 @@ const settings_ru_filter = new Menu<MyContext>('settings-ru-filter')
         }
       )
       .text('?', async (ctx) =>
-        ctx.reply('Бот буде реагувати на похідні від слова "хохол".')
+        ctx.answerCallbackQuery({
+          show_alert: true,
+          text: 'Бот буде реагувати на похідні від слова "хохол".',
+        })
       )
       .row()
 
@@ -58,7 +65,10 @@ const settings_ru_filter = new Menu<MyContext>('settings-ru-filter')
         `Трансліт ${getSettingsStatus.emoji(group_settings, 'ru_translit')}`,
         async (ctx) => {
           if (!group_settings.ru_vocabulary) {
-            ctx.reply('Фцнкція працює лише в режимі переврки по словнику.');
+            ctx.answerCallbackQuery({
+              show_alert: true,
+              text: 'Фцнкція працює лише в режимі переврки по словнику.',
+            });
             return;
           }
           await toggleSetting(chat_id, 'ru_translit');
@@ -66,9 +76,10 @@ const settings_ru_filter = new Menu<MyContext>('settings-ru-filter')
         }
       )
       .text('?', async (ctx) =>
-        ctx.reply(
-          'Бот буде перекладати translit назад в кирилицю та перевіряти його на російську.\nПрацює лише з увімкненою перевіркою по словнику.\n\nПриклад: "kak dela" - "как дела"'
-        )
+        ctx.answerCallbackQuery({
+          show_alert: true,
+          text: 'Бот буде перекладати translit назад в кирилицю та перевіряти його на російську.\nПрацює лише з увімкненою перевіркою по словнику.\n\nПриклад: "kak dela" - "как дела"',
+        })
       )
       .row();
 

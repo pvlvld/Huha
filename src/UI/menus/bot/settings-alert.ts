@@ -8,7 +8,9 @@ import {
 import { getSettingsStatus } from './utils';
 import { DEFAULT_CHAT_SETTINGS } from '../../../consts/defaultChatSettings';
 
-const settings_alert = new Menu<MyContext>('settings-alert')
+const settings_alert = new Menu<MyContext>('settings-alert', {
+  autoAnswer: false,
+})
   .dynamic(async (ctx) => {
     const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
@@ -37,9 +39,10 @@ const settings_alert = new Menu<MyContext>('settings-alert')
         }
       )
       .text('?', (ctx) =>
-        ctx.reply(
-          'Бот буде відповідати на повідомлення з російською вказуючи до 5 виявлених слів'
-        )
+        ctx.answerCallbackQuery({
+          show_alert: true,
+          text: 'Бот буде відповідати на повідомлення з російською вказуючи до 5 виявлених слів',
+        })
       )
       .row();
 
@@ -62,9 +65,10 @@ const settings_alert = new Menu<MyContext>('settings-alert')
           }
         )
         .text('?', (ctx) =>
-          ctx.reply(
-            'Бот буде видаляти свої повідомлення з попередженням про російську.'
-          )
+          ctx.answerCallbackQuery({
+            show_alert: true,
+            text: 'Бот буде видаляти свої повідомлення з попередженням про російську.',
+          })
         )
         .row()
         .submenu('Повідомлення', 'settings-alert-messages')

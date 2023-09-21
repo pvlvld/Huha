@@ -3,7 +3,9 @@ import { MyContext } from '../../../types/context';
 import { getChatSettings, toggleSetting } from '../../../helpers/chatSettings';
 import { getSettingsStatus } from './utils';
 
-const settings_media = new Menu<MyContext>('settings-media')
+const settings_media = new Menu<MyContext>('settings-media', {
+  autoAnswer: false,
+})
   .dynamic(async (ctx) => {
     const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
@@ -22,9 +24,10 @@ const settings_media = new Menu<MyContext>('settings-media')
         }
       )
       .text('?', (ctx) =>
-        ctx.reply(
-          'Видалення українофобних та рейдерських стікерпаків зі списку Хухи.'
-        )
+        ctx.answerCallbackQuery({
+          show_alert: true,
+          text: 'Видалення українофобних та рейдерських стікерпаків зі списку Хухи.',
+        })
       )
       .row()
 
@@ -36,9 +39,10 @@ const settings_media = new Menu<MyContext>('settings-media')
         }
       )
       .text('?', (ctx) =>
-        ctx.reply(
-          'Видалення українофобних та рейдерських гіфок зі списку Хухи.'
-        )
+        ctx.answerCallbackQuery({
+          show_alert: true,
+          text: 'Видалення українофобних та рейдерських гіфок зі списку Хухи.',
+        })
       )
       .row()
       .submenu('Покарання', 'settings-media-restriction')

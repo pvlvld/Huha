@@ -19,7 +19,9 @@ import settings_alert from './settings-alert';
 import settings_alert_ttl from './settings-alert-ttl';
 import settings_alert_messages from './settings-alert-messages';
 
-export const menu_settings = new Menu<MyContext>('settings-main')
+export const menu_settings = new Menu<MyContext>('settings-main', {
+  autoAnswer: false,
+})
   .dynamic(async (ctx) => {
     const groups = await getAdminGroups(BigInt(ctx.from?.id || -1));
     const range = new MenuRange<MyContext>();
@@ -29,9 +31,10 @@ export const menu_settings = new Menu<MyContext>('settings-main')
         .text('Чатів не знайдено')
         .row()
         .text('?', () =>
-          ctx.reply(
-            'Якщо ви додали бота в групу, впевніться, що він має права адміністратора, а у групі присутній як мінімум один адміністратор з правами на видалення повідомдень та бан.\n\nЯкщо щось не працює, звертайтеся до @pvlvld'
-          )
+          ctx.answerCallbackQuery({
+            show_alert: true,
+            text: 'Якщо ви додали бота в групу, впевніться, що він має права адміністратора, а у групі присутній як мінімум один адміністратор з правами на видалення повідомдень та бан.\n\nЯкщо щось не працює, звертайтеся до @pvlvld',
+          })
         )
         .row();
     }

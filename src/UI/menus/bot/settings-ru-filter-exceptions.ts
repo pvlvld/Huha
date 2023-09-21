@@ -4,7 +4,10 @@ import { getChatSettings, toggleSetting } from '../../../helpers/chatSettings';
 import { getSettingsStatus } from './utils';
 
 const settings_ru_filter_exceptions = new Menu<MyContext>(
-  'settings-ru-filter-exceptions'
+  'settings-ru-filter-exceptions',
+  {
+    autoAnswer: false,
+  }
 )
   .dynamic(async (ctx) => {
     const range = new MenuRange<MyContext>();
@@ -27,7 +30,10 @@ const settings_ru_filter_exceptions = new Menu<MyContext>(
         }
       )
       .text('?', (ctx) => {
-        ctx.reply('Бот буде ігнорувати текст в лапках (""/«»).');
+        ctx.answerCallbackQuery({
+          show_alert: true,
+          text: 'Бот буде ігнорувати текст в лапках (""/«»).',
+        });
       })
       .row()
       .text(
@@ -41,9 +47,10 @@ const settings_ru_filter_exceptions = new Menu<MyContext>(
         }
       )
       .text('?', (ctx) => {
-        ctx.reply(
-          'Якщо в повідомленні є хоча б одна українська літера, воно буде проігноровано.'
-        );
+        ctx.answerCallbackQuery({
+          show_alert: true,
+          text: 'Якщо в повідомленні є хоча б одна українська літера, воно буде проігноровано.',
+        });
       })
       .row()
       .text(
@@ -57,9 +64,10 @@ const settings_ru_filter_exceptions = new Menu<MyContext>(
         }
       )
       .text('?', (ctx) => {
-        ctx.reply(
-          'Якщо в повідомленні є хоча б одна літера "Ў", воно буде проігноровано.'
-        );
+        ctx.answerCallbackQuery({
+          show_alert: true,
+          text: 'Якщо в повідомленні є хоча б одна літера "Ў", воно буде проігноровано.',
+        });
       })
       .row()
       .text(
@@ -73,9 +81,10 @@ const settings_ru_filter_exceptions = new Menu<MyContext>(
         }
       )
       .text('?', (ctx) => {
-        ctx.reply(
-          'Якщо в повідомленні є хоча б одна з літер: "ą, ć, ę, ł, ń, ó, ś, ź, ż", воно буде проігноровано.'
-        );
+        ctx.answerCallbackQuery({
+          show_alert: true,
+          text: 'Якщо в повідомленні є хоча б одна з літер: "ą, ć, ę, ł, ń, ó, ś, ź, ż", воно буде проігноровано.',
+        });
       })
       .row()
       .text(
@@ -89,9 +98,10 @@ const settings_ru_filter_exceptions = new Menu<MyContext>(
         }
       )
       .text('?', (ctx) => {
-        ctx.reply(
-          'Якщо в повідомленні є хоча б одна з літер: "á, č, ď, é, ě, í, ň, ó, ř, š, ť, ú, ů, ý, ž", воно буде проігноровано.'
-        );
+        ctx.answerCallbackQuery({
+          show_alert: true,
+          text: 'Якщо в повідомленні є хоча б одна з літер: "á, č, ď, é, ě, í, ň, ó, ř, š, ť, ú, ů, ý, ž", воно буде проігноровано.',
+        });
       })
       .row()
       .text(
@@ -105,9 +115,10 @@ const settings_ru_filter_exceptions = new Menu<MyContext>(
         }
       )
       .text('?', (ctx) => {
-        ctx.reply(
-          'Ігнорування пересланих повідомлень. Діє як на діалоги, так і на канали.'
-        );
+        ctx.answerCallbackQuery({
+          show_alert: true,
+          text: 'Ігнорування пересланих повідомлень. Діє як на діалоги, так і на канали.',
+        });
       })
       .row()
       .text(
@@ -121,9 +132,10 @@ const settings_ru_filter_exceptions = new Menu<MyContext>(
         }
       )
       .text('?', (ctx) => {
-        ctx.reply(
-          'Якщо у повідомленні є російські прийменники: "и / с / к" та українські літери, воно буде проігноровано.'
-        );
+        ctx.answerCallbackQuery({
+          show_alert: true,
+          text: 'Якщо у повідомленні є російські прийменники: "и / с / к" та українські літери, воно буде проігноровано.',
+        });
       })
       .row();
 

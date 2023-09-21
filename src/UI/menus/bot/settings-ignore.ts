@@ -7,7 +7,9 @@ import {
 } from '../../../helpers/chatSettings';
 import { getSettingsStatus } from './utils';
 
-const settings_ignore = new Menu<MyContext>('settings-ignore')
+const settings_ignore = new Menu<MyContext>('settings-ignore', {
+  autoAnswer: false,
+})
   .dynamic(async (ctx) => {
     const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
@@ -36,9 +38,10 @@ const settings_ignore = new Menu<MyContext>('settings-ignore')
         }
       )
       .text('?', (ctx) =>
-        ctx.reply(
-          "Ігнорування адміністраторів з правом на видалення повідомлень та бан учасників.\nПовідомлення від прив'язаного каналу будуть проігноровані в будь-якому випадку."
-        )
+        ctx.answerCallbackQuery({
+          show_alert: true,
+          text: "Ігнорування адміністраторів з правом на видалення повідомлень та бан учасників.\nПовідомлення від прив'язаного каналу будуть проігноровані в будь-якому випадку.",
+        })
       )
       .row()
 
@@ -57,9 +60,10 @@ const settings_ignore = new Menu<MyContext>('settings-ignore')
         }
       )
       .text('?', (ctx) =>
-        ctx.reply(
-          'Ігнорування всіх адміністраторів (ролей) з будь-якими правами.'
-        )
+        ctx.answerCallbackQuery({
+          show_alert: true,
+          text: 'Ігнорування всіх адміністраторів (ролей) з будь-якими правами.',
+        })
       )
       .row();
 

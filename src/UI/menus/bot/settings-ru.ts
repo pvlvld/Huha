@@ -3,7 +3,9 @@ import { MyContext } from '../../../types/context';
 import { getChatSettings, toggleSetting } from '../../../helpers/chatSettings';
 import { getSettingsStatus } from './utils';
 
-const settings_ru = new Menu<MyContext>('settings-ru').dynamic(async (ctx) => {
+const settings_ru = new Menu<MyContext>('settings-ru', {
+  autoAnswer: false,
+}).dynamic(async (ctx) => {
   const range = new MenuRange<MyContext>();
   if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
 

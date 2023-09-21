@@ -7,7 +7,9 @@ import {
 import { MyContext } from '../../../types/context';
 import { getSettingsStatus } from './utils';
 
-const settings_ru_filter_mode = new Menu<MyContext>('settings-ru-filter-mode')
+const settings_ru_filter_mode = new Menu<MyContext>('settings-ru-filter-mode', {
+  autoAnswer: false,
+})
   .dynamic(async (ctx) => {
     const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
@@ -34,9 +36,10 @@ const settings_ru_filter_mode = new Menu<MyContext>('settings-ru-filter-mode')
         }
       )
       .text('?', (ctx) =>
-        ctx.reply(
-          'Бот видалить повідомлення лише за наявності в ньому російських літер.'
-        )
+        ctx.answerCallbackQuery({
+          show_alert: true,
+          text: 'Бот видалить повідомлення лише за наявності в ньому російських літер.',
+        })
       )
       .row()
 
@@ -59,9 +62,10 @@ const settings_ru_filter_mode = new Menu<MyContext>('settings-ru-filter-mode')
         }
       )
       .text('?', (ctx) =>
-        ctx.reply(
-          'На додачу до попередніх фільтрів, бот буде перевіряти кожне слово на наявність в російському словнику.'
-        )
+        ctx.answerCallbackQuery({
+          show_alert: true,
+          text: 'На додачу до попередніх фільтрів, бот буде перевіряти кожне слово на наявність в російському словнику.',
+        })
       )
       .row();
 
