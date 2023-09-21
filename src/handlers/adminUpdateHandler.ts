@@ -6,10 +6,22 @@ import * as cache from '../utils/cache';
 import * as dbAdmin from '../db/admin';
 import { formatChatWithUniqueSettings } from '../helpers/chatSettings';
 import { bot } from '../bot';
+import chatMemberToAdminPermissions from '../utils/chatMemberToAdminPermissions';
 
 export async function adminUpdateHandler(
   chatMember: ChatMemberUpdated
 ): Promise<void> {
+  // Update cached bot perm if needed
+  if (
+    chatMember.from.id === bot.botInfo.id &&
+    cache.getBotPermissions(BigInt(chatMember.chat.id))
+  ) {
+    cache.setBotPermissions(
+      BigInt(chatMember.chat.id),
+      chatMemberToAdminPermissions(chatMember.new_chat_member)
+    );
+  }
+
   if (
     !['administrator', 'creator'].includes(chatMember.new_chat_member.status) &&
     !['administrator', 'creator'].includes(chatMember.old_chat_member.status)
