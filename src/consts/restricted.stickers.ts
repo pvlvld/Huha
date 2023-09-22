@@ -289,4 +289,9 @@ export const RU_STICKERS = [
   'mydroooo',
   'serbstrong_by_fstikbot',
   'white_wave',
+  'everlasting5ummer',
+  'shmek2',
+  'shmek3',
+  'rule34_roblox',
+  'malorussia_by_fstikbot',
 ];
