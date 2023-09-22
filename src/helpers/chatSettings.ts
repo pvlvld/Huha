@@ -107,14 +107,16 @@ export async function toggleSetting(
 function validateGroupSettings(
   input: Partial<Settings.ChatSettingsUnknownValue>
 ): boolean {
-  const allowedKeys = Object.keys(DEFAULT_CHAT_SETTINGS);
+  const allowedKeys = Object.keys(
+    DEFAULT_CHAT_SETTINGS
+  ) as Settings.ChatSettingsKeys[];
 
   if (Object.keys(input).length === 0) {
     return false;
   }
 
   for (const key in input) {
-    if (!allowedKeys.includes(key)) {
+    if (!allowedKeys.includes(key as Settings.ChatSettingsKeys)) {
       return false;
     }
 
