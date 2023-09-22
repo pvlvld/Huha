@@ -45,8 +45,6 @@ export const DEFAULT_CHAT_SETTINGS = {
   join_allow_other: false,
   join_decline_ru: false,
 
-  voice_msg: false,
-  video_msg: false,
   stickers: true,
   gif: true,
 
@@ -54,7 +52,6 @@ export const DEFAULT_CHAT_SETTINGS = {
   // in seconds
   media_restrict_time: 60,
 
-  profile_pic: false,
   ban_raiders: true,
 
   raid_mode: false,
