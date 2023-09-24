@@ -18,6 +18,7 @@ import settings_ignore from './settings-ignore';
 import settings_alert from './settings-alert';
 import settings_alert_ttl from './settings-alert-ttl';
 import settings_alert_messages from './settings-alert-messages';
+import settings_copy from './settings-copy';
 
 export const menu_settings = new Menu<MyContext>('settings-main', {
   autoAnswer: false,
@@ -59,6 +60,7 @@ settings_filters.register(settings_alert);
 settings_filters.register(settings_media);
 settings_filters.register(settings_joinRequests);
 settings_filters.register(settings_ignore);
+settings_filters.register(settings_copy);
 
 settings_media.register(settings_media_restrictions);
 
