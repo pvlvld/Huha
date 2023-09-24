@@ -25,18 +25,17 @@
     "big.js": "^6.2.1",
     "cyrillic-to-translit-js": "^3.2.1",
     "dotenv": "^16.3.1",
-    "grammy": "^1.18.1",
+    "grammy": "^1.19.0",
     "node-cache": "^5.1.2",
-    "redis": "^4.6.8"
+    "redis": "^4.6.10"
   },
   "devDependencies": {
-    "@grammyjs/types": "^3.2.1",
+    "@grammyjs/types": "^3.3.0",
     "@total-typescript/ts-reset": "^0.5.1",
     "@types/big.js": "^6.2.0",
     "@types/cache-manager": "^4.0.3",
     "@types/dotenv": "^8.2.0",
-    "@types/express": "^4.17.17",
-    "@types/node": "^20.6.1",
+    "@types/node": "^20.6.5",
     "nodemon": "^3.0.1",
     "prisma": "5.3.1",
     "ts-node": "^10.9.1",
