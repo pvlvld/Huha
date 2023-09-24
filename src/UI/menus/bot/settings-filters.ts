@@ -13,6 +13,8 @@ const settings_filters = new Menu<MyContext>('settings-filters')
   .row()
   .submenu('Ігнорування', 'settings-ignore')
   .row()
+  .submenu('Копіювати налаштування', 'settings-copy')
+  .row()
   .text('Скинути налаштування', (ctx) => {
     if (!ctx.msg?.text) return ctx.reply('Щось пішло не так');
 
