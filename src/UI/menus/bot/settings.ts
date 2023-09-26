@@ -19,6 +19,7 @@ import settings_alert from './settings-alert';
 import settings_alert_ttl from './settings-alert-ttl';
 import settings_alert_messages from './settings-alert-messages';
 import settings_copy from './settings-copy';
+import getBotPermissions from '../../../helpers/getBotPermissions';
 
 export const menu_settings = new Menu<MyContext>('settings-main', {
   autoAnswer: false,
@@ -42,9 +43,19 @@ export const menu_settings = new Menu<MyContext>('settings-main', {
 
     for (const key in groups) {
       range
-        .submenu(groups[key], 'settings-filters', () =>
-          ctx.editMessageText(`Налаштування: "${groups[key]}"\nid: ${key}`)
-        )
+        .text(groups[key], async (ctx) => {
+          if ((await getBotPermissions(BigInt(key))).can_manage_chat) {
+            await ctx.editMessageText(
+              `Налаштування: "${groups[key]}"\nid: ${key}`
+            );
+            ctx.menu.nav('settings-filters');
+          } else {
+            ctx.answerCallbackQuery({
+              text: 'Бот має бути адміністратором.\nДля роботи всіх функцій потрібні права на видалення повідомлень, обмеження та додавання учасників.',
+              show_alert: true,
+            });
+          }
+        })
         .row();
     }
     return range;
