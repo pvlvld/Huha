@@ -48,6 +48,7 @@ import broadcast from './commands/broadcast';
 import ruRemove from './commands/ruRemove';
 import joinRequestHandler from './handlers/joinRequestHandler';
 import settings_button from './UI/menus/bot/settings-button';
+import botUpdateHandler from './handlers/botUpdateHandler';
 
 if (!process.env.BOT_TOKEN) throw new Error('Token required');
 
@@ -184,6 +185,10 @@ gm.hears(getCommandRegExp('t'), async (ctx) => trieCommand(ctx));
 
 gm.on(':left_chat_member:me', async (ctx) => {
   botLeaveHandler(BigInt(ctx.chat.id));
+});
+
+gm.on('my_chat_member', (ctx) => {
+  botUpdateHandler(ctx.myChatMember);
 });
 
 gm.on('chat_join_request', async (ctx) => {
