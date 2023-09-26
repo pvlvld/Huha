@@ -5,20 +5,11 @@ import { formatAdmin } from '../helpers/formatAdmins';
 import * as dbAdmin from '../db/admin';
 import { formatChatWithUniqueSettings } from '../helpers/chatSettings';
 import { bot } from '../bot';
-import chatMemberToAdminPermissions from '../utils/chatMemberToAdminPermissions';
 import CACHE from '../utils/cache';
 
 export async function adminUpdateHandler(
   chatMember: ChatMemberUpdated
 ): Promise<void> {
-  // Update cached bot perm
-  if (chatMember.from.id === bot.botInfo.id) {
-    CACHE.bot.permissions.set(
-      BigInt(chatMember.chat.id),
-      chatMemberToAdminPermissions(chatMember.new_chat_member)
-    );
-  }
-
   if (
     !['administrator', 'creator'].includes(chatMember.new_chat_member.status) &&
     !['administrator', 'creator'].includes(chatMember.old_chat_member.status)
