@@ -35,7 +35,7 @@
     "@types/big.js": "^6.2.0",
     "@types/cache-manager": "^4.0.3",
     "@types/dotenv": "^8.2.0",
-    "@types/node": "^20.6.5",
+    "@types/node": "^20.7.0",
     "nodemon": "^3.0.1",
     "prisma": "5.3.1",
     "ts-node": "^10.9.1",
