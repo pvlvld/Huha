@@ -3,7 +3,7 @@ import { GroupAdministratorPermissions } from '../types/chatAdmin';
 import CACHE from '../utils/cache';
 import chatMemberToAdminPermissions from '../utils/chatMemberToAdminPermissions';
 
-async function getBotPermissions(chat_id: bigint) {
+async function getBotPermissions(chat_id: number | bigint) {
   let permissions: Partial<GroupAdministratorPermissions> | undefined =
     CACHE.bot.permissions.get(chat_id);
 
