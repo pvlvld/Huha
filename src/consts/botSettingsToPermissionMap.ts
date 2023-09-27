@@ -1,6 +1,6 @@
 import type { GroupAdministratorPermissions } from '../types/chatAdmin';
 
-type AvailableSettingKeys =
+export type AvailableSettingKeysToPerm =
   | 'ru_remove'
   | 'reply_remove'
   | 'reply_ttl'
@@ -15,7 +15,7 @@ type AvailableSettingKeys =
   | 'raid_mode';
 
 const botSettingsToPermissionMap = new Map<
-  AvailableSettingKeys,
+  AvailableSettingKeysToPerm,
   keyof GroupAdministratorPermissions
 >();
 
