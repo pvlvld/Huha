@@ -4,5 +4,5 @@ export type ChatAdmin = ChatMemberOwner | ChatMemberAdministrator;
 
 export type GroupAdministratorPermissions = Omit<
   ChatMemberAdministrator,
-  'status' | 'user'
+  'status' | 'user' | 'custom_title'
 >;
