@@ -7,12 +7,6 @@ import { InputFile } from 'grammy';
 import path from 'path';
 import { bot } from '../bot';
 
-import * as dotenv from 'dotenv';
-dotenv.config({ path: `./.env` });
-
-// TODO:
-// 1. cache permissions onchange (?)
-
 export async function botPermissionHandler(chat: Chat) {
   const BOT_INFO: ChatMemberAdministrator | ChatMember | void =
     await bot.api.getChatMember(chat.id, bot.botInfo.id);
