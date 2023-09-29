@@ -278,11 +278,11 @@ function getDeleteReasonMessage(
   if (RU_WORDS_IN_MESSAGE.length > 5) RU_WORDS_IN_MESSAGE.length = 5;
 
   const ruWordsString = RU_WORDS_IN_MESSAGE.join(', ');
-  const reason = `«${
+  const reason = `${
     ruWordsString.length < 50
       ? ruWordsString
       : ruWordsString.substring(0, 49) + '...'
-  }»`;
+  }`;
 
   let reply = insertMessageTemplate(
     ctx.chat.settings.reply_msg[

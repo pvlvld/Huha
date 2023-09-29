@@ -1,7 +1,10 @@
 import { Menu, MenuRange } from '@grammyjs/menu';
 import { MyContext } from '../../../types/context';
 import { getChatSettings, toggleSetting } from '../../../helpers/chatSettings';
-import { getSettingsStatus } from './utils';
+import {
+  getSettingsStatus,
+  sendUserErrorIfBotHasNoPermForSetting,
+} from './utils';
 
 const settings_ru = new Menu<MyContext>('settings-ru', {
   autoAnswer: false,
@@ -16,7 +19,17 @@ const settings_ru = new Menu<MyContext>('settings-ru', {
     .text(
       `Видаляти ${getSettingsStatus.emoji(group_settings, 'ru_remove')}`,
       async (ctx) => {
-        await toggleSetting(chat_id, 'ru_remove');
+        if (!group_settings.ru_remove) {
+          if (
+            !(await sendUserErrorIfBotHasNoPermForSetting(
+              ctx,
+              chat_id,
+              'ru_remove'
+            ))
+          ) {
+            await toggleSetting(chat_id, 'ru_remove');
+          }
+        }
         ctx.menu.update();
       }
     )
