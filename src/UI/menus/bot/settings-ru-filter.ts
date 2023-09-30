@@ -67,7 +67,7 @@ const settings_ru_filter = new Menu<MyContext>('settings-ru-filter', {
           if (!group_settings.ru_vocabulary) {
             ctx.answerCallbackQuery({
               show_alert: true,
-              text: 'Фцнкція працює лише в режимі переврки по словнику.',
+              text: 'Функція працює лише в режимі переврки по словнику.',
             });
             return;
           }
