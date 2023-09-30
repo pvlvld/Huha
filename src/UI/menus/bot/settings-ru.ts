@@ -21,16 +21,23 @@ const settings_ru = new Menu<MyContext>('settings-ru', {
       async (ctx) => {
         if (!group_settings.ru_remove) {
           if (
-            !(await sendUserErrorIfBotHasNoPermForSetting(
+            await sendUserErrorIfBotHasNoPermForSetting(
               ctx,
               chat_id,
               'ru_remove'
-            ))
+            )
           ) {
+            if (group_settings.ru_remove) {
+              await toggleSetting(chat_id, 'ru_remove');
+              ctx.menu.update();
+            } else {
+              ctx.answerCallbackQuery();
+            }
+          } else {
             await toggleSetting(chat_id, 'ru_remove');
+            ctx.menu.update();
           }
         }
-        ctx.menu.update();
       }
     )
     .row()
