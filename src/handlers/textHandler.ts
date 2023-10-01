@@ -15,6 +15,7 @@ import restrictMember from '../helpers/restrictMember';
 import MessageStats from '../utils/messageStats';
 import LANG_LETTERS from '../consts/langLetters';
 import isHasLetters from '../helpers/isHasLangLetters';
+import { translate } from '@vitalets/google-translate-api';
 
 const RU_PREPOSITIONS = ['и', 'с', 'к'] as const;
 const RU_PREPOSITIONS_SET = new Set(RU_PREPOSITIONS);
@@ -153,9 +154,10 @@ export async function textHandler(ctx: GroupTextContext) {
   ) {
     restrictMember.settings_based(ctx);
 
-    delAndReply(ctx, getDeleteReasonMessage(ctx, RU_WORDS_IN_MESSAGE)).catch(
-      () => console.log('Can`t delete msg or sent reply')
-    );
+    delAndReply(
+      ctx,
+      await getDeleteReasonMessage(ctx, RU_WORDS_IN_MESSAGE)
+    ).catch(() => console.log('Can`t delete msg or sent reply'));
 
     MessageStats.count_del_msg();
 
@@ -270,7 +272,7 @@ async function delAndReply(ctx: GroupTextContext, reply: string) {
   }
 }
 
-function getDeleteReasonMessage(
+async function getDeleteReasonMessage(
   ctx: GroupTextContext,
   RU_WORDS_IN_MESSAGE: string[]
 ) {
@@ -292,12 +294,21 @@ function getDeleteReasonMessage(
   );
 
   reply = reply.replace(/%REASON%/g, reason);
-  reply = reply.replace(
-    /%REASON_GT%/g,
-    `[reason](https://translate.google.com/?&sl=ru&tl=uk&text=${reason})`
-  );
+  reply = reply.replace(/%REASON_GT%/g, getReasonGoogleTranslateLink(reason));
+  try {
+    const reason_translated = (
+      await translate(reason, { to: 'uk', from: 'ru' })
+    ).text;
+    reply = reply.replace(/%REASON_UK%/g, reason_translated);
+  } catch (error) {
+    reply = reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
+  }
 
   return reply;
+}
+
+function getReasonGoogleTranslateLink(reason: string) {
+  return `[reason](https://translate.google.com/?&sl=ru&tl=uk&text=${reason})`;
 }
 
 function isPreposition(messageWords: string[], index: number) {
