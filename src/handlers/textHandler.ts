@@ -295,13 +295,18 @@ async function getDeleteReasonMessage(
 
   reply = reply.replace(/%REASON%/g, reason);
   reply = reply.replace(/%REASON_GT%/g, getReasonGoogleTranslateLink(reason));
-  try {
-    const reason_translated = (
-      await translate(reason, { to: 'uk', from: 'ru' })
-    ).text;
-    reply = reply.replace(/%REASON_UK%/g, reason_translated);
-  } catch (error) {
-    reply = reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
+  if (reply.indexOf('%REASON_UK%') !== -1) {
+    try {
+      const reason_translated = (
+        await translate(reason, { to: 'uk', from: 'ru' })
+      ).text;
+      reply = reply.replace(/%REASON_UK%/g, reason_translated);
+    } catch (error) {
+      reply = reply.replace(
+        /%REASON_UK%/g,
+        getReasonGoogleTranslateLink(reason)
+      );
+    }
   }
 
   return reply;
