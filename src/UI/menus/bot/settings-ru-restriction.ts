@@ -59,8 +59,6 @@ const settings_ru_restriction = new Menu<MyContext>('settings-ru-restriction', {
                 ru_restrict_type: 'off',
               });
               ctx.menu.update();
-            } else {
-              ctx.answerCallbackQuery();
             }
           } else {
             await updateChatSettingsParam(chat_id, {
@@ -90,8 +88,6 @@ const settings_ru_restriction = new Menu<MyContext>('settings-ru-restriction', {
                 ru_restrict_type: 'off',
               });
               ctx.menu.update();
-            } else {
-              ctx.answerCallbackQuery();
             }
           } else {
             await updateChatSettingsParam(chat_id, {
