@@ -292,6 +292,10 @@ function getDeleteReasonMessage(
   );
 
   reply = reply.replace(/%REASON%/g, reason);
+  reply = reply.replace(
+    /%REASON_GT%/g,
+    `[reason](https://translate.google.com/?&sl=ru&tl=uk&text=${reason})`
+  );
 
   return reply;
 }
