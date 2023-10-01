@@ -35,6 +35,9 @@ const settings_ru = new Menu<MyContext>('settings-ru', {
             await toggleSetting(chat_id, 'ru_remove');
             ctx.menu.update();
           }
+        } else {
+          await toggleSetting(chat_id, 'ru_remove');
+          ctx.menu.update();
         }
       }
     )
