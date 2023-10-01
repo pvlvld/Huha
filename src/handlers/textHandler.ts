@@ -308,7 +308,7 @@ async function getDeleteReasonMessage(
 }
 
 function getReasonGoogleTranslateLink(reason: string) {
-  return `[reason](https://translate.google.com/?&sl=ru&tl=uk&text=${reason})`;
+  return `[${reason}](https://translate.google.com/?&sl=ru&tl=uk&text=${reason})`;
 }
 
 function isPreposition(messageWords: string[], index: number) {
