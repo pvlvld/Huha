@@ -1,7 +1,10 @@
 import { Menu, MenuRange } from '@grammyjs/menu';
 import { MyContext } from '../../../types/context';
 import { getChatSettings, toggleSetting } from '../../../helpers/chatSettings';
-import { getSettingsStatus } from './utils';
+import {
+  getSettingsStatus,
+  sendUserErrorIfBotHasNoPermForSetting,
+} from './utils';
 
 const settings_joinRequests = new Menu<MyContext>('settings-joinRequests', {
   autoAnswer: false,
@@ -19,8 +22,21 @@ const settings_joinRequests = new Menu<MyContext>('settings-joinRequests', {
         'join_allow_uk'
       )}`,
       async (ctx) => {
-        await toggleSetting(chat_id, 'join_allow_uk');
-        ctx.menu.update();
+        if (
+          await sendUserErrorIfBotHasNoPermForSetting(
+            ctx,
+            chat_id,
+            'join_allow_uk'
+          )
+        ) {
+          if (group_settings.join_allow_uk) {
+            await toggleSetting(chat_id, 'join_allow_uk');
+            ctx.menu.update();
+          }
+        } else {
+          await toggleSetting(chat_id, 'join_allow_uk');
+          ctx.menu.update();
+        }
       }
     )
     .row()
@@ -30,8 +46,21 @@ const settings_joinRequests = new Menu<MyContext>('settings-joinRequests', {
         'join_decline_ru'
       )}`,
       async (ctx) => {
-        await toggleSetting(chat_id, 'join_decline_ru');
-        ctx.menu.update();
+        if (
+          await sendUserErrorIfBotHasNoPermForSetting(
+            ctx,
+            chat_id,
+            'join_decline_ru'
+          )
+        ) {
+          if (group_settings.join_decline_ru) {
+            await toggleSetting(chat_id, 'join_decline_ru');
+            ctx.menu.update();
+          }
+        } else {
+          await toggleSetting(chat_id, 'join_decline_ru');
+          ctx.menu.update();
+        }
       }
     )
     .row()
@@ -41,8 +70,21 @@ const settings_joinRequests = new Menu<MyContext>('settings-joinRequests', {
         'join_allow_other'
       )}`,
       async (ctx) => {
-        await toggleSetting(chat_id, 'join_allow_other');
-        ctx.menu.update();
+        if (
+          await sendUserErrorIfBotHasNoPermForSetting(
+            ctx,
+            chat_id,
+            'join_allow_other'
+          )
+        ) {
+          if (group_settings.join_allow_other) {
+            await toggleSetting(chat_id, 'join_allow_other');
+            ctx.menu.update();
+          }
+        } else {
+          await toggleSetting(chat_id, 'join_allow_other');
+          ctx.menu.update();
+        }
       }
     )
     .row()

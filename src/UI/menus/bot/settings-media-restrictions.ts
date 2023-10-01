@@ -4,7 +4,10 @@ import {
   getChatSettings,
   updateChatSettingsParam,
 } from '../../../helpers/chatSettings';
-import { isSettingStatusEqual } from './utils';
+import {
+  isSettingStatusEqual,
+  sendUserErrorIfBotHasNoPermForSetting,
+} from './utils';
 
 const settings_media_restrictions = new Menu<MyContext>(
   'settings-media-restriction'
@@ -26,10 +29,14 @@ const settings_media_restrictions = new Menu<MyContext>(
           'off'
         )}`,
         async (ctx) => {
-          await updateChatSettingsParam(chat_id, {
-            media_restrict_type: 'off',
-          });
-          ctx.menu.update();
+          if (group_settings.media_restrict_type !== 'off') {
+            await updateChatSettingsParam(chat_id, {
+              media_restrict_type: 'off',
+            });
+            ctx.menu.update();
+          } else {
+            ctx.answerCallbackQuery();
+          }
         }
       )
       .row()
@@ -40,10 +47,25 @@ const settings_media_restrictions = new Menu<MyContext>(
           'mute'
         )}`,
         async (ctx) => {
-          await updateChatSettingsParam(chat_id, {
-            media_restrict_type: 'mute',
-          });
-          ctx.menu.update();
+          if (
+            await sendUserErrorIfBotHasNoPermForSetting(
+              ctx,
+              chat_id,
+              'media_restrict_type'
+            )
+          ) {
+            if (['ban', 'mute'].includes(group_settings.media_restrict_type)) {
+              await updateChatSettingsParam(chat_id, {
+                media_restrict_type: 'off',
+              });
+              ctx.menu.update();
+            }
+          } else {
+            await updateChatSettingsParam(chat_id, {
+              media_restrict_type: 'mute',
+            });
+            ctx.menu.update();
+          }
         }
       )
       .row()
@@ -54,10 +76,25 @@ const settings_media_restrictions = new Menu<MyContext>(
           'ban'
         )}`,
         async (ctx) => {
-          await updateChatSettingsParam(chat_id, {
-            media_restrict_type: 'ban',
-          });
-          ctx.menu.update();
+          if (
+            await sendUserErrorIfBotHasNoPermForSetting(
+              ctx,
+              chat_id,
+              'media_restrict_type'
+            )
+          ) {
+            if (['ban', 'mute'].includes(group_settings.media_restrict_type)) {
+              await updateChatSettingsParam(chat_id, {
+                media_restrict_type: 'off',
+              });
+              ctx.menu.update();
+            }
+          } else {
+            await updateChatSettingsParam(chat_id, {
+              media_restrict_type: 'ban',
+            });
+            ctx.menu.update();
+          }
         }
       )
       .row()
