@@ -21,7 +21,7 @@
     "@grammyjs/auto-retry": "^1.1.1",
     "@grammyjs/conversations": "^1.1.2",
     "@grammyjs/menu": "^1.2.1",
-    "@prisma/client": "5.3.1",
+    "@prisma/client": "5.4.0",
     "@vitalets/google-translate-api": "^9.2.0",
     "big.js": "^6.2.1",
     "cyrillic-to-translit-js": "^3.2.1",
@@ -36,9 +36,9 @@
     "@types/big.js": "^6.2.0",
     "@types/cache-manager": "^4.0.3",
     "@types/dotenv": "^8.2.0",
-    "@types/node": "^20.8.0",
+    "@types/node": "^20.8.2",
     "nodemon": "^3.0.1",
-    "prisma": "5.3.1",
+    "prisma": "5.4.0",
     "ts-node": "^10.9.1",
     "typescript": "latest"
   }
