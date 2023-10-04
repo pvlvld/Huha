@@ -15,7 +15,7 @@ import restrictMember from '../helpers/restrictMember';
 import MessageStats from '../utils/messageStats';
 import LANG_LETTERS from '../consts/langLetters';
 import isHasLetters from '../helpers/isHasLangLetters';
-import { translate } from '@vitalets/google-translate-api';
+import translate from '../helpers/translate';
 
 const RU_PREPOSITIONS = ['и', 'с', 'к'] as const;
 const RU_PREPOSITIONS_SET = new Set(RU_PREPOSITIONS);
@@ -294,15 +294,21 @@ async function getDeleteReasonMessage(
   );
 
   reply = reply.replace(/%REASON%/g, reason);
+
   reply = reply.replace(/%REASON_GT%/g, getReasonGoogleTranslateLink(reason));
+
   if (reply.indexOf('%REASON_UK%') !== -1) {
     try {
-      const reason_translated = (
-        await translate(reason, { to: 'uk', from: 'ru' })
-      ).text;
-      reply = reply.replace(/%REASON_UK%/g, reason_translated);
+      if (reason.length > 2) {
+        return reply.replace(/%REASON_UK%/g, await translate(reason));
+      } else {
+        return reply.replace(
+          /%REASON_UK%/g,
+          getReasonGoogleTranslateLink(reason)
+        );
+      }
     } catch (error) {
-      reply = reply.replace(
+      return reply.replace(
         /%REASON_UK%/g,
         getReasonGoogleTranslateLink(reason)
       );
