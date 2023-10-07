@@ -110,22 +110,15 @@ export async function textHandler(ctx: GroupTextContext) {
 
   addRuWordsFromMessage(chatSettings, messageUniqueWords, RU_WORDS_IN_MESSAGE);
 
-  if (chatSettings.ru_preposition) {
+  if (
+    chatSettings.ru_preposition &&
+    !(
+      chatSettings.ignore_preposition_if_ua_letters &&
+      isHasLetters.UK_LETTERS(msg_letters_set)
+    )
+  ) {
     addRuPrepositions(messageUniqueWords, RU_WORDS_IN_MESSAGE);
   }
-
-  // TODO: what the hell? just make check in if above
-  // if (chatSettings.ignore_preposition_if_ua_letters) {
-  //   if (
-  //     chatSettings.ru_preposition &&
-  //     chatSettings.ignore_preposition_if_ua_letters &&
-  //     isHasLetters.UK_LETTERS(msg_letters_set)
-  //   ) {
-  //     RU_WORDS_IN_MESSAGE = RU_WORDS_IN_MESSAGE.filter((word) =>
-  //       RU_PREPOSITIONS_SET.has(word as (typeof RU_PREPOSITIONS)[number])
-  //     );
-  //   }
-  // }
 
   if (chatSettings.restrict_hohol) {
     addHoholWords(messageUniqueWords, RU_WORDS_IN_MESSAGE);
