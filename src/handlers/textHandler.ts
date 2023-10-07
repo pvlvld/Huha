@@ -27,7 +27,7 @@ function breakLineToSpaces(str: string) {
 }
 
 function getMessageText(message: Message) {
-  return (message.text || message.caption)?.toLowerCase() || '';
+  return (message.text ?? message.caption)?.toLowerCase() ?? '';
 }
 
 function removeQuoted(text: string) {
@@ -380,7 +380,7 @@ function log(
 
   From:
     Name: [${ctx.from.full_name}](tg://user?id=${ctx.from.id})
-    Tag: @${ctx.from?.username || '-'}
+    Tag: @${ctx.from?.username ?? '-'}
     ID: ${ctx.from.id}
 
   Message:
