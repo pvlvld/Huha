@@ -106,7 +106,7 @@ export async function textHandler(ctx: GroupTextContext) {
 
   const messageUniqueWords: string[] = getArrayOfUniqueMsgWords(messageText);
 
-  let RU_WORDS_IN_MESSAGE: string[] = [];
+  let RU_WORDS_IN_MESSAGE: Set<string> = new Set();
 
   addRuWordsFromMessage(chatSettings, messageUniqueWords, RU_WORDS_IN_MESSAGE);
 
@@ -114,20 +114,21 @@ export async function textHandler(ctx: GroupTextContext) {
     addRuPrepositions(messageUniqueWords, RU_WORDS_IN_MESSAGE);
   }
 
-  if (chatSettings.ignore_preposition_if_ua_letters) {
-    if (
-      chatSettings.ru_preposition &&
-      chatSettings.ignore_preposition_if_ua_letters &&
-      isHasLetters.UK_LETTERS(msg_letters_set)
-    ) {
-      RU_WORDS_IN_MESSAGE = RU_WORDS_IN_MESSAGE.filter((word) =>
-        RU_PREPOSITIONS_SET.has(word as (typeof RU_PREPOSITIONS)[number])
-      );
-    }
-  }
+  // TODO: what the hell? just make check in if above
+  // if (chatSettings.ignore_preposition_if_ua_letters) {
+  //   if (
+  //     chatSettings.ru_preposition &&
+  //     chatSettings.ignore_preposition_if_ua_letters &&
+  //     isHasLetters.UK_LETTERS(msg_letters_set)
+  //   ) {
+  //     RU_WORDS_IN_MESSAGE = RU_WORDS_IN_MESSAGE.filter((word) =>
+  //       RU_PREPOSITIONS_SET.has(word as (typeof RU_PREPOSITIONS)[number])
+  //     );
+  //   }
+  // }
 
   if (chatSettings.restrict_hohol) {
-    RU_WORDS_IN_MESSAGE.push(...findHoholWords(messageUniqueWords));
+    addHoholWords(messageUniqueWords, RU_WORDS_IN_MESSAGE);
   }
 
   if (
@@ -135,7 +136,7 @@ export async function textHandler(ctx: GroupTextContext) {
     chatSettings.ru_vocabulary &&
     !isAboveThreshold(
       messageUniqueWords.length,
-      RU_WORDS_IN_MESSAGE.length,
+      RU_WORDS_IN_MESSAGE.size,
       chatSettings
     )
   ) {
@@ -148,7 +149,7 @@ export async function textHandler(ctx: GroupTextContext) {
   if (
     isAboveThreshold(
       messageUniqueWords.length,
-      RU_WORDS_IN_MESSAGE.length,
+      RU_WORDS_IN_MESSAGE.size,
       chatSettings
     )
   ) {
@@ -219,25 +220,28 @@ function isAboveThreshold(
   }
 }
 
-function addRuPrepositions(messageWords: string[], ru_words: string[]) {
+function addRuPrepositions(messageWords: string[], ru_words: Set<string>) {
   messageWords.forEach((word, index) => {
-    if (isPreposition(messageWords, index)) ru_words.push(word);
+    if (isPreposition(messageWords, index)) ru_words.add(word);
   });
 }
 
-function findHoholWords(messageWords: string[]) {
-  return messageWords.filter(
-    (word) =>
+function addHoholWords(messageWords: string[], ru_words: Set<string>) {
+  messageWords.forEach((word) => {
+    if (
       word.startsWith(HOHOL_RESTRICTED[0]) ||
       word.startsWith(HOHOL_RESTRICTED[1]) ||
       word.startsWith(HOHOL_RESTRICTED[2])
-  );
+    ) {
+      ru_words.add(word);
+    }
+  });
 }
 
 function addRuWordsFromMessage(
   chatSettings: ChatSettings,
   messageWords: string[],
-  ru_words: string[]
+  ru_words: Set<string>
 ) {
   addRuWordsFromMessage_letter(messageWords, ru_words);
 
@@ -247,11 +251,11 @@ function addRuWordsFromMessage(
 
 function addRuWordsFromMessage_letter(
   messageWords: string[],
-  ru_words: string[]
+  ru_words: Set<string>
 ) {
   messageWords.forEach((word) => {
     if (LANG_LETTERS.RU_LETTERS.some((l) => word.indexOf(l) !== -1)) {
-      ru_words.push(word);
+      ru_words.add(word);
     }
   });
 }
@@ -274,12 +278,14 @@ async function delAndReply(ctx: GroupTextContext, reply: string) {
 
 async function getDeleteReasonMessage(
   ctx: GroupTextContext,
-  RU_WORDS_IN_MESSAGE: string[]
+  RU_WORDS_IN_MESSAGE: Set<string>
 ) {
   // Truncate the array if it has more than 5 elements.
-  if (RU_WORDS_IN_MESSAGE.length > 5) RU_WORDS_IN_MESSAGE.length = 5;
+  const RU_WORDS = [...RU_WORDS_IN_MESSAGE];
+  if (RU_WORDS.length > 5) RU_WORDS.length = 5;
 
-  const ruWordsString = RU_WORDS_IN_MESSAGE.join(', ');
+  let ruWordsString = RU_WORDS.join(', ');
+
   const reason = `${
     ruWordsString.length < 50
       ? ruWordsString
@@ -347,10 +353,10 @@ function isPreposition(messageWords: string[], index: number) {
 
 function addRuWordsFromMessage_trie(
   messageWords: string[],
-  ru_words: string[]
+  ru_words: Set<string>
 ) {
   messageWords.forEach((w) => {
-    if (trie.lookup(w)) ru_words.push(w);
+    if (trie.lookup(w)) ru_words.add(w);
   });
 }
 
@@ -367,7 +373,7 @@ function makeSet(data: string | string[]): Set<string> {
 function log(
   ctx: GroupTextContext,
   messageText: string,
-  RU_WORDS_IN_MESSAGE: string[]
+  RU_WORDS_IN_MESSAGE: Set<string>
 ) {
   const log_message = `
   Deleted Message:
@@ -386,7 +392,7 @@ function log(
 
   Message:
     ${messageText}
-  Reason: ${RU_WORDS_IN_MESSAGE.join(', ')}`;
+  Reason: ${[...RU_WORDS_IN_MESSAGE].join(', ')}`;
 
   console.log(log_message);
   bot.api
