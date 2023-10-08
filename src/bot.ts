@@ -134,9 +134,6 @@ bot.hears(getCommandRegExp('broadcast'), async (ctx) => {
 const pm = bot.chatType('private');
 const gm = bot.chatType(['group', 'supergroup']);
 
-// ignore channel posts
-gm.drop(matchFilter('channel_post'));
-
 gm.hears(getCommandRegExp('wipe'), async (ctx) => wipeUser(ctx));
 
 gm.hears(getCommandRegExp('owner'), async (ctx) => {
