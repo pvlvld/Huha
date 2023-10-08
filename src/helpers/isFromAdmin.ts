@@ -6,7 +6,7 @@ export async function isFromAdmin(ctx: MyGroupContext): Promise<boolean> {
   return (
     isFromThisChat(ctx) ||
     isForwardFromThisChat(ctx) ||
-    isAdmin(ctx) ||
+    (await isAdmin(ctx)) ||
     (await isFromLinkedChannel(ctx))
   );
 }
