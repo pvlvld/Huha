@@ -221,11 +221,7 @@ function addRuPrepositions(messageWords: string[], ru_words: Set<string>) {
 
 function addHoholWords(messageWords: string[], ru_words: Set<string>) {
   messageWords.forEach((word) => {
-    if (
-      word.startsWith(HOHOL_RESTRICTED[0]) ||
-      word.startsWith(HOHOL_RESTRICTED[1]) ||
-      word.startsWith(HOHOL_RESTRICTED[2])
-    ) {
+    if (HOHOL_RESTRICTED.some((s) => word.startsWith(s))) {
       ru_words.add(word);
     }
   });
