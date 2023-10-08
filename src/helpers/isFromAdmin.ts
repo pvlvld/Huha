@@ -48,6 +48,7 @@ async function isFromChatCreator(ctx: MyGroupContext): Promise<boolean> {
 
 async function isFromLinkedChannel(ctx: MyGroupContext) {
   if (!ctx.msg?.sender_chat) return false;
-  const linked_chat_id = await getLinkedChannel(BigInt(ctx.chat.id));
-  return linked_chat_id === ctx.msg.sender_chat.id;
+  return (
+    ctx.msg.sender_chat.id === (await getLinkedChannel(BigInt(ctx.chat.id)))
+  );
 }
