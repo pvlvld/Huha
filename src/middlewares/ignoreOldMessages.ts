@@ -8,8 +8,8 @@ function dateInSeconds() {
 
 export async function ignoreOldMessages(ctx: Context, next: NextFunction) {
   if (!ctx.msg) return await next();
-  const updateDateInSeconds = ctx.msg.date;
-  if (dateInSeconds() - updateDateInSeconds < afterSeconds) {
+
+  if (dateInSeconds() - ctx.msg.date < afterSeconds) {
     return await next();
   }
 }
