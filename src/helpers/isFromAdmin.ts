@@ -14,11 +14,8 @@ export async function isFromAdmin(ctx: MyGroupContext): Promise<boolean> {
 const isFromThisChat = (ctx: MyGroupContext): boolean =>
   ctx.msg?.sender_chat?.id === ctx.chat.id;
 
-function isForwardFromThisChat(ctx: MyGroupContext): boolean {
-  if (!ctx.msg?.sender_chat || !ctx.msg.forward_from_chat) return false;
-  if (ctx.msg.forward_from_chat.id === ctx.msg.sender_chat.id) return true;
-  return false;
-}
+const isForwardFromThisChat = (ctx: MyGroupContext): boolean =>
+  ctx.msg?.forward_from_chat?.id === ctx.msg?.sender_chat?.id;
 
 async function isAdmin(ctx: MyGroupContext): Promise<boolean> {
   const admins = await getChatAdmins(BigInt(ctx.chat.id));
