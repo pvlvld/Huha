@@ -3,7 +3,7 @@ import { bot } from '../bot';
 import { getChatAdmins } from '../helpers/getChatAdmins';
 import CACHE from '../utils/cache';
 
-const CHAT_BLACKLIST = [-1001000000508];
+export const CHAT_BLACKLIST = [-1001000000508];
 
 export async function botJoinHandler(chat: GroupChat) {
   if (CHAT_BLACKLIST.includes(chat.id)) bot.api.leaveChat(chat.id);
