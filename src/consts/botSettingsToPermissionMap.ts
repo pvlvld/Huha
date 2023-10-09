@@ -10,9 +10,7 @@ export type AvailableSettingKeysToPerm =
   | 'ru_restrict_type'
   | 'ru_restrict_time'
   | 'media_restrict_type'
-  | 'media_restrict_time'
-  | 'ban_raiders'
-  | 'raid_mode';
+  | 'media_restrict_time';
 
 const botSettingsToPermissionMap = new Map<
   AvailableSettingKeysToPerm,
@@ -31,8 +29,5 @@ botSettingsToPermissionMap.set('ru_restrict_type', 'can_restrict_members');
 botSettingsToPermissionMap.set('ru_restrict_time', 'can_restrict_members');
 botSettingsToPermissionMap.set('media_restrict_type', 'can_restrict_members');
 botSettingsToPermissionMap.set('media_restrict_time', 'can_restrict_members');
-
-botSettingsToPermissionMap.set('ban_raiders', 'can_restrict_members');
-botSettingsToPermissionMap.set('raid_mode', 'can_restrict_members');
 
 export default botSettingsToPermissionMap;

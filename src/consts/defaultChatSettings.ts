@@ -52,9 +52,5 @@ export const DEFAULT_CHAT_SETTINGS = {
   // in seconds
   media_restrict_time: 60,
 
-  ban_raiders: true,
-
-  raid_mode: false,
-
   service_commands: false,
 };
