@@ -4,7 +4,7 @@ export const DEFAULT_CHAT_SETTINGS = {
     '%NAME%, тут спілкуються [Українською](t.me/setlanguage/uk).\n\nПричина: «%REASON%»[.](https://send.monobank.ua/jar/9rVHpkszfZ)',
   ],
 
-  greeting: false,
+  greeting_send: false,
 
   reply_max_amount: 5,
   reply_max_length: 150,
