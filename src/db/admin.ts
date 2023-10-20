@@ -72,9 +72,11 @@ export const upsertAdminWithGroup = async (
   adminWithPerm: AdminInputWithPerm,
   group: GroupInput
 ) => {
-  const admin_to_group = await prisma.adminToGroup.findUnique({
+  //TODO: fix duplicates in db
+  const admin_to_group = await prisma.adminToGroup.findFirst({
     where: {
-      adminId_groupId: { adminId: adminWithPerm.id, groupId: group.id },
+      adminId: adminWithPerm.id,
+      groupId: group.id,
     },
   });
 
