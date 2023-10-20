@@ -4,20 +4,18 @@ import { getChatSettings } from '../helpers/chatSettings';
 
 async function joinRequestHandler(ctx: Filter<MyContext, 'chat_join_request'>) {
   const chat_settings = await getChatSettings(BigInt(ctx.chat.id));
-  const { join_allow_uk, join_decline_ru, join_allow_other } = chat_settings;
-  const recruiter_lang = ctx.from.language_code;
 
-  switch (recruiter_lang) {
+  switch (ctx.from.language_code) {
     case 'uk':
-      if (join_allow_uk) approveJoin(ctx);
+      if (chat_settings.join_allow_uk) approveJoin(ctx);
       break;
 
     case 'ru':
-      if (join_decline_ru) declineJoin(ctx);
+      if (chat_settings.join_decline_ru) declineJoin(ctx);
       break;
 
     default:
-      if (join_allow_other) approveJoin(ctx);
+      if (chat_settings.join_allow_other) approveJoin(ctx);
       break;
   }
 }
