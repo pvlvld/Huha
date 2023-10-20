@@ -5,12 +5,6 @@ import prisma from './db/prisma';
 import process from 'node:process';
 import { getPublicIP } from './utils/getPublicIP';
 import { startStatsCollecting } from './utils/statsCollector';
-// TODO:
-// Write good code!
-// logging, tests(?)
-// admin panel site
-// Use worker threads(?)
-// pm2(?)
 
 process.on('uncaughtException', function (err) {
   console.error(err);
