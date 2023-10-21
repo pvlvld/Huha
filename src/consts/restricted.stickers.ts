@@ -294,4 +294,7 @@ export const RU_STICKERS = [
   'shmek3',
   'rule34_roblox',
   'malorussia_by_fstikbot',
+  'shayahmetovaaaa_by_fstikbot',
+  'nazipower',
+  'hahahueta',
 ];
