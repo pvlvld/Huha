@@ -295,4 +295,8 @@ export const RU_STICKERS = [
   'shayahmetovaaaa_by_fstikbot',
   'nazipower',
   'hahahueta',
+  'biomemes_chirpani',
+  'cumshot_chirpani',
+  'kchaumode_chirpani',
+  'holyshitpack_chirpani'
 ];
