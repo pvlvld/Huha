@@ -299,5 +299,12 @@ export const RU_STICKERS = [
   // 'cumshot_chirpani',
   // 'kchaumode_chirpani',
   // 'holyshitpack_chirpani',
-  'vladimirvputin'
+  'vladimirvputin',
+  'stickersbredmini',
+  'govno_obami',
+  'universamslovopacana_by_fstikbot',
+  'zhirikspack',
+  'putin_navsegda',
+  'hohly280'
+  //https://t.me/addstickers/Hohly280
 ];
