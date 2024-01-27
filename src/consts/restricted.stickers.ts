@@ -298,5 +298,6 @@ export const RU_STICKERS = [
   'biomemes_chirpani',
   'cumshot_chirpani',
   'kchaumode_chirpani',
-  'holyshitpack_chirpani'
+  'holyshitpack_chirpani',
+  'vladimirvputin'
 ];
