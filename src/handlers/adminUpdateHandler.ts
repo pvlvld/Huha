@@ -1,21 +1,21 @@
-import type { AdminInput, AdminInputWithPerm } from '../types/db';
-import type { ChatMemberUpdated } from '@grammyjs/types';
-import { getChatAdmins } from '../helpers/getChatAdmins';
-import { formatAdmin } from '../helpers/formatAdmins';
-import * as dbAdmin from '../db/admin';
-import { formatChatWithUniqueSettings } from '../helpers/chatSettings';
-import { bot } from '../bot';
-import CACHE from '../utils/cache';
+import type { AdminInput, AdminInputWithPerm } from "../types/db";
+import type { ChatMemberUpdated } from "@grammyjs/types";
+import { getChatAdmins } from "../helpers/getChatAdmins";
+import { formatAdmin } from "../helpers/formatAdmins";
+import * as dbAdmin from "../db/admin";
+import { formatChatWithUniqueSettings } from "../helpers/chatSettings";
+import { bot } from "../bot";
+import CACHE from "../utils/cache";
 
 export async function adminUpdateHandler(
   chatMember: ChatMemberUpdated
 ): Promise<void> {
   if (
-    !['administrator', 'creator'].includes(chatMember.new_chat_member.status) &&
-    !['administrator', 'creator'].includes(chatMember.old_chat_member.status)
+    !["administrator", "creator"].includes(chatMember.new_chat_member.status) &&
+    !["administrator", "creator"].includes(chatMember.old_chat_member.status)
   )
     return;
-  if (chatMember.old_chat_member.user.is_bot) return;
+  if (chatMember.new_chat_member.user.is_bot) return;
 
   const admins = await getChatAdmins(BigInt(chatMember.chat.id));
   if (!admins.size) return;
@@ -34,19 +34,19 @@ async function updateAdmins(
   CACHE.admin.chats.del(BigInt(newAdmin.user.id));
 
   // Do nothing if creator leave
-  if (oldAdmin.status === 'creator' && newAdmin.status === 'left') {
+  if (oldAdmin.status === "creator" && newAdmin.status === "left") {
     return admins;
   }
 
   // Upsert creator if they join / updated
-  if (newAdmin.status === 'creator') {
+  if (newAdmin.status === "creator") {
     const adminInput = formatAdmin(newAdmin);
     upsertAdmin(adminInput, admins, chat_id);
 
     return admins;
   }
 
-  if (newAdmin.status === 'administrator') {
+  if (newAdmin.status === "administrator") {
     const adminInput = formatAdmin(newAdmin);
     // Add new permissions
     await upsertAdmin(adminInput, admins, chat_id);
