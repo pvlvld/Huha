@@ -35,7 +35,11 @@ const chat = {
   admins: {
     set: (chat_id: bigint | number, admins: Set<AdminInputWithPerm>) => {
       if (!admins.size) return false;
-      return MyCache.set(getCacheKey.admins(BigInt(chat_id)), admins, 0);
+      return MyCache.set(
+        getCacheKey.admins(BigInt(chat_id)),
+        admins,
+        6 * 60 * 60
+      );
     },
     get: (chat_id: bigint | number): Set<AdminInputWithPerm> => {
       return MyCache.get(getCacheKey.admins(BigInt(chat_id))) ?? new Set([]);
