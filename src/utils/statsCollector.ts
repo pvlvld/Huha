@@ -18,7 +18,6 @@ export async function startStatsCollecting() {
       if (date instanceof Date && date.getHours() === 0) {
         await startNewStatsDay();
         await DBStats.create(await getStats());
-        statsCollector();
       } else {
         const todayFromDb = await DBStats.get(new Date());
         if (!todayFromDb) {
