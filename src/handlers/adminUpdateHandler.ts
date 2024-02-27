@@ -30,13 +30,13 @@ async function updateAdmins(
   const newAdmin = chatMember.new_chat_member;
   const oldAdmin = chatMember.old_chat_member;
 
-  // Reset admin chats
-  CACHE.admin.chats.del(BigInt(newAdmin.user.id));
-
   // Do nothing if creator leave
   if (oldAdmin.status === "creator" && newAdmin.status === "left") {
     return admins;
   }
+
+  // Reset admin chats
+  CACHE.admin.chats.del(BigInt(newAdmin.user.id));
 
   // Upsert creator if they join / updated
   if (newAdmin.status === "creator") {
