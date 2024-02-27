@@ -1,40 +1,39 @@
-import type { StatsInput } from '../types/db';
-import * as DBStats from '../db/stats';
-import * as DBGroups from '../db/group';
-import MessageStats from './messageStats';
+import type { StatsInput } from "../types/db";
+import * as DBStats from "../db/stats";
+import * as DBGroups from "../db/group";
+import MessageStats from "./messageStats";
+import * as cron from "node-cron";
 
-let isCollecting = false;
+let scheduler: cron.ScheduledTask;
 
 export async function startStatsCollecting() {
-  if (isCollecting) {
-    console.log('Stats already collecting.');
-    return;
+  if (scheduler) {
+    console.log("Stats already collecting.");
+    return scheduler;
   }
 
-  isCollecting = true;
-
-  // First call immediately
-  statsCollector();
-  // 10m interval
-  setInterval(statsCollector, 600_000);
-}
-
-async function statsCollector() {
-  const todayFromDb = await DBStats.get(new Date());
-  const isTodayInDb = Boolean(todayFromDb);
-
-  switch (isTodayInDb) {
-    case true:
-      DBStats.update(
-        mergeLiveAndDbStats(await getStats(), todayFromDb as StatsInput)
-      );
-      break;
-
-    case false:
-      await startNewStatsDay();
-      DBStats.create(await getStats());
-      break;
-  }
+  scheduler = cron.schedule(
+    "0 * * * *", //Every hour at 00 minutes
+    async (date) => {
+      if (date instanceof Date && date.getHours() === 0) {
+        await startNewStatsDay();
+        await DBStats.create(await getStats());
+        statsCollector();
+      } else {
+        const todayFromDb = await DBStats.get(new Date());
+        if (!todayFromDb) {
+          await DBStats.create(await getStats());
+        }
+        DBStats.update(
+          mergeLiveAndDbStats(await getStats(), todayFromDb as StatsInput)
+        );
+      }
+      //
+    },
+    {
+      timezone: "Europe/Kiev",
+    }
+  );
 }
 
 async function startNewStatsDay() {
