@@ -1,56 +1,56 @@
-import { Bot, matchFilter, session } from 'grammy';
-import { type MyContext } from './types/context';
-import { conversations, createConversation } from '@grammyjs/conversations';
-import { ignoreOldMessages } from './middlewares/ignoreOldMessages';
-import { DADDY, IS_DEBUG } from './consts/const';
-import { getCommandRegExp } from './helpers/getCommandRegExp';
-import { logChatInfo } from './commands/logChatInfo';
-import { getUkrainianTelegramLang } from './commands/getUaTelegramLang';
-import { deleteMessage } from './commands/deleteMessage';
-import { newChatMemberHandler } from './handlers/newChatMemberHandler';
-import { textHandler } from './handlers/textHandler';
-import { responseTimeLog } from './middlewares/responseTimeLog';
-import { botPermissionHandler } from './handlers/botPermissionHandler';
-import { banUser } from './commands/banUser';
-import { getChatOwner } from './helpers/getChatOwner';
-import { prepareStringForMarkdown } from './helpers/prepareStringForMarkdown';
-import { muteUser } from './commands/muteUser';
-import { stickerHandler } from './handlers/stickerHandler';
-import { gifHandler } from './handlers/gifHandler';
-import { userHandler } from './handlers/userHandler';
-import { adminUpdateHandler } from './handlers/adminUpdateHandler';
-import { leave } from './commands/leave';
-import { botLeaveHandler } from './handlers/botLeaveHandler';
-import { addFullNameField } from './middlewares/addFullNameField';
-import { botJoinHandler } from './handlers/botJoinHandler';
-import { trieCommand } from './commands/trieCommand';
-import menu_settings from './UI/menus/bot/settings';
-import { addGroupSettings } from './middlewares/addGroupSettings';
-import toggleSetting_cmd from './commands/toggleSetting';
-import settings_cmd from './commands/settings';
-import { askAndSetUserInputTtl } from './UI/conversations/askAndSetUserInputTtl.conversation';
-import { askAndSetUserInputThreshold } from './UI/conversations/askAndSetUserInputThreshold.conversation';
-import getChatOwnerClickable from './commands/getChatOwnerClickable';
-import memoryUsage from './commands/memoryUsage';
-import getChatAdminsClickable from './commands/getChatAdminsClickable';
-import { wipeUser } from './commands/wipeUser';
-import { updateCounter } from './middlewares/messageCounter';
-import { getUpdatesStats } from './commands/getUpdatesStats';
-import { askAndSetUserInputReply } from './UI/conversations/askAndSetUserInputReply.conversation';
-import { autoThread } from './middlewares/autoThreads';
-import { cleanGroups } from './commands/cleanGroups';
-import { autoRetry } from '@grammyjs/auto-retry';
-import ping from './commands/ping';
-import setLocaleBotName from './commands/setLocaleBotName';
-import askAndSetUserInputMediaRestrictionTime from './UI/conversations/askAndSetUserInputMediaRestrictionTime';
-import askAndSetUserInputRuRestrictionTime from './UI/conversations/askAndSetUserInputRuRestrictionTime';
-import broadcast from './commands/broadcast';
-import ruRemove from './commands/ruRemove';
-import joinRequestHandler from './handlers/joinRequestHandler';
-import settings_button from './UI/menus/bot/settings-button';
-import botUpdateHandler from './handlers/botUpdateHandler';
+import { Bot, matchFilter, session } from "grammy";
+import { type MyContext } from "./types/context";
+import { conversations, createConversation } from "@grammyjs/conversations";
+import { ignoreOldMessages } from "./middlewares/ignoreOldMessages";
+import { DADDY, IS_DEBUG } from "./consts/const";
+import { getCommandRegExp } from "./helpers/getCommandRegExp";
+import { logChatInfo } from "./commands/logChatInfo";
+import { getUkrainianTelegramLang } from "./commands/getUaTelegramLang";
+import { deleteMessage } from "./commands/deleteMessage";
+import { newChatMemberHandler } from "./handlers/newChatMemberHandler";
+import { textHandler } from "./handlers/textHandler";
+import { responseTimeLog } from "./middlewares/responseTimeLog";
+import { botPermissionHandler } from "./handlers/botPermissionHandler";
+import { banUser } from "./commands/banUser";
+import { getChatOwner } from "./helpers/getChatOwner";
+import { prepareStringForMarkdown } from "./helpers/prepareStringForMarkdown";
+import { muteUser } from "./commands/muteUser";
+import { stickerHandler } from "./handlers/stickerHandler";
+import { gifHandler } from "./handlers/gifHandler";
+import { userHandler } from "./handlers/userHandler";
+import { adminUpdateHandler } from "./handlers/adminUpdateHandler";
+import { leave } from "./commands/leave";
+import { botLeaveHandler } from "./handlers/botLeaveHandler";
+import { addFullNameField } from "./middlewares/addFullNameField";
+import { botJoinHandler } from "./handlers/botJoinHandler";
+import { trieCommand } from "./commands/trieCommand";
+import menu_settings from "./UI/menus/bot/settings";
+import { addGroupSettings } from "./middlewares/addGroupSettings";
+import toggleSetting_cmd from "./commands/toggleSetting";
+import settings_cmd from "./commands/settings";
+import { askAndSetUserInputTtl } from "./UI/conversations/askAndSetUserInputTtl.conversation";
+import { askAndSetUserInputThreshold } from "./UI/conversations/askAndSetUserInputThreshold.conversation";
+import getChatOwnerClickable from "./commands/getChatOwnerClickable";
+import memoryUsage from "./commands/memoryUsage";
+import getChatAdminsClickable from "./commands/getChatAdminsClickable";
+import { wipeUser } from "./commands/wipeUser";
+import { updateCounter } from "./middlewares/messageCounter";
+import { getUpdatesStats } from "./commands/getUpdatesStats";
+import { askAndSetUserInputReply } from "./UI/conversations/askAndSetUserInputReply.conversation";
+import { autoThread } from "./middlewares/autoThreads";
+import { cleanGroups } from "./commands/cleanGroups";
+import { autoRetry } from "@grammyjs/auto-retry";
+import ping from "./commands/ping";
+import setLocaleBotName from "./commands/setLocaleBotName";
+import askAndSetUserInputMediaRestrictionTime from "./UI/conversations/askAndSetUserInputMediaRestrictionTime";
+import askAndSetUserInputRuRestrictionTime from "./UI/conversations/askAndSetUserInputRuRestrictionTime";
+import broadcast from "./commands/broadcast";
+import ruRemove from "./commands/ruRemove";
+import joinRequestHandler from "./handlers/joinRequestHandler";
+import settings_button from "./UI/menus/bot/settings-button";
+import botUpdateHandler from "./handlers/botUpdateHandler";
 
-if (!process.env.BOT_TOKEN) throw new Error('Token required');
+if (!process.env.BOT_TOKEN) throw new Error("Token required");
 
 const bot = new Bot<MyContext>(process.env.BOT_TOKEN);
 
@@ -67,7 +67,7 @@ bot.use(
     initial() {
       return {};
     },
-  })
+  }),
 );
 
 // Install the conversations plugin.
@@ -83,10 +83,10 @@ bot.use(createConversation(askAndSetUserInputRuRestrictionTime));
 bot.api.config.use(async (prev, method, payload, signal) => {
   if (
     [
-      'getChat',
-      'getChatMemberCount',
-      'deleteMessage',
-      'answerCallbackQuery',
+      "getChat",
+      "getChatMemberCount",
+      "deleteMessage",
+      "answerCallbackQuery",
     ].includes(method)
   ) {
     return autoRetryTransformer(prev, method, payload, signal);
@@ -95,7 +95,7 @@ bot.api.config.use(async (prev, method, payload, signal) => {
   return prev(method, payload, signal);
 });
 
-bot.drop(matchFilter('message:is_automatic_forward'));
+bot.drop(matchFilter("message:is_automatic_forward"));
 
 // MIDDLEWARES
 if (IS_DEBUG()) {
@@ -111,95 +111,95 @@ bot.use(updateCounter);
 bot.use(autoThread());
 
 // COMMANDS
-bot.command(['settings', 'start'], settings_cmd);
+bot.command(["settings", "start"], settings_cmd);
 
-bot.chatType(['group', 'supergroup']).command('ru_remove', async (ctx) => {
-  if (matchFilter(':text')) ruRemove(ctx);
+bot.chatType(["group", "supergroup"]).command("ru_remove", async (ctx) => {
+  if (matchFilter(":text")) ruRemove(ctx);
 });
 
-bot.hears(getCommandRegExp('updates'), async (ctx) => getUpdatesStats(ctx));
+bot.hears(getCommandRegExp("updates"), async (ctx) => getUpdatesStats(ctx));
 
-bot.hears(getCommandRegExp('leave'), async (ctx) => {
+bot.hears(getCommandRegExp("leave"), async (ctx) => {
   leave(ctx);
 });
 
-bot.hears(getCommandRegExp('setLocaleBotName'), (ctx) => {
-  if (matchFilter(':text')(ctx)) setLocaleBotName(ctx);
+bot.hears(getCommandRegExp("setLocaleBotName"), (ctx) => {
+  if (matchFilter(":text")(ctx)) setLocaleBotName(ctx);
 });
 
-bot.hears(getCommandRegExp('broadcast'), async (ctx) => {
-  if (matchFilter(':text')(ctx)) broadcast(ctx);
+bot.hears(getCommandRegExp("broadcast"), async (ctx) => {
+  if (matchFilter(":text")(ctx)) broadcast(ctx);
 });
 
-const pm = bot.chatType('private');
-const gm = bot.chatType(['group', 'supergroup']);
+const pm = bot.chatType("private");
+const gm = bot.chatType(["group", "supergroup"]);
 
-gm.hears(getCommandRegExp('wipe'), async (ctx) => wipeUser(ctx));
+gm.hears(getCommandRegExp("wipe"), async (ctx) => wipeUser(ctx));
 
-gm.hears(getCommandRegExp('owner'), async (ctx) => {
+gm.hears(getCommandRegExp("owner"), async (ctx) => {
   getChatOwnerClickable(ctx);
 });
 
-gm.hears(getCommandRegExp('admins'), async (ctx) => {
+gm.hears(getCommandRegExp("admins"), async (ctx) => {
   getChatAdminsClickable(ctx);
 });
 
-gm.hears(getCommandRegExp('chat_info'), async (ctx) => logChatInfo(ctx));
+gm.hears(getCommandRegExp("chat_info"), async (ctx) => logChatInfo(ctx));
 
-gm.command('uatg', async (ctx) => getUkrainianTelegramLang(ctx));
+gm.command("uatg", async (ctx) => getUkrainianTelegramLang(ctx));
 
-gm.hears(getCommandRegExp('del'), async (ctx) => {
+gm.hears(getCommandRegExp("del"), async (ctx) => {
   if (ctx.from.id === DADDY || ctx.chat?.id === -1001610224897)
     deleteMessage(ctx);
 });
 
-gm.hears(getCommandRegExp('clean_groups'), async (ctx) => {
+gm.hears(getCommandRegExp("clean_groups"), async (ctx) => {
   if (ctx.from.id === DADDY) cleanGroups();
 });
 
-gm.hears(getCommandRegExp('ban'), async (ctx) => {
+gm.hears(getCommandRegExp("ban"), async (ctx) => {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
   await banUser(ctx);
   ctx.deleteMessage();
 });
 
-gm.hears(getCommandRegExp('mute'), async (ctx) => {
+gm.hears(getCommandRegExp("mute"), async (ctx) => {
   if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
   await muteUser(ctx);
   ctx.deleteMessage();
 });
 
 // SERVICE COMMANDS
-gm.hears(getCommandRegExp('memory'), async (ctx) => memoryUsage(ctx));
+gm.hears(getCommandRegExp("memory"), async (ctx) => memoryUsage(ctx));
 
-gm.hears(getCommandRegExp('toggle'), async (ctx) => {
+gm.hears(getCommandRegExp("toggle"), async (ctx) => {
   toggleSetting_cmd(ctx);
 });
 
-gm.hears(getCommandRegExp('ping'), async (ctx) => ping(ctx));
+gm.hears(getCommandRegExp("ping"), async (ctx) => ping(ctx));
 
-gm.hears(getCommandRegExp('t'), async (ctx) => trieCommand(ctx));
+gm.hears(getCommandRegExp("t"), async (ctx) => trieCommand(ctx));
 
 // HANDLERS
 
-gm.on(':left_chat_member:me', async (ctx) => {
+gm.on(":left_chat_member:me", async (ctx) => {
   botLeaveHandler(BigInt(ctx.chat.id));
 });
 
-gm.on('my_chat_member', (ctx) => {
+gm.on("my_chat_member", (ctx) => {
   botUpdateHandler(ctx.myChatMember);
 });
 
-gm.on('chat_join_request', async (ctx) => {
+gm.on("chat_join_request", async (ctx) => {
   joinRequestHandler(ctx);
 });
 
-gm.on(':new_chat_members:me', async (ctx) => {
-  if (ctx.chatMember?.new_chat_member.status === 'left') return;
-  await ctx.reply('Слава Україні!');
+gm.on(":new_chat_members:me", async (ctx) => {
+  if (ctx.chatMember?.new_chat_member.status === "left") return;
+  await ctx.reply("Слава Україні!");
   await ctx.reply(
-    'За замовчуванням адміністратори чату ігноруються, змінити це та інші налаштування можна в [діалозі з ботом.](tg://resolve?domain=ua_cleaner_bot)',
-    { parse_mode: 'Markdown' }
+    "За замовчуванням адміністратори чату ігноруються, змінити це та інші налаштування можна в [діалозі з ботом.](tg://resolve?domain=ua_cleaner_bot)",
+    { parse_mode: "Markdown" },
   );
   botJoinHandler(ctx.chat);
 
@@ -214,39 +214,39 @@ gm.on(':new_chat_members:me', async (ctx) => {
         New Chat:
 
         Title: ${ctx.chat.title}
-        @${ctx.chat.type !== 'group' ? ctx.chat.username : '-'}
+        @${ctx.chat.type !== "group" ? ctx.chat.username : "-"}
         ID: ${ctx.chat.id}
 
 
         Owner:
         Name: [${CHAT_OWNER?.name}](tg://user?id=${CHAT_OWNER?.id})
-        Tag: @${CHAT_OWNER?.username || '-'}
+        Tag: @${CHAT_OWNER?.username || "-"}
       
-      Status: ${BOT_INFO.status || '-'}
+      Status: ${BOT_INFO.status || "-"}
       Can delMsg: ${
-        BOT_INFO.status == 'administrator' ? BOT_INFO.can_delete_messages : '-'
-      }`
+        BOT_INFO.status == "administrator" ? BOT_INFO.can_delete_messages : "-"
+      }`,
       ),
       {
-        parse_mode: 'Markdown',
-      }
+        parse_mode: "Markdown",
+      },
     );
   }, 10000);
 });
 
-gm.on('chat_member', async (ctx) => adminUpdateHandler(ctx.chatMember));
+gm.on("chat_member", async (ctx) => adminUpdateHandler(ctx.chatMember));
 
-gm.on('message:new_chat_members', async (ctx) => newChatMemberHandler(ctx));
+gm.on("message:new_chat_members", async (ctx) => newChatMemberHandler(ctx));
 
-gm.on([':text', 'edited_message:text', ':caption'], async (ctx) =>
-  textHandler(ctx)
+gm.on([":text", "edited_message:text", ":caption"], async (ctx) =>
+  textHandler(ctx),
 );
 
-gm.on(':sticker', async (ctx) => stickerHandler(ctx));
+gm.on(":sticker", async (ctx) => stickerHandler(ctx));
 
-gm.on(':animation', async (ctx) => gifHandler(ctx));
+gm.on(":animation", async (ctx) => gifHandler(ctx));
 
-gm.on('message', async (ctx) => {
+gm.on("message", async (ctx) => {
   if (await userHandler(ctx.from, ctx.chat)) ctx.deleteMessage();
 });
 

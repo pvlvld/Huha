@@ -1,5 +1,5 @@
-import * as fs from 'fs';
-import path from 'path';
+import * as fs from "fs";
+import path from "path";
 
 // function replace(word: string) {
 //   for (const [key, value] of Object.entries(abc_num_map)) {
@@ -47,6 +47,6 @@ import path from 'path';
 // create an array of file lines
 
 export function getWords(file_path?: string) {
-  if (!file_path) file_path = path.resolve(__dirname, 'ru_words.txt');
-  return fs.readFileSync(file_path, 'utf-8').split('\n');
+  if (!file_path) file_path = path.resolve(__dirname, "ru_words.txt");
+  return fs.readFileSync(file_path, "utf-8").split("\n");
 }

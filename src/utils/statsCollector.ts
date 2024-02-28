@@ -24,14 +24,14 @@ export async function startStatsCollecting() {
           await DBStats.create(await getStats());
         }
         DBStats.update(
-          mergeLiveAndDbStats(await getStats(), todayFromDb as StatsInput)
+          mergeLiveAndDbStats(await getStats(), todayFromDb as StatsInput),
         );
       }
       //
     },
     {
       timezone: "Europe/Kiev",
-    }
+    },
   );
 }
 
@@ -52,7 +52,7 @@ async function getStats(): Promise<StatsInput> {
 
 function mergeLiveAndDbStats(
   live_stats: StatsInput,
-  db_stats: StatsInput
+  db_stats: StatsInput,
 ): StatsInput {
   if (+db_stats.total_messages > +live_stats.total_messages) {
     live_stats.total_messages += +db_stats.total_messages;

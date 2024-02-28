@@ -1,7 +1,7 @@
-import type { GroupAdministratorPermissions } from '../types/chatAdmin';
-import type { AdminInputWithPerm } from '../types/db';
-import type { ChatSettings } from '../types/settings';
-import NodeCache from 'node-cache';
+import type { GroupAdministratorPermissions } from "../types/chatAdmin";
+import type { AdminInputWithPerm } from "../types/db";
+import type { ChatSettings } from "../types/settings";
+import NodeCache from "node-cache";
 
 /**chat_id: chat_title*/
 type AdminGroups = {
@@ -18,13 +18,13 @@ const chat = {
   settings: {
     set: (
       chat_id: bigint | number,
-      settings: Partial<ChatSettings> | 'default'
+      settings: Partial<ChatSettings> | "default",
     ) => {
       return MyCache.set(getCacheKey.settings(BigInt(chat_id)), settings, 0);
     },
     get: (
-      chat_id: bigint | number
-    ): Partial<ChatSettings> | 'default' | undefined => {
+      chat_id: bigint | number,
+    ): Partial<ChatSettings> | "default" | undefined => {
       return MyCache.get(getCacheKey.settings(BigInt(chat_id)));
     },
     del: (chat_id: bigint | number) => {
@@ -38,7 +38,7 @@ const chat = {
       return MyCache.set(
         getCacheKey.admins(BigInt(chat_id)),
         admins,
-        6 * 60 * 60
+        6 * 60 * 60,
       );
     },
     get: (chat_id: bigint | number): Set<AdminInputWithPerm> => {
@@ -53,12 +53,12 @@ const chat = {
     set: (
       chat_id: number | bigint,
       members_count: number,
-      ttl_seconds: number
+      ttl_seconds: number,
     ) => {
       return MyCache.set(
         getCacheKey.chatMembersCount(BigInt(chat_id)),
         members_count,
-        ttl_seconds
+        ttl_seconds,
       );
     },
     get: (chat_id: number | bigint): number | undefined => {
@@ -76,7 +76,7 @@ const chat = {
       return MyCache.set(
         getCacheKey.linkedChannel(BigInt(chat_id)),
         linkedChannel,
-        0
+        0,
       );
     },
     get: (chat_id: bigint | number): number | undefined => {
@@ -92,7 +92,7 @@ const chat = {
       return MyCache.set(
         getCacheKey.sendMessageLimit(BigInt(chat_id)),
         true,
-        ttl_seconds
+        ttl_seconds,
       );
     },
     get: (chat_id: bigint | number): boolean => {
@@ -131,16 +131,16 @@ const bot = {
   permissions: {
     set: (
       chat_id: bigint | number,
-      permissions: Partial<GroupAdministratorPermissions>
+      permissions: Partial<GroupAdministratorPermissions>,
     ) => {
       return MyCache.set(
         getCacheKey.botPermissions(BigInt(chat_id)),
         permissions,
-        180
+        180,
       );
     },
     get: (
-      chat_id: bigint | number
+      chat_id: bigint | number,
     ): GroupAdministratorPermissions | undefined => {
       return MyCache.get(getCacheKey.botPermissions(BigInt(chat_id)));
     },

@@ -1,13 +1,13 @@
-import { isGroupAdmin } from '../../handlers/privateChatHandler';
-import { updateChatSettingsParam } from '../../helpers/chatSettings';
-import { type MyContext, type MyConversation } from '../../types/context';
-import numberRangeLimiter from '../../utils/numberRangeLimiter';
+import { isGroupAdmin } from "../../handlers/privateChatHandler";
+import { updateChatSettingsParam } from "../../helpers/chatSettings";
+import { type MyContext, type MyConversation } from "../../types/context";
+import numberRangeLimiter from "../../utils/numberRangeLimiter";
 
 export async function askAndSetUserInputTtl(
   conversation: MyConversation,
-  ctx: MyContext
+  ctx: MyContext,
 ) {
-  if (ctx.chat?.type !== 'private') return;
+  if (ctx.chat?.type !== "private") return;
 
   const userInputMsg = await conversation.wait();
   const chatIdMsg = userInputMsg?.msg?.reply_to_message;
@@ -16,7 +16,7 @@ export async function askAndSetUserInputTtl(
   userInputMsg.deleteMessage().catch(() => {});
   ctx.api.deleteMessage(ctx.chat.id, chatIdMsg.message_id).catch(() => {});
 
-  let newTtl = parseInt(userInputMsg.msg.text || '0');
+  let newTtl = parseInt(userInputMsg.msg.text || "0");
   if (!newTtl) return;
 
   newTtl = numberRangeLimiter(newTtl, 5, 1800);
@@ -25,7 +25,7 @@ export async function askAndSetUserInputTtl(
   if (!requestMsgText) return;
 
   const chat_id = BigInt(
-    requestMsgText.substring(requestMsgText.lastIndexOf('-'))
+    requestMsgText.substring(requestMsgText.lastIndexOf("-")),
   );
   if (!chat_id) return;
 
@@ -37,8 +37,8 @@ export async function askAndSetUserInputTtl(
     .reply(
       `Встановлено затримку \\${newTtl}с\\.\n||Меню не оновлюється автоматично, щоб зробити це вручну, натисніть на кнопку з затримкою\\.||`,
       {
-        parse_mode: 'MarkdownV2',
-      }
+        parse_mode: "MarkdownV2",
+      },
     )
     .catch(() => {});
 }

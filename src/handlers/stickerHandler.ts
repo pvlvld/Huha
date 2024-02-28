@@ -1,14 +1,14 @@
-import type { MyGroupContext } from '../types/context';
-import { bot } from '../bot';
-import { errorHandler } from './errorHandler';
-import { IS_DEBUG } from '../consts/const';
-import { RU_STICKERS } from '../consts/restricted.stickers';
-import { isFromAdmin } from '../helpers/isFromAdmin';
-import { Filter } from 'grammy';
-import restrictMember from '../helpers/restrictMember';
-import MessageStats from '../utils/messageStats';
+import type { MyGroupContext } from "../types/context";
+import { bot } from "../bot";
+import { errorHandler } from "./errorHandler";
+import { IS_DEBUG } from "../consts/const";
+import { RU_STICKERS } from "../consts/restricted.stickers";
+import { isFromAdmin } from "../helpers/isFromAdmin";
+import { Filter } from "grammy";
+import restrictMember from "../helpers/restrictMember";
+import MessageStats from "../utils/messageStats";
 
-export async function stickerHandler(ctx: Filter<MyGroupContext, ':sticker'>) {
+export async function stickerHandler(ctx: Filter<MyGroupContext, ":sticker">) {
   if (!ctx.msg?.sticker?.set_name) return false;
 
   if (ctx.chat.settings.ignore_admins) {
@@ -20,7 +20,7 @@ export async function stickerHandler(ctx: Filter<MyGroupContext, ':sticker'>) {
 
   if (IS_DEBUG()) {
     console.debug(
-      `\nSTICKER SET: ${set_name}\nFromID: ${ctx.from?.id} username: ${ctx.from?.username}\nRestricted: ${restricted}`
+      `\nSTICKER SET: ${set_name}\nFromID: ${ctx.from?.id} username: ${ctx.from?.username}\nRestricted: ${restricted}`,
     );
   }
 

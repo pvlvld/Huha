@@ -1,8 +1,8 @@
-import { DADDY } from '../consts/const';
-import * as chatSettings from '../helpers/chatSettings';
-import { parseCmdArgs } from '../helpers/parseCmdArgs';
-import { MyContext } from '../types/context';
-import { ChatSettingsOnlyBooleanKeys } from '../types/settings';
+import { DADDY } from "../consts/const";
+import * as chatSettings from "../helpers/chatSettings";
+import { parseCmdArgs } from "../helpers/parseCmdArgs";
+import { MyContext } from "../types/context";
+import { ChatSettingsOnlyBooleanKeys } from "../types/settings";
 
 export async function toggleSetting_cmd(ctx: MyContext) {
   if (ctx.from?.id !== DADDY) return;

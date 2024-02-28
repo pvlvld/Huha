@@ -1,8 +1,8 @@
-import type { MyGroupContext } from '../types/context';
-import type { Message } from '@grammyjs/types';
-import { bot } from '../bot';
-import { isReply } from '../helpers/isReply';
-import { DADDY } from '../consts/const';
+import type { MyGroupContext } from "../types/context";
+import type { Message } from "@grammyjs/types";
+import { bot } from "../bot";
+import { isReply } from "../helpers/isReply";
+import { DADDY } from "../consts/const";
 
 export async function wipeUser(ctx: MyGroupContext) {
   if (!ctx.msg?.text) return;

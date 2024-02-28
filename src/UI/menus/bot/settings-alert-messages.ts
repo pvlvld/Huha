@@ -1,20 +1,20 @@
-import { Menu, MenuRange } from '@grammyjs/menu';
-import { MyContext } from '../../../types/context';
+import { Menu, MenuRange } from "@grammyjs/menu";
+import { MyContext } from "../../../types/context";
 import {
   getChatSettings,
   updateChatSettingsParam,
-} from '../../../helpers/chatSettings';
+} from "../../../helpers/chatSettings";
 
 export const settings_alert_messages = new Menu<MyContext>(
-  'settings-alert-messages',
-  { autoAnswer: false }
+  "settings-alert-messages",
+  { autoAnswer: false },
 ).dynamic(async (ctx) => {
   const range = new MenuRange<MyContext>();
-  if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
+  if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
 
   let chat_id: bigint = 0n;
   try {
-    chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-')));
+    chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
   } catch (e) {}
   if (!chat_id) return;
 
@@ -28,18 +28,18 @@ export const settings_alert_messages = new Menu<MyContext>(
   if (group_settings.reply_msg.length === 1) {
     range
       .text(group_settings.reply_msg[0], (ctx) => {
-        ctx.reply(group_settings.reply_msg[0], { parse_mode: 'Markdown' });
+        ctx.reply(group_settings.reply_msg[0], { parse_mode: "Markdown" });
       })
       .row()
-      .text('➕', async (ctx) => {
+      .text("➕", async (ctx) => {
         await ctx.reply(prompt, {
           reply_markup: { force_reply: true },
         });
 
-        await ctx.conversation.enter('askAndSetUserInputReply');
+        await ctx.conversation.enter("askAndSetUserInputReply");
       })
       .row()
-      .text('?', (ctx) => {
+      .text("?", (ctx) => {
         ctx.answerCallbackQuery({
           text: "Попередження обираються випадково.\n\nШаблони:\n%REASON%: виявлені рос слова\n%REASON_GT%: reason, як посилання на переклад\n%REASON_UK%: виявлені слова українською\n%USERNAME%: ім'я порушника",
           show_alert: true,
@@ -56,39 +56,39 @@ export const settings_alert_messages = new Menu<MyContext>(
             group_settings.reply_msg[
               Number(
                 ctx.callbackQuery?.data?.charAt(
-                  ctx.callbackQuery?.data?.indexOf('/') + 1
-                )
+                  ctx.callbackQuery?.data?.indexOf("/") + 1,
+                ),
               )
-            ]
+            ],
           );
         })
-        .text('🗑', async (ctx) => {
+        .text("🗑", async (ctx) => {
           await removeReply(
             chat_id,
             Number(
               ctx.callbackQuery?.data?.charAt(
-                ctx.callbackQuery?.data?.indexOf('/') + 1
-              )
-            )
+                ctx.callbackQuery?.data?.indexOf("/") + 1,
+              ),
+            ),
           );
           ctx.menu.update();
         })
         .row();
     });
     range
-      .text('➕', async (ctx) => {
+      .text("➕", async (ctx) => {
         await ctx.reply(prompt, {
           reply_markup: { force_reply: true },
         });
 
-        await ctx.conversation.enter('askAndSetUserInputReply', {
+        await ctx.conversation.enter("askAndSetUserInputReply", {
           overwrite: true,
         });
       })
       .row();
   }
 
-  range.back('🔙 Назад');
+  range.back("🔙 Назад");
   return range;
 });
 

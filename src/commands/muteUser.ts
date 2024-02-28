@@ -1,8 +1,8 @@
-import type { MyGroupContext } from '../types/context';
-import { bot } from '../bot';
-import { isFromAdmin } from '../helpers/isFromAdmin';
-import { sendMessage } from '../helpers/sendMessage';
-import { getChatSettings } from '../helpers/chatSettings';
+import type { MyGroupContext } from "../types/context";
+import { bot } from "../bot";
+import { isFromAdmin } from "../helpers/isFromAdmin";
+import { sendMessage } from "../helpers/sendMessage";
+import { getChatSettings } from "../helpers/chatSettings";
 
 // TODO:
 // - possibility to temporary mute user
@@ -23,7 +23,7 @@ export async function muteUser(ctx: MyGroupContext) {
       ctx.chat,
       `Не вдалося розпізнати ID.\nКоманда повинна мати формат: !mute 123456..\nОтримати ID можна через бота:\n@Get_Channel_User_Telegram_ID_Bot`,
       chat_settings.reply_remove,
-      30
+      30,
     );
     return;
   }
@@ -34,6 +34,6 @@ export async function muteUser(ctx: MyGroupContext) {
 }
 
 function parseTargetId(command: string): number | undefined {
-  const cmd_elements: any[] = command.split(' ', 2);
+  const cmd_elements: any[] = command.split(" ", 2);
   return !isNaN(cmd_elements[1]) ? Number(cmd_elements[1]) : undefined;
 }

@@ -1,16 +1,16 @@
-import { Filter } from 'grammy';
-import { MyContext } from '../types/context';
-import { getChatSettings } from '../helpers/chatSettings';
+import { Filter } from "grammy";
+import { MyContext } from "../types/context";
+import { getChatSettings } from "../helpers/chatSettings";
 
-async function joinRequestHandler(ctx: Filter<MyContext, 'chat_join_request'>) {
+async function joinRequestHandler(ctx: Filter<MyContext, "chat_join_request">) {
   const chat_settings = await getChatSettings(BigInt(ctx.chat.id));
 
   switch (ctx.from.language_code) {
-    case 'uk':
+    case "uk":
       if (chat_settings.join_allow_uk) approveJoin(ctx);
       break;
 
-    case 'ru':
+    case "ru":
       if (chat_settings.join_decline_ru) declineJoin(ctx);
       break;
 
@@ -20,11 +20,11 @@ async function joinRequestHandler(ctx: Filter<MyContext, 'chat_join_request'>) {
   }
 }
 
-function approveJoin(ctx: Filter<MyContext, 'chat_join_request'>) {
+function approveJoin(ctx: Filter<MyContext, "chat_join_request">) {
   return ctx.approveChatJoinRequest(ctx.from.id);
 }
 
-function declineJoin(ctx: Filter<MyContext, 'chat_join_request'>) {
+function declineJoin(ctx: Filter<MyContext, "chat_join_request">) {
   return ctx.declineChatJoinRequest(ctx.from.id);
 }
 

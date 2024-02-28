@@ -13,7 +13,7 @@ export function settings_cmd(ctx: MyContext) {
       parse_mode: "Markdown",
       reply_markup: settings_button,
       link_preview_options: { is_disabled: true },
-    }
+    },
   );
 }
 

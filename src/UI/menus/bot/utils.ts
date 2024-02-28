@@ -1,19 +1,19 @@
-import { AvailableSettingKeysToPerm } from '../../../consts/botSettingsToPermissionMap';
+import { AvailableSettingKeysToPerm } from "../../../consts/botSettingsToPermissionMap";
 import {
   getChatSettings,
   updateChatSettingsParam,
-} from '../../../helpers/chatSettings';
-import getBotPermissionForSettingInfo from '../../../helpers/getBotPermissionForSettingInfo';
-import { MyContext } from '../../../types/context';
-import * as Settings from '../../../types/settings';
+} from "../../../helpers/chatSettings";
+import getBotPermissionForSettingInfo from "../../../helpers/getBotPermissionForSettingInfo";
+import { MyContext } from "../../../types/context";
+import * as Settings from "../../../types/settings";
 
-export const STATUS_EMOJI = ['🔴', '🟢'];
-export const STATUS_UK = ['Вимкнено', 'Увімкнено'];
+export const STATUS_EMOJI = ["🔴", "🟢"];
+export const STATUS_UK = ["Вимкнено", "Увімкнено"];
 
 export function isSettingStatusEqual(
   settings: Settings.ChatSettings,
   param: Settings.ChatSettingsKeys,
-  equal: string | boolean
+  equal: string | boolean,
 ) {
   return settings[param] === equal ? STATUS_EMOJI[1] : STATUS_EMOJI[0];
 }
@@ -21,13 +21,13 @@ export function isSettingStatusEqual(
 export const getSettingsStatus = {
   emoji: (
     settings: Settings.ChatSettings,
-    setting: Settings.ChatSettingsKeys
+    setting: Settings.ChatSettingsKeys,
   ) => {
     return settings[setting] ? STATUS_EMOJI[1] : STATUS_EMOJI[0];
   },
   text: (
     settings: Settings.ChatSettings,
-    setting: Settings.ChatSettingsKeys
+    setting: Settings.ChatSettingsKeys,
   ) => {
     return settings[setting] ? STATUS_UK[1] : STATUS_UK[0];
   },
@@ -36,7 +36,7 @@ export const getSettingsStatus = {
 export async function sendUserErrorIfBotHasNoPermForSetting(
   ctx: MyContext,
   chat_id: number | bigint,
-  setting: AvailableSettingKeysToPerm
+  setting: AvailableSettingKeysToPerm,
 ) {
   const permInfo = await getBotPermissionForSettingInfo(chat_id, setting);
 

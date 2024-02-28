@@ -1,8 +1,8 @@
-import { GrammyError } from 'grammy';
-import { bot } from '../bot';
-import sleep from '../utils/sleep';
-import CACHE from '../utils/cache';
-import getTimeUntilNextDay from '../utils/getTimeUntilNextDay';
+import { GrammyError } from "grammy";
+import { bot } from "../bot";
+import sleep from "../utils/sleep";
+import CACHE from "../utils/cache";
+import getTimeUntilNextDay from "../utils/getTimeUntilNextDay";
 
 async function getChatMemberCount(chat_id: number | bigint): Promise<number> {
   let member_count: number | undefined;
@@ -14,7 +14,7 @@ async function getChatMemberCount(chat_id: number | bigint): Promise<number> {
   } catch (error) {
     if (
       error instanceof GrammyError &&
-      error.description.includes('retry after')
+      error.description.includes("retry after")
     ) {
       const sleepTimeSeconds = parseInt(error.description);
       await sleep((sleepTimeSeconds + 1) * 1000);
@@ -23,7 +23,7 @@ async function getChatMemberCount(chat_id: number | bigint): Promise<number> {
       CACHE.chat.memberCount.set(
         chat_id,
         member_count,
-        getTimeUntilNextDay.seconds()
+        getTimeUntilNextDay.seconds(),
       );
 
       return member_count;

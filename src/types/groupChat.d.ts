@@ -1,9 +1,9 @@
-import type { Chat } from '@grammyjs/types';
+import type { Chat } from "@grammyjs/types";
 
 export type GroupChat =
   | (Chat.GroupChat & {
-      type: 'group' | 'supergroup';
+      type: "group" | "supergroup";
     })
   | (Chat.SupergroupChat & {
-      type: 'group' | 'supergroup';
+      type: "group" | "supergroup";
     });

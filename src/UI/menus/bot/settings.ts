@@ -1,27 +1,27 @@
-import { Menu, MenuRange } from '@grammyjs/menu';
-import { getAdminGroups } from '../../../handlers/privateChatHandler';
-import { type MyContext } from '../../../types/context';
-import settings_filters from './settings-filters';
-import settings_joinRequests from './settings-joinRequests';
-import settings_ru from './settings-ru';
-import settings_ru_filter from './settings-ru-filter';
+import { Menu, MenuRange } from "@grammyjs/menu";
+import { getAdminGroups } from "../../../handlers/privateChatHandler";
+import { type MyContext } from "../../../types/context";
+import settings_filters from "./settings-filters";
+import settings_joinRequests from "./settings-joinRequests";
+import settings_ru from "./settings-ru";
+import settings_ru_filter from "./settings-ru-filter";
 
-import settings_ru_restriction from './settings-ru-restriction';
-import settings_ru_filter_mode from './settings-ru-filter-mode';
-import settings_ru_filter_threshold from './settings-ru-filter-threshold';
-import settings_ru_filter_exceptions from './settings-ru-filter-exceptions';
-import settings_ru_restriction_time from './settings-ru-restriction-time';
-import settings_media from './settings-media';
-import settings_media_restrictions from './settings-media-restrictions';
-import settings_media_restrictions_time from './settings-media-restrictions-time';
-import settings_ignore from './settings-ignore';
-import settings_alert from './settings-alert';
-import settings_alert_ttl from './settings-alert-ttl';
-import settings_alert_messages from './settings-alert-messages';
-import settings_copy from './settings-copy';
-import getBotPermissions from '../../../helpers/getBotPermissions';
+import settings_ru_restriction from "./settings-ru-restriction";
+import settings_ru_filter_mode from "./settings-ru-filter-mode";
+import settings_ru_filter_threshold from "./settings-ru-filter-threshold";
+import settings_ru_filter_exceptions from "./settings-ru-filter-exceptions";
+import settings_ru_restriction_time from "./settings-ru-restriction-time";
+import settings_media from "./settings-media";
+import settings_media_restrictions from "./settings-media-restrictions";
+import settings_media_restrictions_time from "./settings-media-restrictions-time";
+import settings_ignore from "./settings-ignore";
+import settings_alert from "./settings-alert";
+import settings_alert_ttl from "./settings-alert-ttl";
+import settings_alert_messages from "./settings-alert-messages";
+import settings_copy from "./settings-copy";
+import getBotPermissions from "../../../helpers/getBotPermissions";
 
-export const menu_settings = new Menu<MyContext>('settings-main', {
+export const menu_settings = new Menu<MyContext>("settings-main", {
   autoAnswer: false,
 })
   .dynamic(async (ctx) => {
@@ -30,13 +30,13 @@ export const menu_settings = new Menu<MyContext>('settings-main', {
 
     if (Object.keys(groups).length === 0) {
       return range
-        .text('Чатів не знайдено')
+        .text("Чатів не знайдено")
         .row()
-        .text('?', () =>
+        .text("?", () =>
           ctx.answerCallbackQuery({
             show_alert: true,
-            text: 'Якщо ви додали бота в чат, впевніться, що він має права адміністратора, а у вас є права на видалення повідомлень, обмеження учасників та вимкнена анонімність.\n\nЯкщо не працює, звертайтеся до @pvlvld',
-          })
+            text: "Якщо ви додали бота в чат, впевніться, що він має права адміністратора, а у вас є права на видалення повідомлень, обмеження учасників та вимкнена анонімність.\n\nЯкщо не працює, звертайтеся до @pvlvld",
+          }),
         )
         .row();
     }
@@ -46,12 +46,12 @@ export const menu_settings = new Menu<MyContext>('settings-main', {
         .text(groups[key], async (ctx) => {
           if ((await getBotPermissions(BigInt(key))).can_manage_chat) {
             await ctx.editMessageText(
-              `Налаштування: "${groups[key]}"\nid: ${key}`
+              `Налаштування: "${groups[key]}"\nid: ${key}`,
             );
-            ctx.menu.nav('settings-filters');
+            ctx.menu.nav("settings-filters");
           } else {
             ctx.answerCallbackQuery({
-              text: 'Бот має бути адміністратором.\nДля роботи всіх функцій потрібні права на видалення повідомлень, обмеження та додавання учасників.',
+              text: "Бот має бути адміністратором.\nДля роботи всіх функцій потрібні права на видалення повідомлень, обмеження та додавання учасників.",
               show_alert: true,
             });
           }
@@ -60,9 +60,9 @@ export const menu_settings = new Menu<MyContext>('settings-main', {
     }
     return range;
   })
-  .url('Задонатити <3', 't.me/ua_cleaner/9')
+  .url("Задонатити <3", "t.me/ua_cleaner/9")
   .row()
-  .url('Додати бота в чат', 't.me/ua_cleaner_bot?startgroup');
+  .url("Додати бота в чат", "t.me/ua_cleaner_bot?startgroup");
 
 menu_settings.register(settings_filters);
 

@@ -1,11 +1,11 @@
-import type { MyGroupContext } from '../types/context';
-import type { Message } from '@grammyjs/types';
-import { bot } from '../bot';
-import { errorHandler } from '../handlers/errorHandler';
-import { isFromAdmin } from '../helpers/isFromAdmin';
-import { isReply } from '../helpers/isReply';
-import { sendMessage } from '../helpers/sendMessage';
-import { getChatSettings } from '../helpers/chatSettings';
+import type { MyGroupContext } from "../types/context";
+import type { Message } from "@grammyjs/types";
+import { bot } from "../bot";
+import { errorHandler } from "../handlers/errorHandler";
+import { isFromAdmin } from "../helpers/isFromAdmin";
+import { isReply } from "../helpers/isReply";
+import { sendMessage } from "../helpers/sendMessage";
+import { getChatSettings } from "../helpers/chatSettings";
 
 // TODO:
 // - possibility to temporary ban user
@@ -26,7 +26,7 @@ export async function banUser(ctx: MyGroupContext) {
       ctx.chat,
       `Не вдалося розпізнати ID.\nКоманда повинна мати формат: !ban 123456..\nОтримати ID можна через бота:\n@chatIDrobot`,
       chat_settings.reply_remove,
-      chat_settings.reply_ttl
+      chat_settings.reply_ttl,
     );
     return;
   }
@@ -38,7 +38,7 @@ export async function banUser(ctx: MyGroupContext) {
       ctx.chat,
       `Не вдалося заблокувати вказаний ID.\nОтримати ID можна через бота:\n@chatIDrobot`,
       chat_settings.reply_remove,
-      chat_settings.reply_ttl
+      chat_settings.reply_ttl,
     );
   });
 }

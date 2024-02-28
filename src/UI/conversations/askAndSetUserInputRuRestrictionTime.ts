@@ -1,12 +1,12 @@
-import { isGroupAdmin } from '../../handlers/privateChatHandler';
-import { updateChatSettingsParam } from '../../helpers/chatSettings';
-import { type MyContext, type MyConversation } from '../../types/context';
+import { isGroupAdmin } from "../../handlers/privateChatHandler";
+import { updateChatSettingsParam } from "../../helpers/chatSettings";
+import { type MyContext, type MyConversation } from "../../types/context";
 
 async function askAndSetUserInputRuRestrictionTime(
   conversation: MyConversation,
-  ctx: MyContext
+  ctx: MyContext,
 ) {
-  if (ctx.chat?.type !== 'private') return;
+  if (ctx.chat?.type !== "private") return;
 
   const userInputMsg = await conversation.wait();
   const chatIdMsg = userInputMsg?.msg?.reply_to_message;
@@ -15,7 +15,7 @@ async function askAndSetUserInputRuRestrictionTime(
   userInputMsg.deleteMessage().catch(() => {});
   ctx.api.deleteMessage(ctx.chat.id, chatIdMsg.message_id).catch(() => {});
 
-  let newRestrictionTime = parseInt(userInputMsg.msg.text || '0');
+  let newRestrictionTime = parseInt(userInputMsg.msg.text || "0");
   if (!newRestrictionTime) return;
 
   // restriction time shorter than 0 and longer than 366days will be infinite
@@ -27,7 +27,7 @@ async function askAndSetUserInputRuRestrictionTime(
   if (!requestMsgText) return;
 
   const chat_id = BigInt(
-    requestMsgText.substring(requestMsgText.lastIndexOf('-'))
+    requestMsgText.substring(requestMsgText.lastIndexOf("-")),
   );
   if (!chat_id) return;
 
@@ -39,7 +39,7 @@ async function askAndSetUserInputRuRestrictionTime(
 
   ctx
     .reply(`Встановлено час покарання ${newRestrictionTime}с.`, {
-      parse_mode: 'Markdown',
+      parse_mode: "Markdown",
     })
     .catch((e) => {
       console.error(e);

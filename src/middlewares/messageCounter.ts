@@ -1,6 +1,6 @@
-import type { NextFunction } from 'grammy';
-import type { MyContext } from '../types/context';
-import MessageStats from '../utils/messageStats';
+import type { NextFunction } from "grammy";
+import type { MyContext } from "../types/context";
+import MessageStats from "../utils/messageStats";
 
 export async function updateCounter(ctx: MyContext, next: NextFunction) {
   if (

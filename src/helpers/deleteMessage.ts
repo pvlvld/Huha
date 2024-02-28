@@ -1,6 +1,6 @@
-import { bot } from '../bot';
-import { errorHandler } from '../handlers/errorHandler';
-import { updateChatSettingsParam } from './chatSettings';
+import { bot } from "../bot";
+import { errorHandler } from "../handlers/errorHandler";
+import { updateChatSettingsParam } from "./chatSettings";
 
 export async function deleteMessage(chat_id: bigint, message_id: number) {
   bot.api.deleteMessage(Number(chat_id), message_id).catch((err) => {

@@ -1,7 +1,7 @@
 export const DEFAULT_CHAT_SETTINGS = {
-  greeting_msg: 'Привіт, %NAME%! Тут спілкуються Українською.',
+  greeting_msg: "Привіт, %NAME%! Тут спілкуються Українською.",
   reply_msg: [
-    '%NAME%, тут спілкуються [Українською](t.me/setlanguage/uk).\n\nПричина: «%REASON%»[.](https://send.monobank.ua/jar/9rVHpkszfZ)',
+    "%NAME%, тут спілкуються [Українською](t.me/setlanguage/uk).\n\nПричина: «%REASON%»[.](https://send.monobank.ua/jar/9rVHpkszfZ)",
   ],
 
   greeting_send: false,
@@ -23,7 +23,7 @@ export const DEFAULT_CHAT_SETTINGS = {
 
   ru_remove: true,
 
-  ru_threshold_type: 'number',
+  ru_threshold_type: "number",
   ru_threshold: 1,
 
   ru_letters: true,
@@ -37,7 +37,7 @@ export const DEFAULT_CHAT_SETTINGS = {
   ru_preposition: false,
   restrict_hohol: false,
 
-  ru_restrict_type: 'off',
+  ru_restrict_type: "off",
   // in seconds
   ru_restrict_time: 0,
 
@@ -48,7 +48,7 @@ export const DEFAULT_CHAT_SETTINGS = {
   stickers: true,
   gif: true,
 
-  media_restrict_type: 'mute',
+  media_restrict_type: "mute",
   // in seconds
   media_restrict_time: 60,
 

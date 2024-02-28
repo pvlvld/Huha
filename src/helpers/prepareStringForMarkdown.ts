@@ -1,5 +1,5 @@
 export function prepareStringForMarkdown(str: string): string {
-  return str.replace(/_/gi, '\\_');
+  return str.replace(/_/gi, "\\_");
 }
 // .replace(/-/gi, '\\-')
 // .replace('~', '\\~')

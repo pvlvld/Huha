@@ -1,6 +1,6 @@
-import prisma from './prisma';
-import type * as DB from '../types/db';
-import { stringify } from '../utils/stringify';
+import prisma from "./prisma";
+import type * as DB from "../types/db";
+import { stringify } from "../utils/stringify";
 
 const DEBUG = process.env.DEBUG;
 
@@ -61,11 +61,11 @@ export const upsert = async (stats: DB.StatsInput) => {
 
     switch (isAlreadyExist) {
       case true:
-        console.log('Status date exist. Update.');
+        console.log("Status date exist. Update.");
         return await update(stats);
 
       case false:
-        console.log('Status date not exist. Create.');
+        console.log("Status date not exist. Create.");
         return await create(stats);
     }
   } catch (error) {

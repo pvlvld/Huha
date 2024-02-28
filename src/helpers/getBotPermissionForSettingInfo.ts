@@ -1,11 +1,11 @@
-import type { ChatSettingsKeys } from '../types/settings';
-import botPermissionsToErrorMap from '../consts/botPermissionsToErrorMap';
-import botSettingsToPermissionMap from '../consts/botSettingsToPermissionMap';
-import getBotPermissions from './getBotPermissions';
+import type { ChatSettingsKeys } from "../types/settings";
+import botPermissionsToErrorMap from "../consts/botPermissionsToErrorMap";
+import botSettingsToPermissionMap from "../consts/botSettingsToPermissionMap";
+import getBotPermissions from "./getBotPermissions";
 
 async function getBotPermissionForSettingInfo(
   chat_id: number | bigint,
-  setting: ChatSettingsKeys
+  setting: ChatSettingsKeys,
 ) {
   const permissionName = botSettingsToPermissionMap.get(setting as any);
   if (permissionName) {

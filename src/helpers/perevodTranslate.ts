@@ -1,5 +1,5 @@
 const translatedTextRegExp = RegExp(
-  /(?<=translated_text\]">\n?).*(?=<\/textarea>)/
+  /(?<=translated_text\]">\n?).*(?=<\/textarea>)/,
 );
 
 /**
@@ -9,9 +9,9 @@ const translatedTextRegExp = RegExp(
  * @throws {Error} On API error / timeout.
  */
 async function perevodTranslate(text: string): Promise<string> | never {
-  return await fetch('https://perevod.i.ua/russko-ukrainskiy/', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+  return await fetch("https://perevod.i.ua/russko-ukrainskiy/", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: `{"text":"${text}"}`,
   }).then((res) => {
     return res.text().then((data) => {
@@ -19,7 +19,7 @@ async function perevodTranslate(text: string): Promise<string> | never {
 
       if (translated && translated.length > 1) return translated;
 
-      throw new Error('Translated text not found.');
+      throw new Error("Translated text not found.");
     });
   });
 }

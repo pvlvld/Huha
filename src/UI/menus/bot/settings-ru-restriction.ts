@@ -1,23 +1,23 @@
-import { Menu, MenuRange } from '@grammyjs/menu';
-import { MyContext } from '../../../types/context';
+import { Menu, MenuRange } from "@grammyjs/menu";
+import { MyContext } from "../../../types/context";
 import {
   getChatSettings,
   updateChatSettingsParam,
-} from '../../../helpers/chatSettings';
+} from "../../../helpers/chatSettings";
 import {
   isSettingStatusEqual,
   sendUserErrorIfBotHasNoPermForSetting,
-} from './utils';
+} from "./utils";
 
-const settings_ru_restriction = new Menu<MyContext>('settings-ru-restriction', {
+const settings_ru_restriction = new Menu<MyContext>("settings-ru-restriction", {
   autoAnswer: false,
 })
   .dynamic(async (ctx) => {
     const range = new MenuRange<MyContext>();
-    if (!ctx.msg?.text) return range.text('Щось пішло не так').row();
+    if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
 
     const chat_id = BigInt(
-      ctx.msg.text.substring(ctx.msg.text.lastIndexOf('-'))
+      ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")),
     );
     const group_settings = await getChatSettings(chat_id);
 
@@ -25,84 +25,84 @@ const settings_ru_restriction = new Menu<MyContext>('settings-ru-restriction', {
       .text(
         `Вимкнути ${isSettingStatusEqual(
           group_settings,
-          'ru_restrict_type',
-          'off'
+          "ru_restrict_type",
+          "off",
         )}`,
         async (ctx) => {
-          if (group_settings.ru_restrict_type !== 'off') {
+          if (group_settings.ru_restrict_type !== "off") {
             await updateChatSettingsParam(chat_id, {
-              ru_restrict_type: 'off',
+              ru_restrict_type: "off",
             });
             ctx.menu.update();
           } else {
             ctx.answerCallbackQuery();
           }
-        }
+        },
       )
       .row()
       .text(
         `Мут  ${isSettingStatusEqual(
           group_settings,
-          'ru_restrict_type',
-          'mute'
+          "ru_restrict_type",
+          "mute",
         )}`,
         async (ctx) => {
           if (
             await sendUserErrorIfBotHasNoPermForSetting(
               ctx,
               chat_id,
-              'ru_restrict_type'
+              "ru_restrict_type",
             )
           ) {
-            if (['ban', 'mute'].includes(group_settings.ru_restrict_type)) {
+            if (["ban", "mute"].includes(group_settings.ru_restrict_type)) {
               await updateChatSettingsParam(chat_id, {
-                ru_restrict_type: 'off',
+                ru_restrict_type: "off",
               });
               ctx.menu.update();
             }
           } else {
             await updateChatSettingsParam(chat_id, {
-              ru_restrict_type: 'mute',
+              ru_restrict_type: "mute",
             });
             ctx.menu.update();
           }
-        }
+        },
       )
       .row()
       .text(
         `Бан  ${isSettingStatusEqual(
           group_settings,
-          'ru_restrict_type',
-          'ban'
+          "ru_restrict_type",
+          "ban",
         )}`,
         async (ctx) => {
           if (
             await sendUserErrorIfBotHasNoPermForSetting(
               ctx,
               chat_id,
-              'ru_restrict_type'
+              "ru_restrict_type",
             )
           ) {
-            if (['ban', 'mute'].includes(group_settings.ru_restrict_type)) {
+            if (["ban", "mute"].includes(group_settings.ru_restrict_type)) {
               await updateChatSettingsParam(chat_id, {
-                ru_restrict_type: 'off',
+                ru_restrict_type: "off",
               });
               ctx.menu.update();
             }
           } else {
             await updateChatSettingsParam(chat_id, {
-              ru_restrict_type: 'ban',
+              ru_restrict_type: "ban",
             });
             ctx.menu.update();
           }
-        }
+        },
       )
       .row()
-      .submenu('Термін покарання', 'settings-ru-restriction-time')
+      .submenu("Термін покарання", "settings-ru-restriction-time")
       .row();
 
     return range;
   })
-  .back('🔙 Назад');
+  .back("🔙 Назад");
 
 export default settings_ru_restriction;

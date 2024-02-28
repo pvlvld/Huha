@@ -1,15 +1,15 @@
-import type { Chat } from '@grammyjs/types';
-import { bot } from '../bot';
-import { errorHandler } from '../handlers/errorHandler';
-import { prepareStringForMarkdown } from './prepareStringForMarkdown';
-import CACHE from '../utils/cache';
+import type { Chat } from "@grammyjs/types";
+import { bot } from "../bot";
+import { errorHandler } from "../handlers/errorHandler";
+import { prepareStringForMarkdown } from "./prepareStringForMarkdown";
+import CACHE from "../utils/cache";
 
 export async function sendMessage(
   message_id: number,
   chat: Chat,
   text: string,
   selfDestruct: boolean,
-  ttl: number
+  ttl: number,
 ) {
   try {
     if (CACHE.chat.sendMessageLimit.get(BigInt(chat.id))) return;
@@ -21,13 +21,13 @@ export async function sendMessage(
         reply_to_message_id: message_id,
         link_preview_options: { is_disabled: true },
         parse_mode: "Markdown",
-      }
+      },
     );
 
     if (selfDestruct) {
       setTimeout(() => {
         bot.api.deleteMessage(chat.id, reply.message_id).catch((error) => {
-          console.error('Cannot self destruct the message. Error:', error);
+          console.error("Cannot self destruct the message. Error:", error);
         });
         //@ts-expect-error
         reply = null;

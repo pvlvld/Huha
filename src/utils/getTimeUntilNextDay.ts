@@ -7,7 +7,7 @@ const getTimeUntilNextDay = {
 
   seconds: () =>
     Math.round(
-      getTimeUntilNextDay.time_tomorrow_midnight - getTimeUntilNextDay.time_now
+      getTimeUntilNextDay.time_tomorrow_midnight - getTimeUntilNextDay.time_now,
     ) / 1000,
 };
 

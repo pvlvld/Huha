@@ -1,13 +1,13 @@
-import { Filter, GrammyError } from 'grammy';
-import { bot } from '../bot';
-import { MyContext } from '../types/context';
-import { DADDY } from '../consts/const';
+import { Filter, GrammyError } from "grammy";
+import { bot } from "../bot";
+import { MyContext } from "../types/context";
+import { DADDY } from "../consts/const";
 
-async function setLocaleBotName(ctx: Filter<MyContext, ':text'>) {
+async function setLocaleBotName(ctx: Filter<MyContext, ":text">) {
   if (ctx.from?.id !== DADDY) return;
 
   const cmd_text = ctx.msg.text;
-  const cmd_arr = cmd_text.split(' ');
+  const cmd_arr = cmd_text.split(" ");
   const lang_code = cmd_arr.at(-1);
 
   if (cmd_arr.length < 3) {
@@ -19,7 +19,7 @@ async function setLocaleBotName(ctx: Filter<MyContext, ':text'>) {
     //@ts-expect-error
     cmd_arr.at(0).length + 1,
     //@ts-expect-error
-    cmd_text.indexOf(lang_code) - 1
+    cmd_text.indexOf(lang_code) - 1,
   );
 
   try {

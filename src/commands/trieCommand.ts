@@ -1,7 +1,7 @@
-import { DADDY } from '../consts/const';
-import { parseCmdArgs } from '../helpers/parseCmdArgs';
-import { trie } from '../trie/trie';
-import { Context } from 'grammy';
+import { DADDY } from "../consts/const";
+import { parseCmdArgs } from "../helpers/parseCmdArgs";
+import { trie } from "../trie/trie";
+import { Context } from "grammy";
 
 export function trieCommand(ctx: Context) {
   if (ctx.from?.id !== DADDY) return;
@@ -9,7 +9,7 @@ export function trieCommand(ctx: Context) {
   const args = parseCmdArgs(ctx.msg.text);
   if (args.length !== 2) return;
 
-  if (args[0] === 'a') trie.add(args[1]);
-  if (args[0] === 'r') trie.remove(args[1]);
+  if (args[0] === "a") trie.add(args[1]);
+  if (args[0] === "r") trie.remove(args[1]);
   ctx.reply(`😉🤙🏻💅🏻💅🏻💅🏻`);
 }

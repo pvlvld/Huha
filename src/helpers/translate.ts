@@ -1,5 +1,5 @@
-import googleTranslate from './googleTranslate';
-import perevodTranslate from './perevodTranslate';
+import googleTranslate from "./googleTranslate";
+import perevodTranslate from "./perevodTranslate";
 
 /**
  * @param {string} text Text to translate.

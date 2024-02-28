@@ -1,9 +1,9 @@
-import { GrammyError } from 'grammy';
-import { bot } from '../bot';
-import prisma from '../db/prisma';
-import sleep from '../utils/sleep';
-import { removeAdminsWithoutGroups } from '../db/admin';
-import { DADDY } from '../consts/const';
+import { GrammyError } from "grammy";
+import { bot } from "../bot";
+import prisma from "../db/prisma";
+import sleep from "../utils/sleep";
+import { removeAdminsWithoutGroups } from "../db/admin";
+import { DADDY } from "../consts/const";
 
 export async function cleanGroups() {
   let delGroupsCounter = 0;
@@ -41,11 +41,11 @@ async function isBotLeft(chat_id: number): Promise<boolean> {
       return false;
     }
 
-    if (error.description.includes('chat not found')) {
+    if (error.description.includes("chat not found")) {
       return true;
     }
 
-    if (error.description.includes('retry after')) {
+    if (error.description.includes("retry after")) {
       const sleepTimeSeconds = parseInt(error.description);
       console.log(`sleep for ${sleepTimeSeconds + 1}s`);
       await sleep((sleepTimeSeconds + 1) * 1000);

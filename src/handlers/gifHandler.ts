@@ -1,14 +1,14 @@
-import type { MyGroupContext } from '../types/context';
-import { bot } from '../bot';
-import { errorHandler } from './errorHandler';
-import { IS_DEBUG } from '../consts/const';
-import { RU_GIFS } from '../consts/restricted.gifs';
-import { isFromAdmin } from '../helpers/isFromAdmin';
-import { Filter } from 'grammy';
-import restrictMember from '../helpers/restrictMember';
-import MessageStats from '../utils/messageStats';
+import type { MyGroupContext } from "../types/context";
+import { bot } from "../bot";
+import { errorHandler } from "./errorHandler";
+import { IS_DEBUG } from "../consts/const";
+import { RU_GIFS } from "../consts/restricted.gifs";
+import { isFromAdmin } from "../helpers/isFromAdmin";
+import { Filter } from "grammy";
+import restrictMember from "../helpers/restrictMember";
+import MessageStats from "../utils/messageStats";
 
-export async function gifHandler(ctx: Filter<MyGroupContext, ':animation'>) {
+export async function gifHandler(ctx: Filter<MyGroupContext, ":animation">) {
   const file_unique_id = ctx.msg?.document?.file_unique_id;
   if (!file_unique_id) return;
 
@@ -22,7 +22,7 @@ export async function gifHandler(ctx: Filter<MyGroupContext, ':animation'>) {
     console.debug(
       `\nGIF ID: ${file_unique_id}\nFromID: ${ctx.from.id} username: ${
         ctx.from?.username
-      }\nRestricted: ${isRestricted(file_unique_id)}`
+      }\nRestricted: ${isRestricted(file_unique_id)}`,
     );
   }
 

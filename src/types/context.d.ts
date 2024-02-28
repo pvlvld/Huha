@@ -1,13 +1,13 @@
-import type { Message, User, Chat } from '@grammyjs/types';
-import type { Bot, ChatTypeContext, Filter } from 'grammy';
-import type { Context } from 'grammy';
-import { DADDY } from '../consts/const';
-import { ChatSettings } from './settings';
+import type { Message, User, Chat } from "@grammyjs/types";
+import type { Bot, ChatTypeContext, Filter } from "grammy";
+import type { Context } from "grammy";
+import { DADDY } from "../consts/const";
+import { ChatSettings } from "./settings";
 
 import {
   type Conversation,
   type ConversationFlavor,
-} from '@grammyjs/conversations';
+} from "@grammyjs/conversations";
 
 export interface MyBot extends Bot {
   daddy: number;
@@ -39,11 +39,11 @@ export type MyContext = Context &
     get chat(): MyChat | undefined;
   };
 
-export type MyGroupContext = ChatTypeContext<MyContext, 'group' | 'supergroup'>;
+export type MyGroupContext = ChatTypeContext<MyContext, "group" | "supergroup">;
 
 export type GroupTextContext = Filter<
   MyGroupContext,
-  ':text' | 'edited_message:text' | ':caption'
+  ":text" | "edited_message:text" | ":caption"
 >;
 
 export type MyConversation = Conversation<MyContext>;

@@ -1,19 +1,19 @@
-import { Prisma } from '@prisma/client';
-import type { AdminInputWithPerm, GroupInput } from '../types/db';
-import prisma from './prisma';
-import { stringify } from '../utils/stringify';
+import { Prisma } from "@prisma/client";
+import type { AdminInputWithPerm, GroupInput } from "../types/db";
+import prisma from "./prisma";
+import { stringify } from "../utils/stringify";
 
 const DEBUG = process.env.DEBUG;
 
 export const createAdminWithGroup = async (
   adminWithPerm: AdminInputWithPerm,
-  group: GroupInput
+  group: GroupInput,
 ) => {
   if (DEBUG) {
     console.log(
       `admin.createAdminWithGroup\n${stringify(adminWithPerm)}\n${stringify(
-        group
-      )}`
+        group,
+      )}`,
     );
   }
 
@@ -36,13 +36,13 @@ export const createAdminWithGroup = async (
 
 export const updateAdminWithGroup = async (
   adminWithPerm: AdminInputWithPerm,
-  group: GroupInput
+  group: GroupInput,
 ) => {
   if (DEBUG) {
     console.log(
       `admin.updateAdminWithGroup\n${stringify(adminWithPerm)}\n${stringify(
-        group
-      )}`
+        group,
+      )}`,
     );
   }
 
@@ -70,7 +70,7 @@ export const updateAdminWithGroup = async (
 // Return type: Promise<Required<Prisma.AdminToGroupUncheckedUpdateInput>>
 export const upsertAdminWithGroup = async (
   adminWithPerm: AdminInputWithPerm,
-  group: GroupInput
+  group: GroupInput,
 ) => {
   //TODO: fix duplicates in db
   const admin_to_group = await prisma.adminToGroup.findFirst({
@@ -119,7 +119,7 @@ export const getManyWithPerm = async (group_id: bigint) => {
           username: atg.admin.username,
           status: atg.status,
           has_moder_perm: atg.has_moder_perm,
-        } as AdminInputWithPerm)
+        }) as AdminInputWithPerm,
     );
   } catch (e) {
     console.error(e);
@@ -128,7 +128,7 @@ export const getManyWithPerm = async (group_id: bigint) => {
 };
 
 export const getAdminGroups = async (
-  admin_id: bigint
+  admin_id: bigint,
 ): Promise<GroupInput[]> => {
   if (DEBUG) {
     console.log(`admin.getAdminGroups\n${admin_id}`);
@@ -162,7 +162,7 @@ export const remove = async (id: bigint) => {
   await prisma.admin.delete({ where: { id } }).catch((e) => {
     if (e instanceof Prisma.PrismaClientKnownRequestError) {
       // Dont throw an error in case when admin to del is not found
-      if (e.code === 'P2025') return;
+      if (e.code === "P2025") return;
     }
     console.error(e);
     return null;
@@ -189,7 +189,7 @@ export const removeAdminsWithoutGroups = async (): Promise<boolean> => {
       return await prisma.admin.delete({
         where: { id: admin.id },
       });
-    })
+    }),
   ).catch((e) => {
     console.log(e);
     return false;

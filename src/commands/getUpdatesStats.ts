@@ -1,6 +1,6 @@
-import { DADDY } from '../consts/const';
-import { MyContext } from '../types/context';
-import MessageStats from '../utils/messageStats';
+import { DADDY } from "../consts/const";
+import { MyContext } from "../types/context";
+import MessageStats from "../utils/messageStats";
 
 export async function getUpdatesStats(ctx: MyContext) {
   if (ctx.from?.id !== DADDY) return;
@@ -16,7 +16,7 @@ export async function getUpdatesStats(ctx: MyContext) {
       ).toFixed(2)}h\navg ${(
         MessageStats.get_msg() /
         (MessageStats.seconds_since_midnight() / 60 / 60)
-      ).toFixed(2)} per hour\n${MessageStats.get_del_msg()} deleted`
+      ).toFixed(2)} per hour\n${MessageStats.get_del_msg()} deleted`,
     )
-    .catch((e) => console.log('cant send stats'));
+    .catch((e) => console.log("cant send stats"));
 }

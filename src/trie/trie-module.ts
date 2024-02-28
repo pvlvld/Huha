@@ -1,5 +1,5 @@
 //@ts-nocheck
-'use strict';
+"use strict";
 /**
  * @param {string[]} data - List of values to add initially
  * @param {Object} options - Config options

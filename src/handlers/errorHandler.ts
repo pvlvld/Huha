@@ -1,11 +1,11 @@
-import type { ApiError, Chat } from '@grammyjs/types';
-import { bot } from '../bot';
-import { DADDY } from '../consts/const';
+import type { ApiError, Chat } from "@grammyjs/types";
+import { bot } from "../bot";
+import { DADDY } from "../consts/const";
 
 export async function errorHandler(
   error: ApiError | string,
   chat?: Chat,
-  callerFn_name?: string | undefined
+  callerFn_name?: string | undefined,
 ) {
   let errorLogMessage = getErrorLogMessage(error, chat, callerFn_name);
   if (!errorLogMessage) return;
@@ -16,10 +16,10 @@ export async function errorHandler(
 function getErrorLogMessage(
   error: ApiError | string,
   chat?: Chat,
-  callerFn_name?: string | undefined
+  callerFn_name?: string | undefined,
 ) {
-  if (chat && chat?.type === 'private') return;
-  let errorLogMessage = '';
+  if (chat && chat?.type === "private") return;
+  let errorLogMessage = "";
 
   if (callerFn_name) {
     errorLogMessage += `Function: ${callerFn_name}`;
@@ -29,12 +29,12 @@ function getErrorLogMessage(
     errorLogMessage += `
     Chat:
       Title: ${chat?.title}
-      @${chat?.type !== 'group' ? chat?.username || '-' : '-'}
+      @${chat?.type !== "group" ? chat?.username || "-" : "-"}
       ID: ${chat?.id}\n\n`;
   }
 
   errorLogMessage +=
-    typeof error === 'string'
+    typeof error === "string"
       ? `Error: ${error}`
       : `Error code: ${error.error_code}\nError: ${error.description}`;
 

@@ -1,13 +1,13 @@
-import { errorHandler } from '../handlers/errorHandler';
-import { deleteMessage } from '../helpers/deleteMessage';
-import { sendMessage } from '../helpers/sendMessage';
-import { MyGroupContext } from '../types/context';
-import { Filter } from 'grammy';
+import { errorHandler } from "../handlers/errorHandler";
+import { deleteMessage } from "../helpers/deleteMessage";
+import { sendMessage } from "../helpers/sendMessage";
+import { MyGroupContext } from "../types/context";
+import { Filter } from "grammy";
 
-const text = 'Українізувати тг -> t.me/setlanguage/uk';
+const text = "Українізувати тг -> t.me/setlanguage/uk";
 
 export async function getUkrainianTelegramLang(
-  ctx: Filter<MyGroupContext, ':text'>
+  ctx: Filter<MyGroupContext, ":text">,
 ) {
   if (ctx.msg.reply_to_message) {
     await sendMessage(
@@ -15,13 +15,13 @@ export async function getUkrainianTelegramLang(
       ctx.chat,
       text,
       false,
-      0
+      0,
     ).catch((err): any =>
-      errorHandler(err, ctx.chat, getUkrainianTelegramLang.name)
+      errorHandler(err, ctx.chat, getUkrainianTelegramLang.name),
     );
   } else {
     await sendMessage(ctx.msg.message_id, ctx.chat, text, false, 0).catch(
-      (err): any => errorHandler(err, ctx.chat, getUkrainianTelegramLang.name)
+      (err): any => errorHandler(err, ctx.chat, getUkrainianTelegramLang.name),
     );
   }
 

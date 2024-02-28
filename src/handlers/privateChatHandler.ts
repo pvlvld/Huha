@@ -1,11 +1,11 @@
-import type { Context } from 'grammy';
-import * as DB from '../db/admin';
-import { Group } from '@prisma/client';
-import { menu_settings } from '../UI/menus/bot/settings';
-import CACHE from '../utils/cache';
+import type { Context } from "grammy";
+import * as DB from "../db/admin";
+import { Group } from "@prisma/client";
+import { menu_settings } from "../UI/menus/bot/settings";
+import CACHE from "../utils/cache";
 
 export async function privateChatHandler(ctx: Context) {
-  ctx.reply('🇺🇦', { reply_markup: menu_settings });
+  ctx.reply("🇺🇦", { reply_markup: menu_settings });
 }
 
 type AdminGroups = {
@@ -32,7 +32,7 @@ export async function getAdminGroups(admin_id: bigint) {
 
 export async function isGroupAdmin(
   user_id: bigint,
-  group_id: bigint
+  group_id: bigint,
 ): Promise<boolean> {
   const groups = await getAdminGroups(user_id);
 

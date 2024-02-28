@@ -1,14 +1,14 @@
-import type { Chat, User } from '@grammyjs/types';
-import { bot } from '../bot';
+import type { Chat, User } from "@grammyjs/types";
+import { bot } from "../bot";
 
 // TODO:
 // - Realize profile pic checking
 
 if (!process.env.RU_USERNAMES || !process.env.RU_NAMES)
-  throw new Error('ruspig PATTERN must be defined');
+  throw new Error("ruspig PATTERN must be defined");
 
-const RU_USERNAMES = process.env.RU_USERNAMES?.split('|');
-const RU_NAMES = process.env.RU_NAMES?.split('|');
+const RU_USERNAMES = process.env.RU_USERNAMES?.split("|");
+const RU_NAMES = process.env.RU_NAMES?.split("|");
 const RU_IDS = [
   1000000001, 1000000002, 1000000003, 1000000004, 1000000005, 1000000006,
   1000000007, 1000000008, 1000000009, 1000000010, 1000000011, 1000000013,
@@ -40,7 +40,7 @@ export async function userHandler(from: User, chat: Chat) {
 
 function isBadBoy(from: User): boolean {
   return (
-    isRuName(`${from.first_name} ${from.last_name || ''}`) ||
+    isRuName(`${from.first_name} ${from.last_name || ""}`) ||
     (!!from.username && isRuUsername(from.username)) ||
     isRuID(from.id)
   );

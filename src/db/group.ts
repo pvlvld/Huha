@@ -1,16 +1,16 @@
-import { type Group, Prisma } from '@prisma/client';
-import prisma from './prisma';
-import type * as DB from '../types/db';
-import { removeAdminsWithoutGroups } from './admin';
-import { stringify } from '../utils/stringify';
-import { bot } from '../bot';
-import { DADDY } from '../consts/const';
+import { type Group, Prisma } from "@prisma/client";
+import prisma from "./prisma";
+import type * as DB from "../types/db";
+import { removeAdminsWithoutGroups } from "./admin";
+import { stringify } from "../utils/stringify";
+import { bot } from "../bot";
+import { DADDY } from "../consts/const";
 
 const DEBUG = process.env.DEBUG;
 
 export const upsertGroupWithAdminsMany = async (
   group: DB.GroupInput,
-  admins: Set<DB.AdminInputWithPerm>
+  admins: Set<DB.AdminInputWithPerm>,
 ): Promise<Group | null> => {
   if (DEBUG) {
     console.log(`group.upsertGroupWithAdminsMany\n${stringify(group)}\n`);
