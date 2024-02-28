@@ -19,29 +19,29 @@
   "license": "ISC",
   "dependencies": {
     "@grammyjs/auto-retry": "^1.1.1",
-    "@grammyjs/conversations": "^1.1.2",
+    "@grammyjs/conversations": "^1.2.0",
     "@grammyjs/menu": "^1.2.1",
-    "@prisma/client": "5.4.2",
+    "@prisma/client": "5.10.2",
     "@vitalets/google-translate-api": "^9.2.0",
     "big.js": "^6.2.1",
     "cyrillic-to-translit-js": "^3.2.1",
-    "dotenv": "^16.3.1",
-    "grammy": "^1.19.2",
+    "dotenv": "^16.4.5",
+    "grammy": "^1.21.1",
     "node-cache": "^5.1.2",
     "node-cron": "^3.0.3",
-    "redis": "^4.6.10"
+    "redis": "^4.6.13"
   },
   "devDependencies": {
-    "@grammyjs/types": "^3.3.0",
+    "@grammyjs/types": "^3.5.2",
     "@total-typescript/ts-reset": "^0.5.1",
-    "@types/big.js": "^6.2.1",
-    "@types/cache-manager": "^4.0.4",
+    "@types/big.js": "^6.2.2",
+    "@types/cache-manager": "^4.0.6",
     "@types/dotenv": "^8.2.0",
-    "@types/node": "^20.8.7",
+    "@types/node": "^20.11.21",
     "@types/node-cron": "^3.0.11",
-    "nodemon": "^3.0.1",
-    "prisma": "5.4.2",
-    "ts-node": "^10.9.1",
+    "nodemon": "^3.1.0",
+    "prisma": "5.10.2",
+    "ts-node": "^10.9.2",
     "typescript": "latest"
   }
 }

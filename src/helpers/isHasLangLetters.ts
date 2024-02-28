@@ -1,4 +1,4 @@
-import LANG_LETTERS from '../consts/langLetters';
+import LANG_LETTERS from "../consts/langLetters";
 
 type LanguageKey = keyof typeof LANG_LETTERS;
 

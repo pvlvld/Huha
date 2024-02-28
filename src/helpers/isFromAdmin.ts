@@ -1,6 +1,6 @@
-import { getChatAdmins } from './getChatAdmins';
-import { getLinkedChannel } from './getLinkedChannel';
-import { MyGroupContext } from '../types/context';
+import { getChatAdmins } from "./getChatAdmins";
+import { getLinkedChannel } from "./getLinkedChannel";
+import { MyContext, MyGroupContext } from "../types/context";
 
 export async function isFromAdmin(ctx: MyGroupContext): Promise<boolean> {
   return (
@@ -14,8 +14,9 @@ export async function isFromAdmin(ctx: MyGroupContext): Promise<boolean> {
 const isFromThisChat = (ctx: MyGroupContext): boolean =>
   ctx.msg?.sender_chat?.id === ctx.chat.id;
 
-const isForwardFromThisChat = (ctx: MyGroupContext): boolean =>
-  ctx.msg?.forward_from_chat?.id === ctx.msg?.sender_chat?.id;
+const isForwardFromThisChat = (ctx: MyContext): boolean =>
+  ctx.msg?.forward_origin?.type === "chat" &&
+  ctx.msg.forward_origin.sender_chat.id === ctx.msg?.sender_chat?.id;
 
 async function isAdmin(ctx: MyGroupContext): Promise<boolean> {
   const admins = await getChatAdmins(BigInt(ctx.chat.id));
@@ -23,9 +24,9 @@ async function isAdmin(ctx: MyGroupContext): Promise<boolean> {
   for (const admin of admins) {
     if (admin.id === BigInt(ctx.from?.id || -1)) {
       return (
-        admin.status === 'creator' ||
+        admin.status === "creator" ||
         admin.has_moder_perm === true ||
-        (ctx.chat.settings.ignore_roles && admin.status === 'administrator')
+        (ctx.chat.settings.ignore_roles && admin.status === "administrator")
       );
     }
   }
@@ -38,7 +39,7 @@ async function isFromChatCreator(ctx: MyGroupContext): Promise<boolean> {
   if (!admins.size) return false;
 
   for (const admin of admins) {
-    if (admin.id === BigInt(ctx.from?.id || -1) && admin.status === 'creator') {
+    if (admin.id === BigInt(ctx.from?.id || -1) && admin.status === "creator") {
       return true;
     }
   }

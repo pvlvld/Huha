@@ -19,8 +19,8 @@ export async function sendMessage(
       prepareStringForMarkdown(text),
       {
         reply_to_message_id: message_id,
-        disable_web_page_preview: true,
-        parse_mode: 'Markdown',
+        link_preview_options: { is_disabled: true },
+        parse_mode: "Markdown",
       }
     );
 

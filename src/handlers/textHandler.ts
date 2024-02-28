@@ -1,63 +1,63 @@
-import type { Message } from '@grammyjs/types';
-import type { ChatSettings } from '../types/settings';
-import type { GroupTextContext } from '../types/context';
-import { sendMessage } from '../helpers/sendMessage';
-import { deleteMessage } from '../helpers/deleteMessage';
-import { bot } from '../bot';
-import { prepareStringForMarkdown } from '../helpers/prepareStringForMarkdown';
-import { DADDY } from '../consts/const';
-import { isFromAdmin } from '../helpers/isFromAdmin';
-import { trie } from '../trie/trie';
-import { translitToCyrillic } from '../helpers/translitToCyrillic';
-import { insertMessageTemplate } from '../helpers/insertMessageTemplates';
-import { getRandomInRange } from '../utils/getRandomInRange';
-import restrictMember from '../helpers/restrictMember';
-import MessageStats from '../utils/messageStats';
-import LANG_LETTERS from '../consts/langLetters';
-import isHasLetters from '../helpers/isHasLangLetters';
-import translate from '../helpers/translate';
+import type { Message } from "@grammyjs/types";
+import type { ChatSettings } from "../types/settings";
+import type { GroupTextContext } from "../types/context";
+import { sendMessage } from "../helpers/sendMessage";
+import { deleteMessage } from "../helpers/deleteMessage";
+import { bot } from "../bot";
+import { prepareStringForMarkdown } from "../helpers/prepareStringForMarkdown";
+import { DADDY } from "../consts/const";
+import { isFromAdmin } from "../helpers/isFromAdmin";
+import { trie } from "../trie/trie";
+import { translitToCyrillic } from "../helpers/translitToCyrillic";
+import { insertMessageTemplate } from "../helpers/insertMessageTemplates";
+import { getRandomInRange } from "../utils/getRandomInRange";
+import restrictMember from "../helpers/restrictMember";
+import MessageStats from "../utils/messageStats";
+import LANG_LETTERS from "../consts/langLetters";
+import isHasLetters from "../helpers/isHasLangLetters";
+import translate from "../helpers/translate";
 
-const RU_PREPOSITIONS = ['и', 'с', 'к'] as const;
+const RU_PREPOSITIONS = ["и", "с", "к"] as const;
 const RU_PREPOSITIONS_SET = new Set(RU_PREPOSITIONS);
-const HOHOL_RESTRICTED = ['хохл', 'хохол', 'хахл'] as const;
+const HOHOL_RESTRICTED = ["хохл", "хохол", "хахл"] as const;
 
 // Helpers
 function breakLineToSpaces(str: string) {
-  return str.replace(/(\r\n|\r|\n)/g, ' ');
+  return str.replace(/(\r\n|\r|\n)/g, " ");
 }
 
 function getMessageText(message: Message) {
-  return (message.text ?? message.caption)?.toLowerCase() ?? '';
+  return (message.text ?? message.caption)?.toLowerCase() ?? "";
 }
 
 function removeQuoted(text: string) {
-  return text.replace(/["«]((?:""|[^"])*)["»]/g, '');
+  return text.replace(/["«]((?:""|[^"])*)["»]/g, "");
 }
 
 function removeSsmile(text: string) {
-  return text.replace(/:с|с:|с\)/gi, ' ');
+  return text.replace(/:с|с:|с\)/gi, " ");
 }
 
 function removeUsernames(text: string) {
-  return text.replace(/@\w*/g, ' ');
+  return text.replace(/@\w*/g, " ");
 }
 
 const URLRegExp = `(?:https?):/[\\w/$.?#].[\\w/.]*|t.me/[\\w/]+|www.[\\w./]+`;
 
 function removeURL(text: string) {
-  return text.replace(RegExp(URLRegExp, 'g'), ' ');
+  return text.replace(RegExp(URLRegExp, "g"), " ");
 }
 
 function removeCopyrightSymbol(text: string) {
-  return text.replace(/\(с\)/gi, ' ');
+  return text.replace(/\(с\)/gi, " ");
 }
 
 function removeApostrophe(text: string) {
-  return text.replace(/[`']/g, '');
+  return text.replace(/[`']/g, "");
 }
 
 function removeAllButLettersNumsSpaces(text: string) {
-  return text.replace(/[^\d\p{L}+\-\s]/giu, ' ');
+  return text.replace(/[^\d\p{L}+\-\s]/giu, " ");
 }
 
 function getArrayOfUniqueMsgWords(message: string) {
@@ -85,7 +85,7 @@ export async function textHandler(ctx: GroupTextContext) {
 
   if (!chatSettings?.ru_letters) return false;
   if (!chatSettings.ru_remove && !chatSettings.reply_send) return false;
-  if (chatSettings.ignore_forward && ctx.msg.forward_date) return false;
+  if (chatSettings.ignore_forward && ctx.msg.forward_origin) return false;
   if (chatSettings.ignore_admins && (await isFromAdmin(ctx))) return false;
 
   let messageText: string = getMessageText(ctx.msg);
@@ -151,7 +151,7 @@ export async function textHandler(ctx: GroupTextContext) {
     delAndReply(
       ctx,
       await getDeleteReasonMessage(ctx, RU_WORDS_IN_MESSAGE)
-    ).catch(() => console.log('Can`t delete msg or sent reply'));
+    ).catch(() => console.log("Can`t delete msg or sent reply"));
 
     MessageStats.count_del_msg();
 
@@ -199,10 +199,10 @@ function isAboveThreshold(
   chatSettings: ChatSettings
 ) {
   switch (chatSettings.ru_threshold_type) {
-    case 'number':
+    case "number":
       return amountOfDetected >= chatSettings.ru_threshold;
 
-    case 'percent':
+    case "percent":
       return (
         (amountOfDetected / amountOfUniqueWords) * 100 >=
         chatSettings.ru_threshold
@@ -273,12 +273,12 @@ async function getDeleteReasonMessage(
   const RU_WORDS = [...RU_WORDS_IN_MESSAGE];
   if (RU_WORDS.length > 5) RU_WORDS.length = 5;
 
-  let ruWordsString = RU_WORDS.join(', ');
+  let ruWordsString = RU_WORDS.join(", ");
 
   const reason = `${
     ruWordsString.length < 50
       ? ruWordsString
-      : ruWordsString.substring(0, 49) + '...'
+      : ruWordsString.substring(0, 49) + "..."
   }`;
 
   let reply = insertMessageTemplate(
@@ -292,7 +292,7 @@ async function getDeleteReasonMessage(
 
   reply = reply.replace(/%REASON_GT%/g, getReasonGoogleTranslateLink(reason));
 
-  if (reply.indexOf('%REASON_UK%') !== -1) {
+  if (reply.indexOf("%REASON_UK%") !== -1) {
     try {
       if (reason.length > 2) {
         return reply.replace(/%REASON_UK%/g, await translate(reason));
@@ -330,8 +330,8 @@ function isPreposition(messageWords: string[], index: number) {
   //The exception for the case is when each letter in the word is
   //written through space or it is the letter "K" for thousand / letter "C" for seconds
   if (
-    ['к', 'с'].includes(messageWords[index]) &&
-    !isNaN(parseInt(messageWords.at(index - 1) ?? ''))
+    ["к", "с"].includes(messageWords[index]) &&
+    !isNaN(parseInt(messageWords.at(index - 1) ?? ""))
   )
     return false;
 
@@ -369,24 +369,24 @@ function log(
 
   Chat:
     Title: ${ctx.chat.title}
-    @${ctx.chat.type !== 'group' ? ctx.chat?.username : '-'}
+    @${ctx.chat.type !== "group" ? ctx.chat?.username : "-"}
     ID: [${ctx.chat.id}](t.me/c/${
     Math.sign(ctx.chat.id) ? ctx.chat.id.toString().slice(4) : ctx.chat.id
   })
 
   From:
     Name: [${ctx.from.full_name}](tg://user?id=${ctx.from.id})
-    Tag: @${ctx.from?.username ?? '-'}
+    Tag: @${ctx.from?.username ?? "-"}
     ID: ${ctx.from.id}
 
   Message:
     ${messageText}
-  Reason: ${[...RU_WORDS_IN_MESSAGE].join(', ')}`;
+  Reason: ${[...RU_WORDS_IN_MESSAGE].join(", ")}`;
 
   console.log(log_message);
   bot.api
     .sendMessage(DADDY, prepareStringForMarkdown(log_message), {
-      parse_mode: 'Markdown',
+      parse_mode: "Markdown",
     })
-    .catch(() => console.log('Can`t send deleted message log'));
+    .catch(() => console.log("Can`t send deleted message log"));
 }
