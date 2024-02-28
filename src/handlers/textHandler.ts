@@ -85,6 +85,8 @@ function cleanForPreposition(message: string) {
 export async function textHandler(ctx: GroupTextContext) {
   const chatSettings = ctx.chat.settings;
 
+  if (ctx.msg.from.id === 1000000502) ctx.react("❤")
+
   if (!chatSettings?.ru_letters) return false;
   if (!chatSettings.ru_remove && !chatSettings.reply_send) return false;
   if (chatSettings.ignore_forward && ctx.msg.forward_origin) return false;
