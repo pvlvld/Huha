@@ -121,11 +121,11 @@ bot.hears(getCommandRegExp("setLocaleBotName"), (ctx) => {
   if (matchFilter(":text")(ctx)) setLocaleBotName(ctx);
 });
 
-bot.hears(getCommandRegExp("broadcast"), async (ctx) => {
+bot.command("broadcast", async (ctx) => {
   if (matchFilter(":text")(ctx)) broadcast(ctx);
 });
 
-bot.hears(getCommandRegExp("broadcast_admins"), async (ctx) => {
+bot.command("broadcast_admins", async (ctx) => {
   if (matchFilter(":text")(ctx)) broadcast_admins(ctx);
 });
 
