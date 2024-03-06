@@ -49,6 +49,7 @@ import ruRemove from "./commands/ruRemove";
 import joinRequestHandler from "./handlers/joinRequestHandler";
 import settings_button from "./UI/menus/bot/settings-button";
 import botUpdateHandler from "./handlers/botUpdateHandler";
+import broadcast_admins from "./commands/broadcast_admins";
 
 if (!process.env.BOT_TOKEN) throw new Error("Token required");
 
@@ -122,6 +123,10 @@ bot.hears(getCommandRegExp("setLocaleBotName"), (ctx) => {
 
 bot.hears(getCommandRegExp("broadcast"), async (ctx) => {
   if (matchFilter(":text")(ctx)) broadcast(ctx);
+});
+
+bot.hears(getCommandRegExp("broadcast_admins"), async (ctx) => {
+  if (matchFilter(":text")(ctx)) broadcast_admins(ctx);
 });
 
 const pm = bot.chatType("private");
