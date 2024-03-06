@@ -25,7 +25,7 @@ export const update = async (stats: DB.StatsInput) => {
   try {
     return await prisma.stats.update({
       where: { day: stats.day },
-      data: stats,
+      data: stats
     });
   } catch (error) {
     console.error(error);
@@ -40,7 +40,7 @@ export const get = async (date: Date) => {
 
   try {
     return await prisma.stats.findFirst({
-      where: { day: date },
+      where: { day: date }
     });
   } catch (error) {
     console.error(error);
@@ -56,7 +56,7 @@ export const upsert = async (stats: DB.StatsInput) => {
   try {
     const isAlreadyExist = !!(await prisma.stats.findFirst({
       where: { day: stats.day },
-      select: { day: true },
+      select: { day: true }
     }));
 
     switch (isAlreadyExist) {

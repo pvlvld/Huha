@@ -20,7 +20,7 @@ const METHODS = new Set([
   "sendGame",
   "sendMediaGroup",
   "copyMessage",
-  "forwardMessage ",
+  "forwardMessage "
 ]);
 
 export function autoThread<C extends Context>(): MiddlewareFn<C> {

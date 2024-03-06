@@ -30,10 +30,7 @@ export async function getAdminGroups(admin_id: bigint) {
   return groups;
 }
 
-export async function isGroupAdmin(
-  user_id: bigint,
-  group_id: bigint,
-): Promise<boolean> {
+export async function isGroupAdmin(user_id: bigint, group_id: bigint): Promise<boolean> {
   const groups = await getAdminGroups(user_id);
 
   if (!Object.keys(groups).length) return false;

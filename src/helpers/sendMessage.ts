@@ -9,20 +9,16 @@ export async function sendMessage(
   chat: Chat,
   text: string,
   selfDestruct: boolean,
-  ttl: number,
+  ttl: number
 ) {
   try {
     if (CACHE.chat.sendMessageLimit.get(BigInt(chat.id))) return;
 
-    let reply = await bot.api.sendMessage(
-      chat.id,
-      prepareStringForMarkdown(text),
-      {
-        reply_to_message_id: message_id,
-        link_preview_options: { is_disabled: true },
-        parse_mode: "Markdown",
-      },
-    );
+    let reply = await bot.api.sendMessage(chat.id, prepareStringForMarkdown(text), {
+      reply_to_message_id: message_id,
+      link_preview_options: { is_disabled: true },
+      parse_mode: "Markdown"
+    });
 
     if (selfDestruct) {
       setTimeout(() => {

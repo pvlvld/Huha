@@ -57,7 +57,7 @@ const bot = new Bot<MyContext>(process.env.BOT_TOKEN);
 const autoRetryTransformer = autoRetry({
   maxDelaySeconds: 60,
   maxRetryAttempts: 3,
-  retryOnInternalServerErrors: false,
+  retryOnInternalServerErrors: false
 });
 
 // PLUGINS
@@ -66,8 +66,8 @@ bot.use(
   session({
     initial() {
       return {};
-    },
-  }),
+    }
+  })
 );
 
 // Install the conversations plugin.
@@ -81,14 +81,7 @@ bot.use(createConversation(askAndSetUserInputRuRestrictionTime));
 // API TRANSFORMERS
 
 bot.api.config.use(async (prev, method, payload, signal) => {
-  if (
-    [
-      "getChat",
-      "getChatMemberCount",
-      "deleteMessage",
-      "answerCallbackQuery",
-    ].includes(method)
-  ) {
+  if (["getChat", "getChatMemberCount", "deleteMessage", "answerCallbackQuery"].includes(method)) {
     return autoRetryTransformer(prev, method, payload, signal);
   }
 
@@ -149,8 +142,7 @@ gm.hears(getCommandRegExp("chat_info"), async (ctx) => logChatInfo(ctx));
 gm.command("uatg", async (ctx) => getUkrainianTelegramLang(ctx));
 
 gm.hears(getCommandRegExp("del"), async (ctx) => {
-  if (ctx.from.id === DADDY || ctx.chat?.id === -1001610224897)
-    deleteMessage(ctx);
+  if (ctx.from.id === DADDY || ctx.chat?.id === -1001610224897) deleteMessage(ctx);
 });
 
 gm.hears(getCommandRegExp("clean_groups"), async (ctx) => {
@@ -199,7 +191,7 @@ gm.on(":new_chat_members:me", async (ctx) => {
   await ctx.reply("Слава Україні!");
   await ctx.reply(
     "За замовчуванням адміністратори чату ігноруються, змінити це та інші налаштування можна в [діалозі з ботом.](tg://resolve?domain=ua_cleaner_bot)",
-    { parse_mode: "Markdown" },
+    { parse_mode: "Markdown" }
   );
   botJoinHandler(ctx.chat);
 
@@ -223,13 +215,11 @@ gm.on(":new_chat_members:me", async (ctx) => {
         Tag: @${CHAT_OWNER?.username || "-"}
       
       Status: ${BOT_INFO.status || "-"}
-      Can delMsg: ${
-        BOT_INFO.status == "administrator" ? BOT_INFO.can_delete_messages : "-"
-      }`,
+      Can delMsg: ${BOT_INFO.status == "administrator" ? BOT_INFO.can_delete_messages : "-"}`
       ),
       {
-        parse_mode: "Markdown",
-      },
+        parse_mode: "Markdown"
+      }
     );
   }, 10000);
 });
@@ -238,9 +228,7 @@ gm.on("chat_member", async (ctx) => adminUpdateHandler(ctx.chatMember));
 
 gm.on("message:new_chat_members", async (ctx) => newChatMemberHandler(ctx));
 
-gm.on([":text", "edited_message:text", ":caption"], async (ctx) =>
-  textHandler(ctx),
-);
+gm.on([":text", "edited_message:text", ":caption"], async (ctx) => textHandler(ctx));
 
 gm.on(":sticker", async (ctx) => stickerHandler(ctx));
 

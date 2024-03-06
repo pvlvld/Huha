@@ -1,16 +1,10 @@
 import { type MyContext, type MyConversation } from "../../types/context";
 import { addFullNameField } from "../../middlewares/addFullNameField";
 import { isGroupAdmin } from "../../handlers/privateChatHandler";
-import {
-  getChatSettings,
-  updateChatSettingsParam,
-} from "../../helpers/chatSettings";
+import { getChatSettings, updateChatSettingsParam } from "../../helpers/chatSettings";
 import { insertMessageTemplate } from "../../helpers/insertMessageTemplates";
 
-export async function askAndSetUserInputReply(
-  conversation: MyConversation,
-  ctx: MyContext,
-) {
+export async function askAndSetUserInputReply(conversation: MyConversation, ctx: MyContext) {
   if (ctx.chat?.type !== "private") return;
 
   await conversation.run(addFullNameField);
@@ -28,9 +22,7 @@ export async function askAndSetUserInputReply(
   const requestMsgText = chatIdMsg.text;
   if (!requestMsgText) return;
 
-  const chat_id = BigInt(
-    requestMsgText.substring(requestMsgText.lastIndexOf("-")),
-  );
+  const chat_id = BigInt(requestMsgText.substring(requestMsgText.lastIndexOf("-")));
   if (!chat_id) return;
 
   if (!(await isGroupAdmin(BigInt(ctx.chat.id), chat_id))) return;
@@ -39,14 +31,14 @@ export async function askAndSetUserInputReply(
 
   if (newReply.length > chat_settings.reply_max_length) {
     ctx.reply(
-      `Довжина відповіді ${newReply.length}. Максимальна довжина ${chat_settings.reply_max_length}`,
+      `Довжина відповіді ${newReply.length}. Максимальна довжина ${chat_settings.reply_max_length}`
     );
     return;
   }
 
   if (chat_settings.reply_msg.length >= chat_settings.reply_max_amount) {
     ctx.reply(
-      `Досягнуто максимальної кількості відповідей ${chat_settings.reply_max_amount}. Видаліть одну з наявних.`,
+      `Досягнуто максимальної кількості відповідей ${chat_settings.reply_max_amount}. Видаліть одну з наявних.`
     );
     return;
   }
@@ -54,12 +46,12 @@ export async function askAndSetUserInputReply(
   chat_settings.reply_msg.push(newReply);
 
   await updateChatSettingsParam(chat_id, {
-    reply_msg: chat_settings.reply_msg,
+    reply_msg: chat_settings.reply_msg
   });
 
   ctx
     .reply(`Додано відповідь: ${insertMessageTemplate(newReply, ctx)}.`, {
-      parse_mode: "Markdown",
+      parse_mode: "Markdown"
     })
     .catch(() => {});
 }

@@ -13,7 +13,7 @@ process.on("uncaughtException", function (err) {
 
 function getDate() {
   return new Date().toLocaleString("uk", {
-    timeZone: "Europe/Kyiv",
+    timeZone: "Europe/Kyiv"
   });
 }
 
@@ -39,9 +39,7 @@ if (process.env.NODE_ENV === "production") {
 
   bot.api.deleteWebhook({ drop_pending_updates: true }).then(async () => {
     await bot.api
-      .setWebhook(
-        `https://${await getPublicIP()}/${String(process.env.BOT_TOKEN)}`,
-      )
+      .setWebhook(`https://${await getPublicIP()}/${String(process.env.BOT_TOKEN)}`)
       .catch((e) => {
         throw new Error(e);
       });
@@ -61,8 +59,8 @@ if (process.env.NODE_ENV === "production") {
         "chat_member",
         "edited_message",
         "callback_query",
-        "chat_join_request",
-      ],
+        "chat_join_request"
+      ]
     });
 
     startStatsCollecting();

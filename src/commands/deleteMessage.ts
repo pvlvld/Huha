@@ -9,18 +9,13 @@ import { DADDY } from "../consts/const";
 export async function deleteMessage(ctx: MyGroupContext, message_id?: number) {
   if (!ctx.msg || !ctx.chat || !ctx.from) return;
 
-  ctx
-    .deleteMessage()
-    .catch((err) => errorHandler(err, ctx.chat, deleteMessage.name));
+  ctx.deleteMessage().catch((err) => errorHandler(err, ctx.chat, deleteMessage.name));
 
   if (ctx.from.id === DADDY || (await isFromAdmin(ctx))) {
     if (!isReply(ctx.msg)) return;
     if (!ctx.msg?.chat.id || !ctx.msg?.reply_to_message?.message_id) return;
     ctx.api
-      .deleteMessage(
-        ctx.msg.chat.id,
-        message_id || ctx.msg.reply_to_message.message_id,
-      )
+      .deleteMessage(ctx.msg.chat.id, message_id || ctx.msg.reply_to_message.message_id)
       .catch((e) => {
         console.error(e);
       });

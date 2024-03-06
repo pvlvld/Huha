@@ -23,15 +23,13 @@ export async function startStatsCollecting() {
         if (!todayFromDb) {
           await DBStats.create(await getStats());
         }
-        DBStats.update(
-          mergeLiveAndDbStats(await getStats(), todayFromDb as StatsInput),
-        );
+        DBStats.update(mergeLiveAndDbStats(await getStats(), todayFromDb as StatsInput));
       }
       //
     },
     {
-      timezone: "Europe/Kiev",
-    },
+      timezone: "Europe/Kiev"
+    }
   );
 }
 
@@ -46,14 +44,11 @@ async function getStats(): Promise<StatsInput> {
     total_messages: MessageStats.get_msg(),
     deleted_messages: MessageStats.get_del_msg(),
     groups: (await DBGroups.getGroupsCount()) ?? 0,
-    users: await DBGroups.getTotalMembersCount(),
+    users: await DBGroups.getTotalMembersCount()
   };
 }
 
-function mergeLiveAndDbStats(
-  live_stats: StatsInput,
-  db_stats: StatsInput,
-): StatsInput {
+function mergeLiveAndDbStats(live_stats: StatsInput, db_stats: StatsInput): StatsInput {
   if (+db_stats.total_messages > +live_stats.total_messages) {
     live_stats.total_messages += +db_stats.total_messages;
     MessageStats.add_msg(+db_stats.total_messages);
@@ -69,6 +64,6 @@ function mergeLiveAndDbStats(
     total_messages: +live_stats.total_messages,
     deleted_messages: +live_stats.deleted_messages,
     groups: +live_stats.groups,
-    users: +live_stats.users,
+    users: +live_stats.users
   };
 }

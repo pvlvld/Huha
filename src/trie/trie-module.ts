@@ -57,10 +57,7 @@ Trie.prototype.remove = function (value) {
   current.isFlagged = 0;
 
   for (let j = 0; j < hierarchy.length; j++) {
-    if (
-      Object.keys(hierarchy[j].children).length > 0 ||
-      hierarchy[j].isFlagged
-    ) {
+    if (Object.keys(hierarchy[j].children).length > 0 || hierarchy[j].isFlagged) {
       break;
     }
 

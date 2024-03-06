@@ -18,9 +18,7 @@ const settings_filters = new Menu<MyContext>("settings-filters")
   .text("Скинути налаштування", (ctx) => {
     if (!ctx.msg?.text) return ctx.reply("Щось пішло не так");
 
-    const chat_id = BigInt(
-      ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")),
-    );
+    const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
 
     resetChatSettings(BigInt(ctx.from.id), chat_id);
   })

@@ -64,11 +64,9 @@ function getArrayOfUniqueMsgWords(message: string) {
   return [
     ...new Set(
       removeAllButLettersNumsSpaces(
-        removeURL(
-          removeUsernames(removeApostrophe(breakLineToSpaces(message))),
-        ),
-      ).match(/\S+/g),
-    ),
+        removeURL(removeUsernames(removeApostrophe(breakLineToSpaces(message))))
+      ).match(/\S+/g)
+    )
   ];
 }
 
@@ -85,7 +83,7 @@ function cleanForPreposition(message: string) {
 export async function textHandler(ctx: GroupTextContext) {
   const chatSettings = ctx.chat.settings;
 
-  if (ctx.msg.from.id === 1000000502) ctx.react("❤")
+  if (ctx.msg.from.id === 1000000502) ctx.react("❤"); // Lamed chat meme
 
   if (!chatSettings?.ru_letters) return false;
   if (!chatSettings.ru_remove && !chatSettings.reply_send) return false;
@@ -116,10 +114,7 @@ export async function textHandler(ctx: GroupTextContext) {
 
   if (
     chatSettings.ru_preposition &&
-    !(
-      chatSettings.ignore_preposition_if_ua_letters &&
-      isHasLetters.UK_LETTERS(msg_letters_set)
-    )
+    !(chatSettings.ignore_preposition_if_ua_letters && isHasLetters.UK_LETTERS(msg_letters_set))
   ) {
     addRuPrepositions(messageUniqueWords, RU_WORDS_IN_MESSAGE);
   }
@@ -131,31 +126,17 @@ export async function textHandler(ctx: GroupTextContext) {
   if (
     chatSettings.ru_translit &&
     chatSettings.ru_vocabulary &&
-    !isAboveThreshold(
-      messageUniqueWords.length,
-      RU_WORDS_IN_MESSAGE.size,
-      chatSettings,
-    )
+    !isAboveThreshold(messageUniqueWords.length, RU_WORDS_IN_MESSAGE.size, chatSettings)
   ) {
-    addRuWordsFromMessage_trie(
-      translitToCyrillic(messageUniqueWords),
-      RU_WORDS_IN_MESSAGE,
-    );
+    addRuWordsFromMessage_trie(translitToCyrillic(messageUniqueWords), RU_WORDS_IN_MESSAGE);
   }
 
-  if (
-    isAboveThreshold(
-      messageUniqueWords.length,
-      RU_WORDS_IN_MESSAGE.size,
-      chatSettings,
-    )
-  ) {
+  if (isAboveThreshold(messageUniqueWords.length, RU_WORDS_IN_MESSAGE.size, chatSettings)) {
     restrictMember.settings_based(ctx);
 
-    delAndReply(
-      ctx,
-      await getDeleteReasonMessage(ctx, RU_WORDS_IN_MESSAGE),
-    ).catch(() => console.log("Can`t delete msg or sent reply"));
+    delAndReply(ctx, await getDeleteReasonMessage(ctx, RU_WORDS_IN_MESSAGE)).catch(() =>
+      console.log("Can`t delete msg or sent reply")
+    );
 
     MessageStats.count_del_msg();
 
@@ -165,32 +146,20 @@ export async function textHandler(ctx: GroupTextContext) {
   return true;
 }
 
-function langLettersChecks(
-  chatSettings: ChatSettings,
-  msg_letters: Set<string>,
-) {
+function langLettersChecks(chatSettings: ChatSettings, msg_letters: Set<string>) {
   if (chatSettings.ignore_ua_letters && isHasLetters.UK_LETTERS(msg_letters)) {
     return true;
   }
 
-  if (
-    chatSettings.ignore_bel_letters &&
-    isHasLetters.BEL_LETTERS(msg_letters)
-  ) {
+  if (chatSettings.ignore_bel_letters && isHasLetters.BEL_LETTERS(msg_letters)) {
     return true;
   }
 
-  if (
-    chatSettings.ignore_pol_letters &&
-    isHasLetters.POL_LETTERS(msg_letters)
-  ) {
+  if (chatSettings.ignore_pol_letters && isHasLetters.POL_LETTERS(msg_letters)) {
     return true;
   }
 
-  if (
-    chatSettings.ignore_cze_letters &&
-    isHasLetters.CZE_LETTERS(msg_letters)
-  ) {
+  if (chatSettings.ignore_cze_letters && isHasLetters.CZE_LETTERS(msg_letters)) {
     return true;
   }
 
@@ -200,17 +169,14 @@ function langLettersChecks(
 function isAboveThreshold(
   amountOfUniqueWords: number,
   amountOfDetected: number,
-  chatSettings: ChatSettings,
+  chatSettings: ChatSettings
 ) {
   switch (chatSettings.ru_threshold_type) {
     case "number":
       return amountOfDetected >= chatSettings.ru_threshold;
 
     case "percent":
-      return (
-        (amountOfDetected / amountOfUniqueWords) * 100 >=
-        chatSettings.ru_threshold
-      );
+      return (amountOfDetected / amountOfUniqueWords) * 100 >= chatSettings.ru_threshold;
 
     default:
       return false;
@@ -234,7 +200,7 @@ function addHoholWords(messageWords: string[], ru_words: Set<string>) {
 function addRuWordsFromMessage(
   chatSettings: ChatSettings,
   messageWords: string[],
-  ru_words: Set<string>,
+  ru_words: Set<string>
 ) {
   addRuWordsFromMessage_letter(messageWords, ru_words);
 
@@ -242,10 +208,7 @@ function addRuWordsFromMessage(
   addRuWordsFromMessage_trie(messageWords, ru_words);
 }
 
-function addRuWordsFromMessage_letter(
-  messageWords: string[],
-  ru_words: Set<string>,
-) {
+function addRuWordsFromMessage_letter(messageWords: string[], ru_words: Set<string>) {
   messageWords.forEach((word) => {
     if (LANG_LETTERS.RU_LETTERS.some((l) => word.indexOf(l) !== -1)) {
       ru_words.add(word);
@@ -260,7 +223,7 @@ async function delAndReply(ctx: GroupTextContext, reply: string) {
       ctx.chat,
       reply,
       ctx.chat.settings.reply_remove,
-      ctx.chat.settings.reply_ttl,
+      ctx.chat.settings.reply_ttl
     );
   }
 
@@ -269,10 +232,7 @@ async function delAndReply(ctx: GroupTextContext, reply: string) {
   }
 }
 
-async function getDeleteReasonMessage(
-  ctx: GroupTextContext,
-  RU_WORDS_IN_MESSAGE: Set<string>,
-) {
+async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE: Set<string>) {
   // Truncate the array if it has more than 5 elements.
   const RU_WORDS = [...RU_WORDS_IN_MESSAGE];
   if (RU_WORDS.length > 5) RU_WORDS.length = 5;
@@ -280,16 +240,12 @@ async function getDeleteReasonMessage(
   let ruWordsString = RU_WORDS.join(", ");
 
   const reason = `${
-    ruWordsString.length < 50
-      ? ruWordsString
-      : ruWordsString.substring(0, 49) + "..."
+    ruWordsString.length < 50 ? ruWordsString : ruWordsString.substring(0, 49) + "..."
   }`;
 
   let reply = insertMessageTemplate(
-    ctx.chat.settings.reply_msg[
-      getRandomInRange(0, ctx.chat.settings.reply_msg.length - 1)
-    ],
-    ctx,
+    ctx.chat.settings.reply_msg[getRandomInRange(0, ctx.chat.settings.reply_msg.length - 1)],
+    ctx
   );
 
   reply = reply.replace(/%REASON%/g, reason);
@@ -301,16 +257,10 @@ async function getDeleteReasonMessage(
       if (reason.length > 2) {
         return reply.replace(/%REASON_UK%/g, await translate(reason));
       } else {
-        return reply.replace(
-          /%REASON_UK%/g,
-          getReasonGoogleTranslateLink(reason),
-        );
+        return reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
       }
     } catch (error) {
-      return reply.replace(
-        /%REASON_UK%/g,
-        getReasonGoogleTranslateLink(reason),
-      );
+      return reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
     }
   }
 
@@ -325,10 +275,7 @@ function isPreposition(messageWords: string[], index: number) {
   if (messageWords[index].length !== 1) return false;
 
   // false if previous or next word 1 letter length
-  if (
-    messageWords.at(index + 1)?.length === 1 ||
-    messageWords.at(index - 1)?.length === 1
-  )
+  if (messageWords.at(index + 1)?.length === 1 || messageWords.at(index - 1)?.length === 1)
     return false;
 
   //The exception for the case is when each letter in the word is
@@ -339,15 +286,10 @@ function isPreposition(messageWords: string[], index: number) {
   )
     return false;
 
-  return RU_PREPOSITIONS_SET.has(
-    messageWords[index] as (typeof RU_PREPOSITIONS)[number],
-  );
+  return RU_PREPOSITIONS_SET.has(messageWords[index] as (typeof RU_PREPOSITIONS)[number]);
 }
 
-function addRuWordsFromMessage_trie(
-  messageWords: string[],
-  ru_words: Set<string>,
-) {
+function addRuWordsFromMessage_trie(messageWords: string[], ru_words: Set<string>) {
   messageWords.forEach((w) => {
     if (trie.lookup(w)) ru_words.add(w);
   });
@@ -363,11 +305,7 @@ function makeSet(data: string | string[]): Set<string> {
   return set;
 }
 
-function log(
-  ctx: GroupTextContext,
-  messageText: string,
-  RU_WORDS_IN_MESSAGE: Set<string>,
-) {
+function log(ctx: GroupTextContext, messageText: string, RU_WORDS_IN_MESSAGE: Set<string>) {
   const log_message = `
   Deleted Message:
 
@@ -390,7 +328,7 @@ function log(
   console.log(log_message);
   bot.api
     .sendMessage(DADDY, prepareStringForMarkdown(log_message), {
-      parse_mode: "Markdown",
+      parse_mode: "Markdown"
     })
     .catch(() => console.log("Can`t send deleted message log"));
 }

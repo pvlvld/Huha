@@ -22,7 +22,7 @@ export async function gifHandler(ctx: Filter<MyGroupContext, ":animation">) {
     console.debug(
       `\nGIF ID: ${file_unique_id}\nFromID: ${ctx.from.id} username: ${
         ctx.from?.username
-      }\nRestricted: ${isRestricted(file_unique_id)}`,
+      }\nRestricted: ${isRestricted(file_unique_id)}`
     );
   }
 

@@ -2,24 +2,15 @@ import { Menu, MenuRange } from "@grammyjs/menu";
 import { MyContext } from "../../../types/context";
 import { getChatSettingsParam } from "../../../helpers/chatSettings";
 
-const settings_ru_restriction_time = new Menu<MyContext>(
-  "settings-ru-restriction-time",
-)
+const settings_ru_restriction_time = new Menu<MyContext>("settings-ru-restriction-time")
   .dynamic(async (ctx) => {
     const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
 
-    const chat_id = BigInt(
-      ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")),
-    );
+    const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
 
     range
-      .text(
-        `Термін: ${await getChatSettingsParam(
-          chat_id,
-          "ru_restrict_time",
-        )} секунд`,
-      )
+      .text(`Термін: ${await getChatSettingsParam(chat_id, "ru_restrict_time")} секунд`)
       .row()
       .text("Змінити", async (ctx) => {
         await ctx.reply(
@@ -27,8 +18,8 @@ const settings_ru_restriction_time = new Menu<MyContext>(
           {
             reply_markup: { force_reply: true },
             parse_mode: "Markdown",
-            link_preview_options: { is_disabled: true },
-          },
+            link_preview_options: { is_disabled: true }
+          }
         );
         await ctx.conversation.enter("askAndSetUserInputRuRestrictionTime");
       })

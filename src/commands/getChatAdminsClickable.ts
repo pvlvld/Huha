@@ -10,7 +10,7 @@ async function getChatAdminsClickable(ctx: MyContext) {
   const chat_id = BigInt(parseCmdArgs(ctx.msg.text)[0]);
 
   const chat_admins = [...(await getChatAdmins(chat_id))].filter(
-    (admin) => admin.has_moder_perm === true,
+    (admin) => admin.has_moder_perm === true
   );
 
   if (!chat_admins.length) return;

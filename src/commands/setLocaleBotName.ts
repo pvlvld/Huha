@@ -19,12 +19,12 @@ async function setLocaleBotName(ctx: Filter<MyContext, ":text">) {
     //@ts-expect-error
     cmd_arr.at(0).length + 1,
     //@ts-expect-error
-    cmd_text.indexOf(lang_code) - 1,
+    cmd_text.indexOf(lang_code) - 1
   );
 
   try {
     const status = await bot.api.setMyName(new_name, {
-      language_code: lang_code,
+      language_code: lang_code
     });
 
     if (status) ctx.reply(`Ім'я успішно оновлено на: ${new_name}`);

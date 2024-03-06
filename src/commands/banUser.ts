@@ -26,7 +26,7 @@ export async function banUser(ctx: MyGroupContext) {
       ctx.chat,
       `Не вдалося розпізнати ID.\nКоманда повинна мати формат: !ban 123456..\nОтримати ID можна через бота:\n@chatIDrobot`,
       chat_settings.reply_remove,
-      chat_settings.reply_ttl,
+      chat_settings.reply_ttl
     );
     return;
   }
@@ -38,7 +38,7 @@ export async function banUser(ctx: MyGroupContext) {
       ctx.chat,
       `Не вдалося заблокувати вказаний ID.\nОтримати ID можна через бота:\n@chatIDrobot`,
       chat_settings.reply_remove,
-      chat_settings.reply_ttl,
+      chat_settings.reply_ttl
     );
   });
 }

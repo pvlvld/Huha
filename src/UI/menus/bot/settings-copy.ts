@@ -1,15 +1,11 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
 import type { MyContext } from "../../../types/context";
-import {
-  formatChat,
-  getChatSettings,
-  setChatSettings,
-} from "../../../helpers/chatSettings";
+import { formatChat, getChatSettings, setChatSettings } from "../../../helpers/chatSettings";
 import { getAdminGroups } from "../../../handlers/privateChatHandler";
 import { bot } from "../../../bot";
 
 const settings_copy = new Menu<MyContext>("settings-copy", {
-  autoAnswer: false,
+  autoAnswer: false
 }).dynamic(async (ctx) => {
   const range = new MenuRange<MyContext>();
   if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
@@ -18,7 +14,7 @@ const settings_copy = new Menu<MyContext>("settings-copy", {
     .text("?", (ctx) => {
       ctx.answerCallbackQuery({
         text: "Ця функція дозволяє застосувати налаштування з іншого вашого чату.",
-        show_alert: true,
+        show_alert: true
       });
     })
     .row();
@@ -30,13 +26,8 @@ const settings_copy = new Menu<MyContext>("settings-copy", {
     range
       .text(chats[id], async (ctx) => {
         const settings = await getChatSettings(BigInt(id));
-        setChatSettings(
-          await formatChat(await bot.api.getChat(Number(chat_id))),
-          settings,
-        );
-        ctx.answerCallbackQuery(
-          `Успішно застосовано налаштування ${chats[id]}`,
-        );
+        setChatSettings(await formatChat(await bot.api.getChat(Number(chat_id))), settings);
+        ctx.answerCallbackQuery(`Успішно застосовано налаштування ${chats[id]}`);
       })
       .row();
   }

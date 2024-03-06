@@ -6,22 +6,14 @@ import { Filter } from "grammy";
 
 const text = "Українізувати тг -> t.me/setlanguage/uk";
 
-export async function getUkrainianTelegramLang(
-  ctx: Filter<MyGroupContext, ":text">,
-) {
+export async function getUkrainianTelegramLang(ctx: Filter<MyGroupContext, ":text">) {
   if (ctx.msg.reply_to_message) {
-    await sendMessage(
-      ctx.msg.reply_to_message.message_id,
-      ctx.chat,
-      text,
-      false,
-      0,
-    ).catch((err): any =>
-      errorHandler(err, ctx.chat, getUkrainianTelegramLang.name),
+    await sendMessage(ctx.msg.reply_to_message.message_id, ctx.chat, text, false, 0).catch(
+      (err): any => errorHandler(err, ctx.chat, getUkrainianTelegramLang.name)
     );
   } else {
-    await sendMessage(ctx.msg.message_id, ctx.chat, text, false, 0).catch(
-      (err): any => errorHandler(err, ctx.chat, getUkrainianTelegramLang.name),
+    await sendMessage(ctx.msg.message_id, ctx.chat, text, false, 0).catch((err): any =>
+      errorHandler(err, ctx.chat, getUkrainianTelegramLang.name)
     );
   }
 

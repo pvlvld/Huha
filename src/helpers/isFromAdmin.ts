@@ -11,8 +11,7 @@ export async function isFromAdmin(ctx: MyGroupContext): Promise<boolean> {
   );
 }
 
-const isFromThisChat = (ctx: MyGroupContext): boolean =>
-  ctx.msg?.sender_chat?.id === ctx.chat.id;
+const isFromThisChat = (ctx: MyGroupContext): boolean => ctx.msg?.sender_chat?.id === ctx.chat.id;
 
 const isForwardFromThisChat = (ctx: MyContext): boolean =>
   ctx.msg?.forward_origin?.type === "chat" &&
@@ -47,5 +46,6 @@ async function isFromChatCreator(ctx: MyGroupContext): Promise<boolean> {
   return false;
 }
 
+// TODO: Test how work, if sossible - avoid
 const isFromLinkedChannel = async (ctx: MyGroupContext) =>
   ctx.msg?.sender_chat?.id === (await getLinkedChannel(BigInt(ctx.chat.id)));

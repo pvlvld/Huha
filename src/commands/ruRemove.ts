@@ -8,9 +8,7 @@ async function ruRemove(ctx: MyGroupContext) {
   if ((await isFromAdmin(ctx)) || ctx.from?.id === DADDY) {
     const new_status = await toggleSetting(BigInt(ctx.chat.id), "ru_remove");
 
-    ctx
-      .reply(`${STATUS_UK[+new_status]} видалення російської.`)
-      .catch(() => {});
+    ctx.reply(`${STATUS_UK[+new_status]} видалення російської.`).catch(() => {});
 
     ctx.deleteMessage().catch(() => {});
   }

@@ -10,7 +10,7 @@ const DEBUG = process.env.DEBUG;
 
 export const upsertGroupWithAdminsMany = async (
   group: DB.GroupInput,
-  admins: Set<DB.AdminInputWithPerm>,
+  admins: Set<DB.AdminInputWithPerm>
 ): Promise<Group | null> => {
   if (DEBUG) {
     console.log(`group.upsertGroupWithAdminsMany\n${stringify(group)}\n`);
@@ -23,21 +23,21 @@ export const upsertGroupWithAdminsMany = async (
         admins: {
           connectOrCreate: [...admins].map((admin) => ({
             where: {
-              adminId_groupId: { adminId: admin.id, groupId: group.id },
+              adminId_groupId: { adminId: admin.id, groupId: group.id }
             },
             create: {
               status: admin.status,
               has_moder_perm: admin.has_moder_perm,
               admin: {
                 // remove has_moder_perm & status fields from admin
-                create: (({ has_moder_perm, status, ...o }) => o)(admin),
-              },
-            },
-          })),
-        },
+                create: (({ has_moder_perm, status, ...o }) => o)(admin)
+              }
+            }
+          }))
+        }
       },
       update: { ...group },
-      where: { id: group.id },
+      where: { id: group.id }
     })
     .catch((e) => {
       console.error(e);
@@ -59,8 +59,8 @@ export const update = async (group: DB.GroupInput) => {
         name,
         settings,
         username,
-        member_count,
-      },
+        member_count
+      }
     })
     .catch((e) => {
       console.error(e);
@@ -121,25 +121,21 @@ export const updateGroupsMemberCount = async () => {
     const groups_id = await prisma.group.findMany({ select: { id: true } });
 
     for (let group of groups_id) {
-      const group_members_count = await bot.api
-        .getChatMemberCount(Number(group.id))
-        .catch(() => 0);
+      const group_members_count = await bot.api.getChatMemberCount(Number(group.id)).catch(() => 0);
 
       if (group_members_count === 0) continue;
 
       await prisma.group
         .update({
           where: { id: group.id },
-          data: { member_count: group_members_count },
+          data: { member_count: group_members_count }
         })
         .catch(() => {});
     }
 
     return true;
   } catch (e) {
-    bot.api
-      .sendMessage(DADDY, `updateGroupsMemberCount error:\n${e}`)
-      .catch(() => {});
+    bot.api.sendMessage(DADDY, `updateGroupsMemberCount error:\n${e}`).catch(() => {});
     console.error(e);
 
     return false;

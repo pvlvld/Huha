@@ -13,7 +13,7 @@ const mute_permissions = {
   can_send_videos: false,
   can_send_voice_notes: false,
   can_invite_users: false,
-  can_pin_messages: false,
+  can_pin_messages: false
 };
 
 const restrictMember = {
@@ -22,7 +22,7 @@ const restrictMember = {
 
     return ctx
       .restrictAuthor(mute_permissions, {
-        until_date: getUntilDate(ctx, isText),
+        until_date: getUntilDate(ctx, isText)
       })
       .catch((e) => {
         console.error(e);
@@ -33,12 +33,10 @@ const restrictMember = {
   ban: async (ctx: MyGroupContext, isText?: boolean) => {
     if (await isFromAdmin(ctx)) return false;
 
-    return ctx
-      .banAuthor({ until_date: getUntilDate(ctx, isText) })
-      .catch((e) => {
-        console.error(e);
-        return false;
-      });
+    return ctx.banAuthor({ until_date: getUntilDate(ctx, isText) }).catch((e) => {
+      console.error(e);
+      return false;
+    });
   },
 
   settings_based: async (ctx: MyGroupContext): Promise<boolean> => {
@@ -59,7 +57,7 @@ const restrictMember = {
       case "ban":
         return restrictMember.ban(ctx, isText);
     }
-  },
+  }
 };
 
 function getUntilDate(ctx: MyGroupContext, isText?: boolean) {
@@ -69,9 +67,7 @@ function getUntilDate(ctx: MyGroupContext, isText?: boolean) {
 
   return (
     Date.now() / 1000 +
-    (isText
-      ? ctx.chat.settings.ru_restrict_time
-      : ctx.chat.settings.media_restrict_time)
+    (isText ? ctx.chat.settings.ru_restrict_time : ctx.chat.settings.media_restrict_time)
   );
 }
 

@@ -2,7 +2,7 @@ import type {
   ExcludeNonBooleanProperties,
   ExcludeNonNumberProperties,
   PossiblyValues,
-  Writeable,
+  Writeable
 } from "./utils";
 import { DEFAULT_CHAT_SETTINGS } from "../consts/defaultChatSettings";
 
@@ -17,7 +17,5 @@ export type ChatSettings = ChatSettings_RW;
 export type ChatSettingsUnknownValue = Record<keyof ChatSettings, unknown>;
 export type ChatSettingsKeys = keyof ChatSettings;
 export type ChatSettingsValues = PossiblyValues<ChatSettings>;
-export type ChatSettingsOnlyBooleanKeys =
-  keyof ExcludeNonBooleanProperties<ChatSettings>;
-export type ChatSettingsOnlyNumberKeys =
-  keyof ExcludeNonNumberProperties<ChatSettings>;
+export type ChatSettingsOnlyBooleanKeys = keyof ExcludeNonBooleanProperties<ChatSettings>;
+export type ChatSettingsOnlyNumberKeys = keyof ExcludeNonNumberProperties<ChatSettings>;

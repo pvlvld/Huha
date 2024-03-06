@@ -6,9 +6,7 @@ import { formatChatWithUniqueSettings } from "./chatSettings";
 import CACHE from "../utils/cache";
 
 // TODO: fix case when in the chat zero admins
-export async function getChatAdmins(
-  chat_id: bigint,
-): Promise<Set<AdminInputWithPerm>> {
+export async function getChatAdmins(chat_id: bigint): Promise<Set<AdminInputWithPerm>> {
   let admins = getChatAdminsCache(chat_id);
 
   if (!admins.size) {
@@ -35,35 +33,25 @@ export function getChatAdminsCache(chat_id: bigint): Set<AdminInputWithPerm> {
   return CACHE.chat.admins.get(chat_id);
 }
 
-export async function getChatAdminsApi(
-  chat_id: bigint,
-): Promise<Set<AdminInputWithPerm>> {
+export async function getChatAdminsApi(chat_id: bigint): Promise<Set<AdminInputWithPerm>> {
   return formatAdminMany(
-    (
-      (await bot.api.getChatAdministrators(Number(chat_id)).catch((e) => {})) ||
-      []
-    ).filter((admin) => !admin.user.is_bot),
+    ((await bot.api.getChatAdministrators(Number(chat_id)).catch((e) => {})) || []).filter(
+      (admin) => !admin.user.is_bot
+    )
   );
 }
 
-export async function getChatAdminsDb(
-  chat_id: bigint,
-): Promise<Set<AdminInputWithPerm>> {
+export async function getChatAdminsDb(chat_id: bigint): Promise<Set<AdminInputWithPerm>> {
   return new Set(await dbAdmin.getManyWithPerm(chat_id));
 }
 
-async function upsertAdminsToDb(
-  admins: Set<AdminInputWithPerm>,
-  chat_id: bigint,
-) {
-  const group = await formatChatWithUniqueSettings(
-    await bot.api.getChat(Number(chat_id)),
-  );
+async function upsertAdminsToDb(admins: Set<AdminInputWithPerm>, chat_id: bigint) {
+  const group = await formatChatWithUniqueSettings(await bot.api.getChat(Number(chat_id)));
 
   return await Promise.all(
     [...admins].map(async (admin) => {
       return await dbAdmin.upsertAdminWithGroup(admin, group);
-    }),
+    })
   ).catch((e) => {
     console.log(e);
   });

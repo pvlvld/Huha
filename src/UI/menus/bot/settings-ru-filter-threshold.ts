@@ -1,21 +1,14 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
 import { MyContext } from "../../../types/context";
-import {
-  getChatSettings,
-  updateChatSettingsParam,
-} from "../../../helpers/chatSettings";
+import { getChatSettings, updateChatSettingsParam } from "../../../helpers/chatSettings";
 import { STATUS_EMOJI } from "./utils";
 
-const settings_ru_filter_threshold = new Menu<MyContext>(
-  "settings-ru-filter-threshold",
-)
+const settings_ru_filter_threshold = new Menu<MyContext>("settings-ru-filter-threshold")
   .dynamic(async (ctx) => {
     const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
 
-    const chat_id = BigInt(
-      ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")),
-    );
+    const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
     const chat_Settings = await getChatSettings(chat_id);
     const ru_threshold_type = chat_Settings.ru_threshold_type;
     const ru_threshold = chat_Settings.ru_threshold;
@@ -29,14 +22,13 @@ const settings_ru_filter_threshold = new Menu<MyContext>(
         }`,
         async (ctx) => {
           await updateChatSettingsParam(chat_id, {
-            ru_threshold_type:
-              ru_threshold_type === "number" ? "percent" : "number",
+            ru_threshold_type: ru_threshold_type === "number" ? "percent" : "number",
             // Inversed. If will turned in to the percent then set to 15(%) else to 1(word).
-            ru_threshold: ru_threshold_type === "number" ? 15 : 1,
+            ru_threshold: ru_threshold_type === "number" ? 15 : 1
           });
 
           ctx.menu.update();
-        },
+        }
       )
       .row();
 
@@ -71,7 +63,7 @@ const settings_ru_filter_threshold = new Menu<MyContext>(
           .row()
           .text("Змінити", async (ctx) => {
             await ctx.reply(`Надішліть бажаний відсоток.\nid: ${chat_id}`, {
-              reply_markup: { force_reply: true },
+              reply_markup: { force_reply: true }
             });
             await ctx.conversation.enter("askAndSetUserInputThreshold");
           })

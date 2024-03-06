@@ -12,23 +12,17 @@ function getChatWelcomeMessage(chat_id: number): string {
   return CHAT_WELCOME_MESSAGE;
 }
 
-export async function newChatMemberHandler(
-  ctx: Filter<MyContext, "message:new_chat_members">,
-) {
+export async function newChatMemberHandler(ctx: Filter<MyContext, "message:new_chat_members">) {
   const isBadUser = userHandler(ctx.msg.new_chat_members[0], ctx.chat);
 
   const RAW_WELCOME_MESSAGE = getChatWelcomeMessage(ctx.chat.id);
   if (!RAW_WELCOME_MESSAGE) return;
 
-  const FORMATTED_WELCOME_MESSAGE = insertMessageTemplate(
-    RAW_WELCOME_MESSAGE,
-    ctx,
-  );
+  const FORMATTED_WELCOME_MESSAGE = insertMessageTemplate(RAW_WELCOME_MESSAGE, ctx);
 
   const greetingMsg = ctx.reply(FORMATTED_WELCOME_MESSAGE, {
     reply_to_message_id: ctx.msg?.message_id,
-    parse_mode: "Markdown",
+    parse_mode: "Markdown"
   });
-  if (await isBadUser)
-    bot.api.deleteMessage(ctx.chat.id, (await greetingMsg).message_id);
+  if (await isBadUser) bot.api.deleteMessage(ctx.chat.id, (await greetingMsg).message_id);
 }

@@ -2,10 +2,7 @@ import { isGroupAdmin } from "../../handlers/privateChatHandler";
 import { updateChatSettingsParam } from "../../helpers/chatSettings";
 import { type MyContext, type MyConversation } from "../../types/context";
 
-async function askAndSetUserInputRuRestrictionTime(
-  conversation: MyConversation,
-  ctx: MyContext,
-) {
+async function askAndSetUserInputRuRestrictionTime(conversation: MyConversation, ctx: MyContext) {
   if (ctx.chat?.type !== "private") return;
 
   const userInputMsg = await conversation.wait();
@@ -26,20 +23,18 @@ async function askAndSetUserInputRuRestrictionTime(
   const requestMsgText = chatIdMsg.text;
   if (!requestMsgText) return;
 
-  const chat_id = BigInt(
-    requestMsgText.substring(requestMsgText.lastIndexOf("-")),
-  );
+  const chat_id = BigInt(requestMsgText.substring(requestMsgText.lastIndexOf("-")));
   if (!chat_id) return;
 
   if (!(await isGroupAdmin(BigInt(ctx.chat.id), chat_id))) return;
 
   await updateChatSettingsParam(chat_id, {
-    ru_restrict_time: newRestrictionTime,
+    ru_restrict_time: newRestrictionTime
   });
 
   ctx
     .reply(`Встановлено час покарання ${newRestrictionTime}с.`, {
-      parse_mode: "Markdown",
+      parse_mode: "Markdown"
     })
     .catch((e) => {
       console.error(e);

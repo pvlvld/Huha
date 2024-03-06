@@ -7,14 +7,11 @@ export function settings_cmd(ctx: MyContext) {
     ctx.reply("🇺🇦", { reply_markup: menu_settings });
     return;
   }
-  ctx.reply(
-    "Налаштування доступні в [діалозі з ботом.](tg://resolve?domain=ua_cleaner_bot)",
-    {
-      parse_mode: "Markdown",
-      reply_markup: settings_button,
-      link_preview_options: { is_disabled: true },
-    },
-  );
+  ctx.reply("Налаштування доступні в [діалозі з ботом.](tg://resolve?domain=ua_cleaner_bot)", {
+    parse_mode: "Markdown",
+    reply_markup: settings_button,
+    link_preview_options: { is_disabled: true }
+  });
 }
 
 export default settings_cmd;

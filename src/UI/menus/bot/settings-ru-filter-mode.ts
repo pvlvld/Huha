@@ -2,70 +2,62 @@ import { Menu, MenuRange } from "@grammyjs/menu";
 import {
   getChatSettings,
   toggleSetting,
-  updateChatSettingsParam,
+  updateChatSettingsParam
 } from "../../../helpers/chatSettings";
 import { MyContext } from "../../../types/context";
 import { getSettingsStatus } from "./utils";
 
 const settings_ru_filter_mode = new Menu<MyContext>("settings-ru-filter-mode", {
-  autoAnswer: false,
+  autoAnswer: false
 })
   .dynamic(async (ctx) => {
     const range = new MenuRange<MyContext>();
     if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
 
-    const chat_id = BigInt(
-      ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")),
-    );
+    const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
     const group_settings = await getChatSettings(chat_id);
 
     range
-      .text(
-        `Літери ${getSettingsStatus.emoji(group_settings, "ru_letters")}`,
-        async (ctx) => {
-          if (group_settings.ru_letters) {
-            await updateChatSettingsParam(chat_id, {
-              ru_vocabulary: false,
-              ru_letters: !group_settings.ru_letters,
-            });
-            ctx.menu.update();
-          } else {
-            await toggleSetting(chat_id, "ru_letters");
-            ctx.menu.update();
-          }
-        },
-      )
+      .text(`Літери ${getSettingsStatus.emoji(group_settings, "ru_letters")}`, async (ctx) => {
+        if (group_settings.ru_letters) {
+          await updateChatSettingsParam(chat_id, {
+            ru_vocabulary: false,
+            ru_letters: !group_settings.ru_letters
+          });
+          ctx.menu.update();
+        } else {
+          await toggleSetting(chat_id, "ru_letters");
+          ctx.menu.update();
+        }
+      })
       .text("?", (ctx) =>
         ctx.answerCallbackQuery({
           show_alert: true,
-          text: "Бот видалить повідомлення лише за наявності в ньому російських літер.",
-        }),
+          text: "Бот видалить повідомлення лише за наявності в ньому російських літер."
+        })
       )
       .row()
 
-      .text(
-        `Словник ${getSettingsStatus.emoji(group_settings, "ru_vocabulary")}`,
-        async (ctx) => {
-          if (!group_settings.ru_vocabulary) {
-            await updateChatSettingsParam(chat_id, {
-              ru_letters: true,
-              ru_vocabulary: true,
-            });
-            ctx.menu.update();
-          } else {
-            await updateChatSettingsParam(chat_id, {
-              ru_vocabulary: false,
-              ru_translit: false,
-            });
-            ctx.menu.update();
-          }
-        },
-      )
+      .text(`Словник ${getSettingsStatus.emoji(group_settings, "ru_vocabulary")}`, async (ctx) => {
+        if (!group_settings.ru_vocabulary) {
+          await updateChatSettingsParam(chat_id, {
+            ru_letters: true,
+            ru_vocabulary: true
+          });
+          ctx.menu.update();
+        } else {
+          await updateChatSettingsParam(chat_id, {
+            ru_vocabulary: false,
+            ru_translit: false
+          });
+          ctx.menu.update();
+        }
+      })
       .text("?", (ctx) =>
         ctx.answerCallbackQuery({
           show_alert: true,
-          text: "На додачу до попередніх фільтрів, бот буде перевіряти кожне слово на наявність в російському словнику.",
-        }),
+          text: "На додачу до попередніх фільтрів, бот буде перевіряти кожне слово на наявність в російському словнику."
+        })
       )
       .row();
 

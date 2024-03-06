@@ -7,9 +7,7 @@ import { formatChatWithUniqueSettings } from "../helpers/chatSettings";
 import { bot } from "../bot";
 import CACHE from "../utils/cache";
 
-export async function adminUpdateHandler(
-  chatMember: ChatMemberUpdated,
-): Promise<void> {
+export async function adminUpdateHandler(chatMember: ChatMemberUpdated): Promise<void> {
   if (
     !["administrator", "creator"].includes(chatMember.new_chat_member.status) &&
     !["administrator", "creator"].includes(chatMember.old_chat_member.status)
@@ -25,7 +23,7 @@ export async function adminUpdateHandler(
 async function updateAdmins(
   admins: Set<AdminInputWithPerm>,
   chat_id: bigint,
-  chatMember: ChatMemberUpdated,
+  chatMember: ChatMemberUpdated
 ): Promise<Set<AdminInput>> {
   const newAdmin = chatMember.new_chat_member;
   const oldAdmin = chatMember.old_chat_member;
@@ -68,7 +66,7 @@ async function updateAdmins(
 async function upsertAdmin(
   new_admin: AdminInputWithPerm,
   admins: Set<AdminInputWithPerm>,
-  chat_id: bigint,
+  chat_id: bigint
 ) {
   const old_admin = findAdminInSet(new_admin.id, admins);
   if (old_admin) {
@@ -78,16 +76,14 @@ async function upsertAdmin(
 
   admins.add(new_admin);
   CACHE.chat.admins.set(chat_id, admins);
-  const group = await formatChatWithUniqueSettings(
-    await bot.api.getChat(Number(chat_id)),
-  );
+  const group = await formatChatWithUniqueSettings(await bot.api.getChat(Number(chat_id)));
   await dbAdmin.upsertAdminWithGroup(new_admin, group);
 }
 
 async function removeAdmin(
   old_admin: AdminInputWithPerm,
   admins: Set<AdminInputWithPerm>,
-  chat_id: bigint,
+  chat_id: bigint
 ) {
   admins.delete(old_admin);
   CACHE.chat.admins.set(chat_id, admins);

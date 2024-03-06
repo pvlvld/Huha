@@ -3,10 +3,7 @@ import { updateChatSettingsParam } from "../../helpers/chatSettings";
 import { type MyContext, type MyConversation } from "../../types/context";
 import numberRangeLimiter from "../../utils/numberRangeLimiter";
 
-export async function askAndSetUserInputThreshold(
-  conversation: MyConversation,
-  ctx: MyContext,
-) {
+export async function askAndSetUserInputThreshold(conversation: MyConversation, ctx: MyContext) {
   if (ctx.chat?.type !== "private") return;
 
   const userInputMsg = await conversation.wait();
@@ -24,23 +21,21 @@ export async function askAndSetUserInputThreshold(
   const requestMsgText = chatIdMsg.text;
   if (!requestMsgText) return;
 
-  const chat_id = BigInt(
-    requestMsgText.substring(requestMsgText.lastIndexOf("-")),
-  );
+  const chat_id = BigInt(requestMsgText.substring(requestMsgText.lastIndexOf("-")));
   if (!chat_id) return;
 
   if (!(await isGroupAdmin(BigInt(ctx.chat.id), chat_id))) return;
 
   await updateChatSettingsParam(BigInt(chat_id), {
-    ru_threshold: newThreshold,
+    ru_threshold: newThreshold
   });
 
   ctx
     .reply(
       `Встановлено поріг \\${newThreshold}%\\.\n||Меню не оновлюється автоматично, щоб зробити це вручну, натисніть на кнопку з відсотком\\.||`,
       {
-        parse_mode: "MarkdownV2",
-      },
+        parse_mode: "MarkdownV2"
+      }
     )
     .catch(() => {});
 }

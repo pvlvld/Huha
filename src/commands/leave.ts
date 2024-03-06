@@ -17,8 +17,8 @@ export async function leave(ctx: MyContext) {
         args[0],
         "AgACAgIAAxkBAAIEM2TNvLEnY0ug9kSzWkfdblyBJ8qSAAJcyzEbcdVxSjL1AkiIh9rXAQADAgADeAADLwQ",
         {
-          caption: "В чаті занадто низький рівень русофобії",
-        },
+          caption: "В чаті занадто низький рівень русофобії"
+        }
       )
       .catch(() => {});
   }

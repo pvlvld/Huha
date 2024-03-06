@@ -3,10 +3,7 @@ import { updateChatSettingsParam } from "../../helpers/chatSettings";
 import { type MyContext, type MyConversation } from "../../types/context";
 import numberRangeLimiter from "../../utils/numberRangeLimiter";
 
-export async function askAndSetUserInputTtl(
-  conversation: MyConversation,
-  ctx: MyContext,
-) {
+export async function askAndSetUserInputTtl(conversation: MyConversation, ctx: MyContext) {
   if (ctx.chat?.type !== "private") return;
 
   const userInputMsg = await conversation.wait();
@@ -24,9 +21,7 @@ export async function askAndSetUserInputTtl(
   const requestMsgText = chatIdMsg.text;
   if (!requestMsgText) return;
 
-  const chat_id = BigInt(
-    requestMsgText.substring(requestMsgText.lastIndexOf("-")),
-  );
+  const chat_id = BigInt(requestMsgText.substring(requestMsgText.lastIndexOf("-")));
   if (!chat_id) return;
 
   if (!(await isGroupAdmin(BigInt(ctx.chat.id), chat_id))) return;
@@ -37,8 +32,8 @@ export async function askAndSetUserInputTtl(
     .reply(
       `Встановлено затримку \\${newTtl}с\\.\n||Меню не оновлюється автоматично, щоб зробити це вручну, натисніть на кнопку з затримкою\\.||`,
       {
-        parse_mode: "MarkdownV2",
-      },
+        parse_mode: "MarkdownV2"
+      }
     )
     .catch(() => {});
 }

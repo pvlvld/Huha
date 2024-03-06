@@ -15,9 +15,7 @@ export async function cleanGroups() {
   for (let i = 0; i < groups.length; i++) {
     if (await isBotLeft(Number(groups[i].id))) {
       delGroupsCounter++;
-      await prisma.group
-        .delete({ where: { id: groups[i].id } })
-        .catch(() => {});
+      await prisma.group.delete({ where: { id: groups[i].id } }).catch(() => {});
       console.log(`Deleted group ${groups[i].id}`);
     }
   }

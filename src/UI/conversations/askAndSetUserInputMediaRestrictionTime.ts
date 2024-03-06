@@ -4,7 +4,7 @@ import { type MyContext, type MyConversation } from "../../types/context";
 
 async function askAndSetUserInputMediaRestrictionTime(
   conversation: MyConversation,
-  ctx: MyContext,
+  ctx: MyContext
 ) {
   if (ctx.chat?.type !== "private") return;
 
@@ -26,20 +26,18 @@ async function askAndSetUserInputMediaRestrictionTime(
   const requestMsgText = chatIdMsg.text;
   if (!requestMsgText) return;
 
-  const chat_id = BigInt(
-    requestMsgText.substring(requestMsgText.lastIndexOf("-")),
-  );
+  const chat_id = BigInt(requestMsgText.substring(requestMsgText.lastIndexOf("-")));
   if (!chat_id) return;
 
   if (!(await isGroupAdmin(BigInt(ctx.chat.id), chat_id))) return;
 
   await updateChatSettingsParam(chat_id, {
-    media_restrict_time: newRestrictionTime,
+    media_restrict_time: newRestrictionTime
   });
 
   ctx
     .reply(`Встановлено час покарання ${newRestrictionTime}с.`, {
-      parse_mode: "Markdown",
+      parse_mode: "Markdown"
     })
     .catch((e) => {
       console.error(e);

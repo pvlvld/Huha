@@ -14,9 +14,8 @@ export function formatAdminMany(admins: ChatAdmin[]): Set<AdminInputWithPerm> {
         username: admin.user.username || null,
         status: admin.status,
         has_moder_perm:
-          admin.status === "creator" ||
-          (admin.can_delete_messages && admin.can_restrict_members),
+          admin.status === "creator" || (admin.can_delete_messages && admin.can_restrict_members)
       };
-    }),
+    })
   );
 }

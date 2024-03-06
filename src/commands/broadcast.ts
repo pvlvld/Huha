@@ -20,12 +20,9 @@ async function broadcast(ctx: Filter<MyContext, ":text">) {
 
   for (let group of group_ids) {
     await ctx.api
-      .forwardMessage(
-        Number(group.id),
-        ctx.msg.chat.id,
-        ctx.msg.reply_to_message.message_id,
-        { disable_notification: true },
-      )
+      .forwardMessage(Number(group.id), ctx.msg.chat.id, ctx.msg.reply_to_message.message_id, {
+        disable_notification: true
+      })
       .catch((e) => console.error(e));
   }
 }

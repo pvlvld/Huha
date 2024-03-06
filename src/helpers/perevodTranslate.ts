@@ -1,6 +1,4 @@
-const translatedTextRegExp = RegExp(
-  /(?<=translated_text\]">\n?).*(?=<\/textarea>)/,
-);
+const translatedTextRegExp = RegExp(/(?<=translated_text\]">\n?).*(?=<\/textarea>)/);
 
 /**
  * https://perevod.i.ua/russko-ukrainskiy/
@@ -12,7 +10,7 @@ async function perevodTranslate(text: string): Promise<string> | never {
   return await fetch("https://perevod.i.ua/russko-ukrainskiy/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: `{"text":"${text}"}`,
+    body: `{"text":"${text}"}`
   }).then((res) => {
     return res.text().then((data) => {
       const translated = translatedTextRegExp.exec(data)?.at(0);

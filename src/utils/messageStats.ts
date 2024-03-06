@@ -27,7 +27,7 @@ function createMessageStats() {
       messages = 0;
       deleted_messages = 0;
       today_midnight = getTodayMidnightUnixTime();
-    },
+    }
   };
 }
 

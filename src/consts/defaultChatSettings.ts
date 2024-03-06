@@ -1,7 +1,7 @@
 export const DEFAULT_CHAT_SETTINGS = {
   greeting_msg: "Привіт, %NAME%! Тут спілкуються Українською.",
   reply_msg: [
-    "%NAME%, тут спілкуються [Українською](t.me/setlanguage/uk).\n\nПричина: «%REASON%»[.](https://send.monobank.ua/jar/9rVHpkszfZ)",
+    "%NAME%, тут спілкуються [Українською](t.me/setlanguage/uk).\n\nПричина: «%REASON%»[.](https://send.monobank.ua/jar/9rVHpkszfZ)"
   ],
 
   greeting_send: false,
@@ -52,5 +52,5 @@ export const DEFAULT_CHAT_SETTINGS = {
   // in seconds
   media_restrict_time: 60,
 
-  service_commands: false,
+  service_commands: false
 };

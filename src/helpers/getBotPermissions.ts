@@ -9,7 +9,7 @@ async function getBotPermissions(chat_id: number | bigint) {
 
   if (!permissions) {
     permissions = chatMemberToAdminPermissions(
-      await bot.api.getChatMember(Number(chat_id), bot.botInfo.id),
+      await bot.api.getChatMember(Number(chat_id), bot.botInfo.id)
     );
   }
   CACHE.bot.permissions.set(chat_id, permissions);
