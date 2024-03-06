@@ -35,7 +35,7 @@ export const getAllAdminId = async () => {
     console.log(`group.getAllAdminId`);
   }
 
-  return await prisma.group.findMany({ select: { id: true } });
+  return await prisma.admin.findMany({ select: { id: true } });
 };
 
 export const updateAdminWithGroup = async (
