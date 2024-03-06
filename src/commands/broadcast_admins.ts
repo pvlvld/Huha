@@ -9,6 +9,7 @@ const autoRetryTransformer = autoRetry();
 async function broadcast_admins(ctx: Filter<MyContext, ":text">) {
   if (ctx.from?.id !== DADDY) return;
   if (!ctx.msg.reply_to_message) return;
+  console.log("Broadcasting to admins...")
 
   ctx.reply("☑️").catch((e) => console.error(e));
 
