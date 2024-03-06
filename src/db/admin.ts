@@ -30,6 +30,14 @@ export const createAdminWithGroup = async (
   }
 };
 
+export const getAllAdminId = async () => {
+  if (DEBUG) {
+    console.log(`group.getAllAdminId`);
+  }
+
+  return await prisma.group.findMany({ select: { id: true } });
+};
+
 export const updateAdminWithGroup = async (
   adminWithPerm: AdminInputWithPerm,
   group: GroupInput
