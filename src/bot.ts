@@ -50,6 +50,7 @@ import joinRequestHandler from "./handlers/joinRequestHandler";
 import settings_button from "./UI/menus/bot/settings-button";
 import botUpdateHandler from "./handlers/botUpdateHandler";
 import broadcast_admins from "./commands/broadcast_admins";
+import { banStickers } from "./commands/banStickers";
 
 if (!process.env.BOT_TOKEN) throw new Error("Token required");
 
@@ -115,6 +116,10 @@ bot.hears(getCommandRegExp("updates"), async (ctx) => getUpdatesStats(ctx));
 
 bot.hears(getCommandRegExp("leave"), async (ctx) => {
   leave(ctx);
+});
+
+bot.hears("!rs", async (ctx) => {
+  banStickers(ctx);
 });
 
 bot.hears(getCommandRegExp("setLocaleBotName"), (ctx) => {
