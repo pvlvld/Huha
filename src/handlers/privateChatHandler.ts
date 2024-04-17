@@ -5,7 +5,7 @@ import { menu_settings } from "../UI/menus/bot/settings";
 import CACHE from "../utils/cache";
 
 export async function privateChatHandler(ctx: Context) {
-  ctx.reply("🇺🇦", { reply_markup: menu_settings });
+  ctx.reply("Налаштування 🇺🇦", { reply_markup: menu_settings });
 }
 
 type AdminGroups = {
