@@ -84,10 +84,10 @@ export async function textHandler(ctx: GroupTextContext) {
   const chatSettings = ctx.chat.settings;
 
   if (ctx.msg.text?.match(/^смерть р(у|о)сні(!|.)?$/)) {
-    return void (await ctx.react("🔥"));
+    return void (await ctx.react("🔥").catch((e) => {}));
   }
 
-  if (ctx.msg.from.id === 1000000502) ctx.react("❤"); // Lamed chat meme
+  if (ctx.msg.from.id === 1000000502) ctx.react("❤").catch((e) => {}); // Lamed chat meme
 
   if (!chatSettings?.ru_letters) return false;
   if (!chatSettings.ru_remove && !chatSettings.reply_send) return false;
