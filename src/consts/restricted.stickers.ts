@@ -311,5 +311,6 @@ export const RU_STICKERS = [
   "mbdrxcczqc_by_e4zybot",
   "amjuwgncla_by_e4zybot",
   "furerst",
-  "nocomentsxloli"
+  "nocomentsxloli",
+  "ckggzw_by_stickrubot",
 ];

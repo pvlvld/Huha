@@ -161,7 +161,6 @@ export const RU_GIFS = [
   "AgADLh4AAkg6sEk",
   "AgADHQkAAna1uFI",
   "AgADCCQAApoBmEo",
-  "AgADFx4AAkwQEEk",
   "AgADRQkAAhKfMUo",
   "AgADWxgAAr1aUEs",
   "AgADbAMAArg_tVI",
@@ -377,5 +376,5 @@ export const RU_GIFS = [
   "AgADfAMAAt08TVI",
   "AgAD7wIAAo8ZDVM",
   "AgADMhkAAtra0Eg",
-  "AgAD4wkAArS8uFA"
+  "AgAD4wkAArS8uFA",
 ];
