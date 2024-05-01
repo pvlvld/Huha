@@ -83,7 +83,7 @@ function cleanForPreposition(message: string) {
 export async function textHandler(ctx: GroupTextContext) {
   const chatSettings = ctx.chat.settings;
 
-  if (ctx.msg.text?.match(/^смерть р(у|о)сні(!|.)?$/)) {
+  if ((ctx.msg.text ?? ctx.msg.caption)?.match(/^смерть р(у|о)сні(!|.)?$/i)) {
     return void (await ctx.react("🔥").catch((e) => {}));
   }
 
