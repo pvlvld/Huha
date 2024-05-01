@@ -37,7 +37,7 @@ export async function userHandler(from: User, chat: Chat) {
 function isBadBoy(from: User): boolean {
   return (
     isRuName(`${from.first_name} ${from.last_name || ""}`) ||
-    (!!from.username && isRuUsername(from.username)) ||
+    (from.username && isRuUsername(from.username)) ||
     isRuID(from.id)
   );
 }
