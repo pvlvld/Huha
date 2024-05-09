@@ -42,7 +42,7 @@ function removeUsernames(text: string) {
   return text.replace(/@\w*/g, " ");
 }
 
-const URLRegExp = `(?:https?):/[\\w/$.?#].[\\w/.]*|t\.me/[\\w/]+|www\.[\\w./]+`;
+const URLRegExp = `(?:https?):/[\\w/$.?#].[\w/.]*|t.me/[\w/]+|www.[\w./]+`;
 
 function removeURL(text: string) {
   return text.replace(RegExp(URLRegExp, "g"), " ");
