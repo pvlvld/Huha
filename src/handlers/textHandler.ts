@@ -84,7 +84,8 @@ export async function textHandler(ctx: GroupTextContext) {
   const chatSettings = ctx.chat.settings;
 
   if ((ctx.msg.text ?? ctx.msg.caption)?.match(/^смерть р(у|о)сні(!|.)?$/i)) {
-    return void (await ctx.react("🔥").catch((e) => {}));
+    ctx.react("🔥").catch((e) => {});
+    return false;
   }
 
   if (ctx.msg.from.id === 1000000502) ctx.react("❤").catch((e) => {}); // Lamed chat meme
