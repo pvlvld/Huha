@@ -35,13 +35,15 @@ export async function isGroupAdmin(user_id: bigint, group_id: bigint): Promise<b
 
   if (!Object.keys(groups).length) return false;
 
-  return Object.hasOwn(groups, Number(group_id));
+  return groups[Number(group_id)] !== undefined;
 }
 
 function convertGroupsToAdminGroups(groups_arr: Group[]): AdminGroups {
   let groups: AdminGroups = {};
 
-  groups_arr.forEach((group) => (groups[Number(group.id)] = group.name));
+  for (let i = 0; i < groups_arr.length; i++) {
+    groups[Number(groups_arr[i].id)] = groups_arr[i].name;
+  }
 
   return groups;
 }
