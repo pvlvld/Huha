@@ -314,4 +314,5 @@ export const RU_STICKERS = [
   "nocomentsxloli",
   "ckggzw_by_stickrubot",
   "ebychifarsh_by_fstikbot",
+  "hohlithrpidarasi_by_fstikbot",
 ];
