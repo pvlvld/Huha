@@ -15,19 +15,16 @@ const settings_ru = new Menu<MyContext>("settings-ru", {
   range
     .text(`Видаляти ${getSettingsStatus.emoji(group_settings, "ru_remove")}`, async (ctx) => {
       if (!group_settings.ru_remove) {
-        if (await sendUserErrorIfBotHasNoPermForSetting(ctx, chat_id, "ru_remove")) {
-          if (group_settings.ru_remove) {
-            await toggleSetting(chat_id, "ru_remove");
-            ctx.menu.update();
-          }
-        } else {
-          await toggleSetting(chat_id, "ru_remove");
-          ctx.menu.update();
-        }
-      } else {
-        await toggleSetting(chat_id, "ru_remove");
-        ctx.menu.update();
+        const hasPermission = await sendUserErrorIfBotHasNoPermForSetting(
+          ctx,
+          chat_id,
+          "ru_remove"
+        );
+        if (!hasPermission) return;
       }
+
+      await toggleSetting(chat_id, "ru_remove");
+      ctx.menu.update();
     })
     .row()
     .submenu("Налаштування фільтру", "settings-ru-filter")
