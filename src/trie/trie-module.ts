@@ -13,7 +13,6 @@ function Trie(data: string[]) {
   data.forEach((val) => this.add(val));
 
   data = null;
-  global.gc();
 }
 
 /**
