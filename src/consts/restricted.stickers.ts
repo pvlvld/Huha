@@ -329,4 +329,6 @@ export const RU_STICKERS = [
   "jajtxah_by_achestickbot",
   "bjemxzu_by_achestickbot",
   "qulxoiq_by_achestickbot",
+  "katerina_mizulina",
+  "UkrainianPigs"
 ];
