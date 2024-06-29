@@ -26,13 +26,13 @@ export async function askAndSetUserInputTtl(conversation: MyConversation, ctx: M
 
   if (!(await isGroupAdmin(BigInt(ctx.chat.id), chat_id))) return;
 
-  await updateChatSettingsParam(chat_id, { reply_ttl: newTtl });
+  await updateChatSettingsParam(chat_id, { reply_ttl: newTtl }, BigInt(ctx.chat.id));
 
   ctx
     .reply(
       `Встановлено затримку \\${newTtl}с\\.\n||Меню не оновлюється автоматично, щоб зробити це вручну, натисніть на кнопку з затримкою\\.||`,
       {
-        parse_mode: "MarkdownV2"
+        parse_mode: "MarkdownV2",
       }
     )
     .catch(() => {});

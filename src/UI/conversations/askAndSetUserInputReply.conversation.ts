@@ -45,13 +45,17 @@ export async function askAndSetUserInputReply(conversation: MyConversation, ctx:
 
   chat_settings.reply_msg.push(newReply);
 
-  await updateChatSettingsParam(chat_id, {
-    reply_msg: chat_settings.reply_msg
-  });
+  await updateChatSettingsParam(
+    chat_id,
+    {
+      reply_msg: chat_settings.reply_msg,
+    },
+    BigInt(ctx.chat.id)
+  );
 
   ctx
     .reply(`Додано відповідь: ${insertMessageTemplate(newReply, ctx)}.`, {
-      parse_mode: "Markdown"
+      parse_mode: "Markdown",
     })
     .catch(() => {});
 }

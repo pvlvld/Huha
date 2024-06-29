@@ -16,9 +16,13 @@ const settings_media_restrictions = new Menu<MyContext>("settings-media-restrict
         `Вимкнути ${isSettingStatusEqual(group_settings, "media_restrict_type", "off")}`,
         async (ctx) => {
           if (group_settings.media_restrict_type !== "off") {
-            await updateChatSettingsParam(chat_id, {
-              media_restrict_type: "off"
-            });
+            await updateChatSettingsParam(
+              chat_id,
+              {
+                media_restrict_type: "off",
+              },
+              BigInt(ctx.from.id)
+            );
             ctx.menu.update();
           } else {
             ctx.answerCallbackQuery();
@@ -31,15 +35,23 @@ const settings_media_restrictions = new Menu<MyContext>("settings-media-restrict
         async (ctx) => {
           if (await sendUserErrorIfBotHasNoPermForSetting(ctx, chat_id, "media_restrict_type")) {
             if (["ban", "mute"].includes(group_settings.media_restrict_type)) {
-              await updateChatSettingsParam(chat_id, {
-                media_restrict_type: "off"
-              });
+              await updateChatSettingsParam(
+                chat_id,
+                {
+                  media_restrict_type: "off",
+                },
+                BigInt(ctx.from.id)
+              );
               ctx.menu.update();
             }
           } else {
-            await updateChatSettingsParam(chat_id, {
-              media_restrict_type: "mute"
-            });
+            await updateChatSettingsParam(
+              chat_id,
+              {
+                media_restrict_type: "mute",
+              },
+              BigInt(ctx.from.id)
+            );
             ctx.menu.update();
           }
         }
@@ -50,15 +62,23 @@ const settings_media_restrictions = new Menu<MyContext>("settings-media-restrict
         async (ctx) => {
           if (await sendUserErrorIfBotHasNoPermForSetting(ctx, chat_id, "media_restrict_type")) {
             if (["ban", "mute"].includes(group_settings.media_restrict_type)) {
-              await updateChatSettingsParam(chat_id, {
-                media_restrict_type: "off"
-              });
+              await updateChatSettingsParam(
+                chat_id,
+                {
+                  media_restrict_type: "off",
+                },
+                BigInt(ctx.from.id)
+              );
               ctx.menu.update();
             }
           } else {
-            await updateChatSettingsParam(chat_id, {
-              media_restrict_type: "ban"
-            });
+            await updateChatSettingsParam(
+              chat_id,
+              {
+                media_restrict_type: "ban",
+              },
+              BigInt(ctx.from.id)
+            );
             ctx.menu.update();
           }
         }

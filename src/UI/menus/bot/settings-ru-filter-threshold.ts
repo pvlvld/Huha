@@ -21,11 +21,15 @@ const settings_ru_filter_threshold = new Menu<MyContext>("settings-ru-filter-thr
             : `Кількість / Відсоток ${STATUS_EMOJI[1]}`
         }`,
         async (ctx) => {
-          await updateChatSettingsParam(chat_id, {
-            ru_threshold_type: ru_threshold_type === "number" ? "percent" : "number",
-            // Inversed. If will turned in to the percent then set to 15(%) else to 1(word).
-            ru_threshold: ru_threshold_type === "number" ? 15 : 1
-          });
+          await updateChatSettingsParam(
+            chat_id,
+            {
+              ru_threshold_type: ru_threshold_type === "number" ? "percent" : "number",
+              // Inversed. If will turned in to the percent then set to 15(%) else to 1(word).
+              ru_threshold: ru_threshold_type === "number" ? 15 : 1,
+            },
+            BigInt(ctx.from.id)
+          );
 
           ctx.menu.update();
         }
@@ -36,23 +40,23 @@ const settings_ru_filter_threshold = new Menu<MyContext>("settings-ru-filter-thr
       case "number":
         range
           .text(`1${getStatusEmojiIfEqual(1)}`, async (ctx) => {
-            await updateChatSettingsParam(chat_id, { ru_threshold: 1 });
+            await updateChatSettingsParam(chat_id, { ru_threshold: 1 }, BigInt(ctx.from.id));
             ctx.menu.update();
           })
           .text(`2${getStatusEmojiIfEqual(2)}`, async (ctx) => {
-            await updateChatSettingsParam(chat_id, { ru_threshold: 2 });
+            await updateChatSettingsParam(chat_id, { ru_threshold: 2 }, BigInt(ctx.from.id));
             ctx.menu.update();
           })
           .text(`3${getStatusEmojiIfEqual(3)}`, async (ctx) => {
-            await updateChatSettingsParam(chat_id, { ru_threshold: 3 });
+            await updateChatSettingsParam(chat_id, { ru_threshold: 3 }, BigInt(ctx.from.id));
             ctx.menu.update();
           })
           .text(`4${getStatusEmojiIfEqual(4)}`, async (ctx) => {
-            await updateChatSettingsParam(chat_id, { ru_threshold: 4 });
+            await updateChatSettingsParam(chat_id, { ru_threshold: 4 }, BigInt(ctx.from.id));
             ctx.menu.update();
           })
           .text(`5${getStatusEmojiIfEqual(5)}`, async (ctx) => {
-            await updateChatSettingsParam(chat_id, { ru_threshold: 5 });
+            await updateChatSettingsParam(chat_id, { ru_threshold: 5 }, BigInt(ctx.from.id));
             ctx.menu.update();
           })
           .row();
@@ -63,7 +67,7 @@ const settings_ru_filter_threshold = new Menu<MyContext>("settings-ru-filter-thr
           .row()
           .text("Змінити", async (ctx) => {
             await ctx.reply(`Надішліть бажаний відсоток.\nid: ${chat_id}`, {
-              reply_markup: { force_reply: true }
+              reply_markup: { force_reply: true },
             });
             await ctx.conversation.enter("askAndSetUserInputThreshold");
           })

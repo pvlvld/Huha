@@ -333,7 +333,7 @@ function log(ctx: GroupTextContext, messageText: string, RU_WORDS_IN_MESSAGE: Se
   console.log(log_message);
   bot.api
     .sendMessage(DADDY, prepareStringForMarkdown(log_message), {
-      parse_mode: "Markdown"
+      parse_mode: "Markdown",
     })
     .catch(() => console.log("Can`t send deleted message log"));
 }

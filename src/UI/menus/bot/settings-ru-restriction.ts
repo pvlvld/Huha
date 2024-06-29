@@ -4,7 +4,7 @@ import { getChatSettings, updateChatSettingsParam } from "../../../helpers/chatS
 import { isSettingStatusEqual, sendUserErrorIfBotHasNoPermForSetting } from "./utils";
 
 const settings_ru_restriction = new Menu<MyContext>("settings-ru-restriction", {
-  autoAnswer: false
+  autoAnswer: false,
 })
   .dynamic(async (ctx) => {
     const range = new MenuRange<MyContext>();
@@ -18,9 +18,13 @@ const settings_ru_restriction = new Menu<MyContext>("settings-ru-restriction", {
         `Вимкнути ${isSettingStatusEqual(group_settings, "ru_restrict_type", "off")}`,
         async (ctx) => {
           if (group_settings.ru_restrict_type !== "off") {
-            await updateChatSettingsParam(chat_id, {
-              ru_restrict_type: "off"
-            });
+            await updateChatSettingsParam(
+              chat_id,
+              {
+                ru_restrict_type: "off",
+              },
+              BigInt(ctx.from.id)
+            );
             ctx.menu.update();
           } else {
             ctx.answerCallbackQuery();
@@ -33,15 +37,23 @@ const settings_ru_restriction = new Menu<MyContext>("settings-ru-restriction", {
         async (ctx) => {
           if (await sendUserErrorIfBotHasNoPermForSetting(ctx, chat_id, "ru_restrict_type")) {
             if (["ban", "mute"].includes(group_settings.ru_restrict_type)) {
-              await updateChatSettingsParam(chat_id, {
-                ru_restrict_type: "off"
-              });
+              await updateChatSettingsParam(
+                chat_id,
+                {
+                  ru_restrict_type: "off",
+                },
+                BigInt(ctx.from.id)
+              );
               ctx.menu.update();
             }
           } else {
-            await updateChatSettingsParam(chat_id, {
-              ru_restrict_type: "mute"
-            });
+            await updateChatSettingsParam(
+              chat_id,
+              {
+                ru_restrict_type: "mute",
+              },
+              BigInt(ctx.from.id)
+            );
             ctx.menu.update();
           }
         }
@@ -52,15 +64,23 @@ const settings_ru_restriction = new Menu<MyContext>("settings-ru-restriction", {
         async (ctx) => {
           if (await sendUserErrorIfBotHasNoPermForSetting(ctx, chat_id, "ru_restrict_type")) {
             if (["ban", "mute"].includes(group_settings.ru_restrict_type)) {
-              await updateChatSettingsParam(chat_id, {
-                ru_restrict_type: "off"
-              });
+              await updateChatSettingsParam(
+                chat_id,
+                {
+                  ru_restrict_type: "off",
+                },
+                BigInt(ctx.from.id)
+              );
               ctx.menu.update();
             }
           } else {
-            await updateChatSettingsParam(chat_id, {
-              ru_restrict_type: "ban"
-            });
+            await updateChatSettingsParam(
+              chat_id,
+              {
+                ru_restrict_type: "ban",
+              },
+              BigInt(ctx.from.id)
+            );
             ctx.menu.update();
           }
         }

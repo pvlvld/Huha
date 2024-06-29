@@ -1,6 +1,8 @@
 import { Menu } from "@grammyjs/menu";
 import { MyContext } from "../../../types/context";
 import resetChatSettings from "../../../helpers/resetChatSettings";
+import { getChatOwner } from "../../../helpers/getChatOwner";
+import { getChatAdmins } from "../../../helpers/getChatAdmins";
 
 const settings_filters = new Menu<MyContext>("settings-filters")
   .submenu("російська", "settings-ru")
@@ -15,12 +17,39 @@ const settings_filters = new Menu<MyContext>("settings-filters")
   .row()
   .submenu("Копіювати налаштування", "settings-copy")
   .row()
-  .text("Скинути налаштування", (ctx) => {
+  .text("Скинути налаштування", async (ctx) => {
     if (!ctx.msg?.text) return ctx.reply("Щось пішло не так");
 
     const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
 
-    resetChatSettings(BigInt(ctx.from.id), chat_id);
+    resetChatSettings(chat_id);
+
+    // - inform chat owner - //
+
+    const owner_id = Number((await getChatOwner(chat_id))?.id ?? 0);
+    if (owner_id == 0 || owner_id === ctx.from.id) {
+      return;
+    }
+    let admin_name = "Адмін";
+    for (let admin of (await getChatAdmins(chat_id)).values()) {
+      if (Number(admin.id) === ctx.from.id) {
+        admin_name = admin.name;
+        break;
+      }
+    }
+
+    ctx.api
+      .sendMessage(
+        owner_id,
+        //@ts-expect-error
+        `${(await ctx.api.getChat(Number(chat_id))).title || chat_id}\n${admin_name} скинув налаштування чату.`,
+        {
+          disable_notification: true,
+          link_preview_options: { is_disabled: true },
+          parse_mode: "HTML",
+        }
+      )
+      .catch((e) => {});
   })
   .row()
   .back("🔙 Назад", (ctx) => ctx.editMessageText("Налаштування"));

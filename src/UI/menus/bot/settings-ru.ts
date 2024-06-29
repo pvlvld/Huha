@@ -4,7 +4,7 @@ import { getChatSettings, toggleSetting } from "../../../helpers/chatSettings";
 import { getSettingsStatus, sendUserErrorIfBotHasNoPermForSetting } from "./utils";
 
 const settings_ru = new Menu<MyContext>("settings-ru", {
-  autoAnswer: false
+  autoAnswer: false,
 }).dynamic(async (ctx) => {
   const range = new MenuRange<MyContext>();
   if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
@@ -23,7 +23,7 @@ const settings_ru = new Menu<MyContext>("settings-ru", {
         if (!hasPermission) return;
       }
 
-      await toggleSetting(chat_id, "ru_remove");
+      await toggleSetting(chat_id, "ru_remove", BigInt(ctx.from.id));
       ctx.menu.update();
     })
     .row()

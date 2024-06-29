@@ -3,12 +3,12 @@ import { MyContext } from "../../../types/context";
 import {
   getChatSettings,
   toggleSetting,
-  updateChatSettingsParam
+  updateChatSettingsParam,
 } from "../../../helpers/chatSettings";
 import { getSettingsStatus } from "./utils";
 
 const settings_ignore = new Menu<MyContext>("settings-ignore", {
-  autoAnswer: false
+  autoAnswer: false,
 })
   .dynamic(async (ctx) => {
     const range = new MenuRange<MyContext>();
@@ -22,39 +22,47 @@ const settings_ignore = new Menu<MyContext>("settings-ignore", {
         `Адміністратори ${getSettingsStatus.emoji(group_settings, "ignore_admins")}`,
         async (ctx) => {
           if (group_settings.ignore_admins && group_settings.ignore_roles) {
-            await updateChatSettingsParam(chat_id, {
-              ignore_admins: false,
-              ignore_roles: false
-            });
+            await updateChatSettingsParam(
+              chat_id,
+              {
+                ignore_admins: false,
+                ignore_roles: false,
+              },
+              BigInt(ctx.from.id)
+            );
             return ctx.menu.update();
           }
-          await toggleSetting(chat_id, "ignore_admins");
+          await toggleSetting(chat_id, "ignore_admins", BigInt(ctx.from.id));
           ctx.menu.update();
         }
       )
       .text("?", (ctx) =>
         ctx.answerCallbackQuery({
           show_alert: true,
-          text: "Ігнорування адміністраторів з правом на видалення повідомлень та бан учасників.\nПовідомлення від прив'язаного каналу будуть проігноровані в будь-якому випадку."
+          text: "Ігнорування адміністраторів з правом на видалення повідомлень та бан учасників.\nПовідомлення від прив'язаного каналу будуть проігноровані в будь-якому випадку.",
         })
       )
       .row()
 
       .text(`Ролі ${getSettingsStatus.emoji(group_settings, "ignore_roles")}`, async (ctx) => {
         if (!group_settings.ignore_admins && !group_settings.ignore_roles) {
-          await updateChatSettingsParam(chat_id, {
-            ignore_admins: true,
-            ignore_roles: true
-          });
+          await updateChatSettingsParam(
+            chat_id,
+            {
+              ignore_admins: true,
+              ignore_roles: true,
+            },
+            BigInt(ctx.from.id)
+          );
           return ctx.menu.update();
         }
-        await toggleSetting(chat_id, "ignore_roles");
+        await toggleSetting(chat_id, "ignore_roles", BigInt(ctx.from.id));
         ctx.menu.update();
       })
       .text("?", (ctx) =>
         ctx.answerCallbackQuery({
           show_alert: true,
-          text: "Ігнорування всіх адміністраторів (ролей) з будь-якими правами."
+          text: "Ігнорування всіх адміністраторів (ролей) з будь-якими правами.",
         })
       )
       .row();

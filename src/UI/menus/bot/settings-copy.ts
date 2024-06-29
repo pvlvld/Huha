@@ -3,9 +3,11 @@ import type { MyContext } from "../../../types/context";
 import { formatChat, getChatSettings, setChatSettings } from "../../../helpers/chatSettings";
 import { getAdminGroups } from "../../../handlers/privateChatHandler";
 import { bot } from "../../../bot";
+import { getChatOwner } from "../../../helpers/getChatOwner";
+import { getChatAdmins } from "../../../helpers/getChatAdmins";
 
 const settings_copy = new Menu<MyContext>("settings-copy", {
-  autoAnswer: false
+  autoAnswer: false,
 }).dynamic(async (ctx) => {
   const range = new MenuRange<MyContext>();
   if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
@@ -14,7 +16,7 @@ const settings_copy = new Menu<MyContext>("settings-copy", {
     .text("?", (ctx) => {
       ctx.answerCallbackQuery({
         text: "Ця функція дозволяє застосувати налаштування з іншого вашого чату.",
-        show_alert: true
+        show_alert: true,
       });
     })
     .row();
@@ -28,6 +30,32 @@ const settings_copy = new Menu<MyContext>("settings-copy", {
         const settings = await getChatSettings(BigInt(id));
         setChatSettings(await formatChat(await bot.api.getChat(Number(chat_id))), settings);
         ctx.answerCallbackQuery(`Успішно застосовано налаштування ${chats[id]}`);
+
+        // - inform chat owner - //
+
+        const owner_id = Number((await getChatOwner(chat_id))?.id ?? 0);
+        if (owner_id == 0 || owner_id === ctx.from.id) {
+          return;
+        }
+        let admin_name = "Адмін";
+        for (let admin of (await getChatAdmins(chat_id)).values()) {
+          if (Number(admin.id) === ctx.from.id) {
+            admin_name = admin.name;
+            break;
+          }
+        }
+
+        ctx.api
+          .sendMessage(
+            owner_id,
+            `${chats[Number(chat_id)]}\n${admin_name} встановив налаштування з чату ${chats[id]}`,
+            {
+              disable_notification: true,
+              link_preview_options: { is_disabled: true },
+              parse_mode: "HTML",
+            }
+          )
+          .catch((e) => {});
       })
       .row();
   }

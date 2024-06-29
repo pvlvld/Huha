@@ -28,13 +28,17 @@ async function askAndSetUserInputRuRestrictionTime(conversation: MyConversation,
 
   if (!(await isGroupAdmin(BigInt(ctx.chat.id), chat_id))) return;
 
-  await updateChatSettingsParam(chat_id, {
-    ru_restrict_time: newRestrictionTime
-  });
+  await updateChatSettingsParam(
+    chat_id,
+    {
+      ru_restrict_time: newRestrictionTime,
+    },
+    BigInt(ctx.chat.id)
+  );
 
   ctx
     .reply(`Встановлено час покарання ${newRestrictionTime}с.`, {
-      parse_mode: "Markdown"
+      parse_mode: "Markdown",
     })
     .catch((e) => {
       console.error(e);

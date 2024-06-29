@@ -3,13 +3,13 @@ import { MyContext } from "../../../types/context";
 import {
   getChatSettings,
   toggleSetting,
-  updateChatSettingsParam
+  updateChatSettingsParam,
 } from "../../../helpers/chatSettings";
 import { getSettingsStatus } from "./utils";
 import { DEFAULT_CHAT_SETTINGS } from "../../../consts/defaultChatSettings";
 
 const settings_alert = new Menu<MyContext>("settings-alert", {
-  autoAnswer: false
+  autoAnswer: false,
 })
   .dynamic(async (ctx) => {
     const range = new MenuRange<MyContext>();
@@ -22,21 +22,25 @@ const settings_alert = new Menu<MyContext>("settings-alert", {
       .text(`Надсилати ${getSettingsStatus.emoji(group_settings, "reply_send")}`, async (ctx) => {
         if (group_settings.reply_send) {
           // Set to default if turned off
-          await updateChatSettingsParam(chat_id, {
-            reply_send: !group_settings.reply_send,
-            reply_remove: DEFAULT_CHAT_SETTINGS.reply_remove,
-            reply_ttl: DEFAULT_CHAT_SETTINGS.reply_ttl
-          });
+          await updateChatSettingsParam(
+            chat_id,
+            {
+              reply_send: !group_settings.reply_send,
+              reply_remove: DEFAULT_CHAT_SETTINGS.reply_remove,
+              reply_ttl: DEFAULT_CHAT_SETTINGS.reply_ttl,
+            },
+            BigInt(ctx.from.id)
+          );
           ctx.menu.update();
         } else {
-          await toggleSetting(chat_id, "reply_send");
+          await toggleSetting(chat_id, "reply_send", BigInt(ctx.from.id));
           ctx.menu.update();
         }
       })
       .text("?", (ctx) =>
         ctx.answerCallbackQuery({
           show_alert: true,
-          text: "Бот буде відповідати на повідомлення з російською вказуючи до 5 виявлених слів"
+          text: "Бот буде відповідати на повідомлення з російською вказуючи до 5 виявлених слів",
         })
       )
       .row();
@@ -48,13 +52,17 @@ const settings_alert = new Menu<MyContext>("settings-alert", {
           async (ctx) => {
             if (group_settings.reply_send) {
               // Set to default reply_ttl if turn off
-              await updateChatSettingsParam(chat_id, {
-                reply_remove: !group_settings.reply_remove,
-                reply_ttl: DEFAULT_CHAT_SETTINGS.reply_ttl
-              });
+              await updateChatSettingsParam(
+                chat_id,
+                {
+                  reply_remove: !group_settings.reply_remove,
+                  reply_ttl: DEFAULT_CHAT_SETTINGS.reply_ttl,
+                },
+                BigInt(ctx.from.id)
+              );
               ctx.menu.update();
             } else {
-              await toggleSetting(chat_id, "reply_remove");
+              await toggleSetting(chat_id, "reply_remove", BigInt(ctx.from.id));
               ctx.menu.update();
             }
           }
@@ -62,7 +70,7 @@ const settings_alert = new Menu<MyContext>("settings-alert", {
         .text("?", (ctx) =>
           ctx.answerCallbackQuery({
             show_alert: true,
-            text: "Бот буде видаляти свої повідомлення з попередженням про російську."
+            text: "Бот буде видаляти свої повідомлення з попередженням про російську.",
           })
         )
         .row()

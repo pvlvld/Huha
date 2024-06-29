@@ -17,7 +17,7 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
       .text(
         `Текст в лапках  ${getSettingsStatus.emoji(group_settings, "ignore_quoted")}`,
         async (ctx) => {
-          await toggleSetting(chat_id, "ignore_quoted");
+          await toggleSetting(chat_id, "ignore_quoted", BigInt(ctx.from.id));
           ctx.menu.update();
         }
       )
@@ -31,7 +31,7 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
       .text(
         `Українські літери  ${getSettingsStatus.emoji(group_settings, "ignore_ua_letters")}`,
         async (ctx) => {
-          await toggleSetting(chat_id, "ignore_ua_letters");
+          await toggleSetting(chat_id, "ignore_ua_letters", BigInt(ctx.from.id));
           ctx.menu.update();
         }
       )
@@ -45,7 +45,7 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
       .text(
         `Білоруська "Ў"  ${getSettingsStatus.emoji(group_settings, "ignore_bel_letters")}`,
         async (ctx) => {
-          await toggleSetting(chat_id, "ignore_bel_letters");
+          await toggleSetting(chat_id, "ignore_bel_letters", BigInt(ctx.from.id));
           ctx.menu.update();
         }
       )
@@ -59,7 +59,7 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
       .text(
         `Польські літери"  ${getSettingsStatus.emoji(group_settings, "ignore_pol_letters")}`,
         async (ctx) => {
-          await toggleSetting(chat_id, "ignore_pol_letters");
+          await toggleSetting(chat_id, "ignore_pol_letters", BigInt(ctx.from.id));
           ctx.menu.update();
         }
       )
@@ -73,7 +73,7 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
       .text(
         `Чеські літери"  ${getSettingsStatus.emoji(group_settings, "ignore_cze_letters")}`,
         async (ctx) => {
-          await toggleSetting(chat_id, "ignore_cze_letters");
+          await toggleSetting(chat_id, "ignore_cze_letters", BigInt(ctx.from.id));
           ctx.menu.update();
         }
       )
@@ -87,7 +87,7 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
       .text(
         `Переслане ${getSettingsStatus.emoji(group_settings, "ignore_forward")}`,
         async (ctx) => {
-          await toggleSetting(chat_id, "ignore_forward");
+          await toggleSetting(chat_id, "ignore_forward", BigInt(ctx.from.id));
           ctx.menu.update();
         }
       )
@@ -104,7 +104,7 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
           "ignore_preposition_if_ua_letters"
         )}`,
         async (ctx) => {
-          await toggleSetting(chat_id, "ignore_preposition_if_ua_letters");
+          await toggleSetting(chat_id, "ignore_preposition_if_ua_letters", BigInt(ctx.from.id));
           ctx.menu.update();
         }
       )

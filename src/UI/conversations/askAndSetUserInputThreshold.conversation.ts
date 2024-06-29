@@ -26,15 +26,19 @@ export async function askAndSetUserInputThreshold(conversation: MyConversation, 
 
   if (!(await isGroupAdmin(BigInt(ctx.chat.id), chat_id))) return;
 
-  await updateChatSettingsParam(BigInt(chat_id), {
-    ru_threshold: newThreshold
-  });
+  await updateChatSettingsParam(
+    BigInt(chat_id),
+    {
+      ru_threshold: newThreshold,
+    },
+    BigInt(ctx.chat.id)
+  );
 
   ctx
     .reply(
       `Встановлено поріг \\${newThreshold}%\\.\n||Меню не оновлюється автоматично, щоб зробити це вручну, натисніть на кнопку з відсотком\\.||`,
       {
-        parse_mode: "MarkdownV2"
+        parse_mode: "MarkdownV2",
       }
     )
     .catch(() => {});

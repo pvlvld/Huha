@@ -7,10 +7,11 @@ import * as group from "../db/group";
 import * as Settings from "../types/settings";
 import getChatMemberCount from "./getChatMemberCount";
 import CACHE from "../utils/cache";
+import { getChatOwner } from "./getChatOwner";
 
 export async function getChatSettings(chat_id: bigint): Promise<Settings.ChatSettings> {
   const DEFAULT_CHAT_SETTINGS_COPY = {
-    ...(DEFAULT_CHAT_SETTINGS as Settings.ChatSettings)
+    ...(DEFAULT_CHAT_SETTINGS as Settings.ChatSettings),
   };
 
   let settings: Partial<Settings.ChatSettings> | undefined | "default";
@@ -44,11 +45,54 @@ export async function getChatSettingsParam(
 
 export async function setChatSettings(
   chat: GroupInputWithoutSettings,
-  settings: Partial<Settings.ChatSettings>
+  settings: Partial<Settings.ChatSettings>,
+  admin_id?: bigint
 ) {
   const nonDefaultSettings = removeDefaultChatSettingsKeys(settings);
+  const oldSesstings = getChatSettings(chat.id);
+  let changes: any[] = [];
+
+  for (const key in settings) {
+    //@ts-expect-error
+    if (nonDefaultSettings[key] !== oldSesstings[key]) {
+      //@ts-expect-error
+      changes = [key, nonDefaultSettings[key]];
+      break;
+    }
+  }
+
   CACHE.chat.settings.set(chat.id, nonDefaultSettings);
   dbUpsertGroup(chat, nonDefaultSettings);
+
+  if (!admin_id) {
+    return;
+  }
+
+  const owner = await getChatOwner(chat.id);
+  if (owner !== undefined && owner.id !== admin_id) {
+    let admin_name = "Адмін";
+    for (let admin of (await getChatAdmins(chat.id)).values()) {
+      if (admin.id === admin_id) {
+        admin_name = admin.name;
+        break;
+      }
+    }
+
+    bot.api
+      .sendMessage(
+        Number(owner.id),
+        `
+<a href="tg://user?id=${Number(admin_id)}">${admin_name}</a> змінив налаштування чату ${chat.name}
+${changes[0]}: ${changes[1]}
+`,
+        {
+          disable_notification: true,
+          link_preview_options: { is_disabled: true },
+          parse_mode: "HTML",
+        }
+      )
+      .catch((e) => {});
+  }
 }
 
 async function dbUpsertGroup(
@@ -64,7 +108,7 @@ async function dbUpsertGroup(
       name: chat.name,
       username: chat.username,
       member_count: await getChatMemberCount(chat.id),
-      settings: JSON.stringify(settings)
+      settings: JSON.stringify(settings),
     });
 
     // Create a new group
@@ -78,20 +122,22 @@ async function dbUpsertGroup(
 
 export async function updateChatSettingsParam(
   chat_id: bigint,
-  new_param: Partial<Settings.ChatSettings>
+  new_param: Partial<Settings.ChatSettings>,
+  admin_id?: bigint
 ) {
   const new_settings = Object.assign(await getChatSettings(chat_id), new_param);
 
-  setChatSettings(await formatChat(await bot.api.getChat(Number(chat_id))), new_settings);
+  setChatSettings(await formatChat(await bot.api.getChat(Number(chat_id))), new_settings, admin_id);
 }
 
 export async function toggleSetting(
   chat_id: bigint,
-  param: Settings.ChatSettingsOnlyBooleanKeys
+  param: Settings.ChatSettingsOnlyBooleanKeys,
+  admin_id?: bigint
 ): Promise<boolean> {
   const settings = await getChatSettings(chat_id);
   settings[param] = !settings[param];
-  setChatSettings(await formatChat(await bot.api.getChat(Number(chat_id))), settings);
+  setChatSettings(await formatChat(await bot.api.getChat(Number(chat_id))), settings, admin_id);
   return settings[param];
 }
 
@@ -134,7 +180,7 @@ export async function formatChat(chat: ChatFromGetChat | Chat): Promise<GroupInp
     id: BigInt(chat.id),
     name: `${"title" in chat ? chat.title : "-"}`,
     username: `${"username" in chat ? chat.username : "-"}`,
-    member_count: await getChatMemberCount(chat.id)
+    member_count: await getChatMemberCount(chat.id),
   };
 }
 
@@ -146,7 +192,7 @@ export async function formatChatWithUniqueSettings(
     name: `${"title" in chat ? chat.title : "-"}`,
     username: `${"username" in chat ? chat.username : "-"}`,
     settings: JSON.stringify(removeDefaultChatSettingsKeys(await getChatSettings(BigInt(chat.id)))),
-    member_count: await getChatMemberCount(chat.id)
+    member_count: await getChatMemberCount(chat.id),
   };
 }
 
