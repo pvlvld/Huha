@@ -4,7 +4,7 @@ import { getChatSettings, toggleSetting } from "../../../helpers/chatSettings";
 import { getSettingsStatus } from "./utils";
 
 const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-exceptions", {
-  autoAnswer: false
+  autoAnswer: false,
 })
   .dynamic(async (ctx) => {
     const range = new MenuRange<MyContext>();
@@ -24,7 +24,7 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
       .text("?", (ctx) => {
         ctx.answerCallbackQuery({
           show_alert: true,
-          text: 'Бот буде ігнорувати текст в лапках (""/«»).'
+          text: 'Бот буде ігнорувати текст в лапках (""/«»).',
         });
       })
       .row()
@@ -38,7 +38,7 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
       .text("?", (ctx) => {
         ctx.answerCallbackQuery({
           show_alert: true,
-          text: "Якщо в повідомленні є хоча б одна українська літера, воно буде проігноровано."
+          text: "Якщо в повідомленні є хоча б одна українська літера, воно буде проігноровано.",
         });
       })
       .row()
@@ -52,12 +52,12 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
       .text("?", (ctx) => {
         ctx.answerCallbackQuery({
           show_alert: true,
-          text: 'Якщо в повідомленні є хоча б одна літера "Ў", воно буде проігноровано.'
+          text: 'Якщо в повідомленні є хоча б одна літера "Ў", воно буде проігноровано.',
         });
       })
       .row()
       .text(
-        `Польські літери"  ${getSettingsStatus.emoji(group_settings, "ignore_bel_letters")}`,
+        `Польські літери"  ${getSettingsStatus.emoji(group_settings, "ignore_pol_letters")}`,
         async (ctx) => {
           await toggleSetting(chat_id, "ignore_pol_letters");
           ctx.menu.update();
@@ -66,21 +66,21 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
       .text("?", (ctx) => {
         ctx.answerCallbackQuery({
           show_alert: true,
-          text: 'Якщо в повідомленні є хоча б одна з літер: "ą, ć, ę, ł, ń, ó, ś, ź, ż", воно буде проігноровано.'
+          text: 'Якщо в повідомленні є хоча б одна з літер: "ą, ć, ę, ł, ń, ó, ś, ź, ż", воно буде проігноровано.',
         });
       })
       .row()
       .text(
         `Чеські літери"  ${getSettingsStatus.emoji(group_settings, "ignore_cze_letters")}`,
         async (ctx) => {
-          await toggleSetting(chat_id, "ignore_bel_letters");
+          await toggleSetting(chat_id, "ignore_cze_letters");
           ctx.menu.update();
         }
       )
       .text("?", (ctx) => {
         ctx.answerCallbackQuery({
           show_alert: true,
-          text: 'Якщо в повідомленні є хоча б одна з літер: "á, č, ď, é, ě, í, ň, ó, ř, š, ť, ú, ů, ý, ž", воно буде проігноровано.'
+          text: 'Якщо в повідомленні є хоча б одна з літер: "á, č, ď, é, ě, í, ň, ó, ř, š, ť, ú, ů, ý, ž", воно буде проігноровано.',
         });
       })
       .row()
@@ -94,7 +94,7 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
       .text("?", (ctx) => {
         ctx.answerCallbackQuery({
           show_alert: true,
-          text: "Ігнорування пересланих повідомлень. Діє як на діалоги, так і на канали."
+          text: "Ігнорування пересланих повідомлень. Діє як на діалоги, так і на канали.",
         });
       })
       .row()
@@ -111,7 +111,7 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
       .text("?", (ctx) => {
         ctx.answerCallbackQuery({
           show_alert: true,
-          text: 'Якщо у повідомленні є російські прийменники: "и / с / к" та українські літери, воно буде проігноровано.'
+          text: 'Якщо у повідомленні є російські прийменники: "и / с / к" та українські літери, воно буде проігноровано.',
         });
       })
       .row();
