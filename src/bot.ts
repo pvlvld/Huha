@@ -51,6 +51,7 @@ import settings_button from "./UI/menus/bot/settings-button";
 import botUpdateHandler from "./handlers/botUpdateHandler";
 import broadcast_admins from "./commands/broadcast_admins";
 import { banStickers } from "./commands/banStickers";
+import { react } from "./commands/react";
 
 if (!process.env.BOT_TOKEN) throw new Error("Token required");
 
@@ -181,6 +182,8 @@ gm.hears(getCommandRegExp("toggle"), async (ctx) => {
 gm.hears(getCommandRegExp("ping"), async (ctx) => ping(ctx));
 
 gm.hears(getCommandRegExp("t"), async (ctx) => trieCommand(ctx));
+
+gm.hears(/^!r/, async (ctx) => react(ctx));
 
 // HANDLERS
 
