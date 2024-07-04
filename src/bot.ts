@@ -52,6 +52,7 @@ import botUpdateHandler from "./handlers/botUpdateHandler";
 import broadcast_admins from "./commands/broadcast_admins";
 import { banStickers } from "./commands/banStickers";
 import { react } from "./commands/react";
+import { echo } from "./commands/echo";
 
 if (!process.env.BOT_TOKEN) throw new Error("Token required");
 
@@ -183,7 +184,10 @@ gm.hears(getCommandRegExp("ping"), async (ctx) => ping(ctx));
 
 gm.hears(getCommandRegExp("t"), async (ctx) => trieCommand(ctx));
 
-gm.hears(/^!r/, async (ctx) => react(ctx));
+//@ts-expect-error
+gm.hears(/^!r /, async (ctx) => react(ctx));
+
+gm.hears(/^!e /, async (ctx) => echo(ctx));
 
 // HANDLERS
 
