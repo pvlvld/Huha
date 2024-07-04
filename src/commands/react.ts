@@ -5,6 +5,9 @@ async function react(ctx: GroupTextContext) {
   if (ctx.from.id !== DADDY) {
     return;
   }
+
+  ctx.deleteMessage().catch((e) => {});
+
   if (!ctx.msg.reply_to_message) return;
   const reaction = ctx.msg.text?.split(" ")[1];
 
