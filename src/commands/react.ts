@@ -13,8 +13,12 @@ async function react(ctx: GroupTextContext) {
   }
 
   await ctx.api
-    .setMessageReaction(ctx.chat.id, ctx.msg.reply_to_message.message_id, reaction as any)
-    .catch((e) => {});
+    .setMessageReaction(ctx.chat.id, ctx.msg.reply_to_message.message_id, [
+      { type: "emoji", emoji: react as any },
+    ])
+    .catch((e) => {
+      console.error(e);
+    });
 }
 
 export { react };
