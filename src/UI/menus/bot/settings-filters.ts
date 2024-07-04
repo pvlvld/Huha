@@ -41,8 +41,9 @@ const settings_filters = new Menu<MyContext>("settings-filters")
     ctx.api
       .sendMessage(
         owner_id,
-        //@ts-expect-error
-        `${(await ctx.api.getChat(Number(chat_id))).title || chat_id}\n${admin_name} скинув налаштування чату.`,
+        `${
+          (await ctx.api.getChat(Number(chat_id))).title || chat_id
+        }\n${admin_name} скинув налаштування чату.`,
         {
           disable_notification: true,
           link_preview_options: { is_disabled: true },

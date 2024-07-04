@@ -61,7 +61,6 @@ const bot = new Bot<MyContext>(process.env.BOT_TOKEN);
 const autoRetryTransformer = autoRetry({
   maxDelaySeconds: 60,
   maxRetryAttempts: 3,
-  retryOnInternalServerErrors: false
 });
 
 // PLUGINS

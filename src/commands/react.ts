@@ -17,7 +17,7 @@ async function react(ctx: GroupTextContext) {
 
   await ctx.api
     .setMessageReaction(ctx.chat.id, ctx.msg.reply_to_message.message_id, [
-      { type: "emoji", emoji: react as any },
+      { type: "emoji", emoji: reaction as any },
     ])
     .catch((e) => {
       console.error(e);

@@ -2,6 +2,7 @@ import { Filter, GrammyError } from "grammy";
 import { bot } from "../bot";
 import { MyContext } from "../types/context";
 import { DADDY } from "../consts/const";
+import { LanguageCode } from "@grammyjs/types";
 
 async function setLocaleBotName(ctx: Filter<MyContext, ":text">) {
   if (ctx.from?.id !== DADDY) return;
@@ -24,7 +25,7 @@ async function setLocaleBotName(ctx: Filter<MyContext, ":text">) {
 
   try {
     const status = await bot.api.setMyName(new_name, {
-      language_code: lang_code
+      language_code: lang_code as LanguageCode,
     });
 
     if (status) ctx.reply(`Ім'я успішно оновлено на: ${new_name}`);
