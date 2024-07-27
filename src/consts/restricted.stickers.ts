@@ -333,4 +333,5 @@ export const RU_STICKERS = [
   "UkrainianPigs",
   "svinorez9_by_e4zybot",
   "svinorez10_by_e4zybot",
+  "svinorez11_by_e4zybot",
 ];
