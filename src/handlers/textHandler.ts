@@ -89,6 +89,7 @@ export async function textHandler(ctx: GroupTextContext) {
   }
 
   if (ctx.msg.from.id === 1000000502) ctx.react("❤").catch((e) => {}); // Lamed chat meme
+
   if (ctx.msg.text === "@pvlvld") {
     return void ctx.react("❤").catch((e) => {});
   } // why not
