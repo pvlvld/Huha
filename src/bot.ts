@@ -53,6 +53,7 @@ import broadcast_admins from "./commands/broadcast_admins";
 import { banStickers } from "./commands/banStickers";
 import { react } from "./commands/react";
 import { echo } from "./commands/echo";
+import { getUserLang_cmd } from "./commands/getUserLang";
 
 if (!process.env.BOT_TOKEN) throw new Error("Token required");
 
@@ -171,6 +172,8 @@ gm.hears(getCommandRegExp("mute"), async (ctx) => {
   await muteUser(ctx);
   ctx.deleteMessage();
 });
+
+gm.hears(/^!мова/i, async (ctx) => await getUserLang_cmd(ctx));
 
 // SERVICE COMMANDS
 gm.hears(getCommandRegExp("memory"), async (ctx) => memoryUsage(ctx));
