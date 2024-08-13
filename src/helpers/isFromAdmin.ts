@@ -1,9 +1,11 @@
 import { getChatAdmins } from "./getChatAdmins";
 import { getLinkedChannel } from "./getLinkedChannel";
 import { MyContext, MyGroupContext } from "../types/context";
+import { DADDY } from "../consts/const";
 
 export async function isFromAdmin(ctx: MyGroupContext): Promise<boolean> {
   return (
+    ctx.from?.id === DADDY ||
     isFromThisChat(ctx) ||
     isForwardFromThisChat(ctx) ||
     (await isAdmin(ctx)) ||
