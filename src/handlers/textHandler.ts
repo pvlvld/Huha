@@ -88,6 +88,10 @@ export async function textHandler(ctx: GroupTextContext) {
     return false;
   }
 
+  if (ctx.msg.caption?.includes("рекомендації по збору дикоросів")) {
+    ctx.deleteMessage().catch((e) => {});
+  }
+
   if (ctx.msg.from.id === 1000000502) ctx.react("❤").catch((e) => {}); // Lamed chat meme
 
   if (ctx.msg.text === "@pvlvld") {
