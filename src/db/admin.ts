@@ -150,19 +150,21 @@ export const getAdminGroups = async (admin_id: bigint): Promise<GroupInput[]> =>
   }
 };
 
-export const remove = async (id: bigint) => {
+export const remove = async (admin_id: bigint, chat_id: bigint) => {
   if (DEBUG) {
-    console.log(`admin.remove\n${id}`);
+    console.log(`admin.remove\n${admin_id}`);
   }
 
-  await prisma.admin.delete({ where: { id } }).catch((e) => {
-    if (e instanceof Prisma.PrismaClientKnownRequestError) {
-      // Dont throw an error in case when admin to del is not found
-      if (e.code === "P2025") return;
-    }
-    console.error(e);
-    return null;
-  });
+  await prisma.adminToGroup
+    .delete({ where: { adminId_groupId: { adminId: admin_id, groupId: chat_id } } })
+    .catch((e) => {
+      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        // Dont throw an error in case when admin to del is not found
+        if (e.code === "P2025") return;
+      }
+      console.error(e);
+      return null;
+    });
 };
 
 export const removeAdminsWithoutGroups = async (): Promise<boolean> => {

@@ -87,7 +87,7 @@ async function removeAdmin(
 ) {
   admins.delete(old_admin);
   CACHE.chat.admins.set(chat_id, admins);
-  await dbAdmin.remove(old_admin.id);
+  await dbAdmin.remove(old_admin.id, chat_id);
 }
 
 function findAdminInSet(admin_id: bigint, admins: Set<AdminInputWithPerm>) {
