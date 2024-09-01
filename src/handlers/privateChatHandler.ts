@@ -42,7 +42,7 @@ function convertGroupsToAdminGroups(groups_arr: Group[]): AdminGroups {
   let groups: AdminGroups = {};
 
   for (let i = 0; i < groups_arr.length; i++) {
-    if (!String(groups_arr[i].id).startsWith("-100")) {
+    if (String(groups_arr[i].id).startsWith("-100")) {
       groups[Number(groups_arr[i].id)] = groups_arr[i].name;
     }
   }
