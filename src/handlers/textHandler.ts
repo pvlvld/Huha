@@ -88,7 +88,7 @@ export async function textHandler(ctx: GroupTextContext) {
     return false;
   }
 
-  if (ctx.msg.caption?.includes("hamster_kombat_bot")) {
+  if ((ctx.msg.caption || ctx.msg.text)?.includes("hamster_kombat_bot")) {
     ctx.react("💩").catch((e) => {});
   }
 
