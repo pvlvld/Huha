@@ -8,7 +8,7 @@ async function getId_cmd(ctx: GroupTextContext) {
         ? ctx.msg.reply_to_message.photo[ctx.msg.reply_to_message.photo.length - 1]
         : undefined;
     const animation_id = ctx.msg.reply_to_message?.animation
-        ? ctx.msg.reply_to_message.animation.file_id
+        ? ctx.msg.reply_to_message.animation.file_unique_id
         : undefined;
 
     void (await ctx
@@ -18,7 +18,7 @@ chat id: ${chat_id}
 user id: ${sender_id}
 ${reply_to_id ? `reply to user id: ${reply_to_id}` : ""}
 ${photo_id ? `photo id: ${photo_id}` : ""}
-${animation_id ? `gif id: ${animation_id}` : ""}`
+${animation_id ? `gif uid: ${animation_id}` : ""}`
         )
         .catch((e) => {}));
 }
