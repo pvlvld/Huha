@@ -23,311 +23,314 @@ const HOHOL_RESTRICTED = ["хохл", "хохол", "хахл"] as const;
 
 // Helpers
 function breakLineToSpaces(str: string) {
-  return str.replace(/(\r\n|\r|\n)/g, " ");
+    return str.replace(/(\r\n|\r|\n)/g, " ");
 }
 
 function getMessageText(message: Message) {
-  return (message.text ?? message.caption)?.toLowerCase() ?? "";
+    return (message.text ?? message.caption)?.toLowerCase() ?? "";
 }
 
 function removeQuoted(text: string) {
-  return text.replace(/["«]((?:""|[^"])*)["»]/g, "");
+    return text.replace(/["«]((?:""|[^"])*)["»]/g, "");
 }
 
 function removeSsmile(text: string) {
-  return text.replace(/:с|с:|с\)/gi, " ");
+    return text.replace(/:с|с:|с\)/gi, " ");
 }
 
 function removeUsernames(text: string) {
-  return text.replace(/@\w*/g, " ");
+    return text.replace(/@\w*/g, " ");
 }
 
 const URLRegExp = `(?:https?):/[\\w/$.?#].[\w/.]*|t.me/[\w/]+|www.[\w./]+`;
 
 function removeURL(text: string) {
-  return text.replace(RegExp(URLRegExp, "g"), " ");
+    return text.replace(RegExp(URLRegExp, "g"), " ");
 }
 
 function removeCopyrightSymbol(text: string) {
-  return text.replace(/\(с\)/gi, " ");
+    return text.replace(/\(с\)/gi, " ");
 }
 
 function removeApostrophe(text: string) {
-  return text.replace(/[`']/g, "");
+    return text.replace(/[`']/g, "");
 }
 
 function removeAllButLettersNumsSpaces(text: string) {
-  return text.replace(/[^\d\p{L}+\-\s]/giu, " ");
+    return text.replace(/[^\d\p{L}+\-\s]/giu, " ");
 }
 
 function getArrayOfUniqueMsgWords(message: string) {
-  return [
-    ...new Set(
-      removeAllButLettersNumsSpaces(
-        removeURL(removeUsernames(removeApostrophe(breakLineToSpaces(message))))
-      ).match(/\S+/g)
-    )
-  ];
+    return [
+        ...new Set(
+            removeAllButLettersNumsSpaces(
+                removeURL(removeUsernames(removeApostrophe(breakLineToSpaces(message))))
+            ).match(/\S+/g)
+        ),
+    ];
 }
 
 const pipe =
-  (...fns: Function[]) =>
-  (x: any) =>
-    fns.reduce((v, f) => f(v), x);
+    (...fns: Function[]) =>
+    (x: any) =>
+        fns.reduce((v, f) => f(v), x);
 
 function cleanForPreposition(message: string) {
-  return pipe(removeSsmile, removeCopyrightSymbol)(message);
+    return pipe(removeSsmile, removeCopyrightSymbol)(message);
 }
+
+const HEART_REACTION_USER_IDS = [1000000502, 1000000503];
 
 // Logic
 export async function textHandler(ctx: GroupTextContext) {
-  const chatSettings = ctx.chat.settings;
+    const chatSettings = ctx.chat.settings;
 
-  if ((ctx.msg.text ?? ctx.msg.caption)?.match(/^смерть р(у|о)сні(!|.)?$/i)) {
-    ctx.react("🔥").catch((e) => {});
-    return false;
-  }
+    let messageText: string = getMessageText(ctx.msg);
 
-  if ((ctx.msg.caption || ctx.msg.text)?.includes("hamster_kombat_bot")) {
-    ctx.react("💩").catch((e) => {});
-  }
+    // MEMES
+    if (messageText.match(/^смерть р(у|о)сні(!|.)?$/i)) {
+        ctx.react("🔥").catch((e) => {});
+        return false;
+    }
 
-  if (ctx.msg.from.id === 1000000502) ctx.react("❤").catch((e) => {}); // Lamed chat meme
+    if (messageText.includes("hamster_kombat_bot")) {
+        ctx.react("💩").catch((e) => {});
+    }
 
-  if (ctx.msg.text === "@pvlvld") {
-    return void ctx.react("❤").catch((e) => {});
-  } // why not
-  if (ctx.msg.text?.includes("pvlvld")) ctx.react("👀").catch((e) => {}); // why not
+    if (HEART_REACTION_USER_IDS.indexOf(ctx.msg.from.id) !== -1) ctx.react("❤").catch((e) => {});
 
-  if (!chatSettings?.ru_letters) return false;
-  if (!chatSettings.ru_remove && !chatSettings.reply_send) return false;
-  if (chatSettings.ignore_forward && ctx.msg.forward_origin) return false;
-  if (chatSettings.ignore_admins && (await isFromAdmin(ctx))) return false;
+    if (messageText === "@pvlvld") {
+        return void ctx.react("❤").catch((e) => {});
+    }
+    if (messageText.includes("pvlvld")) ctx.react("👀").catch((e) => {});
 
-  let messageText: string = getMessageText(ctx.msg);
+    if (!chatSettings?.ru_letters) return false;
+    if (!chatSettings.ru_remove && !chatSettings.reply_send) return false;
+    if (chatSettings.ignore_forward && ctx.msg.forward_origin) return false;
+    if (chatSettings.ignore_admins && (await isFromAdmin(ctx))) return false;
 
-  if (chatSettings.ru_preposition) {
-    messageText = cleanForPreposition(messageText);
-  }
+    if (chatSettings.ru_preposition) {
+        messageText = cleanForPreposition(messageText);
+    }
 
-  if (chatSettings.ignore_quoted) {
-    messageText = removeQuoted(messageText);
-  }
+    if (chatSettings.ignore_quoted) {
+        messageText = removeQuoted(messageText);
+    }
 
-  if (messageText.length === 0) return false;
+    if (messageText.length === 0) return false;
 
-  const msg_letters_set = makeSet(messageText);
+    const msg_letters_set = makeSet(messageText);
 
-  if (langLettersChecks(chatSettings, msg_letters_set)) return false;
+    if (langLettersChecks(chatSettings, msg_letters_set)) return false;
 
-  const messageUniqueWords: string[] = getArrayOfUniqueMsgWords(messageText);
+    const messageUniqueWords: string[] = getArrayOfUniqueMsgWords(messageText);
 
-  let RU_WORDS_IN_MESSAGE: Set<string> = new Set();
+    let RU_WORDS_IN_MESSAGE: Set<string> = new Set();
 
-  addRuWordsFromMessage(chatSettings, messageUniqueWords, RU_WORDS_IN_MESSAGE);
+    addRuWordsFromMessage(chatSettings, messageUniqueWords, RU_WORDS_IN_MESSAGE);
 
-  if (
-    chatSettings.ru_preposition &&
-    !(chatSettings.ignore_preposition_if_ua_letters && isHasLetters.UK_LETTERS(msg_letters_set))
-  ) {
-    addRuPrepositions(messageUniqueWords, RU_WORDS_IN_MESSAGE);
-  }
+    if (
+        chatSettings.ru_preposition &&
+        !(chatSettings.ignore_preposition_if_ua_letters && isHasLetters.UK_LETTERS(msg_letters_set))
+    ) {
+        addRuPrepositions(messageUniqueWords, RU_WORDS_IN_MESSAGE);
+    }
 
-  if (chatSettings.restrict_hohol) {
-    addHoholWords(messageUniqueWords, RU_WORDS_IN_MESSAGE);
-  }
+    if (chatSettings.restrict_hohol) {
+        addHoholWords(messageUniqueWords, RU_WORDS_IN_MESSAGE);
+    }
 
-  if (
-    chatSettings.ru_translit &&
-    chatSettings.ru_vocabulary &&
-    !isAboveThreshold(messageUniqueWords.length, RU_WORDS_IN_MESSAGE.size, chatSettings)
-  ) {
-    addRuWordsFromMessage_trie(translitToCyrillic(messageUniqueWords), RU_WORDS_IN_MESSAGE);
-  }
+    if (
+        chatSettings.ru_translit &&
+        chatSettings.ru_vocabulary &&
+        !isAboveThreshold(messageUniqueWords.length, RU_WORDS_IN_MESSAGE.size, chatSettings)
+    ) {
+        addRuWordsFromMessage_trie(translitToCyrillic(messageUniqueWords), RU_WORDS_IN_MESSAGE);
+    }
 
-  if (isAboveThreshold(messageUniqueWords.length, RU_WORDS_IN_MESSAGE.size, chatSettings)) {
-    restrictMember.settings_based(ctx);
+    if (isAboveThreshold(messageUniqueWords.length, RU_WORDS_IN_MESSAGE.size, chatSettings)) {
+        restrictMember.settings_based(ctx);
 
-    delAndReply(ctx, await getDeleteReasonMessage(ctx, RU_WORDS_IN_MESSAGE)).catch(() =>
-      console.log("Can`t delete msg or sent reply")
-    );
+        delAndReply(ctx, await getDeleteReasonMessage(ctx, RU_WORDS_IN_MESSAGE)).catch(() =>
+            console.log("Can`t delete msg or sent reply")
+        );
 
-    MessageStats.count_del_msg();
+        MessageStats.count_del_msg();
 
-    log(ctx, messageText, RU_WORDS_IN_MESSAGE);
-  }
+        log(ctx, messageText, RU_WORDS_IN_MESSAGE);
+    }
 
-  return true;
+    return true;
 }
 
 function langLettersChecks(chatSettings: ChatSettings, msg_letters: Set<string>) {
-  if (chatSettings.ignore_ua_letters && isHasLetters.UK_LETTERS(msg_letters)) {
-    return true;
-  }
+    if (chatSettings.ignore_ua_letters && isHasLetters.UK_LETTERS(msg_letters)) {
+        return true;
+    }
 
-  if (chatSettings.ignore_bel_letters && isHasLetters.BEL_LETTERS(msg_letters)) {
-    return true;
-  }
+    if (chatSettings.ignore_bel_letters && isHasLetters.BEL_LETTERS(msg_letters)) {
+        return true;
+    }
 
-  if (chatSettings.ignore_pol_letters && isHasLetters.POL_LETTERS(msg_letters)) {
-    return true;
-  }
+    if (chatSettings.ignore_pol_letters && isHasLetters.POL_LETTERS(msg_letters)) {
+        return true;
+    }
 
-  if (chatSettings.ignore_cze_letters && isHasLetters.CZE_LETTERS(msg_letters)) {
-    return true;
-  }
+    if (chatSettings.ignore_cze_letters && isHasLetters.CZE_LETTERS(msg_letters)) {
+        return true;
+    }
 
-  return false;
+    return false;
 }
 
 function isAboveThreshold(
-  amountOfUniqueWords: number,
-  amountOfDetected: number,
-  chatSettings: ChatSettings
+    amountOfUniqueWords: number,
+    amountOfDetected: number,
+    chatSettings: ChatSettings
 ) {
-  switch (chatSettings.ru_threshold_type) {
-    case "number":
-      return amountOfDetected >= chatSettings.ru_threshold;
+    switch (chatSettings.ru_threshold_type) {
+        case "number":
+            return amountOfDetected >= chatSettings.ru_threshold;
 
-    case "percent":
-      return (amountOfDetected / amountOfUniqueWords) * 100 >= chatSettings.ru_threshold;
+        case "percent":
+            return (amountOfDetected / amountOfUniqueWords) * 100 >= chatSettings.ru_threshold;
 
-    default:
-      return false;
-  }
+        default:
+            return false;
+    }
 }
 
 function addRuPrepositions(messageWords: string[], ru_words: Set<string>) {
-  messageWords.forEach((word, index) => {
-    if (isPreposition(messageWords, index)) ru_words.add(word);
-  });
+    messageWords.forEach((word, index) => {
+        if (isPreposition(messageWords, index)) ru_words.add(word);
+    });
 }
 
 function addHoholWords(messageWords: string[], ru_words: Set<string>) {
-  messageWords.forEach((word) => {
-    if (HOHOL_RESTRICTED.some((s) => word.startsWith(s))) {
-      ru_words.add(word);
-    }
-  });
+    messageWords.forEach((word) => {
+        if (HOHOL_RESTRICTED.some((s) => word.startsWith(s))) {
+            ru_words.add(word);
+        }
+    });
 }
 
 function addRuWordsFromMessage(
-  chatSettings: ChatSettings,
-  messageWords: string[],
-  ru_words: Set<string>
+    chatSettings: ChatSettings,
+    messageWords: string[],
+    ru_words: Set<string>
 ) {
-  addRuWordsFromMessage_letter(messageWords, ru_words);
+    addRuWordsFromMessage_letter(messageWords, ru_words);
 
-  if (!chatSettings.ru_vocabulary) return;
-  addRuWordsFromMessage_trie(messageWords, ru_words);
+    if (!chatSettings.ru_vocabulary) return;
+    addRuWordsFromMessage_trie(messageWords, ru_words);
 }
 
 function addRuWordsFromMessage_letter(messageWords: string[], ru_words: Set<string>) {
-  messageWords.forEach((word) => {
-    if (LANG_LETTERS.RU_LETTERS.some((l) => word.indexOf(l) !== -1)) {
-      ru_words.add(word);
-    }
-  });
+    messageWords.forEach((word) => {
+        if (LANG_LETTERS.RU_LETTERS.some((l) => word.indexOf(l) !== -1)) {
+            ru_words.add(word);
+        }
+    });
 }
 
 async function delAndReply(ctx: GroupTextContext, reply: string) {
-  if (ctx.chat.settings?.reply_send) {
-    await sendMessage(
-      ctx.msg.message_id,
-      ctx.chat,
-      reply,
-      ctx.chat.settings.reply_remove,
-      ctx.chat.settings.reply_ttl
-    );
-  }
+    if (ctx.chat.settings?.reply_send) {
+        await sendMessage(
+            ctx.msg.message_id,
+            ctx.chat,
+            reply,
+            ctx.chat.settings.reply_remove,
+            ctx.chat.settings.reply_ttl
+        );
+    }
 
-  if (ctx.chat.settings?.ru_remove) {
-    deleteMessage(BigInt(ctx.chat.id), ctx.msg.message_id);
-  }
+    if (ctx.chat.settings?.ru_remove) {
+        deleteMessage(BigInt(ctx.chat.id), ctx.msg.message_id);
+    }
 }
 
 async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE: Set<string>) {
-  // Truncate the array if it has more than 5 elements.
-  const RU_WORDS = [...RU_WORDS_IN_MESSAGE];
-  if (RU_WORDS.length > 5) RU_WORDS.length = 5;
+    // Truncate the array if it has more than 5 elements.
+    const RU_WORDS = [...RU_WORDS_IN_MESSAGE];
+    if (RU_WORDS.length > 5) RU_WORDS.length = 5;
 
-  let ruWordsString = RU_WORDS.join(", ");
+    let ruWordsString = RU_WORDS.join(", ");
 
-  const reason = `${
-    ruWordsString.length < 50 ? ruWordsString : ruWordsString.substring(0, 49) + "..."
-  }`;
+    const reason = `${
+        ruWordsString.length < 50 ? ruWordsString : ruWordsString.substring(0, 49) + "..."
+    }`;
 
-  let reply = insertMessageTemplate(
-    ctx.chat.settings.reply_msg[getRandomInRange(0, ctx.chat.settings.reply_msg.length - 1)],
-    ctx
-  );
+    let reply = insertMessageTemplate(
+        ctx.chat.settings.reply_msg[getRandomInRange(0, ctx.chat.settings.reply_msg.length - 1)],
+        ctx
+    );
 
-  reply = reply.replace(/%REASON%/g, reason);
+    reply = reply.replace(/%REASON%/g, reason);
 
-  reply = reply.replace(/%REASON_GT%/g, getReasonGoogleTranslateLink(reason));
+    reply = reply.replace(/%REASON_GT%/g, getReasonGoogleTranslateLink(reason));
 
-  if (reply.indexOf("%REASON_UK%") !== -1) {
-    try {
-      if (reason.length > 2) {
-        return reply.replace(/%REASON_UK%/g, await translate(reason));
-      } else {
-        return reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
-      }
-    } catch (error) {
-      return reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
+    if (reply.indexOf("%REASON_UK%") !== -1) {
+        try {
+            if (reason.length > 2) {
+                return reply.replace(/%REASON_UK%/g, await translate(reason));
+            } else {
+                return reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
+            }
+        } catch (error) {
+            return reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
+        }
     }
-  }
 
-  return reply;
+    return reply;
 }
 
 function getReasonGoogleTranslateLink(reason: string) {
-  return `[${reason}](https://translate.google.com/?&sl=ru&tl=uk&text=${reason})`;
+    return `[${reason}](https://translate.google.com/?&sl=ru&tl=uk&text=${reason})`;
 }
 
 function isPreposition(messageWords: string[], index: number) {
-  if (messageWords[index].length !== 1) return false;
+    if (messageWords[index].length !== 1) return false;
 
-  // false if previous or next word 1 letter length
-  if (messageWords.at(index + 1)?.length === 1 || messageWords.at(index - 1)?.length === 1)
-    return false;
+    // false if previous or next word 1 letter length
+    if (messageWords.at(index + 1)?.length === 1 || messageWords.at(index - 1)?.length === 1)
+        return false;
 
-  //The exception for the case is when each letter in the word is
-  //written through space or it is the letter "K" for thousand / letter "C" for seconds
-  if (
-    ["к", "с"].includes(messageWords[index]) &&
-    !isNaN(parseInt(messageWords.at(index - 1) ?? ""))
-  )
-    return false;
+    //The exception for the case is when each letter in the word is
+    //written through space or it is the letter "K" for thousand / letter "C" for seconds
+    if (
+        ["к", "с"].includes(messageWords[index]) &&
+        !isNaN(parseInt(messageWords.at(index - 1) ?? ""))
+    )
+        return false;
 
-  return RU_PREPOSITIONS_SET.has(messageWords[index] as (typeof RU_PREPOSITIONS)[number]);
+    return RU_PREPOSITIONS_SET.has(messageWords[index] as (typeof RU_PREPOSITIONS)[number]);
 }
 
 function addRuWordsFromMessage_trie(messageWords: string[], ru_words: Set<string>) {
-  messageWords.forEach((w) => {
-    if (trie.lookup(w)) ru_words.add(w);
-  });
+    messageWords.forEach((w) => {
+        if (trie.lookup(w)) ru_words.add(w);
+    });
 }
 
 function makeSet(data: string | string[]): Set<string> {
-  const set: Set<string> = new Set();
+    const set: Set<string> = new Set();
 
-  for (let i = 0; i < data.length; i++) {
-    set.add(data.at(i) as string);
-  }
+    for (let i = 0; i < data.length; i++) {
+        set.add(data.at(i) as string);
+    }
 
-  return set;
+    return set;
 }
 
 function log(ctx: GroupTextContext, messageText: string, RU_WORDS_IN_MESSAGE: Set<string>) {
-  const log_message = `
+    const log_message = `
   Deleted Message:
 
   Chat:
     Title: ${ctx.chat.title}
     @${ctx.chat.type !== "group" ? ctx.chat?.username : "-"}
     ID: [${ctx.chat.id}](t.me/c/${
-      Math.sign(ctx.chat.id) ? ctx.chat.id.toString().slice(4) : ctx.chat.id
+        Math.sign(ctx.chat.id) ? ctx.chat.id.toString().slice(4) : ctx.chat.id
     })
 
   From:
@@ -339,10 +342,10 @@ function log(ctx: GroupTextContext, messageText: string, RU_WORDS_IN_MESSAGE: Se
     ${messageText}
   Reason: ${[...RU_WORDS_IN_MESSAGE].join(", ")}`;
 
-  console.log(log_message);
-  bot.api
-    .sendMessage(DADDY, prepareStringForMarkdown(log_message), {
-      parse_mode: "Markdown",
-    })
-    .catch(() => console.log("Can`t send deleted message log"));
+    console.log(log_message);
+    bot.api
+        .sendMessage(DADDY, prepareStringForMarkdown(log_message), {
+            parse_mode: "Markdown",
+        })
+        .catch(() => console.log("Can`t send deleted message log"));
 }
