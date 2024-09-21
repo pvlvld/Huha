@@ -54,24 +54,25 @@ import { banStickers } from "./commands/banStickers";
 import { react } from "./commands/react";
 import { echo } from "./commands/echo";
 import { getUserLang_cmd } from "./commands/getUserLang";
+import { getId_cmd } from "./commands/getId";
 
 if (!process.env.BOT_TOKEN) throw new Error("Token required");
 
 const bot = new Bot<MyContext>(process.env.BOT_TOKEN);
 
 const autoRetryTransformer = autoRetry({
-  maxDelaySeconds: 60,
-  maxRetryAttempts: 3,
+    maxDelaySeconds: 60,
+    maxRetryAttempts: 3,
 });
 
 // PLUGINS
 // Install the session plugin.
 bot.use(
-  session({
-    initial() {
-      return {};
-    }
-  })
+    session({
+        initial() {
+            return {};
+        },
+    })
 );
 
 // Install the conversations plugin.
@@ -85,18 +86,20 @@ bot.use(createConversation(askAndSetUserInputRuRestrictionTime));
 // API TRANSFORMERS
 
 bot.api.config.use(async (prev, method, payload, signal) => {
-  if (["getChat", "getChatMemberCount", "deleteMessage", "answerCallbackQuery"].includes(method)) {
-    return autoRetryTransformer(prev, method, payload, signal);
-  }
+    if (
+        ["getChat", "getChatMemberCount", "deleteMessage", "answerCallbackQuery"].includes(method)
+    ) {
+        return autoRetryTransformer(prev, method, payload, signal);
+    }
 
-  return prev(method, payload, signal);
+    return prev(method, payload, signal);
 });
 
 bot.drop(matchFilter("message:is_automatic_forward"));
 
 // MIDDLEWARES
 if (IS_DEBUG()) {
-  bot.use(responseTimeLog);
+    bot.use(responseTimeLog);
 }
 
 bot.use(menu_settings);
@@ -111,29 +114,29 @@ bot.use(autoThread());
 bot.command(["settings", "start"], settings_cmd);
 
 bot.chatType(["group", "supergroup"]).command("ru_remove", async (ctx) => {
-  if (matchFilter(":text")) ruRemove(ctx);
+    if (matchFilter(":text")) ruRemove(ctx);
 });
 
 bot.hears(getCommandRegExp("updates"), async (ctx) => getUpdatesStats(ctx));
 
 bot.hears(getCommandRegExp("leave"), async (ctx) => {
-  leave(ctx);
+    leave(ctx);
 });
 
 bot.hears("!rs", async (ctx) => {
-  banStickers(ctx);
+    banStickers(ctx);
 });
 
 bot.hears(getCommandRegExp("setLocaleBotName"), (ctx) => {
-  if (matchFilter(":text")(ctx)) setLocaleBotName(ctx);
+    if (matchFilter(":text")(ctx)) setLocaleBotName(ctx);
 });
 
 bot.command("!broadcast", async (ctx) => {
-  if (matchFilter(":text")(ctx)) broadcast(ctx);
+    if (matchFilter(":text")(ctx)) broadcast(ctx);
 });
 
 bot.command("broadcast_admins", async (ctx) => {
-  if (matchFilter(":text")(ctx)) broadcast_admins(ctx);
+    if (matchFilter(":text")(ctx)) broadcast_admins(ctx);
 });
 
 const pm = bot.chatType("private");
@@ -142,11 +145,11 @@ const gm = bot.chatType(["group", "supergroup"]);
 gm.hears(getCommandRegExp("wipe"), async (ctx) => wipeUser(ctx));
 
 gm.hears(getCommandRegExp("owner"), async (ctx) => {
-  getChatOwnerClickable(ctx);
+    getChatOwnerClickable(ctx);
 });
 
 gm.hears(getCommandRegExp("admins"), async (ctx) => {
-  getChatAdminsClickable(ctx);
+    getChatAdminsClickable(ctx);
 });
 
 gm.hears(getCommandRegExp("chat_info"), async (ctx) => logChatInfo(ctx));
@@ -154,32 +157,38 @@ gm.hears(getCommandRegExp("chat_info"), async (ctx) => logChatInfo(ctx));
 gm.command("uatg", async (ctx) => getUkrainianTelegramLang(ctx));
 
 gm.hears(getCommandRegExp("del"), async (ctx) => {
-  if (ctx.from.id === DADDY || ctx.chat?.id === -1001610224897) deleteMessage(ctx);
+    if (ctx.from.id === DADDY || ctx.chat?.id === -1001610224897) deleteMessage(ctx);
 });
 
 gm.hears(getCommandRegExp("clean_groups"), async (ctx) => {
-  if (ctx.from.id === DADDY) cleanGroups();
+    if (ctx.from.id === DADDY) cleanGroups();
 });
 
 gm.hears(getCommandRegExp("ban"), async (ctx) => {
-  if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
-  await banUser(ctx);
-  ctx.deleteMessage();
+    if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
+    await banUser(ctx);
+    ctx.deleteMessage();
 });
 
 gm.hears(getCommandRegExp("mute"), async (ctx) => {
-  if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
-  await muteUser(ctx);
-  ctx.deleteMessage();
+    if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
+    await muteUser(ctx);
+    ctx.deleteMessage();
 });
 
 gm.hears(/^!мова/i, async (ctx) => await getUserLang_cmd(ctx));
 
 // SERVICE COMMANDS
+gm.filter((ctx) => ctx.from?.id == DADDY).hears(
+    getCommandRegExp("id"),
+    //@ts-expect-error
+    async (ctx) => await getId_cmd(ctx)
+);
+
 gm.hears(getCommandRegExp("memory"), async (ctx) => memoryUsage(ctx));
 
 gm.hears(getCommandRegExp("toggle"), async (ctx) => {
-  toggleSetting_cmd(ctx);
+    toggleSetting_cmd(ctx);
 });
 
 gm.hears(getCommandRegExp("ping"), async (ctx) => ping(ctx));
@@ -194,35 +203,35 @@ gm.hears(/^!e /, async (ctx) => echo(ctx));
 // HANDLERS
 
 gm.on(":left_chat_member:me", async (ctx) => {
-  botLeaveHandler(BigInt(ctx.chat.id));
+    botLeaveHandler(BigInt(ctx.chat.id));
 });
 
 gm.on("my_chat_member", (ctx) => {
-  botUpdateHandler(ctx.myChatMember);
+    botUpdateHandler(ctx.myChatMember);
 });
 
 gm.on("chat_join_request", async (ctx) => {
-  joinRequestHandler(ctx);
+    joinRequestHandler(ctx);
 });
 
 gm.on(":new_chat_members:me", async (ctx) => {
-  //@ts-expect-error // temp, grammy bug
-  if (ctx.chatMember?.new_chat_member.status === "left") return;
-  await ctx.reply("Слава Україні!");
-  await ctx.reply(
-    "За замовчуванням адміністратори чату ігноруються, змінити це та інші налаштування можна в [діалозі з ботом.](tg://resolve?domain=ua_cleaner_bot)",
-    { parse_mode: "Markdown" }
-  );
-  botJoinHandler(ctx.chat);
+    //@ts-expect-error // temp, grammy bug
+    if (ctx.chatMember?.new_chat_member.status === "left") return;
+    await ctx.reply("Слава Україні!");
+    await ctx.reply(
+        "За замовчуванням адміністратори чату ігноруються, змінити це та інші налаштування можна в [діалозі з ботом.](tg://resolve?domain=ua_cleaner_bot)",
+        { parse_mode: "Markdown" }
+    );
+    botJoinHandler(ctx.chat);
 
-  setTimeout(async () => {
-    const BOT_INFO = await botPermissionHandler(ctx.chat);
-    const CHAT_OWNER = await getChatOwner(BigInt(ctx.chat.id));
+    setTimeout(async () => {
+        const BOT_INFO = await botPermissionHandler(ctx.chat);
+        const CHAT_OWNER = await getChatOwner(BigInt(ctx.chat.id));
 
-    bot.api.sendMessage(
-      DADDY,
-      prepareStringForMarkdown(
-        `
+        bot.api.sendMessage(
+            DADDY,
+            prepareStringForMarkdown(
+                `
         New Chat:
 
         Title: ${ctx.chat.title}
@@ -236,12 +245,12 @@ gm.on(":new_chat_members:me", async (ctx) => {
       
       Status: ${BOT_INFO.status || "-"}
       Can delMsg: ${BOT_INFO.status == "administrator" ? BOT_INFO.can_delete_messages : "-"}`
-      ),
-      {
-        parse_mode: "Markdown"
-      }
-    );
-  }, 10000);
+            ),
+            {
+                parse_mode: "Markdown",
+            }
+        );
+    }, 10000);
 });
 
 gm.on("chat_member", async (ctx) => adminUpdateHandler(ctx.chatMember));
@@ -249,10 +258,10 @@ gm.on("chat_member", async (ctx) => adminUpdateHandler(ctx.chatMember));
 gm.on("message:new_chat_members", async (ctx) => newChatMemberHandler(ctx));
 
 gm.on([":text", "edited_message:text", ":caption"], async (ctx) => {
-  if (await textHandler(ctx)) {
-    return;
-  }
-  userHandler(ctx.from, ctx.chat);
+    if (await textHandler(ctx)) {
+        return;
+    }
+    userHandler(ctx.from, ctx.chat);
 });
 
 gm.on(":sticker", async (ctx) => stickerHandler(ctx));
@@ -260,7 +269,7 @@ gm.on(":sticker", async (ctx) => stickerHandler(ctx));
 gm.on(":animation", async (ctx) => gifHandler(ctx));
 
 gm.on("message", async (ctx) => {
-  if (await userHandler(ctx.from, ctx.chat)) ctx.deleteMessage();
+    if (await userHandler(ctx.from, ctx.chat)) ctx.deleteMessage();
 });
 
 export { bot };
