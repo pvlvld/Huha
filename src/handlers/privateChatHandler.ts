@@ -5,47 +5,45 @@ import { menu_settings } from "../UI/menus/bot/settings";
 import CACHE from "../utils/cache";
 
 export async function privateChatHandler(ctx: Context) {
-  ctx.reply("Налаштування 🇺🇦", { reply_markup: menu_settings });
+    ctx.reply("Налаштування 🇺🇦", { reply_markup: menu_settings });
 }
 
 type AdminGroups = {
-  [id: number]: string;
+    [id: number]: string;
 };
 
 export async function getAdminGroups(admin_id: bigint) {
-  let groups: AdminGroups = {};
+    let groups: AdminGroups = {};
 
-  groups = CACHE.admin.chats.get(admin_id);
+    groups = CACHE.admin.chats.get(admin_id);
+    if (Object.keys(groups).length > 0) return groups;
 
-  if (Object.keys(groups).length > 0) return groups;
+    const db_groups = await DB.getAdminGroups(admin_id);
+    if (db_groups.length) {
+        groups = convertGroupsToAdminGroups(db_groups);
+        CACHE.admin.chats.set(admin_id, groups);
+        return groups;
+    }
 
-  const db_groups = await DB.getAdminGroups(admin_id);
-
-  if (db_groups.length) {
-    groups = convertGroupsToAdminGroups(db_groups);
-    CACHE.admin.chats.set(admin_id, groups);
     return groups;
-  }
-
-  return groups;
 }
 
 export async function isGroupAdmin(user_id: bigint, group_id: bigint): Promise<boolean> {
-  const groups = await getAdminGroups(user_id);
+    const groups = await getAdminGroups(user_id);
 
-  if (!Object.keys(groups).length) return false;
+    if (!Object.keys(groups).length) return false;
 
-  return groups[Number(group_id)] !== undefined;
+    return groups[Number(group_id)] !== undefined;
 }
 
 function convertGroupsToAdminGroups(groups_arr: Group[]): AdminGroups {
-  let groups: AdminGroups = {};
+    let groups: AdminGroups = {};
 
-  for (let i = 0; i < groups_arr.length; i++) {
-    if (String(groups_arr[i].id).startsWith("-100")) {
-      groups[Number(groups_arr[i].id)] = groups_arr[i].name;
+    for (let i = 0; i < groups_arr.length; i++) {
+        if (String(groups_arr[i].id).startsWith("-100")) {
+            groups[Number(groups_arr[i].id)] = groups_arr[i].name;
+        }
     }
-  }
 
-  return groups;
+    return groups;
 }
