@@ -22,45 +22,45 @@ import settings_copy from "./settings-copy";
 import getBotPermissions from "../../../helpers/getBotPermissions";
 
 export const menu_settings = new Menu<MyContext>("settings-main", {
-  autoAnswer: false
+    autoAnswer: false,
 })
-  .dynamic(async (ctx) => {
-    const groups = await getAdminGroups(BigInt(ctx.from?.id || -1));
-    const range = new MenuRange<MyContext>();
+    .dynamic(async (ctx) => {
+        const groups = await getAdminGroups(BigInt(ctx.from?.id || -1));
+        const range = new MenuRange<MyContext>();
 
-    if (Object.keys(groups).length === 0) {
-      return range
-        .text("Чатів не знайдено")
-        .row()
-        .text("?", () =>
-          ctx.answerCallbackQuery({
-            show_alert: true,
-            text: "Якщо ви додали бота в чат, впевніться, що він має права адміністратора, а у вас є права на видалення повідомлень, обмеження учасників та вимкнена анонімність.\n\nЯкщо не працює, звертайтеся до @pvlvld"
-          })
-        )
-        .row();
-    }
+        if (Object.keys(groups).length === 0) {
+            return range
+                .text("Чатів не знайдено")
+                .row()
+                .text("?", () =>
+                    ctx.answerCallbackQuery({
+                        show_alert: true,
+                        text: "Якщо ви додали бота в чат, впевніться, що він має права адміністратора, а у вас є права на видалення повідомлень, обмеження учасників та вимкнена анонімність.\n\nЯкщо не працює, звертайтеся до @pvlvld",
+                    })
+                )
+                .row();
+        }
 
-    for (const key in groups) {
-      range
-        .text(groups[key], async (ctx) => {
-          if ((await getBotPermissions(BigInt(key))).can_manage_chat) {
-            await ctx.editMessageText(`Налаштування: "${groups[key]}"\nid: ${key}`);
-            ctx.menu.nav("settings-filters");
-          } else {
-            ctx.answerCallbackQuery({
-              text: "Бот має бути адміністратором.\nДля роботи всіх функцій потрібні права на видалення повідомлень, обмеження та додавання учасників.",
-              show_alert: true
-            });
-          }
-        })
-        .row();
-    }
-    return range;
-  })
-  .url("Задонатити <3", "t.me/ua_cleaner/9")
-  .row()
-  .url("Додати бота в чат", "t.me/ua_cleaner_bot?startgroup");
+        for (const key in groups) {
+            range
+                .text(groups[key], async (ctx) => {
+                    if ((await getBotPermissions(BigInt(key))).can_manage_chat) {
+                        await ctx.editMessageText(`Налаштування: "${groups[key]}"\nid: ${key}`);
+                        ctx.menu.nav("settings-filters");
+                    } else {
+                        ctx.answerCallbackQuery({
+                            text: "Бот має бути адміністратором.\nДля роботи всіх функцій потрібні права на видалення повідомлень, обмеження та додавання учасників.",
+                            show_alert: true,
+                        });
+                    }
+                })
+                .row();
+        }
+        return range;
+    })
+    .url("Задонатити <3", "t.me/ua_cleaner/9")
+    .row()
+    .url("Додати бота в чат", "t.me/ua_cleaner_bot?startgroup");
 
 menu_settings.register(settings_filters);
 

@@ -5,54 +5,54 @@ import { getChatOwner } from "../../../helpers/getChatOwner";
 import { getChatAdmins } from "../../../helpers/getChatAdmins";
 
 const settings_filters = new Menu<MyContext>("settings-filters")
-  .submenu("російська", "settings-ru")
-  .row()
-  .submenu("Попередження", "settings-alert")
-  .row()
-  .submenu("Медіа", "settings-media")
-  .row()
-  .submenu("Запити на вступ", "settings-joinRequests")
-  .row()
-  .submenu("Ігнорування", "settings-ignore")
-  .row()
-  .submenu("Копіювати налаштування", "settings-copy")
-  .row()
-  .text("Скинути налаштування", async (ctx) => {
-    if (!ctx.msg?.text) return ctx.reply("Щось пішло не так");
+    .submenu("російська", "settings-ru")
+    .row()
+    .submenu("Попередження", "settings-alert")
+    .row()
+    .submenu("Медіа", "settings-media")
+    .row()
+    .submenu("Запити на вступ", "settings-joinRequests")
+    .row()
+    .submenu("Ігнорування", "settings-ignore")
+    .row()
+    .submenu("Копіювати налаштування", "settings-copy")
+    .row()
+    .text("Скинути налаштування", async (ctx) => {
+        if (!ctx.msg?.text) return ctx.reply("Щось пішло не так");
 
-    const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
+        const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
 
-    resetChatSettings(chat_id);
+        resetChatSettings(chat_id);
 
-    // - inform chat owner - //
+        // - inform chat owner - //
 
-    const owner_id = Number((await getChatOwner(chat_id))?.id ?? 0);
-    if (owner_id == 0 || owner_id === ctx.from.id) {
-      return;
-    }
-    let admin_name = "Адмін";
-    for (let admin of (await getChatAdmins(chat_id)).values()) {
-      if (Number(admin.id) === ctx.from.id) {
-        admin_name = admin.name;
-        break;
-      }
-    }
-
-    ctx.api
-      .sendMessage(
-        owner_id,
-        `${
-          (await ctx.api.getChat(Number(chat_id))).title || chat_id
-        }\n${admin_name} скинув налаштування чату.`,
-        {
-          disable_notification: true,
-          link_preview_options: { is_disabled: true },
-          parse_mode: "HTML",
+        const owner_id = Number((await getChatOwner(chat_id))?.id ?? 0);
+        if (owner_id == 0 || owner_id === ctx.from.id) {
+            return;
         }
-      )
-      .catch((e) => {});
-  })
-  .row()
-  .back("🔙 Назад", (ctx) => ctx.editMessageText("Налаштування"));
+        let admin_name = "Адмін";
+        for (let admin of (await getChatAdmins(chat_id)).values()) {
+            if (Number(admin.id) === ctx.from.id) {
+                admin_name = admin.name;
+                break;
+            }
+        }
+
+        ctx.api
+            .sendMessage(
+                owner_id,
+                `${
+                    (await ctx.api.getChat(Number(chat_id))).title || chat_id
+                }\n${admin_name} скинув налаштування чату.`,
+                {
+                    disable_notification: true,
+                    link_preview_options: { is_disabled: true },
+                    parse_mode: "HTML",
+                }
+            )
+            .catch((e) => {});
+    })
+    .row()
+    .back("🔙 Назад", (ctx) => ctx.editMessageText("Налаштування"));
 
 export default settings_filters;

@@ -7,60 +7,62 @@ import { getChatOwner } from "../../../helpers/getChatOwner";
 import { getChatAdmins } from "../../../helpers/getChatAdmins";
 
 const settings_copy = new Menu<MyContext>("settings-copy", {
-  autoAnswer: false,
+    autoAnswer: false,
 }).dynamic(async (ctx) => {
-  const range = new MenuRange<MyContext>();
-  if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
+    const range = new MenuRange<MyContext>();
+    if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
 
-  range
-    .text("?", (ctx) => {
-      ctx.answerCallbackQuery({
-        text: "Ця функція дозволяє застосувати налаштування з іншого вашого чату.",
-        show_alert: true,
-      });
-    })
-    .row();
-
-  const chats = await getAdminGroups(BigInt(ctx.from?.id ?? -1));
-  const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
-
-  for (const id in chats) {
     range
-      .text(chats[id], async (ctx) => {
-        const settings = await getChatSettings(BigInt(id));
-        setChatSettings(await formatChat(await bot.api.getChat(Number(chat_id))), settings);
-        ctx.answerCallbackQuery(`Успішно застосовано налаштування ${chats[id]}`);
+        .text("?", (ctx) => {
+            ctx.answerCallbackQuery({
+                text: "Ця функція дозволяє застосувати налаштування з іншого вашого чату.",
+                show_alert: true,
+            });
+        })
+        .row();
 
-        // - inform chat owner - //
+    const chats = await getAdminGroups(BigInt(ctx.from?.id ?? -1));
+    const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
 
-        const owner_id = Number((await getChatOwner(chat_id))?.id ?? 0);
-        if (owner_id == 0 || owner_id === ctx.from.id) {
-          return;
-        }
-        let admin_name = "Адмін";
-        for (let admin of (await getChatAdmins(chat_id)).values()) {
-          if (Number(admin.id) === ctx.from.id) {
-            admin_name = admin.name;
-            break;
-          }
-        }
+    for (const id in chats) {
+        range
+            .text(chats[id], async (ctx) => {
+                const settings = await getChatSettings(BigInt(id));
+                setChatSettings(await formatChat(await bot.api.getChat(Number(chat_id))), settings);
+                ctx.answerCallbackQuery(`Успішно застосовано налаштування ${chats[id]}`);
 
-        ctx.api
-          .sendMessage(
-            owner_id,
-            `${chats[Number(chat_id)]}\n${admin_name} встановив налаштування з чату ${chats[id]}`,
-            {
-              disable_notification: true,
-              link_preview_options: { is_disabled: true },
-              parse_mode: "HTML",
-            }
-          )
-          .catch((e) => {});
-      })
-      .row();
-  }
+                // - inform chat owner - //
 
-  return range.row().back("🔙 Назад");
+                const owner_id = Number((await getChatOwner(chat_id))?.id ?? 0);
+                if (owner_id == 0 || owner_id === ctx.from.id) {
+                    return;
+                }
+                let admin_name = "Адмін";
+                for (let admin of (await getChatAdmins(chat_id)).values()) {
+                    if (Number(admin.id) === ctx.from.id) {
+                        admin_name = admin.name;
+                        break;
+                    }
+                }
+
+                ctx.api
+                    .sendMessage(
+                        owner_id,
+                        `${chats[Number(chat_id)]}\n${admin_name} встановив налаштування з чату ${
+                            chats[id]
+                        }`,
+                        {
+                            disable_notification: true,
+                            link_preview_options: { is_disabled: true },
+                            parse_mode: "HTML",
+                        }
+                    )
+                    .catch((e) => {});
+            })
+            .row();
+    }
+
+    return range.row().back("🔙 Назад");
 });
 
 export default settings_copy;

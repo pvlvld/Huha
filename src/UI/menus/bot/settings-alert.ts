@@ -1,89 +1,92 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
 import { MyContext } from "../../../types/context";
 import {
-  getChatSettings,
-  toggleSetting,
-  updateChatSettingsParam,
+    getChatSettings,
+    toggleSetting,
+    updateChatSettingsParam,
 } from "../../../helpers/chatSettings";
 import { getSettingsStatus } from "./utils";
 import { DEFAULT_CHAT_SETTINGS } from "../../../consts/defaultChatSettings";
 
 const settings_alert = new Menu<MyContext>("settings-alert", {
-  autoAnswer: false,
+    autoAnswer: false,
 })
-  .dynamic(async (ctx) => {
-    const range = new MenuRange<MyContext>();
-    if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
+    .dynamic(async (ctx) => {
+        const range = new MenuRange<MyContext>();
+        if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
 
-    const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
-    const group_settings = await getChatSettings(chat_id);
+        const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
+        const group_settings = await getChatSettings(chat_id);
 
-    range
-      .text(`Надсилати ${getSettingsStatus.emoji(group_settings, "reply_send")}`, async (ctx) => {
+        range
+            .text(
+                `Надсилати ${getSettingsStatus.emoji(group_settings, "reply_send")}`,
+                async (ctx) => {
+                    if (group_settings.reply_send) {
+                        // Set to default if turned off
+                        await updateChatSettingsParam(
+                            chat_id,
+                            {
+                                reply_send: !group_settings.reply_send,
+                                reply_remove: DEFAULT_CHAT_SETTINGS.reply_remove,
+                                reply_ttl: DEFAULT_CHAT_SETTINGS.reply_ttl,
+                            },
+                            BigInt(ctx.from.id)
+                        );
+                        ctx.menu.update();
+                    } else {
+                        await toggleSetting(chat_id, "reply_send", BigInt(ctx.from.id));
+                        ctx.menu.update();
+                    }
+                }
+            )
+            .text("?", (ctx) =>
+                ctx.answerCallbackQuery({
+                    show_alert: true,
+                    text: "Бот буде відповідати на повідомлення з російською вказуючи до 5 виявлених слів",
+                })
+            )
+            .row();
+
         if (group_settings.reply_send) {
-          // Set to default if turned off
-          await updateChatSettingsParam(
-            chat_id,
-            {
-              reply_send: !group_settings.reply_send,
-              reply_remove: DEFAULT_CHAT_SETTINGS.reply_remove,
-              reply_ttl: DEFAULT_CHAT_SETTINGS.reply_ttl,
-            },
-            BigInt(ctx.from.id)
-          );
-          ctx.menu.update();
-        } else {
-          await toggleSetting(chat_id, "reply_send", BigInt(ctx.from.id));
-          ctx.menu.update();
-        }
-      })
-      .text("?", (ctx) =>
-        ctx.answerCallbackQuery({
-          show_alert: true,
-          text: "Бот буде відповідати на повідомлення з російською вказуючи до 5 виявлених слів",
-        })
-      )
-      .row();
+            range
+                .text(
+                    `Видаляти ${getSettingsStatus.emoji(group_settings, "reply_remove")}`,
+                    async (ctx) => {
+                        if (group_settings.reply_send) {
+                            // Set to default reply_ttl if turn off
+                            await updateChatSettingsParam(
+                                chat_id,
+                                {
+                                    reply_remove: !group_settings.reply_remove,
+                                    reply_ttl: DEFAULT_CHAT_SETTINGS.reply_ttl,
+                                },
+                                BigInt(ctx.from.id)
+                            );
+                            ctx.menu.update();
+                        } else {
+                            await toggleSetting(chat_id, "reply_remove", BigInt(ctx.from.id));
+                            ctx.menu.update();
+                        }
+                    }
+                )
+                .text("?", (ctx) =>
+                    ctx.answerCallbackQuery({
+                        show_alert: true,
+                        text: "Бот буде видаляти свої повідомлення з попередженням про російську.",
+                    })
+                )
+                .row()
+                .submenu("Повідомлення", "settings-alert-messages")
+                .row();
 
-    if (group_settings.reply_send) {
-      range
-        .text(
-          `Видаляти ${getSettingsStatus.emoji(group_settings, "reply_remove")}`,
-          async (ctx) => {
-            if (group_settings.reply_send) {
-              // Set to default reply_ttl if turn off
-              await updateChatSettingsParam(
-                chat_id,
-                {
-                  reply_remove: !group_settings.reply_remove,
-                  reply_ttl: DEFAULT_CHAT_SETTINGS.reply_ttl,
-                },
-                BigInt(ctx.from.id)
-              );
-              ctx.menu.update();
-            } else {
-              await toggleSetting(chat_id, "reply_remove", BigInt(ctx.from.id));
-              ctx.menu.update();
+            if (group_settings.reply_remove) {
+                range.submenu(`Затримка видалення`, "settings-alert-ttl").row();
             }
-          }
-        )
-        .text("?", (ctx) =>
-          ctx.answerCallbackQuery({
-            show_alert: true,
-            text: "Бот буде видаляти свої повідомлення з попередженням про російську.",
-          })
-        )
-        .row()
-        .submenu("Повідомлення", "settings-alert-messages")
-        .row();
+        }
 
-      if (group_settings.reply_remove) {
-        range.submenu(`Затримка видалення`, "settings-alert-ttl").row();
-      }
-    }
-
-    return range;
-  })
-  .back("🔙 Назад");
+        return range;
+    })
+    .back("🔙 Назад");
 
 export default settings_alert;
