@@ -165,9 +165,10 @@ gm.hears(getCommandRegExp("clean_groups"), async (ctx) => {
 });
 
 gm.hears(getCommandRegExp("ban"), async (ctx) => {
-    if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
-    await banUser(ctx);
-    ctx.deleteMessage();
+    if (ctx.chat?.id === -1001610224897 || ctx.from.id === DADDY) {
+        await banUser(ctx);
+        ctx.deleteMessage();
+    } // available only for Поліна і Дрочілки group
 });
 
 gm.hears(getCommandRegExp("mute"), async (ctx) => {
