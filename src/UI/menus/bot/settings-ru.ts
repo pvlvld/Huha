@@ -15,12 +15,12 @@ const settings_ru = new Menu<MyContext>("settings-ru", {
     range
         .text(`Видаляти ${getSettingsStatus.emoji(group_settings, "ru_remove")}`, async (ctx) => {
             if (!group_settings.ru_remove) {
-                const hasPermission = await sendUserErrorIfBotHasNoPermForSetting(
+                const hasNoPermission = await sendUserErrorIfBotHasNoPermForSetting(
                     ctx,
                     chat_id,
                     "ru_remove"
                 );
-                if (!hasPermission) return;
+                if (hasNoPermission) return;
             }
 
             await toggleSetting(chat_id, "ru_remove", BigInt(ctx.from.id));
