@@ -5,10 +5,10 @@ const CZE_LETTERS = ["á", "č", "ď", "é", "ě", "í", "ň", "ó", "ř", "š",
 const BEL_LETTERS = ["ў"];
 
 const LANG_LETTERS = {
-  UK_LETTERS,
-  RU_LETTERS,
-  POL_LETTERS,
-  CZE_LETTERS,
+    UK_LETTERS,
+    RU_LETTERS,
+    POL_LETTERS,
+    CZE_LETTERS,
   BEL_LETTERS
 } as const;
 

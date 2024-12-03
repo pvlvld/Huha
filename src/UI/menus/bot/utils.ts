@@ -35,7 +35,7 @@ export async function sendUserErrorIfBotHasNoPermForSetting(
         ctx.answerCallbackQuery({
             text: permInfo.errorMessage,
             show_alert: true,
-        });
+        }).catch((e) => {});
         return true;
     }
 

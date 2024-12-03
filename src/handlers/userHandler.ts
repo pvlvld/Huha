@@ -5,7 +5,7 @@ import { bot } from "../bot";
 // - Realize profile pic checking
 
 if (!process.env.RU_USERNAMES || !process.env.RU_NAMES)
-  throw new Error("ruspig PATTERN must be defined");
+    throw new Error("ruspig PATTERN must be defined");
 
 const RU_USERNAMES = process.env.RU_USERNAMES?.split("|");
 const RU_NAMES = process.env.RU_NAMES?.split("|");
@@ -27,40 +27,40 @@ const RU_IDS = [
 ];
 
 export async function userHandler(from: User, chat: Chat) {
-  if (isBadBoy(from)) {
-    bot.api.banChatMember(chat.id, from.id).catch((err) => {});
-    return true;
-  }
-  return false;
+    if (isBadBoy(from)) {
+        bot.api.banChatMember(chat.id, from.id).catch((err) => {});
+        return true;
+    }
+    return false;
 }
 
 function isBadBoy(from: User): boolean {
-  return (
-    isRuID(from.id) ||
-    isRuName(`${from.first_name} ${from.last_name || ""}`) ||
-    (!!from.username && isRuUsername(from.username))
-  );
+    return (
+        isRuID(from.id) ||
+        isRuName(`${from.first_name} ${from.last_name || ""}`) ||
+        (!!from.username && isRuUsername(from.username))
+    );
 }
 
 function isRuUsername(username: string): boolean {
-  username = username.toLowerCase();
-  for (const ru_username of RU_USERNAMES) {
-    if (username.indexOf(ru_username) !== -1) return true;
-  }
-  return false;
+    username = username.toLowerCase();
+    for (const ru_username of RU_USERNAMES) {
+        if (username.indexOf(ru_username) !== -1) return true;
+    }
+    return false;
 }
 
 function isRuName(name: string): boolean {
-  name = name.toLowerCase();
+    name = name.toLowerCase();
 
-  for (const ru_name of RU_NAMES) {
-    if (name.indexOf(ru_name) !== -1) return true;
-  }
-  return false;
+    for (const ru_name of RU_NAMES) {
+        if (name.indexOf(ru_name) !== -1) return true;
+    }
+    return false;
 }
 
 function isRuID(user_id: number): boolean {
-  return !!RU_IDS.find((id) => id === user_id);
+    return !!RU_IDS.find((id) => id === user_id);
 }
 
 // async function isRuProfilePic(from: User) {
