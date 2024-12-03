@@ -16,6 +16,7 @@ import MessageStats from "../utils/messageStats";
 import LANG_LETTERS from "../consts/langLetters";
 import isHasLetters from "../helpers/isHasLangLetters";
 import translate from "../helpers/translate";
+import cfg from "../cfg";
 
 const RU_PREPOSITIONS = ["и", "с", "к"] as const;
 const RU_PREPOSITIONS_SET = new Set(RU_PREPOSITIONS);
@@ -279,6 +280,10 @@ async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE
         } catch (error) {
             return reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
         }
+    }
+
+    if (cfg.ADV_TEXT.get !== undefined) {
+        reply += `\n\n${cfg.ADV_TEXT}`;
     }
 
     return reply;

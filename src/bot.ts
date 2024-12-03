@@ -55,6 +55,7 @@ import { react } from "./commands/react";
 import { echo } from "./commands/echo";
 import { getUserLang_cmd } from "./commands/getUserLang";
 import { getId_cmd } from "./commands/getId";
+import { adv_set_command } from "./commands/adv";
 
 if (!process.env.BOT_TOKEN) throw new Error("Token required");
 
@@ -193,6 +194,8 @@ gm.hears(getCommandRegExp("toggle"), async (ctx) => {
 });
 
 gm.hears(getCommandRegExp("ping"), async (ctx) => ping(ctx));
+
+gm.hears(/^!hadv/, async (ctx) => adv_set_command(ctx));
 
 gm.hears(getCommandRegExp("t"), async (ctx) => trieCommand(ctx));
 
