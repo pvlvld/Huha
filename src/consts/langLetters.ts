@@ -9,7 +9,7 @@ const LANG_LETTERS = {
     RU_LETTERS,
     POL_LETTERS,
     CZE_LETTERS,
-  BEL_LETTERS
+    BEL_LETTERS,
 } as const;
 
 export default LANG_LETTERS;
