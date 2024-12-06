@@ -14,7 +14,8 @@ export async function sendMessage(
   try {
     if (CACHE.chat.sendMessageLimit.get(BigInt(chat.id))) return;
 
-    let reply = await bot.api.sendMessage(chat.id, prepareStringForMarkdown(text), {
+    // FUCK markdown
+    let reply = await bot.api.sendMessage(chat.id, text, {
       reply_to_message_id: message_id,
       link_preview_options: { is_disabled: true },
       parse_mode: "Markdown"
