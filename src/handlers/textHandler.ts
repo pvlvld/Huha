@@ -282,8 +282,13 @@ async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE
         }
     }
 
-    if (cfg.ADV_TEXT.get !== undefined) {
-        reply += `\n\n${cfg.ADV_TEXT}`;
+    // if (cfg.ADV_TEXT.get !== undefined) {
+    //     reply += `\n\n${cfg.ADV_TEXT}`;
+    // }
+
+    if (true) {
+        reply += `\n\n[Зануртесь в світ детективних історій, де кожен може виявитись мафіозі.
+Приєднуйтесь до нас в цій непростій битві.🕵🏻🔪](https://t.me/+nJW_xlOnmx0xOGMy)`;
     }
 
     return reply;
