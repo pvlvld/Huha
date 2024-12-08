@@ -343,4 +343,6 @@ export const RU_STICKERS = [
     "svinorez18_by_e4zybot",
     "svinorez19_by_e4zybot",
     "svinorez20_by_e4zybot",
+    "gotmituns",
+    "cbo_goida_by_fstikbot",
 ];
