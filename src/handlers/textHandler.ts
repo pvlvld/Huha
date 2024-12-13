@@ -286,10 +286,10 @@ async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE
     //     reply += `\n\n${cfg.ADV_TEXT}`;
     // }
 
-    if (true) {
-        reply += `\n\n[Зануртесь в світ детективних історій, де кожен може виявитись мафіозі.
-Приєднуйтесь до нас в цій непростій битві.🕵🏻🔪](https://t.me/+nJW_xlOnmx0xOGMy)`;
-    }
+    //     if (true) {
+    //         reply += `\n\n[Зануртесь в світ детективних історій, де кожен може виявитись мафіозі.
+    // Приєднуйтесь до нас в цій непростій битві.🕵🏻🔪](https://t.me/+nJW_xlOnmx0xOGMy)`;
+    //     }
 
     return reply;
 }
