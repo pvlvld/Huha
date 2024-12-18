@@ -22,6 +22,12 @@ const RU_PREPOSITIONS = ["и", "с", "к"] as const;
 const RU_PREPOSITIONS_SET = new Set(RU_PREPOSITIONS);
 const HOHOL_RESTRICTED = ["хохл", "хохол", "хахл"] as const;
 
+const ADV_TEXT = [
+    "🚶‍➡️ Де взяти топові [програми й додатки](https://t.me/+-4qs3RfXttFiMmZi) для ПК і смартфону? [Ходи!](https://t.me/+-4qs3RfXttFiMmZi)... Ну ти [йдеш?](https://t.me/+-4qs3RfXttFiMmZi)...",
+    "📌 Нова пропозиція: Прокачайте свій ґаджет [📱💻 корисними моб.додатками та програмами](https://t.me/+WTWjTU5EanUwZTA6)!",
+    "[📱 Корисності для Ґаджетів](https://t.me/+s418lRDQ5HI4Zjgy) — канал з купою безкоштовних, українських програм та сервісів, застосунками та лайфхаками для Смартфону чи ПК.",
+];
+
 // Helpers
 function breakLineToSpaces(str: string) {
     return str.replace(/(\r\n|\r|\n)/g, " ");
@@ -286,10 +292,10 @@ async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE
     //     reply += `\n\n${cfg.ADV_TEXT}`;
     // }
 
-    //     if (true) {
-    //         reply += `\n\n[Зануртесь в світ детективних історій, де кожен може виявитись мафіозі.
-    // Приєднуйтесь до нас в цій непростій битві.🕵🏻🔪](https://t.me/+nJW_xlOnmx0xOGMy)`;
-    //     }
+    if (true) {
+        reply += "\n\n";
+        reply += ADV_TEXT[getRandomInRange(0, ADV_TEXT.length - 1)];
+    }
 
     return reply;
 }
