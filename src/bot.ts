@@ -56,6 +56,7 @@ import { echo } from "./commands/echo";
 import { getUserLang_cmd } from "./commands/getUserLang";
 import { getId_cmd } from "./commands/getId";
 import { adv_set_command } from "./commands/adv";
+import reply_moderation_menu from "./UI/menus/bot/reply-moderation";
 
 if (!process.env.BOT_TOKEN) throw new Error("Token required");
 
@@ -103,11 +104,12 @@ if (IS_DEBUG()) {
     bot.use(responseTimeLog);
 }
 
+bot.use(addGroupSettings);
 bot.use(menu_settings);
 bot.use(settings_button);
+bot.use(reply_moderation_menu);
 bot.use(ignoreOldMessages);
 bot.use(addFullNameField);
-bot.use(addGroupSettings);
 bot.use(updateCounter);
 bot.use(autoThread());
 

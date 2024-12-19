@@ -9,7 +9,8 @@ export async function sendMessage(
     chat: Chat,
     text: string,
     selfDestruct: boolean,
-    ttl: number
+    ttl: number,
+    moderation_buttons = false
 ) {
     try {
         if (CACHE.chat.sendMessageLimit.get(BigInt(chat.id))) return;

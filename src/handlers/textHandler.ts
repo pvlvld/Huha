@@ -242,13 +242,24 @@ function addRuWordsFromMessage_letter(messageWords: string[], ru_words: Set<stri
 
 async function delAndReply(ctx: GroupTextContext, reply: string) {
     if (ctx.chat.settings?.reply_send) {
-        await sendMessage(
-            ctx.msg.message_id,
-            ctx.chat,
-            reply,
-            ctx.chat.settings.reply_remove,
-            ctx.chat.settings.reply_ttl
-        );
+        if (ctx.chat.settings.moderation_buttons) {
+            await sendMessage(
+                ctx.msg.message_id,
+                ctx.chat,
+                reply,
+                ctx.chat.settings.reply_remove,
+                ctx.chat.settings.reply_ttl,
+                true
+            );
+        } else {
+            await sendMessage(
+                ctx.msg.message_id,
+                ctx.chat,
+                reply,
+                ctx.chat.settings.reply_remove,
+                ctx.chat.settings.reply_ttl
+            );
+        }
     }
 
     if (ctx.chat.settings?.ru_remove) {
