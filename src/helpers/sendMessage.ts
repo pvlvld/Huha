@@ -1,30 +1,44 @@
-import type { Chat } from "@grammyjs/types";
+import type { Message } from "@grammyjs/types";
 import { bot } from "../bot";
 import { errorHandler } from "../handlers/errorHandler";
-import { prepareStringForMarkdown } from "./prepareStringForMarkdown";
 import CACHE from "../utils/cache";
+import reply_moderation_menu from "../UI/menus/bot/reply-moderation";
+import { MyGroupContext } from "../types/context";
 
 export async function sendMessage(
     message_id: number,
-    chat: Chat,
+    ctx: MyGroupContext,
     text: string,
     selfDestruct: boolean,
     ttl: number,
     moderation_buttons = false
 ) {
+    const chat_id = ctx.chat.id;
     try {
-        if (CACHE.chat.sendMessageLimit.get(BigInt(chat.id))) return;
+        if (CACHE.chat.sendMessageLimit.get(BigInt(chat_id))) return;
 
         // let reply = await bot.api.sendMessage(chat.id, prepareStringForMarkdown(text), {
-        let reply = await bot.api.sendMessage(chat.id, text, {
-            reply_to_message_id: message_id,
-            link_preview_options: { is_disabled: true },
-            parse_mode: "Markdown",
-        });
+        let reply: Message.TextMessage;
+        if (moderation_buttons) {
+            reply = (await ctx.api
+                .sendMessage(chat_id, text, {
+                    reply_to_message_id: message_id,
+                    link_preview_options: { is_disabled: true },
+                    parse_mode: "Markdown",
+                    reply_markup: reply_moderation_menu,
+                })
+                .catch((e) => console.error("Cannot send message. Error:", e))) as any;
+        } else {
+            reply = await ctx.api.sendMessage(chat_id, text, {
+                reply_to_message_id: message_id,
+                link_preview_options: { is_disabled: true },
+                parse_mode: "Markdown",
+            });
+        }
 
         if (selfDestruct) {
             setTimeout(() => {
-                bot.api.deleteMessage(chat.id, reply.message_id).catch((error) => {
+                bot.api.deleteMessage(chat_id, reply.message_id).catch((error) => {
                     console.error("Cannot self destruct the message. Error:", error);
                 });
                 //@ts-expect-error
@@ -33,9 +47,9 @@ export async function sendMessage(
         }
         return reply;
     } catch (error: any) {
-        errorHandler(error, chat, sendMessage.name);
+        errorHandler(error, ctx.chat, sendMessage.name);
         if (error.error_code == 429) {
-            CACHE.chat.sendMessageLimit.set(BigInt(chat.id), 120);
+            CACHE.chat.sendMessageLimit.set(BigInt(chat_id), 120);
         }
         return;
     }

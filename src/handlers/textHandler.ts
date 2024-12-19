@@ -245,7 +245,7 @@ async function delAndReply(ctx: GroupTextContext, reply: string) {
         if (ctx.chat.settings.moderation_buttons) {
             await sendMessage(
                 ctx.msg.message_id,
-                ctx.chat,
+                ctx,
                 reply,
                 ctx.chat.settings.reply_remove,
                 ctx.chat.settings.reply_ttl,
@@ -254,7 +254,7 @@ async function delAndReply(ctx: GroupTextContext, reply: string) {
         } else {
             await sendMessage(
                 ctx.msg.message_id,
-                ctx.chat,
+                ctx,
                 reply,
                 ctx.chat.settings.reply_remove,
                 ctx.chat.settings.reply_ttl
