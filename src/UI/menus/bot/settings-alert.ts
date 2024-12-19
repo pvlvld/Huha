@@ -77,6 +77,23 @@ const settings_alert = new Menu<MyContext>("settings-alert", {
                     })
                 )
                 .row()
+                .text(
+                    `Кнопки модерації ${getSettingsStatus.emoji(
+                        group_settings,
+                        "moderation_buttons"
+                    )}`,
+                    async (ctx) => {
+                        await toggleSetting(chat_id, "moderation_buttons", BigInt(ctx.from.id));
+                        ctx.menu.update();
+                    }
+                )
+                .text("?", (ctx) =>
+                    ctx.answerCallbackQuery({
+                        show_alert: true,
+                        text: 'Додавання кнопок "Бан" та "Видалити" під попередженнями.',
+                    })
+                )
+                .row()
                 .submenu("Повідомлення", "settings-alert-messages")
                 .row();
 
