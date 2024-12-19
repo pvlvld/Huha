@@ -1,56 +1,58 @@
 export const DEFAULT_CHAT_SETTINGS = {
-  greeting_msg: "Привіт, %NAME%! Тут спілкуються Українською.",
-  reply_msg: [
-    "%NAME%, тут спілкуються [Українською](t.me/setlanguage/uk).\n\nПричина: «%REASON%»[.](https://send.monobank.ua/jar/9rVHpkszfZ)"
-  ],
+    greeting_msg: "Привіт, %NAME%! Тут спілкуються Українською.",
+    reply_msg: [
+        "%NAME%, тут спілкуються [Українською](t.me/setlanguage/uk).\n\nПричина: «%REASON%»[.](https://send.monobank.ua/jar/9rVHpkszfZ)",
+    ],
 
-  greeting_send: false,
+    greeting_send: false,
 
-  reply_max_amount: 5,
-  reply_max_length: 150,
+    reply_max_amount: 5,
+    reply_max_length: 150,
 
-  reply_send: true,
-  reply_remove: true,
-  // in seconds
-  reply_ttl: 30,
+    reply_send: true,
+    reply_remove: true,
+    // in seconds
+    reply_ttl: 30,
 
-  ignore_roles: false,
-  ignore_admins: true,
-  ignore_bel_letters: false,
-  ignore_ua_letters: false,
-  ignore_pol_letters: false,
-  ignore_cze_letters: false,
+    ignore_roles: false,
+    ignore_admins: true,
+    ignore_bel_letters: false,
+    ignore_ua_letters: false,
+    ignore_pol_letters: false,
+    ignore_cze_letters: false,
 
-  ru_remove: true,
+    ru_remove: true,
 
-  ru_threshold_type: "number",
-  ru_threshold: 1,
+    ru_threshold_type: "number",
+    ru_threshold: 1,
 
-  ru_letters: true,
-  ru_vocabulary: true,
-  ru_translit: false,
+    ru_letters: true,
+    ru_vocabulary: true,
+    ru_translit: false,
 
-  ignore_quoted: true,
-  ignore_forward: true,
-  ignore_preposition_if_ua_letters: false,
+    ignore_quoted: true,
+    ignore_forward: true,
+    ignore_preposition_if_ua_letters: false,
 
-  ru_preposition: false,
-  restrict_hohol: false,
+    ru_preposition: false,
+    restrict_hohol: false,
 
-  ru_restrict_type: "off",
-  // in seconds
-  ru_restrict_time: 0,
+    ru_restrict_type: "off",
+    // in seconds
+    ru_restrict_time: 0,
 
-  join_allow_uk: false,
-  join_allow_other: false,
-  join_decline_ru: false,
+    join_allow_uk: false,
+    join_allow_other: false,
+    join_decline_ru: false,
 
-  stickers: true,
-  gif: true,
+    stickers: true,
+    gif: true,
 
-  media_restrict_type: "mute",
-  // in seconds
-  media_restrict_time: 60,
+    media_restrict_type: "mute",
+    // in seconds
+    media_restrict_time: 60,
 
-  service_commands: false
+    service_commands: false,
+
+    moderation_buttons: true,
 };
