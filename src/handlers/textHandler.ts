@@ -17,6 +17,7 @@ import LANG_LETTERS from "../consts/langLetters";
 import isHasLetters from "../helpers/isHasLangLetters";
 import translate from "../helpers/translate";
 import cfg from "../cfg";
+import { getMetadataDot } from "../helpers/metadata";
 
 const RU_PREPOSITIONS = ["и", "с", "к"] as const;
 const RU_PREPOSITIONS_SET = new Set(RU_PREPOSITIONS);
@@ -306,6 +307,14 @@ async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE
     if (true) {
         reply += "\n\n";
         reply += ADV_TEXT[getRandomInRange(0, ADV_TEXT.length - 1)];
+    }
+
+    // METADATA. Must be at the end.
+    if (ctx.chat.settings.moderation_buttons) {
+        if (reply.at(-1) === ".") {
+            reply = reply.slice(0, -1);
+        }
+        reply += getMetadataDot(ctx.from.id, ctx.msg.message_id);
     }
 
     return reply;
