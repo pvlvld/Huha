@@ -7,13 +7,13 @@ const reply_moderation_menu = new Menu<MyGroupContext>("reply-moderation-menu").
     async (ctx) => {
         const range = new MenuRange<MyGroupContext>();
         if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
-        if (!(await isFromAdmin(ctx))) return;
 
         const chat_id = ctx.chat.id;
         const settings = ctx.chat.settings;
 
         if (!settings.ru_remove) {
             range.text("Видалити", async (ctx) => {
+                if (!(await isFromAdmin(ctx))) return;
                 ctx.editMessageText(ctx.msg!.text!, { reply_markup: undefined }).catch(
                     console.error
                 );
@@ -33,6 +33,7 @@ const reply_moderation_menu = new Menu<MyGroupContext>("reply-moderation-menu").
 
         if (!(settings.ru_restrict_type === "ban")) {
             range.text("Бан", async (ctx) => {
+                if (!(await isFromAdmin(ctx))) return;
                 ctx.editMessageText(ctx.msg!.text!, { reply_markup: undefined }).catch((e) => {});
                 const metadata = extractMetadata(ctx.msg as any);
                 if (!metadata) return;
