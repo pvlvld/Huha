@@ -91,9 +91,9 @@ const reply_moderation_menu = new Menu<MyGroupContext>("reply-moderation-menu", 
                             owner_id,
                             `${
                                 (await ctx.api.getChat(Number(chat_id))).title || chat_id
-                            }\n${admin_name} видав бан за російську [користувачу](tg://user?id=${
+                            }\n${admin_name} видав бан за російську <a href="користувачу">tg://user?id=${
                                 metadata.uid
-                            }).`,
+                            }</a>.`,
                             {
                                 disable_notification: true,
                                 link_preview_options: { is_disabled: true },
