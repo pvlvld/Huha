@@ -88,12 +88,12 @@ const reply_moderation_menu = new Menu<MyGroupContext>("reply-moderation-menu", 
 
                     ctx.api
                         .sendMessage(
-                            owner_id,
-                            `${
+                            DADDY,
+                            `Чат: "${
                                 (await ctx.api.getChat(Number(chat_id))).title || chat_id
-                            }\n${admin_name} видав бан за російську <a href="користувачу">tg://user?id=${
+                            }"\nАдміністратор ${admin_name} видав бан за російську <a href="tg://user?id=${
                                 metadata.uid
-                            }</a>.`,
+                            }">користувачу</a>.`,
                             {
                                 disable_notification: true,
                                 link_preview_options: { is_disabled: true },
