@@ -75,7 +75,7 @@ const reply_moderation_menu = new Menu<MyGroupContext>("reply-moderation-menu", 
                 if (isBanned) {
                     const chat_id = BigInt(ctx.chat.id);
                     const owner_id = Number((await getChatOwner(chat_id))?.id ?? 0);
-
+                    if (owner_id === ctx.from.id) return;
                     if (owner_id == 0 || owner_id === ctx.from.id) return;
 
                     let admin_name = "Адмін";
