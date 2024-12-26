@@ -306,7 +306,7 @@ async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE
 
     if (true) {
         reply += "\n\n";
-        reply += ADV_TEXT[getRandomInRange(0, ADV_TEXT.length - 1)];
+        reply += `реклама: ${ADV_TEXT[getRandomInRange(0, ADV_TEXT.length - 1)]}`;
     }
 
     // METADATA. Must be at the end.
