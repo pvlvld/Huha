@@ -346,5 +346,6 @@ export const RU_STICKERS = [
     "gotmituns",
     "cbo_goida_by_fstikbot",
     "svO793",
-    "rjaka228"
+    "rjaka228",
+    "spb586556d63eb7a523487cbd54c34d773_by_stckrrobot"
 ];
