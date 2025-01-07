@@ -38,6 +38,7 @@ export async function sendMessage(
 
         if (selfDestruct) {
             setTimeout(() => {
+                if (!reply) return;
                 bot.api.deleteMessage(chat_id, reply.message_id).catch((error) => {
                     console.error("Cannot self destruct the message. Error:", error);
                 });
