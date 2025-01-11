@@ -78,14 +78,14 @@ const reply_moderation_menu = new Menu<MyGroupContext>("reply-moderation-menu", 
                 }
             }
 
+            const user_link =
+                metadata.uid > 0 ? `<a href="tg://user?id=${metadata.uid}">користувачу</a>` : `анонімному каналу`;
             ctx.api
                 .sendMessage(
                     owner_id,
                     `Чат: "${
                         (await ctx.api.getChat(Number(chat_id))).title || chat_id
-                    }"\nАдміністратор ${admin_name} видав бан за російську <a href="tg://user?id=${
-                        metadata.uid
-                    }">користувачу</a>.`,
+                    }"\nАдміністратор ${admin_name} видав бан за російську ${user_link}.`,
                     {
                         disable_notification: true,
                         link_preview_options: { is_disabled: true },
