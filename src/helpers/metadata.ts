@@ -1,4 +1,4 @@
-import { Message, MessageEntity } from "@grammyjs/types";
+import { Message } from "@grammyjs/types";
 import { GroupTextContext, MyContext } from "../types/context";
 
 const chopMetadataPart = "http://t.me/meta?";
@@ -27,11 +27,11 @@ function parseMetadata(raw_medatada_text: string): { uid: number; mid: number } 
 }
 
 function encodeMetadataURL(user_id: number, message_id: number) {
-    return `t.me/meta?uid=${user_id}?mid=${message_id}`;
+    return `https://t.me/meta?uid=${user_id}?mid=${message_id}`;
 }
 
-function getMetadataDot(user_id: number, message_id: number) {
-    return `[.](${encodeMetadataURL(user_id, message_id)})`;
+function getMetadataDot(ctx: GroupTextContext) {
+    return `<a href="${encodeMetadataURL(ctx.senderChat ? ctx.senderChat.id : ctx.from.id, ctx.msg.message_id)}">.</a>`;
 }
 
 export { getMetadataDot, isHasMetadata, extractMetadata };

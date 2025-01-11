@@ -1,7 +1,7 @@
 import type { Message } from "@grammyjs/types";
 import type { ChatSettings } from "../types/settings";
 import type { GroupTextContext } from "../types/context";
-import { sendMessage } from "../helpers/sendMessage";
+import { sendReason } from "../helpers/sendMessage";
 import { deleteMessage } from "../helpers/deleteMessage";
 import { bot } from "../bot";
 import { prepareStringForMarkdown } from "../helpers/prepareStringForMarkdown";
@@ -24,9 +24,9 @@ const RU_PREPOSITIONS_SET = new Set(RU_PREPOSITIONS);
 const HOHOL_RESTRICTED = ["хохл", "хохол", "хахл"] as const;
 
 const ADV_TEXT = [
-    "🚶‍➡️ Де взяти топові [програми й додатки](https://t.me/+-4qs3RfXttFiMmZi) для ПК і смартфону? [Ходи!](https://t.me/+-4qs3RfXttFiMmZi)... Ну ти [йдеш?](https://t.me/+-4qs3RfXttFiMmZi)...",
-    "📌 Нова пропозиція: Прокачайте свій ґаджет [📱💻 корисними моб.додатками та програмами](https://t.me/+WTWjTU5EanUwZTA6)!",
-    "[📱 Корисності для Ґаджетів](https://t.me/+s418lRDQ5HI4Zjgy) — канал з купою безкоштовних, українських програм та сервісів, застосунками та лайфхаками для Смартфону чи ПК.",
+    `🚶‍➡️ Де взяти топові <a href="https://t.me/+-4qs3RfXttFiMmZi">програми й додатки</a> для ПК і смартфону? <a href="https://t.me/+-4qs3RfXttFiMmZi">Ходи!</a>... Ну ти <a href="https://t.me/+-4qs3RfXttFiMmZi">йдеш?</a>...`,
+    `📌 Нова пропозиція: Прокачайте свій ґаджет <a href="https://t.me/+WTWjTU5EanUwZTA6">📱💻 корисними моб.додатками та програмами</a>!`,
+    `<a href="https://t.me/+s418lRDQ5HI4Zjgy">📱 Корисності для Ґаджетів</a> — канал з купою безкоштовних, українських програм та сервісів, застосунками та лайфхаками для Смартфону чи ПК.`,
 ];
 
 // Helpers
@@ -191,11 +191,7 @@ function langLettersChecks(chatSettings: ChatSettings, msg_letters: Set<string>)
     return false;
 }
 
-function isAboveThreshold(
-    amountOfUniqueWords: number,
-    amountOfDetected: number,
-    chatSettings: ChatSettings
-) {
+function isAboveThreshold(amountOfUniqueWords: number, amountOfDetected: number, chatSettings: ChatSettings) {
     switch (chatSettings.ru_threshold_type) {
         case "number":
             return amountOfDetected >= chatSettings.ru_threshold;
@@ -222,11 +218,7 @@ function addHoholWords(messageWords: string[], ru_words: Set<string>) {
     });
 }
 
-function addRuWordsFromMessage(
-    chatSettings: ChatSettings,
-    messageWords: string[],
-    ru_words: Set<string>
-) {
+function addRuWordsFromMessage(chatSettings: ChatSettings, messageWords: string[], ru_words: Set<string>) {
     addRuWordsFromMessage_letter(messageWords, ru_words);
 
     if (!chatSettings.ru_vocabulary) return;
@@ -244,7 +236,7 @@ function addRuWordsFromMessage_letter(messageWords: string[], ru_words: Set<stri
 async function delAndReply(ctx: GroupTextContext, reply: string) {
     if (ctx.chat.settings?.reply_send) {
         if (ctx.chat.settings.moderation_buttons) {
-            await sendMessage(
+            await sendReason(
                 ctx.msg.message_id,
                 ctx,
                 reply,
@@ -253,12 +245,13 @@ async function delAndReply(ctx: GroupTextContext, reply: string) {
                 true
             );
         } else {
-            await sendMessage(
+            await sendReason(
                 ctx.msg.message_id,
                 ctx,
                 reply,
                 ctx.chat.settings.reply_remove,
-                ctx.chat.settings.reply_ttl
+                ctx.chat.settings.reply_ttl,
+                false
             );
         }
     }
@@ -275,9 +268,7 @@ async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE
 
     let ruWordsString = RU_WORDS.join(", ");
 
-    const reason = `${
-        ruWordsString.length < 50 ? ruWordsString : ruWordsString.substring(0, 49) + "..."
-    }`;
+    const reason = `${ruWordsString.length < 50 ? ruWordsString : ruWordsString.substring(0, 49) + "..."}`;
 
     let reply = insertMessageTemplate(
         ctx.chat.settings.reply_msg[getRandomInRange(0, ctx.chat.settings.reply_msg.length - 1)],
@@ -291,12 +282,12 @@ async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE
     if (reply.indexOf("%REASON_UK%") !== -1) {
         try {
             if (reason.length > 2) {
-                return reply.replace(/%REASON_UK%/g, await translate(reason));
+                reply.replace(/%REASON_UK%/g, await translate(reason));
             } else {
-                return reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
+                reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
             }
         } catch (error) {
-            return reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
+            reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
         }
     }
 
@@ -314,14 +305,14 @@ async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE
         if (reply.at(-1) === ".") {
             reply = reply.slice(0, -1);
         }
-        reply += getMetadataDot(ctx.from.id, ctx.msg.message_id);
+        reply += getMetadataDot(ctx);
     }
 
     return reply;
 }
 
 function getReasonGoogleTranslateLink(reason: string) {
-    return `[${reason}](https://translate.google.com/?&sl=ru&tl=uk&text=${reason})`;
+    return `<a href="https://translate.google.com/?&sl=ru&tl=uk&text=${reason}">${reason}]</a>`;
 }
 
 function isPreposition(messageWords: string[], index: number) {

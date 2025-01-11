@@ -36,7 +36,12 @@ const restrictMember = {
 
     ban: async (ctx: MyGroupContext, isText?: boolean) => {
         if (await isFromAdmin(ctx)) return false;
-
+        if (ctx.senderChat) {
+            return ctx.banChatSenderChat(ctx.senderChat.id).catch((e) => {
+                console.error(e);
+                return false;
+            });
+        }
         return ctx.banAuthor({ until_date: getUntilDate(ctx, isText) }).catch((e) => {
             console.error(e);
             return false;

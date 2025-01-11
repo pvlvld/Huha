@@ -57,6 +57,7 @@ import { getUserLang_cmd } from "./commands/getUserLang";
 import { getId_cmd } from "./commands/getId";
 import { adv_set_command } from "./commands/adv";
 import reply_moderation_menu from "./UI/menus/bot/reply-moderation";
+import { fixChannelID } from "./middlewares/fixChannelID";
 
 if (!process.env.BOT_TOKEN) throw new Error("Token required");
 
@@ -88,9 +89,7 @@ bot.use(createConversation(askAndSetUserInputRuRestrictionTime));
 // API TRANSFORMERS
 
 bot.api.config.use(async (prev, method, payload, signal) => {
-    if (
-        ["getChat", "getChatMemberCount", "deleteMessage", "answerCallbackQuery"].includes(method)
-    ) {
+    if (["getChat", "getChatMemberCount", "deleteMessage", "answerCallbackQuery"].includes(method)) {
         return autoRetryTransformer(prev, method, payload, signal);
     }
 
@@ -108,10 +107,11 @@ bot.use(addGroupSettings);
 bot.use(menu_settings);
 bot.use(settings_button);
 bot.use(reply_moderation_menu);
-bot.use(ignoreOldMessages);
-bot.use(addFullNameField);
 bot.use(updateCounter);
+bot.use(ignoreOldMessages);
 bot.use(autoThread());
+bot.use(fixChannelID);
+bot.use(addFullNameField);
 
 // COMMANDS
 bot.command(["settings", "start"], settings_cmd);

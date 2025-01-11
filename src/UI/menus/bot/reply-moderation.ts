@@ -42,7 +42,10 @@ const reply_moderation_menu = new Menu<MyGroupContext>("reply-moderation-menu", 
             }
             if (ctx.msg?.reply_to_message) return;
             const isBanned =
-                (await ctx.api.banChatMember(ctx.chat.id, metadata.uid).catch(async (e) => {
+                (metadata.uid > 0
+                    ? ctx.api.banChatMember(ctx.chat.id, metadata.uid)
+                    : ctx.api.banChatSenderChat(ctx.chat.id, metadata.uid)
+                ).catch(async (e) => {
                     if (e.description.includes("user is an administrator of the chat")) {
                         await ctx.answerCallbackQuery("Не можна забанити адміністратора чату.").catch(console.error);
                         return;
@@ -59,7 +62,7 @@ const reply_moderation_menu = new Menu<MyGroupContext>("reply-moderation-menu", 
 
                     await ctx.answerCallbackQuery("Щось пішло не так. Не вдалось забанити.").catch(console.error);
                     console.error(e);
-                })) || false;
+                }) || false;
 
             if (!isBanned) return;
             const chat_id_bint = BigInt(ctx.chat.id);
