@@ -282,12 +282,12 @@ async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE
     if (reply.indexOf("%REASON_UK%") !== -1) {
         try {
             if (reason.length > 2) {
-                reply.replace(/%REASON_UK%/g, await translate(reason));
+                reply = reply.replace(/%REASON_UK%/g, (await translate(reason)) ?? reason);
             } else {
-                reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
+                reply = reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
             }
         } catch (error) {
-            reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
+            reply = reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
         }
     }
 
