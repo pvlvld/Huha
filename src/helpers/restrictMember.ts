@@ -1,8 +1,9 @@
+import type { ChatPermissions } from "@grammyjs/types";
 import { matchFilter } from "grammy";
 import { MyGroupContext } from "../types/context";
 import { isFromAdmin } from "./isFromAdmin";
 
-const mute_permissions = {
+const mute_permissions: ChatPermissions = {
     can_send_messages: false,
     can_send_audios: false,
     can_send_documents: false,
@@ -14,6 +15,9 @@ const mute_permissions = {
     can_send_voice_notes: false,
     can_invite_users: false,
     can_pin_messages: false,
+    can_change_info: false,
+    can_add_web_page_previews: false,
+    can_manage_topics: false,
 };
 
 const restrictMember = {
