@@ -114,7 +114,7 @@ bot.use(fixChannelID);
 bot.use(addFullNameField);
 
 // COMMANDS
-bot.command(["settings", "start"], settings_cmd);
+bot.command(["settings", "start"], async (ctx) => settings_cmd(ctx));
 
 bot.chatType(["group", "supergroup"]).command("ru_remove", async (ctx) => {
     if (matchFilter(":text")) ruRemove(ctx);
