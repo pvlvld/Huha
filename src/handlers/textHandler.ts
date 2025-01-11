@@ -282,7 +282,7 @@ async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE
     if (reply.indexOf("%REASON_UK%") !== -1) {
         try {
             if (reason.length > 2) {
-                reply = reply.replace(/%REASON_UK%/g, (await translate(reason)) ?? reason);
+                reply = reply.replace(/%REASON_UK%/g, await translate(reason));
             } else {
                 reply = reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
             }
