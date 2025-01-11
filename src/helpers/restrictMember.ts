@@ -3,72 +3,67 @@ import { MyGroupContext } from "../types/context";
 import { isFromAdmin } from "./isFromAdmin";
 
 const mute_permissions = {
-  can_send_messages: false,
-  can_send_audios: false,
-  can_send_documents: false,
-  can_send_other_messages: false,
-  can_send_photos: false,
-  can_send_polls: false,
-  can_send_video_notes: false,
-  can_send_videos: false,
-  can_send_voice_notes: false,
-  can_invite_users: false,
-  can_pin_messages: false
+    can_send_messages: false,
+    can_send_audios: false,
+    can_send_documents: false,
+    can_send_other_messages: false,
+    can_send_photos: false,
+    can_send_polls: false,
+    can_send_video_notes: false,
+    can_send_videos: false,
+    can_send_voice_notes: false,
+    can_invite_users: false,
+    can_pin_messages: false,
 };
 
 const restrictMember = {
-  mute: async (ctx: MyGroupContext, isText?: boolean) => {
-    if (await isFromAdmin(ctx)) return false;
+    mute: async (ctx: MyGroupContext, isText?: boolean) => {
+        if (await isFromAdmin(ctx)) return false;
 
-    return ctx
-      .restrictAuthor(mute_permissions, {
-        until_date: getUntilDate(ctx, isText)
-      })
-      .catch((e) => {
-        console.error(e);
-        return false;
-      });
-  },
+        return ctx
+            .restrictAuthor(mute_permissions, {
+                until_date: getUntilDate(ctx, isText),
+            })
+            .catch((e) => {
+                console.error(e);
+                return false;
+            });
+    },
 
-  ban: async (ctx: MyGroupContext, isText?: boolean) => {
-    if (await isFromAdmin(ctx)) return false;
+    ban: async (ctx: MyGroupContext, isText?: boolean) => {
+        if (await isFromAdmin(ctx)) return false;
 
-    return ctx.banAuthor({ until_date: getUntilDate(ctx, isText) }).catch((e) => {
-      console.error(e);
-      return false;
-    });
-  },
+        return ctx.banAuthor({ until_date: getUntilDate(ctx, isText) }).catch((e) => {
+            console.error(e);
+            return false;
+        });
+    },
 
-  settings_based: async (ctx: MyGroupContext): Promise<boolean> => {
-    if (await isFromAdmin(ctx)) return false;
+    settings_based: async (ctx: MyGroupContext): Promise<boolean> => {
+        if (await isFromAdmin(ctx)) return false;
 
-    const isText = matchFilter(":text")(ctx) || matchFilter(":caption")(ctx);
-    const restrict_type = isText
-      ? ctx.chat.settings.ru_restrict_type
-      : ctx.chat.settings.media_restrict_type;
+        const isText = matchFilter(":text")(ctx) || matchFilter(":caption")(ctx);
+        const restrict_type = isText ? ctx.chat.settings.ru_restrict_type : ctx.chat.settings.media_restrict_type;
 
-    switch (restrict_type) {
-      case "off":
-        return new Promise(() => false);
+        switch (restrict_type) {
+            case "off":
+                return new Promise(() => false);
 
-      case "mute":
-        return restrictMember.mute(ctx, isText);
+            case "mute":
+                return restrictMember.mute(ctx, isText);
 
-      case "ban":
-        return restrictMember.ban(ctx, isText);
-    }
-  }
+            case "ban":
+                return restrictMember.ban(ctx, isText);
+        }
+    },
 };
 
 function getUntilDate(ctx: MyGroupContext, isText?: boolean) {
-  if (isText === undefined) {
-    return 0;
-  }
+    if (isText === undefined) {
+        return 0;
+    }
 
-  return (
-    Date.now() / 1000 +
-    (isText ? ctx.chat.settings.ru_restrict_time : ctx.chat.settings.media_restrict_time)
-  );
+    return Date.now() / 1000 + (isText ? ctx.chat.settings.ru_restrict_time : ctx.chat.settings.media_restrict_time);
 }
 
 export default restrictMember;
