@@ -319,16 +319,11 @@ function isPreposition(messageWords: string[], index: number) {
     if (messageWords[index].length !== 1) return false;
 
     // false if previous or next word 1 letter length
-    if (messageWords.at(index + 1)?.length === 1 || messageWords.at(index - 1)?.length === 1)
-        return false;
+    if (messageWords.at(index + 1)?.length === 1 || messageWords.at(index - 1)?.length === 1) return false;
 
     //The exception for the case is when each letter in the word is
     //written through space or it is the letter "K" for thousand / letter "C" for seconds
-    if (
-        ["к", "с"].includes(messageWords[index]) &&
-        !isNaN(parseInt(messageWords.at(index - 1) ?? ""))
-    )
-        return false;
+    if (["к", "с"].includes(messageWords[index]) && !isNaN(parseInt(messageWords.at(index - 1) ?? ""))) return false;
 
     return RU_PREPOSITIONS_SET.has(messageWords[index] as (typeof RU_PREPOSITIONS)[number]);
 }
@@ -356,9 +351,7 @@ function log(ctx: GroupTextContext, messageText: string, RU_WORDS_IN_MESSAGE: Se
   Chat:
     Title: ${ctx.chat.title}
     @${ctx.chat.type !== "group" ? ctx.chat?.username : "-"}
-    ID: [${ctx.chat.id}](t.me/c/${
-        Math.sign(ctx.chat.id) ? ctx.chat.id.toString().slice(4) : ctx.chat.id
-    })
+    ID: [${ctx.chat.id}](t.me/c/${Math.sign(ctx.chat.id) ? ctx.chat.id.toString().slice(4) : ctx.chat.id})
 
   From:
     Name: [${ctx.from.full_name}](tg://user?id=${ctx.from.id})
