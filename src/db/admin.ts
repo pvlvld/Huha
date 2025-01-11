@@ -5,10 +5,7 @@ import { stringify } from "../utils/stringify";
 
 const DEBUG = process.env.DEBUG;
 
-export const createAdminWithGroup = async (
-    adminWithPerm: AdminInputWithPerm,
-    group: GroupInput
-) => {
+export const createAdminWithGroup = async (adminWithPerm: AdminInputWithPerm, group: GroupInput) => {
     if (DEBUG) {
         console.log(`admin.createAdminWithGroup\n${stringify(adminWithPerm)}\n${stringify(group)}`);
     }
@@ -38,10 +35,7 @@ export const getAllAdminId = async () => {
     return await prisma.admin.findMany({ select: { id: true } });
 };
 
-export const updateAdminWithGroup = async (
-    adminWithPerm: AdminInputWithPerm,
-    group: GroupInput
-) => {
+export const updateAdminWithGroup = async (adminWithPerm: AdminInputWithPerm, group: GroupInput) => {
     if (DEBUG) {
         console.log(`admin.updateAdminWithGroup\n${stringify(adminWithPerm)}\n${stringify(group)}`);
     }
@@ -49,29 +43,21 @@ export const updateAdminWithGroup = async (
     const { has_moder_perm, status } = adminWithPerm;
     const admin = (({ has_moder_perm, status, ...o }) => o)(adminWithPerm);
 
-    try {
-        await prisma.adminToGroup.update({
-            data: {
-                status,
-                has_moder_perm,
-                admin: { connectOrCreate: { where: { id: admin.id }, create: admin } },
-                group: { connectOrCreate: { where: { id: group.id }, create: group } },
-            },
-            where: {
-                adminId_groupId: { adminId: adminWithPerm.id, groupId: group.id },
-            },
-        });
-    } catch (e) {
-        console.error(e);
-        return {} as Required<Prisma.AdminToGroupUncheckedUpdateInput>;
-    }
+    await prisma.adminToGroup.update({
+        data: {
+            status,
+            has_moder_perm,
+            admin: { connectOrCreate: { where: { id: admin.id }, create: admin } },
+            group: { connectOrCreate: { where: { id: group.id }, create: group } },
+        },
+        where: {
+            adminId_groupId: { adminId: adminWithPerm.id, groupId: group.id },
+        },
+    });
 };
 
 // Return type: Promise<Required<Prisma.AdminToGroupUncheckedUpdateInput>>
-export const upsertAdminWithGroup = async (
-    adminWithPerm: AdminInputWithPerm,
-    group: GroupInput
-) => {
+export const upsertAdminWithGroup = async (adminWithPerm: AdminInputWithPerm, group: GroupInput) => {
     //TODO: fix duplicates in db
     const admin_to_group = await prisma.adminToGroup.findFirst({
         where: {
@@ -81,7 +67,11 @@ export const upsertAdminWithGroup = async (
     });
 
     if (!admin_to_group) {
-        await createAdminWithGroup(adminWithPerm, group);
+        try {
+            await createAdminWithGroup(adminWithPerm, group);
+        } catch (error) {
+            await updateAdminWithGroup(adminWithPerm, group);
+        }
     } else {
         await updateAdminWithGroup(adminWithPerm, group);
     }
