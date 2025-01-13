@@ -24,7 +24,7 @@ export const settings_alert_messages = new Menu<MyContext>("settings-alert-messa
     if (group_settings.reply_msg.length === 1) {
         range
             .text(group_settings.reply_msg[0], (ctx) => {
-                ctx.reply(group_settings.reply_msg[0], { parse_mode: "Markdown" });
+                ctx.reply(group_settings.reply_msg[0], { parse_mode: "HTML" });
             })
             .row()
             .text("➕", async (ctx) => {
