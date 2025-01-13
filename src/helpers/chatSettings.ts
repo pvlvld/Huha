@@ -10,211 +10,203 @@ import CACHE from "../utils/cache";
 import { getChatOwner } from "./getChatOwner";
 
 export async function getChatSettings(chat_id: bigint): Promise<Settings.ChatSettings> {
-  const DEFAULT_CHAT_SETTINGS_COPY = {
-    ...(DEFAULT_CHAT_SETTINGS as Settings.ChatSettings),
-  };
+    const DEFAULT_CHAT_SETTINGS_COPY = {
+        ...(DEFAULT_CHAT_SETTINGS as Settings.ChatSettings),
+    };
 
-  let settings: Partial<Settings.ChatSettings> | undefined | "default";
+    let settings: Partial<Settings.ChatSettings> | undefined | "default";
 
-  //Cache
-  settings = CACHE.chat.settings.get(chat_id);
-  if (settings === "default") return DEFAULT_CHAT_SETTINGS_COPY;
-  if (settings) {
-    return Object.assign(DEFAULT_CHAT_SETTINGS_COPY, settings);
-  }
+    //Cache
+    settings = CACHE.chat.settings.get(chat_id);
+    if (settings === "default") return DEFAULT_CHAT_SETTINGS_COPY;
+    if (settings) {
+        return Object.assign(DEFAULT_CHAT_SETTINGS_COPY, settings);
+    }
 
-  //BD
-  if (!settings) settings = jsonParseSettings((await group.get(chat_id))?.settings);
-  if (settings) {
-    CACHE.chat.settings.set(chat_id, settings);
-    return Object.assign(DEFAULT_CHAT_SETTINGS_COPY, settings);
-  }
-  if (!settings) {
-    CACHE.chat.settings.set(chat_id, "default");
-    dbUpsertGroup(await formatChat(await bot.api.getChat(Number(chat_id))), {});
-  }
-  return DEFAULT_CHAT_SETTINGS_COPY;
+    //BD
+    if (!settings) settings = jsonParseSettings((await group.get(chat_id))?.settings);
+    if (settings) {
+        CACHE.chat.settings.set(chat_id, settings);
+        return Object.assign(DEFAULT_CHAT_SETTINGS_COPY, settings);
+    }
+    if (!settings) {
+        CACHE.chat.settings.set(chat_id, "default");
+        dbUpsertGroup(await formatChat(await bot.api.getChat(Number(chat_id))), {});
+    }
+    return DEFAULT_CHAT_SETTINGS_COPY;
 }
 
 export async function getChatSettingsParam(
-  chat_id: bigint,
-  param: Settings.ChatSettingsKeys
+    chat_id: bigint,
+    param: Settings.ChatSettingsKeys
 ): Promise<string | boolean | number | string[]> {
-  return (await getChatSettings(chat_id))[param];
+    return (await getChatSettings(chat_id))[param];
 }
 
 export async function setChatSettings(
-  chat: GroupInputWithoutSettings,
-  settings: Partial<Settings.ChatSettings>,
-  admin_id?: bigint
+    chat: GroupInputWithoutSettings,
+    settings: Partial<Settings.ChatSettings>,
+    admin_id?: bigint
 ) {
-  const nonDefaultSettings = removeDefaultChatSettingsKeys(settings);
-  const oldSesstings = getChatSettings(chat.id);
-  let changes: any[] = [];
+    const nonDefaultSettings = removeDefaultChatSettingsKeys(settings);
+    const oldSesstings = getChatSettings(chat.id);
+    let changes: any[] = [];
 
-  for (const key in settings) {
-    //@ts-expect-error
-    if (nonDefaultSettings[key] !== oldSesstings[key]) {
-      //@ts-expect-error
-      changes = [key, nonDefaultSettings[key]];
-      break;
-    }
-  }
-
-  CACHE.chat.settings.set(chat.id, nonDefaultSettings);
-  dbUpsertGroup(chat, nonDefaultSettings);
-
-  if (!admin_id) {
-    return;
-  }
-
-  const owner = await getChatOwner(chat.id);
-  if (owner !== undefined && owner.id !== admin_id) {
-    let admin_name = "Адмін";
-    for (let admin of (await getChatAdmins(chat.id)).values()) {
-      if (admin.id === admin_id) {
-        admin_name = admin.name;
-        break;
-      }
+    for (const key in settings) {
+        //@ts-expect-error
+        if (nonDefaultSettings[key] !== oldSesstings[key]) {
+            //@ts-expect-error
+            changes = [key, nonDefaultSettings[key]];
+            break;
+        }
     }
 
-    bot.api
-      .sendMessage(
-        Number(owner.id),
-        `
+    CACHE.chat.settings.set(chat.id, nonDefaultSettings);
+    dbUpsertGroup(chat, nonDefaultSettings);
+
+    if (!admin_id) {
+        return;
+    }
+
+    const owner = await getChatOwner(chat.id);
+    if (owner !== undefined && owner.id !== admin_id) {
+        let admin_name = "Адмін";
+        for (let admin of (await getChatAdmins(chat.id)).values()) {
+            if (admin.id === admin_id) {
+                admin_name = admin.name;
+                break;
+            }
+        }
+
+        bot.api
+            .sendMessage(
+                Number(owner.id),
+                `
 <a href="tg://user?id=${Number(admin_id)}">${admin_name}</a> змінив налаштування чату ${chat.name}
 ${changes[0]}: ${changes[1]}
 `,
-        {
-          disable_notification: true,
-          link_preview_options: { is_disabled: true },
-          parse_mode: "HTML",
-        }
-      )
-      .catch((e) => {});
-  }
+                {
+                    disable_notification: true,
+                    link_preview_options: { is_disabled: true },
+                    parse_mode: "HTML",
+                }
+            )
+            .catch((e) => {});
+    }
 }
 
 async function dbUpsertGroup(
-  chat: GroupInputWithoutSettings,
-  settings: Partial<Settings.ChatSettings>
+    chat: GroupInputWithoutSettings,
+    settings: Partial<Settings.ChatSettings>
 ): Promise<GroupInput | null> {
-  const existingGroup = await group.get(chat.id);
+    const existingGroup = await group.get(chat.id);
 
-  // Update the existing group
-  if (existingGroup) {
-    return await group.update({
-      id: chat.id,
-      name: chat.name,
-      username: chat.username,
-      member_count: await getChatMemberCount(chat.id),
-      settings: JSON.stringify(settings),
-    });
+    // Update the existing group
+    if (existingGroup) {
+        return await group.update({
+            id: chat.id,
+            name: chat.name,
+            username: chat.username,
+            member_count: await getChatMemberCount(chat.id),
+            settings: JSON.stringify(settings),
+        });
 
-    // Create a new group
-  } else {
-    return await group.upsertGroupWithAdminsMany(
-      { ...chat, settings: JSON.stringify(settings) },
-      await getChatAdmins(chat.id)
-    );
-  }
+        // Create a new group
+    } else {
+        return await group.upsertGroupWithAdminsMany(
+            { ...chat, settings: JSON.stringify(settings) },
+            await getChatAdmins(chat.id)
+        );
+    }
 }
 
 export async function updateChatSettingsParam(
-  chat_id: bigint,
-  new_param: Partial<Settings.ChatSettings>,
-  admin_id?: bigint
+    chat_id: bigint,
+    new_param: Partial<Settings.ChatSettings>,
+    admin_id?: bigint
 ) {
-  const new_settings = Object.assign(await getChatSettings(chat_id), new_param);
+    const new_settings = Object.assign(await getChatSettings(chat_id), new_param);
 
-  setChatSettings(await formatChat(await bot.api.getChat(Number(chat_id))), new_settings, admin_id);
+    setChatSettings(await formatChat(await bot.api.getChat(Number(chat_id))), new_settings, admin_id);
 }
 
 export async function toggleSetting(
-  chat_id: bigint,
-  param: Settings.ChatSettingsOnlyBooleanKeys,
-  admin_id?: bigint
+    chat_id: bigint,
+    param: Settings.ChatSettingsOnlyBooleanKeys,
+    admin_id?: bigint
 ): Promise<boolean> {
-  const settings = await getChatSettings(chat_id);
-  settings[param] = !settings[param];
-  setChatSettings(await formatChat(await bot.api.getChat(Number(chat_id))), settings, admin_id);
-  return settings[param];
+    const settings = await getChatSettings(chat_id);
+    settings[param] = !settings[param];
+    setChatSettings(await formatChat(await bot.api.getChat(Number(chat_id))), settings, admin_id);
+    return settings[param];
 }
 
 function validateGroupSettings(input: Partial<Settings.ChatSettingsUnknownValue>): boolean {
-  const allowedKeys = Object.keys(DEFAULT_CHAT_SETTINGS) as Settings.ChatSettingsKeys[];
+    const allowedKeys = Object.keys(DEFAULT_CHAT_SETTINGS) as Settings.ChatSettingsKeys[];
 
-  if (Object.keys(input).length === 0) {
-    return false;
-  }
-
-  for (const key in input) {
-    if (!allowedKeys.includes(key as Settings.ChatSettingsKeys)) {
-      return false;
+    if (Object.keys(input).length === 0) {
+        return false;
     }
 
-    const valueType = typeof input[key as keyof Settings.ChatSettings];
-    const expectedType = typeof DEFAULT_CHAT_SETTINGS[key as keyof Settings.ChatSettings];
+    for (const key in input) {
+        if (!allowedKeys.includes(key as Settings.ChatSettingsKeys)) {
+            return false;
+        }
 
-    if (valueType !== expectedType) {
-      return false;
+        const valueType = typeof input[key as keyof Settings.ChatSettings];
+        const expectedType = typeof DEFAULT_CHAT_SETTINGS[key as keyof Settings.ChatSettings];
+
+        if (valueType !== expectedType) {
+            return false;
+        }
     }
-  }
 
-  return true;
+    return true;
 }
 
-function jsonParseSettings(
-  json_string: string | undefined
-): Partial<Settings.ChatSettings> | undefined {
-  if (!json_string) return undefined;
-  try {
-    const json = JSON.parse(json_string);
-    if (validateGroupSettings(json)) return json;
-  } catch (e) {}
-  return undefined;
+function jsonParseSettings(json_string: string | undefined): Partial<Settings.ChatSettings> | undefined {
+    if (!json_string) return undefined;
+    try {
+        const json = JSON.parse(json_string);
+        if (validateGroupSettings(json)) return json;
+    } catch (e) {}
+    return undefined;
 }
 
 export async function formatChat(chat: ChatFromGetChat | Chat): Promise<GroupInputWithoutSettings> {
-  return {
-    id: BigInt(chat.id),
-    name: `${"title" in chat ? chat.title : "-"}`,
-    username: `${"username" in chat ? chat.username : "-"}`,
-    member_count: await getChatMemberCount(chat.id),
-  };
+    return {
+        id: BigInt(chat.id),
+        name: `${"title" in chat ? chat.title : "-"}`,
+        username: `${"username" in chat ? chat.username : "-"}`,
+        member_count: await getChatMemberCount(chat.id),
+    };
 }
 
-export async function formatChatWithUniqueSettings(
-  chat: ChatFromGetChat | Chat
-): Promise<GroupInput> {
-  return {
-    id: BigInt(chat.id),
-    name: `${"title" in chat ? chat.title : "-"}`,
-    username: `${"username" in chat ? chat.username : "-"}`,
-    settings: JSON.stringify(removeDefaultChatSettingsKeys(await getChatSettings(BigInt(chat.id)))),
-    member_count: await getChatMemberCount(chat.id),
-  };
+export async function formatChatWithUniqueSettings(chat: ChatFromGetChat | Chat): Promise<GroupInput> {
+    return {
+        id: BigInt(chat.id),
+        name: `${"title" in chat ? chat.title : "-"}`,
+        username: `${"username" in chat ? chat.username : "-"}`,
+        settings: JSON.stringify(removeDefaultChatSettingsKeys(await getChatSettings(BigInt(chat.id)))),
+        member_count: await getChatMemberCount(chat.id),
+    };
 }
 
-function removeDefaultChatSettingsKeys(
-  settings: Partial<Settings.ChatSettings>
-): Partial<Settings.ChatSettings> {
-  const nonDefaultSettings: Partial<Settings.ChatSettings> = {};
+function removeDefaultChatSettingsKeys(settings: Partial<Settings.ChatSettings>): Partial<Settings.ChatSettings> {
+    const nonDefaultSettings: Partial<Settings.ChatSettings> = {};
 
-  for (const [key, value] of Object.entries(settings)) {
-    const defaultValue = DEFAULT_CHAT_SETTINGS[key as keyof Settings.ChatSettings];
+    for (const [key, value] of Object.entries(settings)) {
+        const defaultValue = DEFAULT_CHAT_SETTINGS[key as keyof Settings.ChatSettings];
 
-    if (value !== defaultValue || (Array.isArray(value) && Array.isArray(defaultValue))) {
-      //@ts-expect-error
-      nonDefaultSettings[key as keyof Settings.ChatSettings] = value;
+        if (value !== defaultValue || (Array.isArray(value) && Array.isArray(defaultValue))) {
+            //@ts-expect-error
+            nonDefaultSettings[key as keyof Settings.ChatSettings] = value;
+        }
     }
-  }
 
-  return nonDefaultSettings;
+    return nonDefaultSettings;
 }
 
-export function isBooleanKey(
-  param: Settings.ChatSettingsKeys
-): param is Settings.ChatSettingsOnlyBooleanKeys {
-  return param in DEFAULT_CHAT_SETTINGS && typeof DEFAULT_CHAT_SETTINGS[param] === "boolean";
+export function isBooleanKey(param: Settings.ChatSettingsKeys): param is Settings.ChatSettingsOnlyBooleanKeys {
+    return param in DEFAULT_CHAT_SETTINGS && typeof DEFAULT_CHAT_SETTINGS[param] === "boolean";
 }
