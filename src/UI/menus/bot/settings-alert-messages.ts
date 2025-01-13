@@ -48,22 +48,14 @@ export const settings_alert_messages = new Menu<MyContext>("settings-alert-messa
                 .text(msg, (ctx) => {
                     ctx.reply(
                         group_settings.reply_msg[
-                            Number(
-                                ctx.callbackQuery?.data?.charAt(
-                                    ctx.callbackQuery?.data?.indexOf("/") + 1
-                                )
-                            )
+                            Number(ctx.callbackQuery?.data?.charAt(ctx.callbackQuery?.data?.indexOf("/") + 1))
                         ]
                     );
                 })
                 .text("🗑", async (ctx) => {
                     await removeReply(
                         chat_id,
-                        Number(
-                            ctx.callbackQuery?.data?.charAt(
-                                ctx.callbackQuery?.data?.indexOf("/") + 1
-                            )
-                        ),
+                        Number(ctx.callbackQuery?.data?.charAt(ctx.callbackQuery?.data?.indexOf("/") + 1)),
                         //@ts-expect-error
                         BigInt(ctx.chat.id)
                     );
