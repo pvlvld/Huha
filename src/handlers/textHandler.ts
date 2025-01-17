@@ -24,8 +24,8 @@ const RU_PREPOSITIONS_SET = new Set(RU_PREPOSITIONS);
 const HOHOL_RESTRICTED = ["хохл", "хохол", "хахл"] as const;
 
 const ADV_TEXT = [
-    `📌 Нова пропозиція: Прокачайте свій ґаджет <a href="https://t.me/+WTWjTU5EanUwZTA6">📱💻 корисними моб.додатками та програмами</a>!`,
-    `<a href="https://t.me/+s418lRDQ5HI4Zjgy">📱 Корисності для Ґаджетів</a> — безкоштовні українські програми, сервіси та лайфхаки для смартфону й ПК.`,
+    `Прокачайте свій ґаджет <a href="https://t.me/+WTWjTU5EanUwZTA6">📱💻 корисними моб.додатками та програмами</a>!`,
+    `<a href="https://t.me/+s418lRDQ5HI4Zjgy">📱 Корисності для Ґаджетів</a> — 🇺🇦 програми, сервіси та лайфхаки для смартфону й ПК.`,
 ];
 
 // Helpers
