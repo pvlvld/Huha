@@ -1,28 +1,28 @@
 {
-  "$schema": "https://json.schemastore.org/tsconfig",
-  "display": "Node 20",
+    "$schema": "https://json.schemastore.org/tsconfig",
+    "display": "Node 23",
 
-  "compileOnSave": true,
-  "compilerOptions": {
-    "lib": ["es2022", "ESNext", "DOM"],
-    "module": "NodeNext",
-    "target": "ES2022",
+    "compileOnSave": true,
+    "compilerOptions": {
+        "lib": ["ES2024", "ESNext", "DOM"],
+        "module": "NodeNext",
+        "target": "ES2024",
 
-    "allowUnreachableCode": false,
-    "allowUnusedLabels": false,
-    "removeComments": true,
-    "alwaysStrict": true,
-    "strict": true,
-    "noUncheckedIndexedAccess": false,
-    "noImplicitAny": true,
-    "rootDir": "src",
-    "outDir": "build",
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "moduleResolution": "nodenext",
-    "skipDefaultLibCheck": true
-  },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules"]
+        "allowUnreachableCode": false,
+        "allowUnusedLabels": false,
+        "removeComments": true,
+        "alwaysStrict": true,
+        "strict": true,
+        "noUncheckedIndexedAccess": false,
+        "noImplicitAny": true,
+        "rootDir": "src",
+        "outDir": "build",
+        "esModuleInterop": true,
+        "skipLibCheck": true,
+        "forceConsistentCasingInFileNames": true,
+        "moduleResolution": "nodenext",
+        "skipDefaultLibCheck": true
+    },
+    "include": ["src/**/*"],
+    "exclude": ["node_modules"]
 }
