@@ -263,7 +263,7 @@ gm.on("chat_member", async (ctx) => adminUpdateHandler(ctx.chatMember));
 
 gm.on("message:new_chat_members", async (ctx) => newChatMemberHandler(ctx));
 
-gm.on([":text", "edited_message:text", ":caption"], async (ctx) => {
+gm.on([":text", "edited_message:text", ":caption", "edited_message:caption"], async (ctx) => {
     if (await textHandler(ctx)) {
         return;
     }
