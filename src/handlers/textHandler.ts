@@ -86,7 +86,7 @@ function cleanForPreposition(message: string) {
     return pipe(removeSsmile, removeCopyrightSymbol)(message);
 }
 
-const HEART_REACTION_USER_IDS = [1000000502, 1000000503];
+const HEART_REACTION_USER_IDS = [1000000502];
 
 // Logic
 export async function textHandler(ctx: GroupTextContext) {
