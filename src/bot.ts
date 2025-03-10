@@ -164,7 +164,7 @@ gm.hears(getCommandRegExp("del"), async (ctx) => {
 });
 
 gm.hears(getCommandRegExp("clean_groups"), async (ctx) => {
-    if (ctx.from.id === DADDY) cleanGroups();
+    if (ctx.from.id === DADDY) cleanGroups(ctx);
 });
 
 gm.hears(getCommandRegExp("ban"), async (ctx) => {
