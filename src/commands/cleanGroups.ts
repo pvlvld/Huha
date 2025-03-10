@@ -15,7 +15,7 @@ export async function cleanGroups(ctx: MyGroupContext) {
     console.log(`Found ${groups.length} groups. Start cleaning!`);
     ctx.api.config.use(autoRetry());
     for (let i = 0; i < groups.length; i++) {
-        if (await ctx.api.getChat(Number(groups[i].id))) {
+        if (await isBotLeft(ctx, Number(groups[i].id))) {
             delGroupsCounter++;
             await prisma.group.delete({ where: { id: groups[i].id } }).catch(() => {});
             console.log(`Deleted group ${groups[i].id}`);
@@ -30,4 +30,23 @@ export async function cleanGroups(ctx: MyGroupContext) {
     bot.api.sendMessage(DADDY, resultMsg);
 
     removeAdminsWithoutGroups();
+}
+
+async function isBotLeft(ctx: MyGroupContext, chat_id: number): Promise<boolean> {
+    try {
+        return !(await ctx.api.getChat(chat_id));
+    } catch (error) {
+        if (!(error instanceof GrammyError)) {
+            console.error(error);
+            return false;
+        }
+
+        if (error.description.includes("chat not found")) {
+            return true;
+        }
+        if (error.description.includes("migrat") || error.description.includes("supergr")) {
+            return true;
+        }
+    }
+    return false;
 }
