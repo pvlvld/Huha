@@ -58,6 +58,7 @@ import { getId_cmd } from "./commands/getId";
 import { adv_set_command } from "./commands/adv";
 import reply_moderation_menu from "./UI/menus/bot/reply-moderation";
 import { fixChannelID } from "./middlewares/fixChannelID";
+import { textToMarkdown } from "./commands/toMarkdown";
 
 if (!process.env.BOT_TOKEN) throw new Error("Token required");
 
@@ -144,6 +145,10 @@ bot.command("broadcast_admins", async (ctx) => {
 
 const pm = bot.chatType("private");
 const gm = bot.chatType(["group", "supergroup"]);
+
+pm.hears(/^\/md/, async (ctx) => {
+    textToMarkdown(ctx);
+});
 
 gm.hears(getCommandRegExp("wipe"), async (ctx) => wipeUser(ctx));
 
