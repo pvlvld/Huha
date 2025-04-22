@@ -59,6 +59,8 @@ import { adv_set_command } from "./commands/adv";
 import reply_moderation_menu from "./UI/menus/bot/reply-moderation";
 import { fixChannelID } from "./middlewares/fixChannelID";
 import { textToMarkdown } from "./commands/toMarkdown";
+import { ukrainianFromEnglishKeyboard } from "./helpers/ukrainianFromEnglishKeyboard";
+import getUserNameLink from "./utils/getUsernameLink";
 
 if (!process.env.BOT_TOKEN) throw new Error("Token required");
 
@@ -125,6 +127,30 @@ bot.hears(getCommandRegExp("updates"), async (ctx) => getUpdatesStats(ctx));
 
 bot.hears(getCommandRegExp("leave"), async (ctx) => {
     leave(ctx);
+});
+
+bot.hears([",kz", "cerf"], (ctx) => {
+    if (ctx.msg.reply_to_message?.from) {
+        ctx.reply(
+            ukrainianFromEnglishKeyboard(
+                `${getUserNameLink.html(
+                    ctx.msg.reply_to_message.from.first_name,
+                    ctx.msg.reply_to_message.from?.username,
+                    ctx.msg.reply_to_message.from.id
+                )} намагався сказати:\n` + (ctx.msg.text ?? ctx.msg.caption)
+            ),
+            {
+                parse_mode: "HTML",
+                reply_parameters: {
+                    message_id: ctx.msg.reply_to_message.message_id,
+                },
+                disable_notification: true,
+                link_preview_options: {
+                    is_disabled: true,
+                },
+            }
+        );
+    }
 });
 
 bot.hears("!rs", async (ctx) => {
