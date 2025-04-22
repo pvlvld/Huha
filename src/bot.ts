@@ -61,6 +61,7 @@ import { fixChannelID } from "./middlewares/fixChannelID";
 import { textToMarkdown } from "./commands/toMarkdown";
 import { ukrainianFromEnglishKeyboard } from "./helpers/ukrainianFromEnglishKeyboard";
 import getUserNameLink from "./utils/getUsernameLink";
+import Escape from "./utils/escape";
 
 if (!process.env.BOT_TOKEN) throw new Error("Token required");
 
