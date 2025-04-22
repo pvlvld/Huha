@@ -131,14 +131,14 @@ bot.hears(getCommandRegExp("leave"), async (ctx) => {
 
 bot.hears([",kz", "cerf"], (ctx) => {
     if (ctx.msg.reply_to_message?.from) {
+        const text = ctx.msg.reply_to_message.text || ctx.msg.reply_to_message.caption;
+        if (!text) return;
         ctx.reply(
-            ukrainianFromEnglishKeyboard(
-                `${getUserNameLink.html(
-                    ctx.msg.reply_to_message.from.first_name,
-                    ctx.msg.reply_to_message.from?.username,
-                    ctx.msg.reply_to_message.from.id
-                )} намагався сказати:\n` + (ctx.msg.reply_to_message.text ?? ctx.msg.reply_to_message.caption)
-            ),
+            `${getUserNameLink.html(
+                ctx.msg.reply_to_message.from.first_name,
+                ctx.msg.reply_to_message.from?.username,
+                ctx.msg.reply_to_message.from.id
+            )} намагався сказати:\n` + ukrainianFromEnglishKeyboard(text),
             {
                 parse_mode: "HTML",
                 reply_parameters: {
