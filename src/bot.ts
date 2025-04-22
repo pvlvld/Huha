@@ -129,7 +129,7 @@ bot.hears(getCommandRegExp("leave"), async (ctx) => {
     leave(ctx);
 });
 
-bot.hears([",kz", "cerf"], (ctx) => {
+bot.hears([",kz", ",kznm", "cerf"], (ctx) => {
     if (ctx.msg.reply_to_message?.from) {
         const text = ctx.msg.reply_to_message.text || ctx.msg.reply_to_message.caption;
         if (!text) return;
@@ -138,7 +138,7 @@ bot.hears([",kz", "cerf"], (ctx) => {
                 ctx.msg.reply_to_message.from.first_name,
                 ctx.msg.reply_to_message.from?.username,
                 ctx.msg.reply_to_message.from.id
-            )} намагався сказати:\n` + ukrainianFromEnglishKeyboard(text),
+            )} намагався сказати:\n"${Escape.html(ukrainianFromEnglishKeyboard(text))}"`,
             {
                 parse_mode: "HTML",
                 reply_parameters: {
