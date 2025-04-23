@@ -130,7 +130,7 @@ bot.hears(getCommandRegExp("leave"), async (ctx) => {
     leave(ctx);
 });
 
-bot.hears([",kz", ",kznm", "cerf"], (ctx) => {
+bot.hears(/,kz|<kz|cerf/i, (ctx) => {
     if (ctx.msg.reply_to_message?.from) {
         const text = ctx.msg.reply_to_message.text || ctx.msg.reply_to_message.caption;
         if (!text) return;
