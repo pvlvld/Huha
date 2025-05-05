@@ -47,7 +47,7 @@ function removeSsmile(text: string) {
 
 function removeUsernames(text: string) {
     //fck
-    return text.replace(/@\w*/g, " ").replace("С#", "").replace("С++", "");
+    return text.replace(/@\w*/g, " ").replaceAll("С#", "").replaceAll("С++", "");
 }
 
 const URLRegExp = `(?:https?):/[\\w/$.?#].[\w/.]*|t.me/[\w/]+|www.[\w./]+`;
