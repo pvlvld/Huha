@@ -62,6 +62,7 @@ import { textToMarkdown } from "./commands/toMarkdown";
 import { ukrainianFromEnglishKeyboard } from "./helpers/ukrainianFromEnglishKeyboard";
 import getUserNameLink from "./utils/getUsernameLink";
 import Escape from "./utils/escape";
+import { chatTitleUpdateHandler } from "./handlers/chatTitleUpdateHandler";
 
 if (!process.env.BOT_TOKEN) throw new Error("Token required");
 
@@ -116,6 +117,8 @@ bot.use(ignoreOldMessages);
 bot.use(autoThread());
 bot.use(fixChannelID);
 bot.use(addFullNameField);
+
+bot.on(":new_chat_title", chatTitleUpdateHandler);
 
 // COMMANDS
 bot.command(["settings", "start"], async (ctx) => settings_cmd(ctx));
