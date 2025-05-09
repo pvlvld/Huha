@@ -1,5 +1,5 @@
 import type { GroupInput, GroupInputWithoutSettings } from "../types/db";
-import type { Chat, ChatFromGetChat } from "@grammyjs/types";
+import type { Chat, ChatFullInfo } from "@grammyjs/types";
 import { DEFAULT_CHAT_SETTINGS } from "../consts/defaultChatSettings";
 import { getChatAdmins } from "./getChatAdmins";
 import { bot } from "../bot";
@@ -173,7 +173,7 @@ function jsonParseSettings(json_string: string | undefined): Partial<Settings.Ch
     return undefined;
 }
 
-export async function formatChat(chat: ChatFromGetChat | Chat): Promise<GroupInputWithoutSettings> {
+export async function formatChat(chat: ChatFullInfo | Chat): Promise<GroupInputWithoutSettings> {
     return {
         id: BigInt(chat.id),
         name: `${"title" in chat ? chat.title : "-"}`,
@@ -182,7 +182,7 @@ export async function formatChat(chat: ChatFromGetChat | Chat): Promise<GroupInp
     };
 }
 
-export async function formatChatWithUniqueSettings(chat: ChatFromGetChat | Chat): Promise<GroupInput> {
+export async function formatChatWithUniqueSettings(chat: ChatFullInfo | Chat): Promise<GroupInput> {
     return {
         id: BigInt(chat.id),
         name: `${"title" in chat ? chat.title : "-"}`,
