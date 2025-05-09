@@ -23,10 +23,7 @@ const RU_PREPOSITIONS = ["и", "с", "к"] as const;
 const RU_PREPOSITIONS_SET = new Set(RU_PREPOSITIONS);
 const HOHOL_RESTRICTED = ["хохл", "хохол", "хахл"] as const;
 
-const ADV_TEXT: string[] = [
-    // `Прокачайте свій ґаджет <a href="https://t.me/+WTWjTU5EanUwZTA6">📱💻 корисними моб.додатками та програмами</a>!`,
-    // `<a href="https://t.me/+s418lRDQ5HI4Zjgy">📱 Корисності для Ґаджетів</a> — 🇺🇦 програми, сервіси та лайфхаки для смартфону й ПК.`,
-];
+const ADV_TEXT: string[] = [`<a href="https://send.monobank.ua/jar/9rVHpkszfZ">підтримати існування бота</a>`];
 
 // Helpers
 function breakLineToSpaces(str: string) {
@@ -301,7 +298,8 @@ async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE
 
     if (ADV_TEXT.length > 0) {
         reply += "\n\n";
-        reply += `реклама: ${ADV_TEXT[getRandomInRange(0, ADV_TEXT.length - 1)]}`;
+        // reply += `реклама: ${ADV_TEXT[getRandomInRange(0, ADV_TEXT.length - 1)]}`;
+        reply += `${ADV_TEXT[getRandomInRange(0, ADV_TEXT.length - 1)]}`;
     }
 
     // METADATA. Must be at the end.
