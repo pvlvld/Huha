@@ -48,20 +48,21 @@ const reply_moderation_menu = new Menu<MyGroupContext>("reply-moderation-menu", 
                 ).catch(async (e) => {
                     if (e.description.includes("user is an administrator of the chat")) {
                         await ctx.answerCallbackQuery("Не можна забанити адміністратора чату.").catch(console.error);
-                        return;
+                        return false;
                     }
                     if (e.description.includes("can't remove chat owner")) {
                         await ctx.answerCallbackQuery("Не можна забанити власника чату.").catch(console.error);
-                        return;
+                        return false;
                     }
 
                     if (e.description.includes("not enough rights")) {
                         await ctx.answerCallbackQuery("У бота немає прав на бан.").catch(console.error);
-                        return;
+                        return false;
                     }
 
                     await ctx.answerCallbackQuery("Щось пішло не так. Не вдалось забанити.").catch(console.error);
                     console.error(e);
+                    return false;
                 }) || false;
 
             if (!isBanned) return;
