@@ -381,7 +381,7 @@ function isFakeUsername(msg: Message) {
     if (!msg.entities) return false;
     for (const entity of msg.entities) {
         if (entity.type === "text_link") {
-            const text = msg.text?.slice(entity.offset, entity.offset + 1);
+            const text = (msg.text ?? msg.caption)?.slice(entity.offset, entity.offset + 1);
             if (text === "@") return true;
         }
     }
