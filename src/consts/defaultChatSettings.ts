@@ -55,4 +55,6 @@ export const DEFAULT_CHAT_SETTINGS = {
     service_commands: false,
 
     moderation_buttons: true,
+
+    del_fake_username: true,
 };

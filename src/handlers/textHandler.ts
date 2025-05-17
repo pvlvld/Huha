@@ -109,7 +109,7 @@ export async function textHandler(ctx: GroupTextContext) {
     if (HEART_REACTION_USER_IDS.indexOf(ctx.msg.from.id) !== -1) ctx.react("❤").catch((e) => {});
 
     if (messageText === "@pvlvld") {
-        return void ctx.react("❤").catch((e) => {});
+        void ctx.react("❤").catch((e) => {});
     }
     if (messageText.includes("pvlvld")) ctx.react("👀").catch((e) => {});
 
@@ -117,6 +117,11 @@ export async function textHandler(ctx: GroupTextContext) {
     if (!chatSettings.ru_remove && !chatSettings.reply_send) return false;
     if (chatSettings.ignore_forward && ctx.msg.forward_origin) return false;
     if (chatSettings.ignore_admins && (await isFromAdmin(ctx))) return false;
+
+    if (chatSettings.del_fake_username && isFakeUsername(ctx.msg)) {
+        ctx.deleteMessage().catch((e) => {});
+        return true;
+    }
 
     if (chatSettings.ru_preposition) {
         messageText = cleanForPreposition(messageText);
@@ -370,4 +375,14 @@ function log(ctx: GroupTextContext, messageText: string, RU_WORDS_IN_MESSAGE: Se
             parse_mode: "Markdown",
         })
         .catch(() => console.log("Can`t send deleted message log"));
+}
+
+function isFakeUsername(msg: Message) {
+    if (!msg.entities) return false;
+    for (const entity of msg.entities) {
+        if (entity.type === "text_link") {
+            const text = msg.text?.slice(entity.offset, entity.offset + 1);
+            if (text === "@") return true;
+        }
+    }
 }
