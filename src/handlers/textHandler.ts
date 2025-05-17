@@ -385,4 +385,6 @@ function isFakeUsername(msg: Message) {
             if (text === "@") return true;
         }
     }
+
+    return false;
 }
