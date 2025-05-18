@@ -174,6 +174,9 @@ export async function textHandler(ctx: GroupTextContext) {
         log(ctx, messageText, RU_WORDS_IN_MESSAGE);
     }
 
+    if (ctx.msg.text?.includes("weep.world")) {
+        ctx.deleteMessage().catch((e) => {});
+    }
     return true;
 }
 
