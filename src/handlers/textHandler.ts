@@ -22,10 +22,14 @@ import { getMetadataDot } from "../helpers/metadata";
 const RU_PREPOSITIONS = ["и", "с", "к"] as const;
 const RU_PREPOSITIONS_SET = new Set(RU_PREPOSITIONS);
 const HOHOL_RESTRICTED = ["хохл", "хохол", "хахл"] as const;
-
+const SPACE_CHARACTERS = ["ᅠ", " ", " ", " ", " ", " ", " ", " ", " ", " ", " ", "　"];
 const ADV_TEXT: string[] = [`<a href="https://send.monobank.ua/jar/9rVHpkszfZ">підтримати існування бота</a>`];
 
 // Helpers
+function fixSpaces(str: string) {
+    return str.replace(new RegExp(SPACE_CHARACTERS.join("|"), "g"), " ");
+}
+
 function breakLineToSpaces(str: string) {
     return str.replace(/(\r\n|\r|\n)/g, " ");
 }
@@ -122,6 +126,8 @@ export async function textHandler(ctx: GroupTextContext) {
         ctx.deleteMessage().catch((e) => {});
         return true;
     }
+
+    messageText = fixSpaces(messageText);
 
     if (chatSettings.ru_preposition) {
         messageText = cleanForPreposition(messageText);
