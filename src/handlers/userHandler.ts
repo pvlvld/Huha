@@ -28,6 +28,7 @@ const RU_IDS = [
 
 export async function userHandler(from: User, chat: Chat) {
     if (isBadBoy(from)) {
+        console.log(`Banned user ${from.id} (${from.first_name} ${from.last_name || ""}) in chat ${chat.id}`);
         bot.api.banChatMember(chat.id, from.id).catch((err) => {});
         return true;
     }
