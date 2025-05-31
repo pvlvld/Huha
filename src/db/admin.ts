@@ -14,12 +14,22 @@ export const createAdminWithGroup = async (adminWithPerm: AdminInputWithPerm, gr
     const admin = (({ has_moder_perm, status, ...o }) => o)(adminWithPerm);
 
     try {
+        // First check if admin exists
+        const existingAdmin = await prisma.admin.findUnique({
+            where: { id: admin.id }
+        });
+
+        // Create or connect admin based on existence
+        const adminData = existingAdmin 
+            ? { connect: { id: admin.id } }
+            : { create: admin };
+
         return await prisma.adminToGroup.create({
             data: {
                 has_moder_perm,
                 status,
                 group: { connectOrCreate: { where: { id: group.id }, create: group } },
-                admin: { connectOrCreate: { where: { id: admin.id }, create: admin } },
+                admin: adminData,
             },
         });
     } catch (e) {
