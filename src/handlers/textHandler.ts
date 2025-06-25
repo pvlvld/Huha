@@ -23,7 +23,7 @@ const RU_PREPOSITIONS = ["и", "с", "к"] as const;
 const RU_PREPOSITIONS_SET = new Set(RU_PREPOSITIONS);
 const HOHOL_RESTRICTED = ["хохл", "хохол", "хахл"] as const;
 const SPACE_CHARACTERS = ["ᅠ", " ", " ", " ", " ", " ", " ", " ", " ", " ", " ", "　"];
-const ADV_TEXT: string[] = [`<a href="https://send.monobank.ua/jar/9rVHpkszfZ">підтримати існування бота</a>`];
+const ADV_TEXT: string[] = [`<a href="https://send.monobank.ua/jar/9rVHpkszfZ">донат на бота</a>`];
 
 // Helpers
 function fixSpaces(str: string) {
