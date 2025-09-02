@@ -3,6 +3,7 @@ import CyrillicToTranslit from "cyrillic-to-translit-js";
 const cyrillicToTranslit = CyrillicToTranslit({ preset: "ru" });
 
 const greecToUKMap = {
+    "⍺": "а",
     α: "а",
     β: "в",
     γ: "у",
