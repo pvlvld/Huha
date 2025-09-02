@@ -129,6 +129,10 @@ export async function textHandler(ctx: GroupTextContext) {
 
     messageText = fixSpaces(messageText);
 
+    if (chatSettings.ru_translit) {
+        messageText = messageText.replace(/ьı/g, "ы");
+    }
+
     if (chatSettings.ru_preposition) {
         messageText = cleanForPreposition(messageText);
     }
