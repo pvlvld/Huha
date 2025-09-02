@@ -33,7 +33,11 @@ function greecToUK(words: string[]) {
     }
 }
 
+function stupid(w: string) {
+    return w.replace(/ьı/, "ы");
+}
+
 export function translitToCyrillic(words: string[]): string[] {
     greecToUK(words);
-    return words.map((word) => cyrillicToTranslit.reverse(word));
+    return words.map((word) => cyrillicToTranslit.reverse(word)).map(stupid);
 }
