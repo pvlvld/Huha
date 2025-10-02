@@ -85,7 +85,12 @@ const pipe =
         fns.reduce((v, f) => f(v), x);
 
 function cleanForPreposition(message: string) {
-    return pipe(removeSsmile, removeCopyrightSymbol)(message);
+    return pipe(removeSsmile, removeCopyrightSymbol, removeVillageNames)(message);
+}
+
+function removeVillageNames(message: string) {
+    // eg с.Боярка
+    return message.replace(/с\.[\u0410-\u042F]+/g, " ");
 }
 
 const HEART_REACTION_USER_IDS = [1000000502];
@@ -343,7 +348,9 @@ function isPreposition(messageWords: string[], index: number) {
 
     //The exception for the case is when each letter in the word is
     //written through space or it is the letter "K" for thousand / letter "C" for seconds
-    if (["к", "с"].includes(messageWords[index]) && !isNaN(parseInt(messageWords.at(index - 1) ?? ""))) return false;
+    if (["к", "с"].includes(messageWords[index])) {
+        if (!isNaN(parseInt(messageWords.at(index - 1) ?? ""))) return false;
+    }
 
     return RU_PREPOSITIONS_SET.has(messageWords[index] as (typeof RU_PREPOSITIONS)[number]);
 }
