@@ -90,7 +90,7 @@ function cleanForPreposition(message: string) {
 
 function removeVillageNames(message: string) {
     // eg с.Боярка
-    return message.replace(/с\.[\u0410-\u042F]+/g, " ");
+    return message.replace(/с\.[\u0410-\u042F]+/gi, " ");
 }
 
 const HEART_REACTION_USER_IDS = [1000000502];
