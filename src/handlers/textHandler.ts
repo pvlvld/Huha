@@ -1,29 +1,30 @@
 import type { Message } from "@grammyjs/types";
-import type { ChatSettings } from "../types/settings";
-import type { GroupTextContext } from "../types/context";
-import { sendReason } from "../helpers/sendMessage";
-import { deleteMessage } from "../helpers/deleteMessage";
 import { bot } from "../bot";
-import { prepareStringForMarkdown } from "../helpers/prepareStringForMarkdown";
 import { DADDY } from "../consts/const";
-import { isFromAdmin } from "../helpers/isFromAdmin";
-import { trie } from "../trie/trie";
-import { translitToCyrillic } from "../helpers/translitToCyrillic";
-import { insertMessageTemplate } from "../helpers/insertMessageTemplates";
-import { getRandomInRange } from "../utils/getRandomInRange";
-import restrictMember from "../helpers/restrictMember";
-import MessageStats from "../utils/messageStats";
 import LANG_LETTERS from "../consts/langLetters";
+import { deleteMessage } from "../helpers/deleteMessage";
+import { insertMessageTemplate } from "../helpers/insertMessageTemplates";
+import { isFromAdmin } from "../helpers/isFromAdmin";
 import isHasLetters from "../helpers/isHasLangLetters";
-import translate from "../helpers/translate";
-import cfg from "../cfg";
 import { getMetadataDot } from "../helpers/metadata";
+import { prepareStringForMarkdown } from "../helpers/prepareStringForMarkdown";
+import restrictMember from "../helpers/restrictMember";
+import { sendReason } from "../helpers/sendMessage";
+import translate from "../helpers/translate";
+import { translitToCyrillic } from "../helpers/translitToCyrillic";
+import { trie } from "../trie/trie";
+import type { GroupTextContext } from "../types/context";
+import type { ChatSettings } from "../types/settings";
+import { getRandomInRange } from "../utils/getRandomInRange";
+import MessageStats from "../utils/messageStats";
 
 const RU_PREPOSITIONS = ["и", "с", "к"] as const;
 const RU_PREPOSITIONS_SET = new Set(RU_PREPOSITIONS);
 const HOHOL_RESTRICTED = ["хохл", "хохол", "хахл"] as const;
 const SPACE_CHARACTERS = ["ᅠ", " ", " ", " ", " ", " ", " ", " ", " ", " ", " ", "　"];
-const ADV_TEXT: string[] = [`<a href="https://send.monobank.ua/jar/9rVHpkszfZ">донат на бота</a>`];
+const ADV_TEXT: string[] = [
+    `<a href="https://send.monobank.ua/jar/9rVHpkszfZ">донат</a> | <a href="https://t.me/DecolonizationUkraine">деколонізація</a>`,
+];
 
 // Helpers
 function fixSpaces(str: string) {
