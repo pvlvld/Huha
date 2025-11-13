@@ -73,6 +73,7 @@ const autoRetryTransformer = autoRetry({
     maxRetryAttempts: 3,
 });
 
+bot.use(ignoreOldMessages);
 // PLUGINS
 // Install the session plugin.
 bot.use(
@@ -113,7 +114,6 @@ bot.use(menu_settings);
 bot.use(settings_button);
 bot.use(reply_moderation_menu);
 bot.use(updateCounter);
-bot.use(ignoreOldMessages);
 bot.use(autoThread());
 bot.use(fixChannelID);
 bot.use(addFullNameField);
