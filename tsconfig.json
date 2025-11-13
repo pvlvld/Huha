@@ -1,12 +1,12 @@
 {
     "$schema": "https://json.schemastore.org/tsconfig",
-    "display": "Node 23",
+    "display": "Node 25",
 
     "compileOnSave": true,
     "compilerOptions": {
-        "lib": ["ES2024", "ESNext", "DOM"],
+        "lib": ["ESNext", "DOM"],
         "module": "NodeNext",
-        "target": "ES2024",
+        "target": "ESNext",
 
         "allowUnreachableCode": false,
         "allowUnusedLabels": false,
