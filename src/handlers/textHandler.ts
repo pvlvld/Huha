@@ -111,7 +111,7 @@ export async function textHandler(ctx: GroupTextContext) {
     if (
         messageText.includes("lsr_offical_bot") ||
         ctx.msg.entities?.some((e) => e.type === "text_link" && e.url?.includes("lsr_offical_bot")) ||
-        messageText.includes("landing_page_ua")
+        messageText.includes("://beacons.ai/")
     ) {
         ctx.deleteMessage().catch((e) => {});
         return false;
