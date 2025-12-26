@@ -89,7 +89,7 @@ const chat = {
 const admin = {
     chats: {
         set: (admin_id: bigint | number, _chats: AdminGroups) => {
-            return MyCache.set(getCacheKey.adminChats(BigInt(admin_id)), _chats, 300);
+            return MyCache.set(getCacheKey.adminChats(BigInt(admin_id)), _chats, 120);
         },
         get: (admin_id: bigint | number): AdminGroups => {
             return MyCache.get(getCacheKey.adminChats(BigInt(admin_id))) ?? {};
