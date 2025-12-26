@@ -3,6 +3,7 @@ import * as DB from "../db/admin";
 import { Group } from "@prisma/client";
 import { menu_settings } from "../UI/menus/bot/settings";
 import CACHE from "../utils/cache";
+import { bot } from "../bot";
 
 export async function privateChatHandler(ctx: Context) {
     ctx.reply("🇺🇦 Налаштування чатів.", { reply_markup: menu_settings });
