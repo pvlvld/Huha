@@ -61,7 +61,8 @@ export async function userHandler(ctx: MyGroupContext) {
     }
 
     const settings = await getChatSettings(BigInt(ctx.chat.id));
-    if (settings.slow_mode && settings.slow_mode_minutes > 0) {
+    const isAdmin = await isFromAdmin(ctx);
+    if (settings.slow_mode && settings.slow_mode_minutes > 0 && !isAdmin) {
         const isRestricted = await redis.slow_isUserRestricted(Number(ctx.chat.id), Number(ctx.from.id));
         if (isRestricted) {
             ctx.deleteMessage().catch((e) => {});
@@ -81,13 +82,11 @@ export async function userHandler(ctx: MyGroupContext) {
             }
             return true;
         } else {
-            // const isAdmin = false;
-            const isAdmin = await isFromAdmin(ctx);
-            if (!isAdmin) await redis.slow_restrictUser(Number(ctx.chat.id), Number(ctx.from.id));
+            await redis.slow_restrictUser(Number(ctx.chat.id), Number(ctx.from.id));
         }
     }
 
-    if (settings.cas_check) {
+    if (settings.cas_check && !isAdmin) {
         const is_cas_restricted = await checkCAS(ctx.from.id);
         if (is_cas_restricted) {
             console.log(
@@ -126,7 +125,6 @@ export async function checkCAS(user_id: number) {
         return cached;
     }
     const res = await fetchCAS(user_id);
-    console.log("CAS response:", res);
     const isRestricted = res.ok && res.result.reasons?.length > 0;
     CACHE.cas.set(user_id, isRestricted);
     return isRestricted;
