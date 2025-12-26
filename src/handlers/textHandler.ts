@@ -20,6 +20,8 @@ import MessageStats from "../utils/messageStats";
 import redis from "../db/redis";
 import moment from "moment";
 
+moment.locale("uk");
+
 const RU_PREPOSITIONS = ["и", "с", "к"] as const;
 const RU_PREPOSITIONS_SET = new Set(RU_PREPOSITIONS);
 const HOHOL_RESTRICTED = ["хохл", "хохол", "хахл"] as const;
@@ -122,7 +124,7 @@ export async function textHandler(ctx: GroupTextContext) {
                     if (msg) {
                         ctx.api.deleteMessage(ctx.chat.id, msg.message_id).catch((e) => {});
                     }
-                }, 15000);
+                }, 3500);
             }
             return true;
         } else {
