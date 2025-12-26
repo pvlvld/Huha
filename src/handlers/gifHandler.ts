@@ -8,38 +8,40 @@ import { Filter } from "grammy";
 import restrictMember from "../helpers/restrictMember";
 import MessageStats from "../utils/messageStats";
 
-export async function gifHandler(ctx: Filter<MyGroupContext, ":animation">) {
-  const file_unique_id = ctx.msg?.document?.file_unique_id;
-  if (!file_unique_id) return;
+export async function gifHandler(ctx: Filter<MyGroupContext, ":animation">): Promise<boolean> {
+    const file_unique_id = ctx.msg?.document?.file_unique_id;
+    if (!file_unique_id) return false;
 
-  if (!ctx.chat.settings.gif) return;
+    if (!ctx.chat.settings.gif) return false;
 
-  if (ctx.chat.settings.ignore_admins) {
-    if (await isFromAdmin(ctx)) return;
-  }
+    if (ctx.chat.settings.ignore_admins) {
+        if (await isFromAdmin(ctx)) return false;
+    }
 
-  if (IS_DEBUG()) {
-    console.debug(
-      `\nGIF ID: ${file_unique_id}\nFromID: ${ctx.from.id} username: ${
-        ctx.from?.username
-      }\nRestricted: ${isRestricted(file_unique_id)}`
-    );
-  }
+    if (IS_DEBUG()) {
+        console.debug(
+            `\nGIF ID: ${file_unique_id}\nFromID: ${ctx.from.id} username: ${
+                ctx.from?.username
+            }\nRestricted: ${isRestricted(file_unique_id)}`
+        );
+    }
 
-  if (isRestricted(file_unique_id)) {
-    //TODO: ignore admins
-    restrictMember.settings_based(ctx);
+    if (isRestricted(file_unique_id)) {
+        //TODO: ignore admins
+        restrictMember.settings_based(ctx);
 
-    bot.api
-      .deleteMessage(ctx.chat.id, ctx.msg.message_id || -1)
-      .catch((err: any) => errorHandler(err, ctx.chat, gifHandler.name));
+        bot.api
+            .deleteMessage(ctx.chat.id, ctx.msg.message_id || -1)
+            .catch((err: any) => errorHandler(err, ctx.chat, gifHandler.name));
 
-    MessageStats.count_del_msg();
+        MessageStats.count_del_msg();
 
-    console.log(`Restricted GIF\nFrom: ${JSON.stringify(ctx.from)}`);
-  }
+        console.log(`Restricted GIF\nFrom: ${JSON.stringify(ctx.from)}`);
+        return true;
+    }
+    return false;
 }
 
 function isRestricted(file_unique_id: string) {
-  return RU_GIFS.indexOf(file_unique_id) !== -1;
+    return RU_GIFS.indexOf(file_unique_id) !== -1;
 }

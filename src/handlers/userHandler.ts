@@ -1,6 +1,11 @@
 import type { Chat, User } from "@grammyjs/types";
 import { bot } from "../bot";
 import CACHE from "../utils/cache";
+import { getChatSettings } from "../helpers/chatSettings";
+import { MyContext, MyGroupContext } from "../types/context";
+import redis from "../db/redis";
+import { isFromAdmin } from "../helpers/isFromAdmin";
+import moment from "moment";
 
 const CAS_API = "https://api.cas.chat/check?user_id=";
 
@@ -44,12 +49,71 @@ const RU_IDS = [
     1000000120, 1000000121,
 ];
 
-export async function userHandler(from: User, chat: Chat) {
-    if (isBadBoy(from)) {
-        console.log(`Banned user ${from.id} (${from.first_name} ${from.last_name || ""}) in chat ${chat.id}`);
-        bot.api.banChatMember(chat.id, from.id).catch((err) => {});
+export async function userHandler(ctx: MyGroupContext) {
+    console.log("User handler triggered");
+    const from = ctx.from?.id;
+    const chat = ctx.chat?.id;
+    if (!ctx.from || !ctx.chat) return;
+    console.log(`Checking user ${from} in chat ${chat}`);
+    if (isBadBoy(ctx.from)) {
+        console.log(`Banned user ${from} (${ctx.from.first_name} ${ctx.from.last_name || ""}) in chat ${ctx.chat.id}`);
+        ctx.deleteMessage().catch((err) => {});
+        ctx.banChatMember(ctx.from.id).catch((err) => {});
         return true;
     }
+
+    const settings = await getChatSettings(BigInt(ctx.chat.id));
+    if (settings.slow_mode && settings.slow_mode_minutes > 0) {
+        const isRestricted = await redis.slow_isUserRestricted(Number(ctx.chat.id), Number(ctx.from.id));
+        if (isRestricted) {
+            ctx.deleteMessage().catch((e) => {});
+            if (settings.slow_mode_notification) {
+                const msg = await ctx
+                    .reply(
+                        `⏳ Будь ласка, зачекайте перед надсиланням наступного повідомлення.\n\nВ чаті діє затримка в ${moment
+                            .duration(settings.slow_mode_minutes, "minutes")
+                            .humanize()}.`
+                    )
+                    .catch((e) => {});
+                setTimeout(() => {
+                    if (msg) {
+                        ctx.api.deleteMessage(chat, msg.message_id).catch((e) => {});
+                    }
+                }, 3500);
+            }
+            return true;
+        } else {
+            // const isAdmin = false;
+            const isAdmin = await isFromAdmin(ctx);
+            if (!isAdmin) await redis.slow_restrictUser(Number(ctx.chat.id), Number(ctx.from.id));
+        }
+    }
+
+    if (settings.cas_check) {
+        const is_cas_restricted = await checkCAS(ctx.from.id);
+        if (is_cas_restricted) {
+            console.log(
+                `CAS restricted user ${ctx.from.id} (${ctx.from.first_name} ${ctx.from.last_name || ""}) in chat ${
+                    ctx.chat.id
+                }`
+            );
+            ctx.reply(
+                `Користувач <a href="tg://user?id=${ctx.from.id}">${
+                    ctx.from.first_name
+                }</a> був заблокований через систему <a href="${`https://t.me/combot/cas?startapp=${ctx.from.id}`}">CAS</a>.`,
+                {
+                    parse_mode: "HTML",
+                    link_preview_options: {
+                        is_disabled: true,
+                    },
+                }
+            ).catch((err) => {});
+            ctx.deleteMessage().catch((err) => {});
+            ctx.banChatMember(ctx.from.id).catch((err) => {});
+            return true;
+        }
+    }
+
     return false;
 }
 
@@ -59,6 +123,7 @@ export async function checkCAS(user_id: number) {
         return cached;
     }
     const res = await fetchCAS(user_id);
+    console.log("CAS response:", res);
     const isRestricted = res.ok && res.result.reasons?.length > 0;
     CACHE.cas.set(user_id, isRestricted);
     return isRestricted;

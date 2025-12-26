@@ -310,18 +310,22 @@ gm.on("::url", async (ctx, next) => {
 
 gm.on([":text", "edited_message:text", ":caption", "edited_message:caption"], async (ctx) => {
     //@ts-expect-error
-    if (await textHandler(ctx)) {
-        return;
-    }
-    userHandler(ctx.from, ctx.chat);
+    if (await textHandler(ctx)) return;
+    userHandler(ctx);
 });
 
-gm.on(":sticker", async (ctx) => stickerHandler(ctx));
+gm.on(":sticker", async (ctx) => {
+    if (await stickerHandler(ctx)) return;
+    await userHandler(ctx);
+});
 
-gm.on(":animation", async (ctx) => gifHandler(ctx));
+gm.on(":animation", async (ctx) => {
+    if (await gifHandler(ctx)) return;
+    await userHandler(ctx);
+});
 
 gm.on("message", async (ctx) => {
-    if (await userHandler(ctx.from, ctx.chat)) ctx.deleteMessage();
+    await userHandler(ctx);
 });
 
 export { bot };

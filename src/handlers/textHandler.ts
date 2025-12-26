@@ -19,6 +19,7 @@ import { getRandomInRange } from "../utils/getRandomInRange";
 import MessageStats from "../utils/messageStats";
 import redis from "../db/redis";
 import moment from "moment";
+import getUserNameLink from "../utils/getUsernameLink";
 
 moment.locale("uk");
 
@@ -101,41 +102,14 @@ function removeVillageNames(message: string) {
 const HEART_REACTION_USER_IDS = [1000000502];
 
 // Logic
-export async function textHandler(ctx: GroupTextContext) {
+export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
     const chatSettings = ctx.chat.settings;
 
     let messageText: string = getMessageText(ctx.msg);
 
     // MEMES
-
-    if (chatSettings.slow_mode && chatSettings.slow_mode_minutes > 0) {
-        const isRestricted = await redis.slow_isUserRestricted(Number(ctx.chat.id), Number(ctx.from.id));
-        if (isRestricted) {
-            ctx.deleteMessage().catch((e) => {});
-            if (chatSettings.slow_mode_notification) {
-                const msg = await ctx
-                    .reply(
-                        `⏳ Будь ласка, зачекайте перед надсиланням наступного повідомлення.\n\nВ чаті діє затримка в ${moment
-                            .duration(chatSettings.slow_mode_minutes, "minutes")
-                            .humanize()}.`
-                    )
-                    .catch((e) => {});
-                setTimeout(() => {
-                    if (msg) {
-                        ctx.api.deleteMessage(ctx.chat.id, msg.message_id).catch((e) => {});
-                    }
-                }, 3500);
-            }
-            return true;
-        } else {
-            const isAdmin = await isFromAdmin(ctx);
-            if (!isAdmin) await redis.slow_restrictUser(Number(ctx.chat.id), Number(ctx.from.id));
-        }
-    }
-
     if (messageText.match(/^смерть р(у|о)сні(!|.)?$/i)) {
         ctx.react("🔥").catch((e) => {});
-        return false;
     }
 
     if (
@@ -152,6 +126,7 @@ export async function textHandler(ctx: GroupTextContext) {
     if (messageText === "@pvlvld") {
         void ctx.react("❤").catch((e) => {});
     }
+
     if (messageText.includes("pvlvld")) ctx.react("👀").catch((e) => {});
 
     if (!chatSettings?.ru_letters) return false;
@@ -160,6 +135,19 @@ export async function textHandler(ctx: GroupTextContext) {
     if (chatSettings.ignore_admins && (await isFromAdmin(ctx))) return false;
 
     if (chatSettings.del_fake_username && isFakeUsername(ctx.msg)) {
+        ctx.reply(
+            `Повідомлення ${getUserNameLink.html(
+                ctx.from.full_name,
+                ctx.from.username,
+                ctx.from.id
+            )} було видалено через використання фейкового посилання з юзернеймом.</a>`,
+            {
+                parse_mode: "HTML",
+                link_preview_options: {
+                    is_disabled: true,
+                },
+            }
+        ).catch((e) => {});
         ctx.deleteMessage().catch((e) => {});
         return true;
     }
@@ -219,12 +207,14 @@ export async function textHandler(ctx: GroupTextContext) {
         MessageStats.count_del_msg();
 
         log(ctx, messageText, RU_WORDS_IN_MESSAGE);
+        return true;
     }
 
     if (ctx.msg.text?.includes("weep.world")) {
         ctx.deleteMessage().catch((e) => {});
+        return true;
     }
-    return true;
+    return false;
 }
 
 function langLettersChecks(chatSettings: ChatSettings, msg_letters: Set<string>) {
