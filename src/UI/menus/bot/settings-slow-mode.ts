@@ -2,6 +2,7 @@ import { Menu, MenuRange } from "@grammyjs/menu";
 import { MyContext } from "../../../types/context";
 import { getChatSettings, getChatSettingsParam, toggleSetting } from "../../../helpers/chatSettings";
 import moment from "moment";
+import redis from "../../../db/redis";
 
 export function getSlowModeRestrictionKeyBase(chat_id: number) {
     return `chat:${chat_id}:user_slow_mode:`;
@@ -18,6 +19,7 @@ const settings_slow_mode = new Menu<MyContext>("settings-slow-mode")
 
         const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
         const settings = await getChatSettings(chat_id);
+        const currentTimeout = settings.slow_mode_minutes;
         moment.locale("uk");
         range
             .text(`Повільний режим: ${settings.slow_mode ? "Увімкнено" : "Вимкнено"}`, async (ctx) => {
