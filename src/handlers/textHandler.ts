@@ -111,7 +111,8 @@ export async function textHandler(ctx: GroupTextContext) {
             ctx.deleteMessage().catch((e) => {});
             return true;
         } else {
-            await redis.slow_restrictUser(Number(ctx.chat.id), Number(ctx.from.id));
+            const isAdmin = await isFromAdmin(ctx);
+            if (!isAdmin) await redis.slow_restrictUser(Number(ctx.chat.id), Number(ctx.from.id));
         }
     }
 
