@@ -18,6 +18,7 @@ import type { ChatSettings } from "../types/settings";
 import { getRandomInRange } from "../utils/getRandomInRange";
 import MessageStats from "../utils/messageStats";
 import redis from "../db/redis";
+import moment from "moment";
 
 const RU_PREPOSITIONS = ["и", "с", "к"] as const;
 const RU_PREPOSITIONS_SET = new Set(RU_PREPOSITIONS);
@@ -110,9 +111,18 @@ export async function textHandler(ctx: GroupTextContext) {
         if (isRestricted) {
             ctx.deleteMessage().catch((e) => {});
             if (chatSettings.slow_mode_notification) {
-                ctx.reply(
-                    `⏳ Будь ласка, зачекайте перед надсиланням наступного повідомлення.\n\nВ чаті діє затримка в ${chatSettings.slow_mode_minutes} хвилин.`
-                ).catch((e) => {});
+                const msg = await ctx
+                    .reply(
+                        `⏳ Будь ласка, зачекайте перед надсиланням наступного повідомлення.\n\nВ чаті діє затримка в ${moment
+                            .duration(chatSettings.slow_mode_minutes, "minutes")
+                            .humanize()}.`
+                    )
+                    .catch((e) => {});
+                setTimeout(() => {
+                    if (msg) {
+                        ctx.api.deleteMessage(ctx.chat.id, msg.message_id).catch((e) => {});
+                    }
+                }, 15000);
             }
             return true;
         } else {
