@@ -1,5 +1,5 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
-import { getAdminGroups } from "../../../handlers/privateChatHandler";
+import { getAdminGroups, verifyIsGroupAdmin } from "../../../handlers/privateChatHandler";
 import { type MyContext } from "../../../types/context";
 import settings_filters from "./settings-filters";
 import settings_joinRequests from "./settings-joinRequests";
@@ -21,6 +21,7 @@ import settings_alert_messages from "./settings-alert-messages";
 import settings_copy from "./settings-copy";
 import getBotPermissions from "../../../helpers/getBotPermissions";
 import settings_slow_mode from "./settings-slow-mode";
+import settings_cas from "./settings-cas";
 
 export const menu_settings = new Menu<MyContext>("settings-main", {
     autoAnswer: false,
@@ -45,6 +46,14 @@ export const menu_settings = new Menu<MyContext>("settings-main", {
         for (const key in groups) {
             range
                 .text(groups[key], async (ctx) => {
+                    const isGroupAdmin = await verifyIsGroupAdmin(Number(ctx.from?.id || -1), Number(key));
+                    if (!isGroupAdmin) {
+                        ctx.answerCallbackQuery({
+                            text: "Схоже, що ти вже не адмін в цій групі :(",
+                            show_alert: true,
+                        });
+                        ctx.menu.update();
+                    }
                     if ((await getBotPermissions(BigInt(key))).can_manage_chat) {
                         await ctx.editMessageText(`Налаштування: "${groups[key]}"\nid: ${key}`);
                         ctx.menu.nav("settings-filters");
@@ -72,6 +81,7 @@ settings_filters.register(settings_joinRequests);
 settings_filters.register(settings_ignore);
 settings_filters.register(settings_copy);
 settings_filters.register(settings_slow_mode);
+settings_filters.register(settings_cas);
 
 settings_media.register(settings_media_restrictions);
 
