@@ -17,6 +17,7 @@ import type { GroupTextContext } from "../types/context";
 import type { ChatSettings } from "../types/settings";
 import { getRandomInRange } from "../utils/getRandomInRange";
 import MessageStats from "../utils/messageStats";
+import redis from "../db/redis";
 
 const RU_PREPOSITIONS = ["и", "с", "к"] as const;
 const RU_PREPOSITIONS_SET = new Set(RU_PREPOSITIONS);
@@ -103,6 +104,17 @@ export async function textHandler(ctx: GroupTextContext) {
     let messageText: string = getMessageText(ctx.msg);
 
     // MEMES
+
+    if (chatSettings.slow_mode && chatSettings.slow_mode_minutes > 0) {
+        const isRestricted = await redis.slow_isUserRestricted(Number(ctx.chat.id), Number(ctx.from.id));
+        if (isRestricted) {
+            ctx.deleteMessage().catch((e) => {});
+            return true;
+        } else {
+            await redis.slow_restrictUser(Number(ctx.chat.id), Number(ctx.from.id));
+        }
+    }
+
     if (messageText.match(/^смерть р(у|о)сні(!|.)?$/i)) {
         ctx.react("🔥").catch((e) => {});
         return false;

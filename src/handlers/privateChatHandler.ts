@@ -44,7 +44,8 @@ export async function getAdminGroups(admin_id: bigint) {
 }
 
 async function verifyIsGroupAdmin(admin_id: number, group_id: number) {
-    const admin = await bot.api.getChatMember(group_id, admin_id);
+    const admin = await bot.api.getChatMember(group_id, admin_id).catch(() => {});
+    if (!admin) return false;
     return ["administrator", "creator"].includes(admin.status);
 }
 

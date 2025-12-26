@@ -42,11 +42,7 @@ const chat = {
 
     memberCount: {
         set: (chat_id: number | bigint, members_count: number, ttl_seconds: number) => {
-            return MyCache.set(
-                getCacheKey.chatMembersCount(BigInt(chat_id)),
-                members_count,
-                ttl_seconds
-            );
+            return MyCache.set(getCacheKey.chatMembersCount(BigInt(chat_id)), members_count, ttl_seconds);
         },
         get: (chat_id: number | bigint): number | undefined => {
             return MyCache.get(getCacheKey.chatMembersCount(BigInt(chat_id))) ?? undefined;

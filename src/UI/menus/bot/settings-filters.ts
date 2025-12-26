@@ -15,6 +15,8 @@ const settings_filters = new Menu<MyContext>("settings-filters")
     .row()
     .submenu("Ігнорування", "settings-ignore")
     .row()
+    .submenu("Повільний режим", "settings-slow-mode")
+    .row()
     .submenu("Копіювати налаштування", "settings-copy")
     .row()
     .text("Скинути налаштування", async (ctx) => {
@@ -41,9 +43,7 @@ const settings_filters = new Menu<MyContext>("settings-filters")
         ctx.api
             .sendMessage(
                 owner_id,
-                `${
-                    (await ctx.api.getChat(Number(chat_id))).title || chat_id
-                }\n${admin_name} скинув налаштування чату.`,
+                `${(await ctx.api.getChat(Number(chat_id))).title || chat_id}\n${admin_name} скинув налаштування чату.`,
                 {
                     disable_notification: true,
                     link_preview_options: { is_disabled: true },

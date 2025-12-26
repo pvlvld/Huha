@@ -63,6 +63,7 @@ import { ukrainianFromEnglishKeyboard } from "./helpers/ukrainianFromEnglishKeyb
 import getUserNameLink from "./utils/getUsernameLink";
 import Escape from "./utils/escape";
 import { chatTitleUpdateHandler } from "./handlers/chatTitleUpdateHandler";
+import askAndSetChatSlowMode from "./UI/conversations/askAndSetChatSlowMode";
 
 if (!process.env.BOT_TOKEN) throw new Error("Token required");
 
@@ -91,6 +92,7 @@ bot.use(createConversation(askAndSetUserInputTtl));
 bot.use(createConversation(askAndSetUserInputThreshold));
 bot.use(createConversation(askAndSetUserInputMediaRestrictionTime));
 bot.use(createConversation(askAndSetUserInputRuRestrictionTime));
+bot.use(createConversation(askAndSetChatSlowMode));
 
 // API TRANSFORMERS
 

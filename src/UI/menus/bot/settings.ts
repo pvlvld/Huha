@@ -20,6 +20,7 @@ import settings_alert_ttl from "./settings-alert-ttl";
 import settings_alert_messages from "./settings-alert-messages";
 import settings_copy from "./settings-copy";
 import getBotPermissions from "../../../helpers/getBotPermissions";
+import settings_slow_mode from "./settings-slow-mode";
 
 export const menu_settings = new Menu<MyContext>("settings-main", {
     autoAnswer: false,
@@ -70,6 +71,7 @@ settings_filters.register(settings_media);
 settings_filters.register(settings_joinRequests);
 settings_filters.register(settings_ignore);
 settings_filters.register(settings_copy);
+settings_filters.register(settings_slow_mode);
 
 settings_media.register(settings_media_restrictions);
 
