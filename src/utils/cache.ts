@@ -108,7 +108,7 @@ const bot = {
     },
 };
 
-const cas = new LRUCache({
+const cas = new LRUCache<number, boolean>({
     max: 10000,
 });
 
