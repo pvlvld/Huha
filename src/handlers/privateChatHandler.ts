@@ -19,13 +19,32 @@ export async function getAdminGroups(admin_id: bigint) {
     if (Object.keys(groups).length > 0) return groups;
 
     const db_groups = await DB.getAdminGroups(admin_id);
-    if (db_groups.length) {
-        groups = convertGroupsToAdminGroups(db_groups);
-        CACHE.admin.chats.set(admin_id, groups);
+    if (!db_groups.length) {
         return groups;
     }
 
-    return groups;
+    groups = convertGroupsToAdminGroups(db_groups);
+
+    const verified_groups: AdminGroups = {};
+    const promises = Object.keys(groups).map(async (group_id_str) => {
+        const group_id = Number(group_id_str);
+        const is_admin = await verifyIsGroupAdmin(Number(admin_id), group_id);
+        if (is_admin) {
+            verified_groups[group_id] = groups[group_id];
+        } else {
+            // remove non-admin groups from the database
+            await DB.remove(admin_id, BigInt(group_id));
+        }
+    });
+    await Promise.all(promises);
+
+    CACHE.admin.chats.set(admin_id, verified_groups);
+    return verified_groups;
+}
+
+async function verifyIsGroupAdmin(admin_id: number, group_id: number) {
+    const admin = await bot.api.getChatMember(group_id, admin_id);
+    return ["administrator", "creator"].includes(admin.status);
 }
 
 export async function isGroupAdmin(user_id: bigint, group_id: bigint): Promise<boolean> {
