@@ -50,11 +50,9 @@ const RU_IDS = [
 ];
 
 export async function userHandler(ctx: MyGroupContext) {
-    console.log("User handler triggered");
     const from = ctx.from?.id;
     const chat = ctx.chat?.id;
     if (!ctx.from || !ctx.chat) return;
-    console.log(`Checking user ${from} in chat ${chat}`);
     if (isBadBoy(ctx.from)) {
         console.log(`Banned user ${from} (${ctx.from.first_name} ${ctx.from.last_name || ""}) in chat ${ctx.chat.id}`);
         ctx.deleteMessage().catch((err) => {});
@@ -97,6 +95,9 @@ export async function userHandler(ctx: MyGroupContext) {
                     ctx.chat.id
                 }`
             );
+            const ban = ctx.banChatMember(ctx.from.id).catch((err) => {});
+            ctx.deleteMessage().catch((err) => {});
+            if (!ban) return true;
             ctx.reply(
                 `Користувач <a href="tg://user?id=${ctx.from.id}">${
                     ctx.from.first_name
@@ -106,10 +107,12 @@ export async function userHandler(ctx: MyGroupContext) {
                     link_preview_options: {
                         is_disabled: true,
                     },
+                    reply_parameters: {
+                        message_id: ctx.msg?.message_id || -1,
+                        allow_sending_without_reply: true,
+                    },
                 }
             ).catch((err) => {});
-            ctx.deleteMessage().catch((err) => {});
-            ctx.banChatMember(ctx.from.id).catch((err) => {});
             return true;
         }
     }
