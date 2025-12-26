@@ -21,7 +21,7 @@ const settings_cas = new Menu<MyContext>("settings-cas", {
                 ctx.reply(
                     "Система CAS (Combot Anti Spam) автоматично блокує користувачів, які були помічені в інших чатах як спамери або порушники правил. Якщо ця опція увімкнена, бот буде перевіряти кожного учасника на наявність у базі CAS і блокувати їх у разі виявлення порушень."
                 );
-                ctx.menu.update();
+                ctx.answerCallbackQuery();
             })
             .row();
 
