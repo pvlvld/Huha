@@ -1,3 +1,4 @@
+import { LRUCache } from "lru-cache";
 import type { GroupAdministratorPermissions } from "../types/chatAdmin";
 import type { AdminInputWithPerm } from "../types/db";
 import type { ChatSettings } from "../types/settings";
@@ -107,12 +108,17 @@ const bot = {
     },
 };
 
+const cas = new LRUCache({
+    max: 10000,
+});
+
 const CACHE = {
     chat,
     admin,
     bot,
     /**TTL: 300s | 5m*/
     raw_cache: MyCache,
+    cas,
 };
 
 const getCacheKey = {
