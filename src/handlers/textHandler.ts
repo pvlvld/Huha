@@ -109,6 +109,11 @@ export async function textHandler(ctx: GroupTextContext) {
         const isRestricted = await redis.slow_isUserRestricted(Number(ctx.chat.id), Number(ctx.from.id));
         if (isRestricted) {
             ctx.deleteMessage().catch((e) => {});
+            if (chatSettings.slow_mode_notification) {
+                ctx.reply(
+                    `⏳ Будь ласка, зачекайте перед надсиланням наступного повідомлення.\n\nВ чаті діє затримка в ${chatSettings.slow_mode_minutes} хвилин.`
+                ).catch((e) => {});
+            }
             return true;
         } else {
             const isAdmin = await isFromAdmin(ctx);

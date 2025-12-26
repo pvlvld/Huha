@@ -31,6 +31,14 @@ const settings_slow_mode = new Menu<MyContext>("settings-slow-mode")
             })
             .row()
             .text(
+                `Сповіщення про ⏳ режим: ${settings.slow_mode_notification ? "Увімкнено" : "Вимкнено"}`,
+                async (ctx) => {
+                    await toggleSetting(chat_id, "slow_mode_notification", BigInt(ctx.from?.id || -1));
+                    ctx.menu.update();
+                }
+            )
+            .row()
+            .text(
                 `Затримка: ${currentTimeout > 0 ? moment.duration(currentTimeout, "minutes").humanize() : "Вимкнено"}`
             )
             .row()
