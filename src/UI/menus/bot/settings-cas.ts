@@ -18,10 +18,10 @@ const settings_cas = new Menu<MyContext>("settings-cas", {
                 ctx.menu.update();
             })
             .text("?", (ctx) => {
+                ctx.answerCallbackQuery();
                 ctx.reply(
                     "Система CAS (Combot Anti Spam) автоматично блокує користувачів, які були помічені в інших чатах як спамери або порушники правил. Якщо ця опція увімкнена, бот буде перевіряти кожного учасника на наявність у базі CAS і блокувати їх у разі виявлення порушень."
                 );
-                ctx.answerCallbackQuery();
             })
             .row();
 
