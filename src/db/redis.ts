@@ -3,6 +3,7 @@ import { getSlowModeRestrictionKey, getSlowModeRestrictionKeyBase } from "../UI/
 import { getChatSettings } from "../helpers/chatSettings";
 
 const redis = new Redis({
+    path: process.env.NODE_ENV === "production" ? "/run/redis/redis.sock" : undefined,
     db: 1,
 }) as Redis & {
     deleteKeysByPattern: (pattern: string) => Promise<void>;
