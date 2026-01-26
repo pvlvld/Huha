@@ -9,7 +9,7 @@ const reply_moderation_menu = new Menu<MyGroupContext>("reply-moderation-menu", 
     autoAnswer: false,
 }).dynamic(async (ctx) => {
     const range = new MenuRange<MyGroupContext>();
-    if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
+    if (!ctx.msg?.text && !ctx.msg?.caption) return range.text("Щось пішло не так").row();
 
     const chat_id = ctx.chat.id;
     const settings = ctx.chat.settings;
