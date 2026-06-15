@@ -220,10 +220,10 @@ gm.hears(getCommandRegExp("mute"), async (ctx) => {
 gm.hears(/^!мова/i, async (ctx) => await getUserLang_cmd(ctx));
 
 // SERVICE COMMANDS
-gm.filter((ctx) => ctx.from?.id == DADDY).hears(
+bot.filter((ctx) => ctx.from?.id == DADDY).hears(
     getCommandRegExp("id"),
     //@ts-expect-error
-    async (ctx) => await getId_cmd(ctx)
+    async (ctx) => await getId_cmd(ctx),
 );
 
 gm.hears(getCommandRegExp("memory"), async (ctx) => memoryUsage(ctx));
