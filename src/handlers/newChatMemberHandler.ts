@@ -13,7 +13,7 @@ function getChatWelcomeMessage(chat_id: number): string {
 }
 
 export async function newChatMemberHandler(ctx: Filter<MyContext, "message:new_chat_members">) {
-    ctx.from = ctx.msg.new_chat_members[0] as any;
+    Object.defineProperty(ctx, "from", { value: ctx.msg.new_chat_members[0] });
     const isBadUser = userHandler(ctx as MyGroupContext);
 
     const RAW_WELCOME_MESSAGE = getChatWelcomeMessage(ctx.chat.id);
