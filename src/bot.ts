@@ -227,11 +227,16 @@ bot.filter((ctx) => ctx.from?.id == DADDY).hears(
 );
 
 bot.filter((ctx) => ctx.from?.id == DADDY).hears(
-    /^!hforward\s+(-?\d+)/i,
+    getCommandRegExp("hforward"),
     async (ctx) => {
-        const targetChatId = ctx.match[1];
         if (!ctx.msg.reply_to_message) {
             return ctx.reply("Reply to a message to forward it.");
+        }
+        const text_parts = (ctx.msg?.text ?? ctx.msg?.caption)!.split(" ");
+        text_parts.shift(); // remove !hforward
+        const targetChatId = text_parts[0];
+        if (!targetChatId) {
+            return ctx.reply("Usage: !hforward <chat_id>");
         }
         try {
             await ctx.api.forwardMessage(
