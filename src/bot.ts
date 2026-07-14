@@ -226,6 +226,25 @@ bot.filter((ctx) => ctx.from?.id == DADDY).hears(
     async (ctx) => await getId_cmd(ctx),
 );
 
+bot.filter((ctx) => ctx.from?.id == DADDY).hears(
+    /^!hforward\s+(-?\d+)/i,
+    async (ctx) => {
+        const targetChatId = ctx.match[1];
+        if (!ctx.msg.reply_to_message) {
+            return ctx.reply("Reply to a message to forward it.");
+        }
+        try {
+            await ctx.api.forwardMessage(
+                targetChatId,
+                ctx.chat.id,
+                ctx.msg.reply_to_message.message_id,
+            );
+        } catch (e) {
+            await ctx.reply(`Forward failed: ${(e as Error).message}`);
+        }
+    },
+);
+
 gm.hears(getCommandRegExp("memory"), async (ctx) => memoryUsage(ctx));
 
 gm.hears(getCommandRegExp("toggle"), async (ctx) => {
