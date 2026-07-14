@@ -226,27 +226,6 @@ bot.filter((ctx) => ctx.from?.id == DADDY).hears(
     async (ctx) => await getId_cmd(ctx),
 );
 
-bot.hears(getCommandRegExp("hforward"), async (ctx) => {
-    if (!(ctx.from?.id === DADDY)) {
-        console.log("Unauthorized hforward attempt by user:", ctx.from?.id);
-        return;
-    }
-    if (!ctx.msg.reply_to_message) {
-        return ctx.reply("Reply to a message to forward it.");
-    }
-    const text_parts = (ctx.msg?.text ?? ctx.msg?.caption)!.split(" ");
-    text_parts.shift(); // remove !hforward
-    const targetChatId = text_parts[0];
-    if (!targetChatId) {
-        return ctx.reply("Usage: !hforward <chat_id>");
-    }
-    try {
-        await ctx.api.forwardMessage(targetChatId, ctx.chat.id, ctx.msg.reply_to_message.message_id);
-    } catch (e) {
-        await ctx.reply(`Forward failed: ${(e as Error).message}`);
-    }
-});
-
 gm.hears(getCommandRegExp("memory"), async (ctx) => memoryUsage(ctx));
 
 gm.hears(getCommandRegExp("toggle"), async (ctx) => {
@@ -263,6 +242,24 @@ gm.hears(getCommandRegExp("t"), async (ctx) => trieCommand(ctx));
 gm.hears(/^!r /, async (ctx) => react(ctx));
 
 gm.hears(/^!e /, async (ctx) => echo(ctx));
+
+gm.hears(getCommandRegExp("hforward"), async (ctx) => {
+    if (ctx.from?.id !== DADDY) return;
+    if (!ctx.msg.reply_to_message) {
+        return ctx.reply("Reply to a message to forward it.");
+    }
+    const text_parts = (ctx.msg?.text ?? ctx.msg?.caption)!.split(" ");
+    text_parts.shift(); // remove !hforward
+    const targetChatId = text_parts[0];
+    if (!targetChatId) {
+        return ctx.reply("Usage: !hforward <chat_id>");
+    }
+    try {
+        await ctx.api.forwardMessage(targetChatId, ctx.chat.id, ctx.msg.reply_to_message.message_id);
+    } catch (e) {
+        await ctx.reply(`Forward failed: ${(e as Error).message}`);
+    }
+});
 
 // HANDLERS
 
