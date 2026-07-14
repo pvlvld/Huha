@@ -64,11 +64,6 @@ import getUserNameLink from "./utils/getUsernameLink";
 import Escape from "./utils/escape";
 import { chatTitleUpdateHandler } from "./handlers/chatTitleUpdateHandler";
 import askAndSetChatSlowMode from "./UI/conversations/askAndSetChatSlowMode";
-import { getWords } from "./trie/getWords";
-import { trie } from "./trie/trie";
-
-import { writeHeapSnapshot } from "node:v8";
-import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
 
 if (!process.env.BOT_TOKEN) throw new Error("Token required");
 
@@ -80,7 +75,6 @@ const autoRetryTransformer = autoRetry({
 });
 
 bot.use(ignoreOldMessages);
-bot.on("message", (ctx) => writeFileSync("last_message.json", JSON.stringify(ctx.message, null, 2)));
 // PLUGINS
 // Install the session plugin.
 bot.use(
@@ -88,7 +82,7 @@ bot.use(
         initial() {
             return {};
         },
-    }),
+    })
 );
 
 // Install the conversations plugin.
@@ -149,7 +143,7 @@ bot.hears(/^(,|<)kz(nm)?|cerf|kur*wa$/i, (ctx) => {
             `${getUserNameLink.html(
                 ctx.msg.reply_to_message.from.first_name,
                 ctx.msg.reply_to_message.from?.username,
-                ctx.msg.reply_to_message.from.id,
+                ctx.msg.reply_to_message.from.id
             )} намагався сказати:\n"${Escape.html(ukrainianFromEnglishKeyboard(text))}"`,
             {
                 parse_mode: "HTML",
@@ -160,7 +154,7 @@ bot.hears(/^(,|<)kz(nm)?|cerf|kur*wa$/i, (ctx) => {
                 link_preview_options: {
                     is_disabled: true,
                 },
-            },
+            }
         );
     }
 });
@@ -179,24 +173,6 @@ bot.command("!broadcast", async (ctx) => {
 
 bot.command("broadcast_admins", async (ctx) => {
     if (matchFilter(":text")(ctx)) broadcast_admins(ctx);
-});
-
-bot.hears(getCommandRegExp("hforward"), async (ctx) => {
-    if (ctx.from?.id !== DADDY) return;
-    if (!ctx.msg.reply_to_message) {
-        return ctx.reply("Reply to a message to forward it.");
-    }
-    const text_parts = (ctx.msg?.text ?? ctx.msg?.caption)!.split(" ");
-    text_parts.shift(); // remove !hforward
-    const targetChatId = text_parts[0];
-    if (!targetChatId) {
-        return ctx.reply("Usage: !hforward <chat_id>");
-    }
-    try {
-        await ctx.api.forwardMessage(targetChatId, ctx.chat.id, ctx.msg.reply_to_message.message_id);
-    } catch (e) {
-        await ctx.reply(`Forward failed: ${(e as Error).message}`);
-    }
 });
 
 const pm = bot.chatType("private");
@@ -250,6 +226,27 @@ bot.filter((ctx) => ctx.from?.id == DADDY).hears(
     async (ctx) => await getId_cmd(ctx),
 );
 
+bot.hears(getCommandRegExp("hforward"), async (ctx) => {
+    if (!(ctx.from?.id === DADDY)) {
+        console.log("Unauthorized hforward attempt by user:", ctx.from?.id);
+        return;
+    }
+    if (!ctx.msg.reply_to_message) {
+        return ctx.reply("Reply to a message to forward it.");
+    }
+    const text_parts = (ctx.msg?.text ?? ctx.msg?.caption)!.split(" ");
+    text_parts.shift(); // remove !hforward
+    const targetChatId = text_parts[0];
+    if (!targetChatId) {
+        return ctx.reply("Usage: !hforward <chat_id>");
+    }
+    try {
+        await ctx.api.forwardMessage(targetChatId, ctx.chat.id, ctx.msg.reply_to_message.message_id);
+    } catch (e) {
+        await ctx.reply(`Forward failed: ${(e as Error).message}`);
+    }
+});
+
 gm.hears(getCommandRegExp("memory"), async (ctx) => memoryUsage(ctx));
 
 gm.hears(getCommandRegExp("toggle"), async (ctx) => {
@@ -287,7 +284,7 @@ gm.on(":new_chat_members:me", async (ctx) => {
     await ctx.reply("Слава Україні!");
     await ctx.reply(
         "За замовчуванням адміністратори чату ігноруються, змінити це та інші налаштування можна в [діалозі з ботом.](tg://resolve?domain=ua_cleaner_bot)",
-        { parse_mode: "Markdown" },
+        { parse_mode: "Markdown" }
     );
     botJoinHandler(ctx.chat);
 
@@ -311,11 +308,11 @@ gm.on(":new_chat_members:me", async (ctx) => {
         Tag: @${CHAT_OWNER?.username || "-"}
       
       Status: ${BOT_INFO.status || "-"}
-      Can delMsg: ${BOT_INFO.status == "administrator" ? BOT_INFO.can_delete_messages : "-"}`,
+      Can delMsg: ${BOT_INFO.status == "administrator" ? BOT_INFO.can_delete_messages : "-"}`
             ),
             {
                 parse_mode: "Markdown",
-            },
+            }
         );
     }, 10000);
 });
