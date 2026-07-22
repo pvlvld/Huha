@@ -211,6 +211,15 @@ gm.hears(getCommandRegExp("ban"), async (ctx) => {
     } // available only for Поліна і Дрочілки group
 });
 
+gm.hears(getCommandRegExp("unban"), async (ctx) => {
+    if (ctx.chat?.id === -1001610224897 || ctx.from.id === DADDY) {
+        const userId = ctx.msg.reply_to_message?.from?.id;
+        if (!userId) return;
+        ctx.unbanChatMember(userId!).catch((e) => {});
+        ctx.deleteMessage();
+    }
+});
+
 gm.hears(getCommandRegExp("mute"), async (ctx) => {
     if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
     await muteUser(ctx);
