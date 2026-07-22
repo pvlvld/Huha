@@ -6,11 +6,13 @@ import { TEMPLATE_MAP } from "../consts/templateMap";
 // https://github.com/microsoft/TypeScript/issues/37663
 type Fn = (...args: unknown[]) => unknown;
 
-function getValue<Provided, T = Provided extends Fn ? ReturnType<Provided> : Provided>(
+function getValue<Provided>(
   valueOrFn: Provided,
   ctx: MyContext
-): T {
-  return typeof valueOrFn === "function" ? valueOrFn(ctx) : valueOrFn;
+): Provided extends Fn ? ReturnType<Provided> : Provided {
+  return (
+    typeof valueOrFn === "function" ? valueOrFn(ctx) : valueOrFn
+  ) as Provided extends Fn ? ReturnType<Provided> : Provided;
 }
 
 export function insertMessageTemplate(message: string, ctx: MyContext): string {
