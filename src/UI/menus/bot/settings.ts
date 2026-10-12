@@ -51,8 +51,9 @@ export const menu_settings = new Menu<MyContext>("settings-main", {
                         ctx.answerCallbackQuery({
                             text: "Схоже, що ти вже не адмін в цій групі :(",
                             show_alert: true,
-                        });
+                        }).catch(() => {});
                         ctx.menu.update();
+                        return;
                     }
                     if ((await getBotPermissions(BigInt(key))).can_manage_chat) {
                         await ctx.editMessageText(`Налаштування: "${groups[key]}"\nid: ${key}`);

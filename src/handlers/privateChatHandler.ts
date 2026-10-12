@@ -35,7 +35,7 @@ export async function verifyIsGroupAdmin(admin_id: number, group_id: number) {
     const isAdmin = ["administrator", "creator"].includes(admin.status);
 
     if (!isAdmin) {
-        DB.remove(BigInt(admin_id), BigInt(group_id)).catch(() => {});
+        await DB.remove(BigInt(admin_id), BigInt(group_id)).catch(() => {});
         const cached = CACHE.admin.chats.get(BigInt(admin_id));
         if (cached && cached[group_id]) {
             delete cached[group_id];
