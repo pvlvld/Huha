@@ -41,6 +41,10 @@ async function isBotLeft(ctx: MyGroupContext, chat_id: number): Promise<boolean>
             return false;
         }
 
+        // bot was kicked / not a member / group chat was deleted
+        if (error.error_code === 403) {
+            return true;
+        }
         if (error.description.includes("chat not found")) {
             return true;
         }
