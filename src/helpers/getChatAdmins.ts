@@ -4,6 +4,7 @@ import { formatAdminMany } from "./formatAdmins";
 import * as dbAdmin from "../db/admin";
 import { formatChatWithUniqueSettings } from "./chatSettings";
 import CACHE from "../utils/cache";
+import { LRUCache } from "lru-cache";
 
 // TODO: fix case when in the chat zero admins
 export async function getChatAdmins(chat_id: bigint): Promise<Set<AdminInputWithPerm>> {
@@ -27,6 +28,22 @@ export async function getChatAdmins(chat_id: bigint): Promise<Set<AdminInputWith
   }
 
   return admins;
+}
+
+// Throttle forced refreshes so repeated button presses can't spam getChatAdministrators
+const adminsRefreshThrottle = new LRUCache<string, true>({ max: 5000, ttl: 60 * 1000 });
+
+/** Re-fetch admins from the API, at most once per minute per chat. Returns false if throttled or failed. */
+export async function refreshChatAdmins(chat_id: bigint): Promise<boolean> {
+  const key = chat_id.toString();
+  if (adminsRefreshThrottle.has(key)) return false;
+  adminsRefreshThrottle.set(key, true);
+
+  const admins = await getChatAdminsApi(chat_id);
+  if (!admins.size) return false;
+
+  CACHE.chat.admins.set(chat_id, admins);
+  return true;
 }
 
 export function getChatAdminsCache(chat_id: bigint): Set<AdminInputWithPerm> {
