@@ -1,10 +1,11 @@
-version: '3.9'
-
 services:
-  bot:
-    build: .
-    restart: always
-    ports:
-      - 8080:8080
-    environment:
-      - NODE_ENV=production
+    bot:
+        build: .
+        container_name: huha-caged
+        restart: unless-stopped
+        network_mode: host
+        env_file: .env
+        volumes:
+            # redis unix socket, used when NODE_ENV=production
+            - /run/redis:/run/redis
+        stop_grace_period: 30s

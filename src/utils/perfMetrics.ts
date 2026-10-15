@@ -1,5 +1,5 @@
 // Owner-only runtime metrics: memory, cold start, ru-detection latency.
-// Exposed only via the DADDY-gated !status command (answer goes to DM).
+// Exposed only via the DADDY-gated !status command.
 import { performance } from "node:perf_hooks";
 
 const SAMPLE_SIZE = 10_000;
@@ -7,6 +7,7 @@ const samples = new Float64Array(SAMPLE_SIZE); // detection time, µs
 let sampleIdx = 0;
 let sampleCount = 0;
 let totalChecks = 0;
+let resetAt: number | null = null; // performance.now() of the last reset
 
 const coldStart: Record<string, number> = {};
 
@@ -24,6 +25,14 @@ export function startTimer() {
         if (sampleCount < SAMPLE_SIZE) sampleCount++;
         totalChecks++;
     };
+}
+
+/** Drop collected detection samples, e.g. to exclude JIT warmup. Cold start marks stay. */
+export function resetMetrics() {
+    sampleIdx = 0;
+    sampleCount = 0;
+    totalChecks = 0;
+    resetAt = performance.now();
 }
 
 function percentile(sorted: Float64Array, p: number) {
@@ -46,7 +55,7 @@ export function getStatusText() {
         `runtime: ${process.release.name} ${process.version}, uptime ${(process.uptime() / 3600).toFixed(1)} h`,
         `memory: rss ${mb(m.rss)} MB, heapTotal ${mb(m.heapTotal)} MB, heapUsed ${mb(m.heapUsed)} MB, external ${mb(m.external)} MB`,
         `cold start (ms since process start):\n${cold || "  -"}`,
-        `ru detection, last ${sampleCount} of ${totalChecks} msgs (µs):`,
+        `ru detection, last ${sampleCount} of ${totalChecks} msgs${resetAt === null ? "" : `, since reset ${((performance.now() - resetAt) / 60000).toFixed(0)} min ago`} (µs):`,
         `  avg ${fmt(avg)}, p50 ${fmt(percentile(sorted, 50))}, p90 ${fmt(percentile(sorted, 90))}, p99 ${fmt(percentile(sorted, 99))}, max ${fmt(sorted[sampleCount - 1] ?? 0)}`,
     ].join("\n");
 }
