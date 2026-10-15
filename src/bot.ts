@@ -32,7 +32,7 @@ import settings_cmd from "./commands/settings";
 import { askAndSetUserInputTtl } from "./UI/conversations/askAndSetUserInputTtl.conversation";
 import { askAndSetUserInputThreshold } from "./UI/conversations/askAndSetUserInputThreshold.conversation";
 import getChatOwnerClickable from "./commands/getChatOwnerClickable";
-import memoryUsage from "./commands/memoryUsage";
+import status from "./commands/status";
 import getChatAdminsClickable from "./commands/getChatAdminsClickable";
 import { wipeUser } from "./commands/wipeUser";
 import { updateCounter } from "./middlewares/messageCounter";
@@ -237,7 +237,7 @@ bot.filter((ctx) => ctx.from?.id == DADDY).hears(
     async (ctx) => await getId_cmd(ctx),
 );
 
-gm.hears(getCommandRegExp("memory"), async (ctx) => memoryUsage(ctx));
+gm.hears(getCommandRegExp("status"), async (ctx) => status(ctx));
 
 gm.hears(getCommandRegExp("toggle"), async (ctx) => {
     toggleSetting_cmd(ctx);

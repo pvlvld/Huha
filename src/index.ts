@@ -6,6 +6,7 @@ import process from "node:process";
 import { getPublicIP } from "./utils/getPublicIP";
 import { startStatsCollecting } from "./utils/statsCollector";
 import { run } from "@grammyjs/runner";
+import { markColdStart } from "./utils/perfMetrics";
 
 process.on("uncaughtException", function (err) {
     console.error(err);
@@ -46,6 +47,7 @@ let runner: ReturnType<typeof run>;
 async function main() {
     // await bot.api.deleteWebhook({ drop_pending_updates: true }).catch((e) => {});
     runner = run(bot, { runner: { fetch: { allowed_updates } } });
+    markColdStart("polling started");
     // startStatsCollecting();
     console.log("Bot is started.");
 

@@ -16,6 +16,7 @@ import { trie } from "../trie/trie";
 import type { GroupTextContext } from "../types/context";
 import type { ChatSettings } from "../types/settings";
 import { getRandomInRange } from "../utils/getRandomInRange";
+import { markColdStart, startTimer } from "../utils/perfMetrics";
 import MessageStats from "../utils/messageStats";
 import redis from "../db/redis";
 import moment from "moment";
@@ -30,8 +31,10 @@ const SPACE_CHARACTERS = ["ᅠ", " ", " ", " ", " ", " ", " ", " "
 const ADV_TEXT: string[] = [`<a href="https://t.me/DecolonizationUkraine/23911">деколонізація</a>`];
 
 // Helpers
+const SPACE_CHARACTERS_REGEXP = new RegExp(SPACE_CHARACTERS.join("|"), "g");
+
 function fixSpaces(str: string) {
-    return str.replace(new RegExp(SPACE_CHARACTERS.join("|"), "g"), " ");
+    return str.replace(SPACE_CHARACTERS_REGEXP, " ");
 }
 
 function breakLineToSpaces(str: string) {
@@ -55,10 +58,12 @@ function removeUsernames(text: string) {
     return text.replace(/@\w*/g, " ").replaceAll("С#", "").replaceAll("С++", "");
 }
 
-const URLRegExp = `(?:https?):/[\\w/$.?#].[\w/.]*|t.me/[\w/]+|www.[\w./]+`;
+const URLRegExp = String.raw`(?:https?):/[\w/$.?#].[\w/.]*|t.me/[\w/]+|www.[\w./]+`;
+
+const URL_REGEXP = new RegExp(URLRegExp, "g");
 
 function removeURL(text: string) {
-    return text.replace(RegExp(URLRegExp, "g"), " ");
+    return text.replace(URL_REGEXP, " ");
 }
 
 function removeCopyrightSymbol(text: string) {
@@ -150,6 +155,9 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
         return true;
     }
 
+    markColdStart("first message checked");
+    const stopTimer = startTimer();
+
     messageText = fixSpaces(messageText);
 
     if (chatSettings.ru_translit) {
@@ -164,11 +172,17 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
         messageText = removeQuoted(messageText);
     }
 
-    if (messageText.length === 0) return false;
+    if (messageText.length === 0) {
+        stopTimer();
+        return false;
+    }
 
     const msg_letters_set = makeSet(messageText);
 
-    if (langLettersChecks(chatSettings, msg_letters_set)) return false;
+    if (langLettersChecks(chatSettings, msg_letters_set)) {
+        stopTimer();
+        return false;
+    }
 
     const messageUniqueWords: string[] = getArrayOfUniqueMsgWords(messageText);
 
@@ -195,7 +209,10 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
         addRuWordsFromMessage_trie(translitToCyrillic(messageUniqueWords), RU_WORDS_IN_MESSAGE);
     }
 
-    if (isAboveThreshold(messageUniqueWords.length, RU_WORDS_IN_MESSAGE.size, chatSettings)) {
+    const isRu = isAboveThreshold(messageUniqueWords.length, RU_WORDS_IN_MESSAGE.size, chatSettings);
+    stopTimer();
+
+    if (isRu) {
         restrictMember.settings_based(ctx);
 
         delAndReply(ctx, await getDeleteReasonMessage(ctx, RU_WORDS_IN_MESSAGE)).catch(() =>
