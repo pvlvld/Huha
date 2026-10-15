@@ -1,7 +1,10 @@
 services:
     bot:
-        build: .
-        container_name: huha-caged
+        build:
+            context: .
+            args:
+                RUNTIME_IMAGE: ${RUNTIME_IMAGE:-platformatic/node-caged:slim}
+        container_name: huha-docker
         restart: unless-stopped
         network_mode: host
         env_file: .env

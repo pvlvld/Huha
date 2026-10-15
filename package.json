@@ -10,6 +10,8 @@
     "caged:start": "docker compose up -d --build",
     "caged:stop": "docker compose down",
     "caged:logs": "docker compose logs -f --tail=100",
+    "stock:start": "RUNTIME_IMAGE=node:26.10.0-slim docker compose up -d --build",
+    "stock:stop": "docker compose down",
     "build": "npm run clean && npm run make-build-directory && npm run copy-UI-resources && npm run copy-trie-data && npm run compile",
     "clean": "rm -rf build",
     "make-build-directory": "mkdir -p build/{UI/{img,menus/gif},commands,trie,handlers,helpers,middlewares,utils}",

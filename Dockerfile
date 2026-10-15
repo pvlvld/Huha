@@ -1,3 +1,6 @@
+# Runtime base: node-caged (pointer compression) by default, or a stock node image for A/B.
+ARG RUNTIME_IMAGE=platformatic/node-caged:slim
+
 FROM node:alpine AS build
 RUN apk add rsync
 WORKDIR /usr/src/app
@@ -7,7 +10,7 @@ RUN npm install
 COPY . .
 RUN npm run build
 
-FROM platformatic/node-caged:slim AS production
+FROM ${RUNTIME_IMAGE} AS production
 WORKDIR /usr/src/app
 COPY package*.json .
 RUN npm ci --only=production
