@@ -12,7 +12,7 @@ import restrictMember from "../helpers/restrictMember";
 import { sendReason } from "../helpers/sendMessage";
 import translate from "../helpers/translate";
 import { translitToCyrillic } from "../helpers/translitToCyrillic";
-import { trie } from "../trie/trie";
+import { ruWords } from "../trie/ruWords";
 import type { GroupTextContext } from "../types/context";
 import type { ChatSettings } from "../types/settings";
 import { getRandomInRange } from "../utils/getRandomInRange";
@@ -394,7 +394,7 @@ function isPreposition(messageWords: string[], index: number) {
 
 function addRuWordsFromMessage_trie(messageWords: string[], ru_words: Set<string>) {
     messageWords.forEach((w) => {
-        if (trie.lookup(w)) ru_words.add(w);
+        if (ruWords.has(w)) ru_words.add(w);
     });
 }
 
