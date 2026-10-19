@@ -31,7 +31,8 @@ const SPACE_CHARACTERS = ["ᅠ", " ", " ", " ", " ", " ", " ", " "
 const ADV_TEXT: string[] = [`<a href="https://t.me/DecolonizationUkraine/23911">деколонізація</a>`];
 
 // Helpers
-const SPACE_CHARACTERS_REGEXP = new RegExp(SPACE_CHARACTERS.join("|"), "g");
+// All entries are single characters, so a character class matches exactly what the "a|b|c" alternation did.
+const SPACE_CHARACTERS_REGEXP = new RegExp(`[${SPACE_CHARACTERS.join("")}]`, "g");
 
 function fixSpaces(str: string) {
     return str.replace(SPACE_CHARACTERS_REGEXP, " ");
@@ -74,18 +75,13 @@ function removeApostrophe(text: string) {
     return text.replace(/[`']/g, "");
 }
 
-function removeAllButLettersNumsSpaces(text: string) {
-    return text.replace(/[^\d\p{L}+\-\s]/giu, " ");
-}
+// A word is a run of digits, letters, "+" or "-". Same words as replacing every other character
+// with a space and splitting on whitespace, in one pass. Keep the "i" flag: with "u" it makes
+// characters that case-fold to a letter (U+0345) count as letters, as the old replace() did.
+const WORD_REGEXP = /[\d\p{L}+\-]+/giu;
 
 function getArrayOfUniqueMsgWords(message: string) {
-    return [
-        ...new Set(
-            removeAllButLettersNumsSpaces(
-                removeURL(removeUsernames(removeApostrophe(breakLineToSpaces(message))))
-            ).match(/\S+/g)
-        ),
-    ];
+    return [...new Set(removeURL(removeUsernames(removeApostrophe(breakLineToSpaces(message)))).match(WORD_REGEXP))];
 }
 
 const pipe =
@@ -142,14 +138,14 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
             `Повідомлення ${getUserNameLink.html(
                 ctx.from.full_name,
                 ctx.from.username,
-                ctx.from.id
+                ctx.from.id,
             )} було видалено через використання фейкового посилання з юзернеймом.</a>`,
             {
                 parse_mode: "HTML",
                 link_preview_options: {
                     is_disabled: true,
                 },
-            }
+            },
         ).catch((e) => {});
         ctx.deleteMessage().catch((e) => {});
         return true;
@@ -177,9 +173,7 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
         return false;
     }
 
-    const msg_letters_set = makeSet(messageText);
-
-    if (langLettersChecks(chatSettings, msg_letters_set)) {
+    if (langLettersChecks(chatSettings, messageText)) {
         stopTimer();
         return false;
     }
@@ -188,11 +182,11 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
 
     let RU_WORDS_IN_MESSAGE: Set<string> = new Set();
 
-    addRuWordsFromMessage(chatSettings, messageUniqueWords, RU_WORDS_IN_MESSAGE);
+    addRuWordsFromMessage(chatSettings, messageText, messageUniqueWords, RU_WORDS_IN_MESSAGE);
 
     if (
         chatSettings.ru_preposition &&
-        !(chatSettings.ignore_preposition_if_ua_letters && isHasLetters.UK_LETTERS(msg_letters_set))
+        !(chatSettings.ignore_preposition_if_ua_letters && isHasLetters.UK_LETTERS(messageText))
     ) {
         addRuPrepositions(messageUniqueWords, RU_WORDS_IN_MESSAGE);
     }
@@ -216,7 +210,7 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
         restrictMember.settings_based(ctx);
 
         delAndReply(ctx, await getDeleteReasonMessage(ctx, RU_WORDS_IN_MESSAGE)).catch(() =>
-            console.log("Can`t delete msg or sent reply")
+            console.log("Can`t delete msg or sent reply"),
         );
 
         MessageStats.count_del_msg();
@@ -232,20 +226,20 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
     return false;
 }
 
-function langLettersChecks(chatSettings: ChatSettings, msg_letters: Set<string>) {
-    if (chatSettings.ignore_ua_letters && isHasLetters.UK_LETTERS(msg_letters)) {
+function langLettersChecks(chatSettings: ChatSettings, text: string) {
+    if (chatSettings.ignore_ua_letters && isHasLetters.UK_LETTERS(text)) {
         return true;
     }
 
-    if (chatSettings.ignore_bel_letters && isHasLetters.BEL_LETTERS(msg_letters)) {
+    if (chatSettings.ignore_bel_letters && isHasLetters.BEL_LETTERS(text)) {
         return true;
     }
 
-    if (chatSettings.ignore_pol_letters && isHasLetters.POL_LETTERS(msg_letters)) {
+    if (chatSettings.ignore_pol_letters && isHasLetters.POL_LETTERS(text)) {
         return true;
     }
 
-    if (chatSettings.ignore_cze_letters && isHasLetters.CZE_LETTERS(msg_letters)) {
+    if (chatSettings.ignore_cze_letters && isHasLetters.CZE_LETTERS(text)) {
         return true;
     }
 
@@ -279,8 +273,14 @@ function addHoholWords(messageWords: string[], ru_words: Set<string>) {
     });
 }
 
-function addRuWordsFromMessage(chatSettings: ChatSettings, messageWords: string[], ru_words: Set<string>) {
-    addRuWordsFromMessage_letter(messageWords, ru_words);
+function addRuWordsFromMessage(
+    chatSettings: ChatSettings,
+    messageText: string,
+    messageWords: string[],
+    ru_words: Set<string>,
+) {
+    // Words are cut out of messageText, so if the text has no Russian letters, no word has.
+    if (isHasLetters.RU_LETTERS(messageText)) addRuWordsFromMessage_letter(messageWords, ru_words);
 
     if (!chatSettings.ru_vocabulary) return;
     addRuWordsFromMessage_trie(messageWords, ru_words);
@@ -303,7 +303,7 @@ async function delAndReply(ctx: GroupTextContext, reply: string) {
                 reply,
                 ctx.chat.settings.reply_remove,
                 ctx.chat.settings.reply_ttl,
-                true
+                true,
             );
         } else {
             await sendReason(
@@ -312,7 +312,7 @@ async function delAndReply(ctx: GroupTextContext, reply: string) {
                 reply,
                 ctx.chat.settings.reply_remove,
                 ctx.chat.settings.reply_ttl,
-                false
+                false,
             );
         }
     }
@@ -333,7 +333,7 @@ async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE
 
     let reply = insertMessageTemplate(
         ctx.chat.settings.reply_msg[getRandomInRange(0, ctx.chat.settings.reply_msg.length - 1)],
-        ctx
+        ctx,
     );
 
     reply = reply.replace(/%REASON%/g, reason);
@@ -396,16 +396,6 @@ function addRuWordsFromMessage_trie(messageWords: string[], ru_words: Set<string
     messageWords.forEach((w) => {
         if (ruWords.has(w)) ru_words.add(w);
     });
-}
-
-function makeSet(data: string | string[]): Set<string> {
-    const set: Set<string> = new Set();
-
-    for (let i = 0; i < data.length; i++) {
-        set.add(data.at(i) as string);
-    }
-
-    return set;
 }
 
 function log(ctx: GroupTextContext, messageText: string, RU_WORDS_IN_MESSAGE: Set<string>) {

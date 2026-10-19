@@ -3,14 +3,15 @@ import LANG_LETTERS from "../consts/langLetters";
 type LanguageKey = keyof typeof LANG_LETTERS;
 
 function createIsHasLetters() {
-    const check = (lang_letters: string[], msg_letters: Set<string>) =>
-        lang_letters.some((l) => msg_letters.has(l));
+    // Every letter is a single UTF-16 code unit, so includes() gives the same answer
+    // as building a Set of the text's characters, without the per-character allocations.
+    const check = (lang_letters: string[], text: string) => lang_letters.some((l) => text.includes(l));
 
-    const isHasLetters: Record<LanguageKey, (msg_letters: Set<string>) => boolean> = {} as any;
+    const isHasLetters: Record<LanguageKey, (text: string) => boolean> = {} as any;
 
     Object.entries(LANG_LETTERS).forEach(([key, value]) => {
         const langKey = key as LanguageKey;
-        isHasLetters[langKey] = (msg_letters: Set<string>) => check(value, msg_letters);
+        isHasLetters[langKey] = (text: string) => check(value, text);
     });
 
     return isHasLetters;
