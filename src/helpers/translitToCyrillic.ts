@@ -38,7 +38,7 @@ function greecToUK(words: string[]) {
 // differs (titlecase digraphs, Greek titlecase, Kelvin, Ohm, Ångström, ẞ, İ, ϴ).
 // Found by an exhaustive check over every code unit and code point against cyrillic-to-translit-js 3.2.1:
 // for a word without these characters reverse(word) === word.normalize(), so the slow per-character loop is skipped.
-// Re-check if the library is upgraded.
+// The version is pinned in package.json for this reason: re-run the check before upgrading it.
 const TRANSLIT_CHARS =
     /[a-zA-Z\u0130\u01c5\u01c8\u01cb\u01f2\u03f4\u1e9e\u1f88-\u1f8f\u1f98-\u1f9f\u1fa8-\u1faf\u1fbc\u1fcc\u1ffc\u2126\u212a\u212b]/;
 

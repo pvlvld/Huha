@@ -46,8 +46,17 @@ function getMessageText(message: Message) {
     return (message.text ?? message.caption)?.toLowerCase() ?? "";
 }
 
+// A "..." quote (a doubled "" inside does not end it) or a «...» quote without other guillemets inside.
+// Non-greedy per pair, so text between two quotes is kept; repeated until nothing changes to peel nested «...«...»...».
+const QUOTED_REGEXP = /"(?:""|[^"])*"|«[^«»]*»/g;
+
 function removeQuoted(text: string) {
-    return text.replace(/["«]((?:""|[^"])*)["»]/g, "");
+    let prev: string;
+    do {
+        prev = text;
+        text = text.replace(QUOTED_REGEXP, " ");
+    } while (text !== prev);
+    return text;
 }
 
 function removeSsmile(text: string) {
@@ -55,13 +64,13 @@ function removeSsmile(text: string) {
 }
 
 function removeUsernames(text: string) {
-    //fck
-    return text.replace(/@\w*/g, " ").replaceAll("С#", "").replaceAll("С++", "");
+    // C# / C++ typed with a Cyrillic "С" would leave "с" behind as a Russian preposition.
+    // The text is already lowercased here, so match the lowercase "с".
+    return text.replace(/@\w*/g, " ").replaceAll("с#", " ").replaceAll("с++", " ");
 }
 
-const URLRegExp = String.raw`(?:https?):/[\w/$.?#].[\w/.]*|t.me/[\w/]+|www.[\w./]+`;
-
-const URL_REGEXP = new RegExp(URLRegExp, "g");
+// A link runs until the next whitespace.
+const URL_REGEXP = /\bhttps?:\/\/\S+|\bt\.me\/\S+|\bwww\.\S+/g;
 
 function removeURL(text: string) {
     return text.replace(URL_REGEXP, " ");
@@ -374,7 +383,7 @@ async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE
 }
 
 function getReasonGoogleTranslateLink(reason: string) {
-    return `<a href="https://translate.google.com/?&sl=ru&tl=uk&text=${reason}">${reason}]</a>`;
+    return `<a href="https://translate.google.com/?sl=ru&tl=uk&text=${encodeURIComponent(reason)}">${reason}</a>`;
 }
 
 function isPreposition(messageWords: string[], index: number) {
