@@ -1,4 +1,5 @@
-// https://github.com/grammyjs/auto-thread
+// Sends answers to the forum topic of the message being handled.
+// Based on https://github.com/grammyjs/auto-thread
 
 import { Context, MiddlewareFn } from "grammy";
 
@@ -21,7 +22,7 @@ const METHODS = new Set([
     "sendGame",
     "sendMediaGroup",
     "copyMessage",
-    "forwardMessage ",
+    "forwardMessage",
 ]);
 
 export function autoThread<C extends Context>(): MiddlewareFn<C> {

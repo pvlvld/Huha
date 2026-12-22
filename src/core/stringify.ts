@@ -1,7 +1,6 @@
-export function stringify(obj: {}): string {
-    return JSON.stringify(
-        obj,
-        // FIX: JSON.stringify() doesn't know how to serialize a BigInt
-        (key, value) => (typeof value === "bigint" ? value.toString() : value),
+/** JSON for the logs: `JSON.stringify` alone throws on a BigInt. */
+export function stringify(obj: unknown): string {
+    return JSON.stringify(obj, (_key, value) =>
+        typeof value === "bigint" ? value.toString() : value,
     );
 }

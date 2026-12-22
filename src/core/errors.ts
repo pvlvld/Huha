@@ -10,7 +10,7 @@ export async function reportError(
     chat?: Chat,
     callerFn_name?: string | undefined,
 ) {
-    let errorLogMessage = getErrorLogMessage(error, chat, callerFn_name);
+    const errorLogMessage = getErrorLogMessage(error, chat, callerFn_name);
     if (!errorLogMessage) {
         logger.error(error);
         return;
@@ -37,7 +37,7 @@ function getErrorLogMessage(
     chat?: Chat,
     callerFn_name?: string | undefined,
 ) {
-    if (chat && chat?.type === "private") return;
+    if (chat?.type === "private") return;
     let errorLogMessage = "";
 
     if (callerFn_name) {
@@ -47,9 +47,9 @@ function getErrorLogMessage(
     if (chat) {
         errorLogMessage += `
     Chat:
-      Title: ${chat?.title}
-      @${chat?.type !== "group" ? chat?.username || "-" : "-"}
-      ID: ${chat?.id}\n\n`;
+      Title: ${chat.title}
+      @${chat.type !== "group" ? chat.username || "-" : "-"}
+      ID: ${chat.id}\n\n`;
     }
 
     // Network failures have neither a code nor a description.

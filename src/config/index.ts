@@ -42,7 +42,6 @@ function parseConfig() {
         /** Log every database query. Any non-empty DEBUG turns it on. */
         DB_DEBUG: !!process.env.DEBUG,
         PRODUCTION: process.env.NODE_ENV === "production",
-        IGNORE_IDS: Object.freeze([1087968824, 136817688, 777000, -1]),
         /** The chat whose admins may use !ban, !unban and !mute. */
         PRIVILEGED_CHAT_ID: optional(
             "PRIVILEGED_CHAT_ID",

@@ -21,6 +21,7 @@ export const retrySomeMethods: Transformer = async (prev, method, payload, signa
 /** A bot whose contexts are `BotContext` and whose API retries. */
 export function createBot<C extends Context = BotContext>(token: string): Bot<C> {
     const bot = new Bot<C>(token, {
+        // grammY types it for its own `Context` only, `C` is what the handlers see.
         ContextConstructor: BotContext as unknown as new (
             ...args: ConstructorParameters<typeof Context>
         ) => C,

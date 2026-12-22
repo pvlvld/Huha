@@ -1,5 +1,6 @@
 import type { Context, NextFunction } from "grammy";
 
+/** Older updates piled up while the bot was down: acting on them would only confuse. */
 const afterSeconds = 60;
 
 function dateInSeconds() {
