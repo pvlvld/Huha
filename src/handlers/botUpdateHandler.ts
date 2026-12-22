@@ -6,7 +6,7 @@ import { updateAdmins } from "./adminUpdateHandler";
 
 async function botUpdateHandler(chatMember: ChatMemberUpdated) {
     const admins = await getChatAdminsApi(BigInt(chatMember.chat.id));
-    if (!admins.size) return;
+    if (!admins) return;
     await updateAdmins(admins, BigInt(chatMember.chat.id), chatMember);
 
     return CACHE.bot.permissions.set(

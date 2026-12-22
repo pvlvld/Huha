@@ -83,36 +83,68 @@ describe("admins of a chat", () => {
         expect(await adminIds(group)).toEqual([owner.id, helper.id]);
     });
 
-    test("are asked for again next time when neither Telegram nor the database has them", async () => {
+    test.each([
+        ["the database has them", true],
+        ["nobody has them", false],
+    ])("are asked for again a minute after a failure when %s", async (_, stored) => {
+        jest.useFakeTimers();
         const owner = createUser();
-        const group = await createGroup({ owner });
+        const group = await createGroup({ owner, settings: stored ? { gif: false } : undefined });
+        const requests = () => telegram.payloads("getChatAdministrators").length;
         telegram.fail("getChatAdministrators", REFUSED);
+        const fallback = stored ? [owner.id] : [];
 
-        expect(await adminIds(group)).toEqual([]);
+        expect(await adminIds(group)).toEqual(fallback);
+        jest.advanceTimersByTime(MINUTE - 1000);
+        expect(await adminIds(group)).toEqual(fallback);
+        expect(requests()).toBe(1);
+
+        jest.advanceTimersByTime(2000);
         expect(await adminIds(group)).toEqual([owner.id]);
+        expect(requests()).toBe(2);
     });
 
-    test("stay as stored when only bots are left as admins", async () => {
+    test("are an empty list when only bots are left, and the stored ones are not deleted", async () => {
         const former = createUser();
         const group = await createGroup({ admins: [former], settings: { gif: false } });
         telegram.removeMember(group.id, former.id);
 
-        // BUG?: "no human admins" is treated like a failed request, so former admins keep their power over the bot.
-        expect(await adminIds(group)).toEqual([former.id]);
+        expect(await adminIds(group)).toEqual([]);
+        expect(await adminIds(group)).toEqual([]);
+        expect(telegram.payloads("getChatAdministrators")).toHaveLength(1);
+        expect(storedAdminIds(group)).toEqual([former.id]);
     });
 
-    test("are not available while Telegram refuses the chat itself, but can be asked for again", async () => {
+    test("include someone promoted in a chat that had no human admins", async () => {
+        const promoted = createUser();
+        const group = await createGroup({ settings: { gif: false } });
+        expect(await adminIds(group)).toEqual([]);
+
+        await sendUpdate({
+            chat_member: {
+                chat: group,
+                from: createUser(),
+                date: Math.floor(Date.now() / 1000),
+                old_chat_member: member(promoted),
+                new_chat_member: administrator(promoted) as never,
+            },
+        });
+
+        expect(storedAdminIds(group)).toEqual([promoted.id]);
+        expect(await adminIds(group)).toEqual([promoted.id]);
+    });
+
+    test("are given although saving them fails", async () => {
         const owner = createUser();
         const group = await createGroup({ owner, settings: { gif: false } });
         telegram.fail("getChat", { code: 400, description: "Bad Request: chat not found" });
 
-        // BUG?: the list from Telegram is already there and only saving it failed.
-        await expect(getChatAdmins(BigInt(group.id))).rejects.toThrow("chat not found");
-        await settle();
         expect(await adminIds(group)).toEqual([owner.id]);
+        expect(await adminIds(group)).toEqual([owner.id]);
+        expect(telegram.payloads("getChatAdministrators")).toHaveLength(1);
     });
 
-    test("include the only admin even after they lose the role", async () => {
+    test("no longer include the only admin after they lose the role", async () => {
         const former = createUser();
         const group = await createGroup({ admins: [former], settings: { gif: false } });
         await adminIds(group);
@@ -128,9 +160,8 @@ describe("admins of a chat", () => {
             },
         });
 
-        // BUG?: the database is updated, but the cache ignores the now empty list and keeps the old one.
         expect(storedAdminIds(group)).toEqual([]);
-        expect(await adminIds(group)).toEqual([former.id]);
+        expect(await adminIds(group)).toEqual([]);
     });
 });
 

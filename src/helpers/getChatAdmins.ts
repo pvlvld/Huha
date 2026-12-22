@@ -6,26 +6,25 @@ import { formatChatWithUniqueSettings } from "./chatSettings";
 import CACHE from "../utils/cache";
 import { LRUCache } from "lru-cache";
 
-// TODO: fix case when in the chat zero admins
 export async function getChatAdmins(chat_id: bigint): Promise<Set<AdminInputWithPerm>> {
-  let admins = getChatAdminsCache(chat_id);
+  if (CACHE.chat.admins.has(chat_id)) return getChatAdminsCache(chat_id);
 
-  if (!admins.size) {
-    admins = await getChatAdminsApi(chat_id);
+  const fallback = CACHE.chat.adminsFallback.get(chat_id);
+  if (fallback) return fallback;
 
-    if (admins.size) {
-      // if no admins in the cache, then this is a new group or the bot restarted
-      // add them to the cache and upsert to the database
-      await upsertAdminsToDb(admins, chat_id);
-      CACHE.chat.admins.set(chat_id, admins);
-
-      return admins;
-    }
-
+  const admins = await getChatAdminsApi(chat_id);
+  if (!admins) {
     // return admins from the DB in case there some problem with Telegram API
-    admins = await getChatAdminsDb(chat_id);
-    CACHE.chat.admins.set(chat_id, admins);
+    const stored = await getChatAdminsDb(chat_id);
+    CACHE.chat.adminsFallback.set(chat_id, stored);
+    return stored;
   }
+
+  // if no admins in the cache, then this is a new group or the bot restarted
+  // add them to the cache and upsert to the database
+  CACHE.chat.admins.set(chat_id, admins);
+  // The list is good even if it cannot be saved.
+  if (admins.size) await upsertAdminsToDb(admins, chat_id).catch((e) => console.error(e));
 
   return admins;
 }
@@ -40,7 +39,7 @@ export async function refreshChatAdmins(chat_id: bigint): Promise<boolean> {
   adminsRefreshThrottle.set(key, true);
 
   const admins = await getChatAdminsApi(chat_id);
-  if (!admins.size) return false;
+  if (!admins) return false;
 
   CACHE.chat.admins.set(chat_id, admins);
   return true;
@@ -50,12 +49,10 @@ export function getChatAdminsCache(chat_id: bigint): Set<AdminInputWithPerm> {
   return CACHE.chat.admins.get(chat_id);
 }
 
-export async function getChatAdminsApi(chat_id: bigint): Promise<Set<AdminInputWithPerm>> {
-  return formatAdminMany(
-    ((await bot.api.getChatAdministrators(Number(chat_id)).catch((e) => {})) || []).filter(
-      (admin) => !admin.user.is_bot
-    )
-  );
+/** `undefined` means the request failed. A chat without human admins gives an empty set. */
+export async function getChatAdminsApi(chat_id: bigint): Promise<Set<AdminInputWithPerm> | undefined> {
+  const admins = await bot.api.getChatAdministrators(Number(chat_id)).catch((e) => undefined);
+  return admins && formatAdminMany(admins.filter((admin) => !admin.user.is_bot));
 }
 
 export async function getChatAdminsDb(chat_id: bigint): Promise<Set<AdminInputWithPerm>> {

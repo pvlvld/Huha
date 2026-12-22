@@ -123,8 +123,7 @@ describe("admins of a chat change", () => {
         expect(await isTreatedAsAdmin(group, admin)).toBe(false);
     });
 
-    // BUG?: an empty admin list is not written to the cache, so the previous list stays in force for hours.
-    test("the only known admin keeps the privileges after a demotion", async () => {
+    test("the only known admin loses the privileges after a demotion", async () => {
         const admin = createUser();
         const group = await createGroup({ admins: [admin], settings: SETTINGS });
         expect(await isTreatedAsAdmin(group, admin)).toBe(true);
@@ -132,6 +131,6 @@ describe("admins of a chat change", () => {
         await changeMember(group, admin, administrator(admin), member(admin));
 
         expect(storedLink(group, admin)).toBeUndefined();
-        expect(await isTreatedAsAdmin(group, admin)).toBe(true);
+        expect(await isTreatedAsAdmin(group, admin)).toBe(false);
     });
 });

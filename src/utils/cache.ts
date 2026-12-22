@@ -29,14 +29,27 @@ const chat = {
 
     admins: {
         set: (chat_id: bigint | number, admins: Set<AdminInputWithPerm>) => {
-            if (!admins.size) return false;
             return MyCache.set(getCacheKey.admins(BigInt(chat_id)), admins, 6 * 60 * 60);
         },
         get: (chat_id: bigint | number): Set<AdminInputWithPerm> => {
             return MyCache.get(getCacheKey.admins(BigInt(chat_id))) ?? new Set([]);
         },
+        /** An empty list is a real answer from Telegram, so `get` alone cannot tell whether the list is known. */
+        has: (chat_id: bigint | number): boolean => {
+            return MyCache.has(getCacheKey.admins(BigInt(chat_id)));
+        },
         del: (chat_id: bigint | number) => {
-            MyCache.del(getCacheKey.admins(BigInt(chat_id)));
+            MyCache.del([getCacheKey.admins(BigInt(chat_id)), getCacheKey.adminsFallback(BigInt(chat_id))]);
+        },
+    },
+
+    /** Stands in for the list for a minute after Telegram failed to give it. */
+    adminsFallback: {
+        set: (chat_id: bigint | number, admins: Set<AdminInputWithPerm>) => {
+            return MyCache.set(getCacheKey.adminsFallback(BigInt(chat_id)), admins, 60);
+        },
+        get: (chat_id: bigint | number): Set<AdminInputWithPerm> | undefined => {
+            return MyCache.get(getCacheKey.adminsFallback(BigInt(chat_id)));
         },
     },
 
@@ -123,6 +136,7 @@ const CACHE = {
 const getCacheKey = {
     settings: (chat_id: bigint) => `${chat_id}_settings`,
     admins: (chat_id: bigint) => `${chat_id}_admins`,
+    adminsFallback: (chat_id: bigint) => `${chat_id}_admins_fallback`,
     adminChats: (admin_id: bigint) => `${admin_id}_chats`,
     chatMembersCount: (chat_id: bigint) => `${chat_id}_mc`,
     botPermissions: (chat_id: bigint) => `${chat_id}_bot_perm`,

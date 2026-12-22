@@ -83,12 +83,13 @@ test("changing a cached list of admins does not change the cache", () => {
     expect(CACHE.chat.admins.get(CHAT)).toEqual(new Set([newAdmin(1n)]));
 });
 
-test("an empty list of admins is ignored, so the previous list stays", () => {
+test("an empty list of admins replaces the previous one", () => {
     CACHE.chat.admins.set(CHAT, new Set([newAdmin(1n)]));
 
-    // BUG?: when the last admin is removed, the bot keeps treating them as an admin until the cache expires.
-    expect(CACHE.chat.admins.set(CHAT, new Set())).toBe(false);
-    expect(CACHE.chat.admins.get(CHAT).size).toBe(1);
+    CACHE.chat.admins.set(CHAT, new Set());
+
+    expect(CACHE.chat.admins.has(CHAT)).toBe(true);
+    expect(CACHE.chat.admins.get(CHAT).size).toBe(0);
 });
 
 test("forgetting a chat clears its data and the chat lists of its admins, but not other chats", () => {
