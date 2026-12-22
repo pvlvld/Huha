@@ -52,8 +52,6 @@ export const mainMenu = new Menu<MyContext>("settings-main", { autoAnswer: false
         }
         return range;
     })
-    .url("Задонатити <3", "t.me/ua_cleaner/9")
-    .row()
     .url("Додати бота в чат", (ctx) => `t.me/${ctx.me.username}?startgroup`);
 
 /** Leads from a group to /settings in the private chat. */
