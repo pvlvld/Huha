@@ -1,22 +1,23 @@
 import { logger } from "../../core/logger";
 import { Prisma } from "@prisma/client";
-import type { AdminInputWithPerm, GroupInput } from "./db.types";
+import type { GroupInput, IAdminRecord } from "./chats.types";
 import prisma from "../../infra/prisma";
 import config from "../../config";
 import { stringify } from "../../core/stringify";
 
 const DEBUG = config.DB_DEBUG;
 
-export const createAdminWithGroup = async (
-    adminWithPerm: AdminInputWithPerm,
-    group: GroupInput,
-) => {
+/** The record as its two rows: the person, and their role in one chat. */
+export function splitRecord({ status, has_moder_perm, ...admin }: IAdminRecord) {
+    return { admin, role: { status, has_moder_perm } };
+}
+
+const createAdminWithGroup = async (adminWithPerm: IAdminRecord, group: GroupInput) => {
     if (DEBUG) {
         logger.info(`admin.createAdminWithGroup\n${stringify(adminWithPerm)}\n${stringify(group)}`);
     }
 
-    const { has_moder_perm, status } = adminWithPerm;
-    const admin = (({ has_moder_perm, status, ...o }) => o)(adminWithPerm);
+    const { admin, role } = splitRecord(adminWithPerm);
 
     // First check if admin exists
     const existingAdmin = await prisma.admin.findUnique({
@@ -28,29 +29,23 @@ export const createAdminWithGroup = async (
 
     return await prisma.adminToGroup.create({
         data: {
-            has_moder_perm,
-            status,
+            ...role,
             group: { connectOrCreate: { where: { id: group.id }, create: group } },
             admin: adminData,
         },
     });
 };
 
-export const updateAdminWithGroup = async (
-    adminWithPerm: AdminInputWithPerm,
-    group: GroupInput,
-) => {
+const updateAdminWithGroup = async (adminWithPerm: IAdminRecord, group: GroupInput) => {
     if (DEBUG) {
         logger.info(`admin.updateAdminWithGroup\n${stringify(adminWithPerm)}\n${stringify(group)}`);
     }
 
-    const { has_moder_perm, status } = adminWithPerm;
-    const admin = (({ has_moder_perm, status, ...o }) => o)(adminWithPerm);
+    const { admin, role } = splitRecord(adminWithPerm);
 
     await prisma.adminToGroup.update({
         data: {
-            status,
-            has_moder_perm,
+            ...role,
             admin: { connectOrCreate: { where: { id: admin.id }, create: admin } },
             group: { connectOrCreate: { where: { id: group.id }, create: group } },
         },
@@ -60,13 +55,11 @@ export const updateAdminWithGroup = async (
     });
 };
 
-// Return type: Promise<Required<Prisma.AdminToGroupUncheckedUpdateInput>>
 export const upsertAdminWithGroup = async (
-    adminWithPerm: AdminInputWithPerm,
+    adminWithPerm: IAdminRecord,
     group: GroupInput,
     retries = 2,
 ) => {
-    //TODO: fix duplicates in db
     const admin_to_group = await prisma.adminToGroup.findFirst({
         where: {
             adminId: adminWithPerm.id,
@@ -127,17 +120,17 @@ export const getManyWithPerm = async (group_id: bigint) => {
                     username: atg.admin.username,
                     status: atg.status,
                     has_moder_perm: atg.has_moder_perm,
-                }) as AdminInputWithPerm,
+                }) as IAdminRecord,
         );
     } catch (e) {
         logger.error(e);
-        return [] as AdminInputWithPerm[];
+        return [] as IAdminRecord[];
     }
 };
 
 export const getAdminGroups = async (
     admin_id: bigint,
-): Promise<(GroupInput & Pick<AdminInputWithPerm, "status" | "has_moder_perm">)[]> => {
+): Promise<(GroupInput & Pick<IAdminRecord, "status" | "has_moder_perm">)[]> => {
     if (DEBUG) {
         logger.info(`admin.getAdminGroups\n${admin_id}`);
     }
@@ -177,7 +170,7 @@ export const remove = async (admin_id: bigint, chat_id: bigint) => {
 
     await prisma.adminToGroup
         .delete({
-            where: { adminId_groupId: { adminId: Number(admin_id), groupId: Number(chat_id) } },
+            where: { adminId_groupId: { adminId: admin_id, groupId: chat_id } },
         })
         .catch((e) => {
             if (e instanceof Prisma.PrismaClientKnownRequestError) {
@@ -185,7 +178,6 @@ export const remove = async (admin_id: bigint, chat_id: bigint) => {
                 if (e.code === "P2025") return;
             }
             logger.error(e);
-            return null;
         });
 };
 

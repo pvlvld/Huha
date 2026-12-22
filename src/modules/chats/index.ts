@@ -1,11 +1,14 @@
 export { createChatsModule } from "./chats.module";
-export { getChatAdmins, getChatOwner, refreshChatAdmins } from "./getChatAdmins";
+export { getChatAdmins, getChatOwner, refreshChatAdmins } from "./admins.service";
 export { isFromAdmin } from "./permissions";
-export { default as getBotPermissions } from "./getBotPermissions";
-export { default as getChatMemberCount } from "./getChatMemberCount";
+export { getBotPermissions } from "./botPermissions";
+export { getChatMemberCount, updateGroupsMemberCount } from "./memberCount";
 export { connectChatSettings } from "./chatSettingsHooks";
 export { adminChatsCache, type IAdminGroups } from "./cache";
-export * as dbAdmin from "./admin";
-export * as dbGroup from "./group";
-export type { GroupInput, GroupInputWithoutSettings, StatsInput } from "./db.types";
-export type { GroupAdministratorPermissions } from "./chatAdmin.types";
+export * as dbAdmin from "./admins.repository";
+export * as dbGroup from "./chats.repository";
+export type {
+    GroupAdministratorPermissions,
+    GroupInput,
+    GroupInputWithoutSettings,
+} from "./chats.types";

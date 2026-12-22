@@ -2,8 +2,8 @@ import { expect, test } from "bun:test";
 import "../support/bot";
 import { describeIntegration } from "../support/integration";
 import { newAdmin, newGroup } from "./records";
-import * as dbAdmin from "../../src/modules/chats/admin";
-import * as dbGroup from "../../src/modules/chats/group";
+import * as dbAdmin from "../../src/modules/chats/admins.repository";
+import * as dbGroup from "../../src/modules/chats/chats.repository";
 import prisma from "../../src/infra/prisma";
 
 describeIntegration("admin rows in Postgres", () => {

@@ -1,5 +1,4 @@
-import type { IChatAdmins } from "./db.types";
-import type { GroupAdministratorPermissions } from "./chatAdmin.types";
+import type { GroupAdministratorPermissions, IChatAdmins } from "./chats.types";
 import { TtlCache } from "../../core/cache";
 import { chatSettings } from "./chatSettingsHooks";
 

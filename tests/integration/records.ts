@@ -1,5 +1,5 @@
 import { nextId } from "../support/telegram";
-import type { AdminInputWithPerm, GroupInput } from "../../src/modules/chats/db.types";
+import type { IAdminRecord, GroupInput } from "../../src/modules/chats/chats.types";
 
 /** Rows in the shape src/db expects, with ids that no other test uses. */
 export function newGroup(overrides: Partial<GroupInput> = {}): GroupInput {
@@ -14,7 +14,7 @@ export function newGroup(overrides: Partial<GroupInput> = {}): GroupInput {
     };
 }
 
-export function newAdmin(overrides: Partial<AdminInputWithPerm> = {}): AdminInputWithPerm {
+export function newAdmin(overrides: Partial<IAdminRecord> = {}): IAdminRecord {
     // Larger than 32 bits, like the ids of recent Telegram accounts.
     const id = BigInt(7_000_000_000 + nextId());
     return {

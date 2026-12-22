@@ -11,10 +11,10 @@ import {
     type IGroup,
 } from "../../support/bot";
 import { db } from "../../support/fakePrisma";
-import * as dbAdmin from "../../../src/modules/chats/admin";
+import * as dbAdmin from "../../../src/modules/chats/admins.repository";
 import { bot } from "../../support/bot";
 import { getChatAdmins } from "../../../src/modules/chats";
-import { refreshChatAdmins } from "../../../src/modules/chats/getChatAdmins";
+import { refreshChatAdmins } from "../../../src/modules/chats/admins.service";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;

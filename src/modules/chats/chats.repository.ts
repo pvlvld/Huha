@@ -1,17 +1,16 @@
 import { logger } from "../../core/logger";
-import { type Group, Prisma } from "@prisma/client";
+import type { Group } from "@prisma/client";
 import prisma from "../../infra/prisma";
-import type * as DB from "./db.types";
-import { removeAdminsWithoutGroups } from "./admin";
+import type { GroupInput, IAdminRecord } from "./chats.types";
+import { removeAdminsWithoutGroups, splitRecord } from "./admins.repository";
 import { stringify } from "../../core/stringify";
-import type { Api } from "grammy";
 import config from "../../config";
 
 const DEBUG = config.DB_DEBUG;
 
 export const upsertGroupWithAdminsMany = async (
-    group: DB.GroupInput,
-    admins: Iterable<DB.AdminInputWithPerm>,
+    group: GroupInput,
+    admins: Iterable<IAdminRecord>,
 ): Promise<Group | null> => {
     if (DEBUG) {
         logger.info(`group.upsertGroupWithAdminsMany\n${stringify(group)}\n`);
@@ -22,22 +21,18 @@ export const upsertGroupWithAdminsMany = async (
             create: {
                 ...group,
                 admins: {
-                    connectOrCreate: [...admins].map((admin) => ({
-                        where: {
-                            adminId_groupId: { adminId: admin.id, groupId: group.id },
-                        },
-                        create: {
-                            status: admin.status,
-                            has_moder_perm: admin.has_moder_perm,
-                            admin: {
-                                // remove has_moder_perm & status fields from admin
-                                connectOrCreate: {
-                                    where: { id: admin.id },
-                                    create: (({ has_moder_perm, status, ...o }) => o)(admin),
+                    connectOrCreate: [...admins].map((record) => {
+                        const { admin, role } = splitRecord(record);
+                        return {
+                            where: { adminId_groupId: { adminId: record.id, groupId: group.id } },
+                            create: {
+                                ...role,
+                                admin: {
+                                    connectOrCreate: { where: { id: record.id }, create: admin },
                                 },
                             },
-                        },
-                    })),
+                        };
+                    }),
                 },
             },
             // A count of 0 means Telegram did not tell, so the stored one stays.
@@ -50,7 +45,7 @@ export const upsertGroupWithAdminsMany = async (
         });
 };
 
-export const update = async (group: DB.GroupInput) => {
+export const update = async (group: GroupInput) => {
     if (DEBUG) {
         logger.info(`group.update ${stringify(group)}`);
     }
@@ -87,14 +82,7 @@ export const remove = async (id: bigint) => {
         logger.info(`group.remove ${id}`);
     }
 
-    await prisma.group.delete({ where: { id } }).catch((e) => {
-        if (e instanceof Prisma.PrismaClientKnownRequestError) {
-            // Dont throw an error in case when admin to del is not found
-            // if (e.code === 'P2025') return;
-        }
-        logger.error(e);
-        return null;
-    });
+    await prisma.group.delete({ where: { id } }).catch((e) => logger.error(e));
 
     removeAdminsWithoutGroups();
     return null;
@@ -111,35 +99,20 @@ export const getGroupsCount = async () => {
     });
 };
 
-export const updateGroupsMemberCount = async (api: Api) => {
-    try {
-        const groups_id = await prisma.group.findMany({ select: { id: true } });
-
-        for (let group of groups_id) {
-            const group_members_count = await api
-                .getChatMemberCount(Number(group.id))
-                .catch(() => 0);
-
-            if (group_members_count === 0) continue;
-
-            await prisma.group
-                .update({
-                    where: { id: group.id },
-                    data: { member_count: group_members_count },
-                })
-                .catch(() => {});
-        }
-
-        return true;
-    } catch (e) {
-        api.sendMessage(config.DADDY, `updateGroupsMemberCount error:\n${e}`).catch(() => {});
-        logger.error(e);
-
-        return false;
-    }
+export const rename = async (id: bigint, name: string) => {
+    await prisma.group.update({ where: { id }, data: { name } });
 };
 
-type MemberCountSum = [{ sum: BigInt }];
+export const getIds = async () => {
+    const groups = await prisma.group.findMany({ select: { id: true } });
+    return groups.map((group) => group.id);
+};
+
+export const setMemberCount = async (id: bigint, member_count: number) => {
+    await prisma.group.update({ where: { id }, data: { member_count } });
+};
+
+type MemberCountSum = [{ sum: bigint }];
 export const getTotalMembersCount = async () => {
     if (DEBUG) {
         logger.info(`group.getTotalMembersCount`);

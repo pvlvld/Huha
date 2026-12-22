@@ -1,9 +1,9 @@
-import { logger } from "../../core/logger";
-import { dbGroup as DBGroups, type StatsInput } from "../chats";
-import * as DBStats from "./stats";
-import MessageStats from "./messageStats";
-import * as cron from "node-cron";
 import type { Api } from "grammy";
+import * as cron from "node-cron";
+import { logger } from "../../core/logger";
+import { dbGroup, updateGroupsMemberCount } from "../chats";
+import MessageStats from "./messageStats";
+import * as dbStats from "./stats.repository";
 
 let scheduler: cron.ScheduledTask;
 
@@ -19,53 +19,52 @@ export async function startStatsCollecting(api: Api) {
             // The time in the timezone below, such as 2030-01-15T00:00:00.000+02:00.
             if (dateLocalIso.slice(11, 13) === "00") {
                 await startNewStatsDay(api);
-                await DBStats.create(await getStats());
-            } else {
-                const todayFromDb = await DBStats.get(new Date());
-                if (!todayFromDb) {
-                    await DBStats.create(await getStats());
-                }
-                DBStats.update(mergeLiveAndDbStats(await getStats(), todayFromDb as StatsInput));
+                await dbStats.create(await getStats());
+                return;
             }
-            //
+
+            const stored = await dbStats.get(new Date());
+            if (!stored) {
+                await dbStats.create(await getStats());
+                return;
+            }
+            dbStats.update(mergeLiveAndDbStats(await getStats(), stored));
         },
-        {
-            timezone: "Europe/Kiev",
-        },
+        { timezone: "Europe/Kiev" },
     );
 }
 
 async function startNewStatsDay(api: Api) {
     MessageStats.reset();
-    await DBGroups.updateGroupsMemberCount(api);
+    await updateGroupsMemberCount(api);
 }
 
-async function getStats(): Promise<StatsInput> {
+async function getStats(): Promise<dbStats.StatsInput> {
     return {
         day: new Date(),
         total_messages: MessageStats.get_msg(),
         deleted_messages: MessageStats.get_del_msg(),
-        groups: (await DBGroups.getGroupsCount()) ?? 0,
-        users: await DBGroups.getTotalMembersCount(),
+        groups: (await dbGroup.getGroupsCount()) ?? 0,
+        users: await dbGroup.getTotalMembersCount(),
     };
 }
 
-function mergeLiveAndDbStats(live_stats: StatsInput, db_stats: StatsInput): StatsInput {
-    if (+db_stats.total_messages > +live_stats.total_messages) {
-        live_stats.total_messages += +db_stats.total_messages;
-        MessageStats.add_msg(+db_stats.total_messages);
+/** A stored count above the live one is from before a restart: it is added to the live one. */
+function mergeLiveAndDbStats(
+    live: dbStats.StatsInput,
+    stored: dbStats.StatsInput,
+): dbStats.StatsInput {
+    let { total_messages, deleted_messages } = live;
+
+    if (stored.total_messages > total_messages) {
+        total_messages += stored.total_messages;
+        MessageStats.add_msg(stored.total_messages);
     }
 
-    if (+db_stats.deleted_messages > +live_stats.deleted_messages) {
-        live_stats.deleted_messages += +db_stats.deleted_messages;
-        MessageStats.add_del_msg(+db_stats.deleted_messages);
+    if (stored.deleted_messages > deleted_messages) {
+        deleted_messages += stored.deleted_messages;
+        MessageStats.add_del_msg(stored.deleted_messages);
     }
 
-    return {
-        day: db_stats.day,
-        total_messages: +live_stats.total_messages,
-        deleted_messages: +live_stats.deleted_messages,
-        groups: +live_stats.groups,
-        users: +live_stats.users,
-    };
+    return { ...live, day: stored.day, total_messages, deleted_messages };
 }

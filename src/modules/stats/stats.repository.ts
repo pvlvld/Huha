@@ -1,12 +1,14 @@
 import { logger } from "../../core/logger";
 import prisma from "../../infra/prisma";
 import config from "../../config";
-import type * as DB from "../chats";
+import type { Stats } from "@prisma/client";
 import { stringify } from "../../core/stringify";
 
 const DEBUG = config.DB_DEBUG;
 
-export const create = async (stats: DB.StatsInput) => {
+export type StatsInput = Stats;
+
+export const create = async (stats: StatsInput) => {
     if (DEBUG) {
         logger.info(`stats.create ${stringify(stats)}`);
     }
@@ -19,7 +21,7 @@ export const create = async (stats: DB.StatsInput) => {
     }
 };
 
-export const update = async (stats: DB.StatsInput) => {
+export const update = async (stats: StatsInput) => {
     if (DEBUG) {
         logger.info(`stats.update ${stringify(stats)}`);
     }
@@ -50,7 +52,7 @@ export const get = async (date: Date) => {
     }
 };
 
-export const upsert = async (stats: DB.StatsInput) => {
+export const upsert = async (stats: StatsInput) => {
     if (DEBUG) {
         logger.info(`stats.upsert ${stringify(stats)}`);
     }
@@ -61,15 +63,12 @@ export const upsert = async (stats: DB.StatsInput) => {
             select: { day: true },
         }));
 
-        switch (isAlreadyExist) {
-            case true:
-                logger.info("Status date exist. Update.");
-                return await update(stats);
-
-            case false:
-                logger.info("Status date not exist. Create.");
-                return await create(stats);
+        if (isAlreadyExist) {
+            logger.info("Status date exist. Update.");
+            return await update(stats);
         }
+        logger.info("Status date not exist. Create.");
+        return await create(stats);
     } catch (error) {
         logger.error(error);
         return null;

@@ -14,8 +14,8 @@ import {
 } from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
 import { getAdminGroups } from "../../src/modules/chat-settings/settingsAccess";
-import * as dbAdmin from "../../src/modules/chats/admin";
-import * as dbGroup from "../../src/modules/chats/group";
+import * as dbAdmin from "../../src/modules/chats/admins.repository";
+import * as dbGroup from "../../src/modules/chats/chats.repository";
 import redis from "../../src/infra/redis";
 
 describeIntegration("admins and groups in Postgres", () => {

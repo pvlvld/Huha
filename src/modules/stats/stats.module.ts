@@ -2,15 +2,20 @@ import { Composer } from "grammy";
 import { bangCommands } from "../../core/commands";
 import type { MyContext } from "../../core/context";
 import { isOwner } from "../../core/permissions";
-import { getUpdatesStats } from "./getUpdatesStats";
-import { updateCounter } from "./messageCounter";
+import MessageStats from "./messageStats";
+import { replyWithStats } from "./stats.handlers";
 
 export function createStatsModule() {
     const counter = new Composer<MyContext>();
-    counter.use(updateCounter);
+    counter.use((ctx, next) => {
+        if (ctx.txt !== undefined || ctx.msg?.animation || ctx.msg?.document) {
+            MessageStats.count_msg();
+        }
+        return next();
+    });
 
     const commands = new Composer<MyContext>();
-    commands.use(bangCommands(isOwner, { updates: (ctx) => getUpdatesStats(ctx) }));
+    commands.use(bangCommands(isOwner, { updates: replyWithStats }));
 
     return { counter, commands };
 }

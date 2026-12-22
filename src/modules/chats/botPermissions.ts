@@ -1,20 +1,20 @@
 import type { Api } from "grammy";
-import { GroupAdministratorPermissions } from "./chatAdmin.types";
+import type { ChatMember } from "grammy/types";
+import type { GroupAdministratorPermissions } from "./chats.types";
 import CACHE from "./cache";
-import chatMemberToAdminPermissions from "./chatMemberToAdminPermissions";
 
-async function getBotPermissions(api: Api, bot_id: number, chat_id: number | bigint) {
-    let permissions: Partial<GroupAdministratorPermissions> | undefined =
-        CACHE.bot.permissions.get(chat_id);
+export function toBotPermissions(member: ChatMember): Partial<GroupAdministratorPermissions> {
+    if (member.status !== "administrator") return {};
+    const { user, status, ...permissions } = member;
+    return permissions;
+}
 
-    if (!permissions) {
-        permissions = chatMemberToAdminPermissions(
-            await api.getChatMember(Number(chat_id), bot_id),
-        );
-    }
+export async function getBotPermissions(api: Api, bot_id: number, chat_id: number | bigint) {
+    const permissions =
+        CACHE.bot.permissions.get(chat_id) ??
+        toBotPermissions(await api.getChatMember(Number(chat_id), bot_id));
+    // Set on a hit too, which keeps a chat that is in use cached.
     CACHE.bot.permissions.set(chat_id, permissions);
 
     return permissions;
 }
-
-export default getBotPermissions;

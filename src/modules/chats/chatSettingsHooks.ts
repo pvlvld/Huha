@@ -1,5 +1,5 @@
 import type { Api } from "grammy";
-import type { GroupInput } from "./db.types";
+import type { GroupInput } from "./chats.types";
 
 export interface IChatSettingsHooks {
     /** The chat as it is stored, settings included. */

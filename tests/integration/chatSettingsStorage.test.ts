@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { bot, createGroup, createUser, storedSettings } from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
-import * as dbGroup from "../../src/modules/chats/group";
+import * as dbGroup from "../../src/modules/chats/chats.repository";
 import {
     getChatSettings,
     toggleSetting,

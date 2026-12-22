@@ -2,9 +2,10 @@ import { beforeEach, expect, test } from "bun:test";
 import { bot, botOwner, createGroup, createUser, sendMessage, telegram } from "../../support/bot";
 import { breakDatabase } from "../../support/fakePrisma";
 import { OWNER_ID } from "../../support/env";
-import * as dbAdmin from "../../../src/modules/chats/admin";
-import * as dbGroup from "../../../src/modules/chats/group";
-import * as dbStats from "../../../src/modules/stats/stats";
+import * as dbAdmin from "../../../src/modules/chats/admins.repository";
+import * as dbGroup from "../../../src/modules/chats/chats.repository";
+import { updateGroupsMemberCount } from "../../../src/modules/chats/memberCount";
+import * as dbStats from "../../../src/modules/stats/stats.repository";
 import { getChatAdmins } from "../../../src/modules/chats";
 import { getChatSettings } from "../../../src/modules/chat-settings";
 
@@ -45,7 +46,7 @@ test("reading a group and storing one admin do throw", async () => {
 });
 
 test("the bot owner is told when member counts cannot be refreshed", async () => {
-    expect(await dbGroup.updateGroupsMemberCount(bot.api)).toBe(false);
+    expect(await updateGroupsMemberCount(bot.api)).toBe(false);
 
     expect(telegram.payloads("sendMessage")).toEqual([
         { chat_id: OWNER_ID, text: expect.stringContaining("Test database is down") },

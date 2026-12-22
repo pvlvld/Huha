@@ -1,7 +1,8 @@
 import type { Api } from "grammy";
-import type { AdminInput, GroupInput, IChatAdmins } from "./db.types";
-import { formatAdminMany } from "./formatAdmins";
-import * as dbAdmin from "./admin";
+import type { ChatMemberUpdated } from "grammy/types";
+import type { GroupInput, IAdminRecord, IChatAdmins } from "./chats.types";
+import { isAdminMember, toAdminMap, toAdminRecord } from "./adminRecord";
+import * as dbAdmin from "./admins.repository";
 import CACHE from "./cache";
 import { chatSettings } from "./chatSettingsHooks";
 import { logger } from "../../core/logger";
@@ -38,7 +39,7 @@ function createChatAdmins(describeChat: (api: Api, chat_id: bigint) => Promise<G
         return admins;
     }
 
-    async function getChatOwner(api: Api, chat_id: bigint): Promise<AdminInput | undefined> {
+    async function getChatOwner(api: Api, chat_id: bigint): Promise<IAdminRecord | undefined> {
         for (const admin of (await getChatAdmins(api, chat_id)).values()) {
             if (admin.status === "creator") return admin;
         }
@@ -93,11 +94,69 @@ export async function getChatAdminsApi(
     api: Api,
     chat_id: bigint,
 ): Promise<IChatAdmins | undefined> {
-    const admins = await api.getChatAdministrators(Number(chat_id)).catch((e) => undefined);
-    return admins && formatAdminMany(admins.filter((admin) => !admin.user.is_bot));
+    const admins = await api.getChatAdministrators(Number(chat_id)).catch(() => undefined);
+    return admins && toAdminMap(admins.filter((admin) => !admin.user.is_bot));
 }
 
 export async function getChatAdminsDb(chat_id: bigint): Promise<IChatAdmins> {
     const admins = await dbAdmin.getManyWithPerm(chat_id);
     return new Map(admins.map((admin) => [Number(admin.id), admin]));
+}
+
+/** Applies the change to the cached list and the database. The given list stays as it is. */
+export async function updateAdmins(
+    api: Api,
+    current: IChatAdmins,
+    chat_id: bigint,
+    chatMember: ChatMemberUpdated,
+): Promise<IChatAdmins> {
+    const newAdmin = chatMember.new_chat_member;
+    const oldAdmin = chatMember.old_chat_member;
+
+    // Do nothing if creator leave
+    if (oldAdmin.status === "creator" && newAdmin.status === "left") {
+        return current;
+    }
+
+    // Reset admin chats
+    CACHE.admin.chats.del(newAdmin.user.id);
+
+    // Bots are left out of the admin list everywhere else, so a promoted one is not added or stored.
+    if (newAdmin.status === "administrator" && newAdmin.user.is_bot) {
+        CACHE.chat.admins.set(chat_id, current);
+        return current;
+    }
+
+    const admins = new Map(current);
+
+    // Upsert the creator or an administrator if they join / are updated
+    if (isAdminMember(newAdmin)) {
+        await upsertAdmin(api, toAdminRecord(newAdmin), admins, chat_id);
+        return admins;
+    }
+
+    // Remove permissions if no longer admin
+    await removeAdmin(oldAdmin.user.id, admins, chat_id);
+
+    return admins;
+}
+
+async function upsertAdmin(
+    api: Api,
+    new_admin: IAdminRecord,
+    admins: Map<number, IAdminRecord>,
+    chat_id: bigint,
+) {
+    // Deleted first, so that an updated admin moves to the end of the list.
+    admins.delete(Number(new_admin.id));
+    admins.set(Number(new_admin.id), new_admin);
+    CACHE.chat.admins.set(chat_id, admins);
+    const group = await chatSettings.describeChat(api, chat_id);
+    await dbAdmin.upsertAdminWithGroup(new_admin, group);
+}
+
+// The database is cleared even if the list lacks the admin: a list loaded after the demotion never has them.
+async function removeAdmin(admin_id: number, admins: Map<number, IAdminRecord>, chat_id: bigint) {
+    if (admins.delete(admin_id)) CACHE.chat.admins.set(chat_id, admins);
+    await dbAdmin.remove(BigInt(admin_id), chat_id);
 }

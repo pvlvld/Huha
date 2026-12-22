@@ -167,7 +167,7 @@ Direct access to the fakes, for `unit/` and `bot/`: `db` and `breakDatabase()` f
 import { expect, test } from "bun:test";
 import { createGroup, storedSettings } from "../support/bot"; // first, see "Import order"
 import { describeIntegration, eventually } from "../support/integration";
-import * as dbGroup from "../../src/modules/chats/group";
+import * as dbGroup from "../../src/modules/chats/chats.repository";
 
 describeIntegration("groups in Postgres", () => {
     test("a removed group is gone", async () => {

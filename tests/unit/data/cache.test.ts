@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, jest, test } from "bun:test";
-import type { AdminInputWithPerm } from "../../../src/modules/chats/db.types";
+import type { IAdminRecord } from "../../../src/modules/chats/chats.types";
 import chatsCache, { clearChatsCache, forgetChat } from "../../../src/modules/chats/cache";
 import moderationCache, { clearModerationCache } from "../../../src/modules/moderation/cache";
 import { settingsCache } from "../../../src/modules/chat-settings/cache";
@@ -29,7 +29,7 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const CHAT = -1001234;
 
-const newAdmin = (id: bigint): AdminInputWithPerm => ({
+const newAdmin = (id: bigint): IAdminRecord => ({
     id,
     name: "Olena",
     username: null,
@@ -40,7 +40,7 @@ const newAdmin = (id: bigint): AdminInputWithPerm => ({
 const DEFAULTS = DEFAULT_CHAT_SETTINGS as ChatSettings;
 const GIF_OFF: ChatSettings = { ...DEFAULTS, gif: false };
 const GIF_ON: ChatSettings = { ...DEFAULTS, gif: true };
-const listOf = (...admins: AdminInputWithPerm[]) =>
+const listOf = (...admins: IAdminRecord[]) =>
     new Map(admins.map((admin) => [Number(admin.id), admin]));
 
 beforeEach(() => CACHE.clear());

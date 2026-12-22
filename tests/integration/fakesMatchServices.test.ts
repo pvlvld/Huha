@@ -216,7 +216,7 @@ describeIntegration("the fakes answer like the real services", () => {
 
     test("counts and raw queries, also on empty tables", async () => {
         const total: IQuery = (client) => client.$queryRaw`SELECT SUM("member_count") FROM "Group"`;
-        // The same text as in src/modules/chats/admin.ts.
+        // The same text as in src/modules/chats/admins.repository.ts.
         const groupsOf: IQuery = (client) => client.$queryRaw`
     SELECT
       "Group".id,

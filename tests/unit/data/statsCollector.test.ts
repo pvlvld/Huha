@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, jest, test } from "bun:test";
 import { bot, createGroup, createUser, settle, telegram } from "../../support/bot";
 import { db } from "../../support/fakePrisma";
 import MessageStats from "../../../src/modules/stats/messageStats";
-import { startStatsCollecting } from "../../../src/modules/stats/statsCollector";
+import { startStatsCollecting } from "../../../src/modules/stats/stats.service";
 
 let stopCollecting = () => {};
 

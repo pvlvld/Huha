@@ -2,8 +2,9 @@ import { beforeEach, expect, test } from "bun:test";
 import { bot, createGroup, createUser, telegram } from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
 import { newAdmin, newGroup } from "./records";
-import * as dbAdmin from "../../src/modules/chats/admin";
-import * as dbGroup from "../../src/modules/chats/group";
+import * as dbAdmin from "../../src/modules/chats/admins.repository";
+import * as dbGroup from "../../src/modules/chats/chats.repository";
+import { updateGroupsMemberCount } from "../../src/modules/chats/memberCount";
 import prisma from "../../src/infra/prisma";
 
 describeIntegration("group rows in Postgres", () => {
@@ -121,7 +122,7 @@ describeIntegration("group rows in Postgres", () => {
         const unreachable = newGroup({ member_count: 7 });
         await dbGroup.upsertGroupWithAdminsMany(unreachable, new Set());
 
-        expect(await dbGroup.updateGroupsMemberCount(bot.api)).toBe(true);
+        expect(await updateGroupsMemberCount(bot.api)).toBe(true);
 
         expect((await dbGroup.get(BigInt(grown.id)))?.member_count).toBe(42);
         expect((await dbGroup.get(unreachable.id))?.member_count).toBe(7);
