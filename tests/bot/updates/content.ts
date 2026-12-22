@@ -7,15 +7,14 @@ import type {
     Sticker,
     User,
 } from "@grammyjs/types";
-import { RU_GIFS } from "../../../src/modules/moderation/restricted.gifs";
-import { RU_STICKERS } from "../../../src/modules/moderation/restricted.stickers";
+import { RU_GIFS, RU_STICKERS } from "../../../src/modules/moderation/blocklists.repository";
 import { createUser, sendUpdate, telegram, type IGroup } from "../../support/bot";
 import { stubHttp } from "../../support/network";
 
 /** Message content and updates shared by the tests of non-command updates. */
 
-export const BLOCKED_STICKER_SET = RU_STICKERS[0];
-export const BLOCKED_GIF_ID = RU_GIFS[0];
+export const BLOCKED_STICKER_SET = [...RU_STICKERS][0];
+export const BLOCKED_GIF_ID = [...RU_GIFS][0];
 
 export function sticker(setName: string | undefined): Pick<Message.StickerMessage, "sticker"> {
     const file = {

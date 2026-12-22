@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import {
     restrictUserInSlowMode,
     isUserSlowModeRestricted,
-} from "../../src/modules/moderation/slowMode";
+} from "../../src/modules/moderation/slow-mode.service";
 import {
     bot,
     botOwner,

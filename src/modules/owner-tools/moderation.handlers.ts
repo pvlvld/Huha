@@ -39,7 +39,7 @@ export function banStickerPack(ctx: HearsContext<MyContext>) {
     const [pack] = parseCmdArgs(ctx.txt!);
     if (!pack) return;
 
-    RU_STICKERS.push(pack.slice(pack.lastIndexOf("/") + 1).toLocaleLowerCase());
+    RU_STICKERS.add(pack.slice(pack.lastIndexOf("/") + 1).toLocaleLowerCase());
     ctx.reply(DONE);
 }
 

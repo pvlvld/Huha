@@ -1,5 +1,5 @@
 import { describe, expect, jest, test } from "bun:test";
-import {  } from "../../../src/modules/moderation/slowMode";
+import {  } from "../../../src/modules/moderation/slow-mode.service";
 import { bot, createGroup, createUser, sendMessage, settle, storedSettings, telegram, type IGroup } from "../../support/bot";
 import { breakDatabase, db } from "../../support/fakePrisma";
 import {
