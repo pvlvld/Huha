@@ -20,11 +20,7 @@ npm-debug.log*
 .idea/
 .DS_Store
 
-# local scratch (see .dockerignore)
-pig_pattern.txt
-bot_description.txt
-fly
-
+# local scratch
 posts/
 filtering/
 

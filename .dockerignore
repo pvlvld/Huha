@@ -1,14 +1,12 @@
-.gitignore
-.vscode/
-.dockerignore
-.env
-docker-compose.yml
-node_modules/
-build/
-pig_pattern.txt
-**/tests.*
-bot_description.txt
-npm-debug.log
-**/tests.*
-fly
-src/index.test.ts
+# Only what the Dockerfile copies.
+*
+!package.json
+!bun.lock
+!prisma
+!prisma.config.ts
+!src
+!data
+
+# Secrets must not get in with those folders either.
+**/.env*
+**/*.env
