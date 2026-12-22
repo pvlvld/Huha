@@ -388,15 +388,16 @@ function getReasonGoogleTranslateLink(reason: string) {
 }
 
 function isPreposition(messageWords: string[], index: number) {
-    if (messageWords[index].length !== 1) return false;
+    // A letter that is the whole message is left alone.
+    if (messageWords.length === 1 || messageWords[index].length !== 1) return false;
 
     // false if previous or next word 1 letter length
-    if (messageWords.at(index + 1)?.length === 1 || messageWords.at(index - 1)?.length === 1) return false;
+    if (messageWords.at(index + 1)?.length === 1 || messageWords[index - 1]?.length === 1) return false;
 
     //The exception for the case is when each letter in the word is
     //written through space or it is the letter "K" for thousand / letter "C" for seconds
     if (["к", "с"].includes(messageWords[index])) {
-        if (!isNaN(parseInt(messageWords.at(index - 1) ?? ""))) return false;
+        if (!isNaN(parseInt(messageWords[index - 1] ?? ""))) return false;
     }
 
     return RU_PREPOSITIONS_SET.has(messageWords[index] as (typeof RU_PREPOSITIONS)[number]);

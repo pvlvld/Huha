@@ -107,12 +107,14 @@ describe("one-letter prepositions (ru_preposition)", () => {
         expect(await caughtWords(`добрий день${smile === ":с" ? smile : ` ${smile}`}`, on)).toEqual([]);
     });
 
-    // BUG?: the word "before" the first one is looked up at index -1, which is the last word of the message.
-    test("the first word is compared with the last one as if they were neighbours", async () => {
+    test("the first word has no neighbour before it", async () => {
         expect(await caughtWords("с дому йдемо", on)).toEqual(["с"]);
-        expect(await caughtWords("с дому йде я", on)).toEqual([]); // one-letter last word
-        expect(await caughtWords("к дому номер 15", on)).toEqual([]); // number as the last word
-        expect(await caughtWords("и", on)).toEqual([]); // its own neighbour
+        expect(await caughtWords("с дому йде я", on)).toEqual(["с"]); // one-letter last word
+        expect(await caughtWords("к дому номер 15", on)).toEqual(["к"]); // number as the last word
+    });
+
+    test("ignores a letter that is the whole message", async () => {
+        expect(await caughtWords("и", on)).toEqual([]);
     });
 
     test("can be waived for messages with Ukrainian letters", async () => {
