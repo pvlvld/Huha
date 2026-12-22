@@ -1,5 +1,6 @@
 import config from "../config";
 import { logger } from "../core/logger";
+import { withTimeout } from "../core/timeout";
 import { deleteMessage } from "../helpers/deleteMessage";
 import { insertMessageTemplate } from "../helpers/insertMessageTemplates";
 import { isFromAdmin } from "../core/permissions";
@@ -22,6 +23,11 @@ moment.locale("uk");
 const ADV_TEXT: string[] = [`<a href="https://t.me/DecolonizationUkraine/23911">деколонізація</a>`];
 
 const detect = createDetector({ words: ruWords });
+
+// How long the warning may hold the offending message: translation and sending together.
+const WARNING_LIMIT_MS = 3000;
+// Less than the whole limit, so that a warning with the fallback link can still be sent in time.
+const TRANSLATION_LIMIT_MS = 2000;
 
 // Logic
 export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
@@ -90,8 +96,8 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
     if (verdict.isRussian) {
         restrictMember.settings_based(ctx);
 
-        delAndReply(ctx, await getDeleteReasonMessage(ctx, verdict.words)).catch(() =>
-            logger.error("Can`t delete msg or sent reply"),
+        warnAndDelete(ctx, verdict.words).catch((e) =>
+            logger.error("Can`t warn about a removed message", e),
         );
 
         MessageStats.count_del_msg();
@@ -107,21 +113,26 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
     return false;
 }
 
-async function delAndReply(ctx: GroupTextContext, reply: string) {
-    const { reply_send, ru_remove, reply_remove, reply_ttl, moderation_buttons } =
-        ctx.chat.settings;
-    if (reply_send) {
-        await sendReason(
-            ctx.msg.message_id,
-            ctx,
-            reply,
-            reply_remove,
-            reply_ttl,
-            moderation_buttons,
-        );
+/** The warning goes first, then the message is deleted, whatever becomes of the warning. */
+async function warnAndDelete(ctx: GroupTextContext, words: string[]) {
+    const { reply_send, ru_remove } = ctx.chat.settings;
+    try {
+        if (reply_send) await withTimeout(warn(ctx, words), WARNING_LIMIT_MS);
+    } finally {
+        if (ru_remove) deleteMessage(ctx.api, BigInt(ctx.chat.id), ctx.msg.message_id);
     }
+}
 
-    if (ru_remove) deleteMessage(ctx.api, BigInt(ctx.chat.id), ctx.msg.message_id);
+async function warn(ctx: GroupTextContext, words: string[]) {
+    const { moderation_buttons, reply_remove, reply_ttl } = ctx.chat.settings;
+    await sendReason(
+        ctx.msg.message_id,
+        ctx,
+        await getDeleteReasonMessage(ctx, words),
+        reply_remove,
+        reply_ttl,
+        moderation_buttons,
+    );
 }
 
 async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE: string[]) {
@@ -145,7 +156,8 @@ async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE
     if (reply.indexOf("%REASON_UK%") !== -1) {
         try {
             if (reason.length > 2) {
-                reply = reply.replace(/%REASON_UK%/g, await translate(reason));
+                const translated = await withTimeout(translate(reason), TRANSLATION_LIMIT_MS);
+                reply = reply.replace(/%REASON_UK%/g, translated);
             } else {
                 reply = reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
             }

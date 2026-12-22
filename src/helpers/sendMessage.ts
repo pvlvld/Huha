@@ -59,6 +59,10 @@ export async function sendMessage(
     }
 }
 
+// A warning may arrive after the message it answers is deleted. Spread, as grammY types only the newer
+// `reply_parameters`, while the rest of the call uses `reply_to_message_id`.
+const EVEN_IF_DELETED = { allow_sending_without_reply: true };
+
 export async function sendReason(
     message_id: number,
     ctx: MyGroupContext,
@@ -76,6 +80,7 @@ export async function sendReason(
             reply = (await ctx.api
                 .sendMessage(chat_id, text, {
                     reply_to_message_id: message_id,
+                    ...EVEN_IF_DELETED,
                     link_preview_options: { is_disabled: true },
                     parse_mode: "HTML",
                     reply_markup: reply_moderation_menu,
@@ -88,6 +93,7 @@ export async function sendReason(
         } else {
             reply = await ctx.api.sendMessage(chat_id, text, {
                 reply_to_message_id: message_id,
+                ...EVEN_IF_DELETED,
                 link_preview_options: { is_disabled: true },
                 parse_mode: "HTML",
             });
