@@ -1,7 +1,5 @@
 {
     "$schema": "https://json.schemastore.org/tsconfig",
-    "display": "Bun",
-
     "compilerOptions": {
         "lib": ["ESNext", "DOM"],
         "module": "NodeNext",
@@ -9,19 +7,12 @@
 
         "allowUnreachableCode": false,
         "allowUnusedLabels": false,
-        "removeComments": true,
-        "alwaysStrict": true,
         "strict": true,
-        "noUncheckedIndexedAccess": false,
-        "noImplicitAny": true,
         "rootDir": "src",
         "noEmit": true,
         "types": ["bun"],
-        "esModuleInterop": true,
         "skipLibCheck": true,
-        "forceConsistentCasingInFileNames": true,
-        "moduleResolution": "nodenext",
-        "skipDefaultLibCheck": true
+        "forceConsistentCasingInFileNames": true
     },
     "include": ["src/**/*"],
     "exclude": ["node_modules"]
