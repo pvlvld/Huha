@@ -1,6 +1,5 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import type { User } from "@grammyjs/types";
-import cfg from "../../../src/cfg";
 import { createGroup, createUser, sendMessage, telegram, type IGroup } from "../../support/bot";
 import { stubHttp } from "../../support/network";
 import { createCasListedPerson, wasDeleted } from "./content";
@@ -70,78 +69,5 @@ describe("people join a chat", () => {
         const firstMessage = await sendMessage({ chat: group, from: newcomer, text: "Привіт" });
 
         expect(wasDeleted(firstMessage)).toBe(false);
-    });
-});
-
-describe("chats with a welcome message", () => {
-    const greeted: number[] = [];
-
-    /** Welcome messages are read from the config, listed by chat id. */
-    async function createGreetingGroup(text: string, settings = SETTINGS): Promise<IGroup> {
-        const group = await createGroup({ owner: createUser(), settings });
-        cfg.WELCOME_MESSAGES[group.id] = text;
-        greeted.push(group.id);
-        return group;
-    }
-
-    afterEach(() => {
-        for (const id of greeted.splice(0)) delete cfg.WELCOME_MESSAGES[id];
-    });
-
-    test("a newcomer is greeted in reply to the join message", async () => {
-        const group = await createGreetingGroup('Welcome! Read <a href="https://example.com/rules">the rules</a>.');
-
-        const message = await join(group, [createUser()]);
-
-        const [greeting, ...rest] = telegram.payloads("sendMessage");
-        expect(rest).toEqual([]);
-        expect(greeting).toMatchObject({
-            chat_id: group.id,
-            reply_to_message_id: message.message_id,
-            parse_mode: "HTML",
-        });
-        expect(greeting.text).toBe('Welcome! Read <a href="https://example.com/rules">the rules</a>.');
-    });
-
-    test("the greeting links to the newcomer by name, also when somebody else added them", async () => {
-        const newcomer = createUser({ first_name: "Taras", last_name: "Test" });
-        const group = await createGreetingGroup("Hello, %NAME%!");
-
-        await join(group, [newcomer], createUser({ first_name: "Adder" }));
-
-        expect(telegram.payloads("sendMessage")[0].text).toBe(
-            `Hello, <a href="tg://user?id=${newcomer.id}">Taras Test</a>!`,
-        );
-    });
-
-    test("characters that mean something in HTML are escaped in the name", async () => {
-        const newcomer = createUser({ first_name: "$<3 & co" });
-        const group = await createGreetingGroup("Hello, %NAME%!");
-
-        await join(group, [newcomer]);
-
-        expect(telegram.payloads("sendMessage")[0].text).toContain(">$&lt;3 &amp; co</a>!");
-    });
-
-    test("the others are checked even when the greeting cannot be sent", async () => {
-        const listed = createCasListedPerson();
-        const group = await createGreetingGroup("Welcome!", CAS_ON);
-        telegram.fail("sendMessage", { code: 400, description: "Bad Request: not enough rights" });
-
-        await join(group, [createUser(), listed], createUser());
-
-        expect(bannedUsers()).toEqual([listed.id]);
-    });
-
-    test("the greeting of a banned newcomer is removed again", async () => {
-        const newcomer = createCasListedPerson();
-        const group = await createGreetingGroup("Welcome!", CAS_ON);
-
-        await join(group, [newcomer]);
-
-        expect(bannedUsers()).toEqual([newcomer.id]);
-        // Only the CAS notice stays.
-        expect(telegram.calls("sendMessage")).toHaveLength(2);
-        expect(telegram.lastBotMessage(group.id).text).toContain("CAS");
     });
 });

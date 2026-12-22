@@ -40,8 +40,6 @@ type ICfg = Record<(typeof requiredEnv)[number], string> & {
     HEART_REACTION_USER_IDS: number[];
     /** Without "@". Mentions get a reaction, help texts name them as the contact. */
     AUTHOR_USERNAME: string | undefined;
-    /** Greeting of newcomers, by chat id. */
-    WELCOME_MESSAGES: Record<string, string>;
     LOG_LVL: typeof LOG_LVL;
     ADV_TEXT: ADV_TEXT;
 };
@@ -68,17 +66,6 @@ function parseUserIds(value: string) {
     return ids.every((id) => id !== undefined) ? (ids as number[]) : undefined;
 }
 
-function parseWelcomeMessages(value: string) {
-    try {
-        const messages: unknown = JSON.parse(value);
-        if (!messages || typeof messages !== "object" || Array.isArray(messages)) return;
-        const isValid = Object.entries(messages).every(
-            ([id, text]) => CHAT_ID.test(id) && typeof text === "string" && text
-        );
-        return isValid ? (messages as Record<string, string>) : undefined;
-    } catch {}
-}
-
 function getCfg() {
     const cfg = {} as ICfg;
 
@@ -98,9 +85,6 @@ function getCfg() {
     cfg.AUTHOR_USERNAME = optional("AUTHOR_USERNAME", "a Telegram username", (v) =>
         /^@?\w{4,32}$/.test(v) ? v.replace("@", "") : undefined
     );
-    cfg.WELCOME_MESSAGES =
-        optional("WELCOME_MESSAGES", 'a JSON object such as {"-1001234567890":"Hello, %NAME%!"}', parseWelcomeMessages) ??
-        {};
     /** 5m */
     cfg.LOG_LVL = LOG_LVL;
     cfg.ADV_TEXT = new ADV_TEXT();

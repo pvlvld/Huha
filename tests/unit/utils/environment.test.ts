@@ -73,7 +73,6 @@ describe("optional cfg variables", () => {
         "PRIVILEGED_CHAT_ID",
         "HEART_REACTION_USER_IDS",
         "AUTHOR_USERNAME",
-        "WELCOME_MESSAGES",
     ] as const;
     const loadCfg = async () => (await load("../../../src/cfg")).default;
 
@@ -86,7 +85,6 @@ describe("optional cfg variables", () => {
             PRIVILEGED_CHAT_ID: undefined,
             HEART_REACTION_USER_IDS: [],
             AUTHOR_USERNAME: undefined,
-            WELCOME_MESSAGES: {},
         });
     });
 
@@ -101,10 +99,6 @@ describe("optional cfg variables", () => {
         ["PRIVILEGED_CHAT_ID", "my chat"],
         ["HEART_REACTION_USER_IDS", "1,x"],
         ["AUTHOR_USERNAME", "two words"],
-        ["WELCOME_MESSAGES", "{"],
-        ["WELCOME_MESSAGES", "[]"],
-        ["WELCOME_MESSAGES", '{"chat":"hi"}'],
-        ["WELCOME_MESSAGES", '{"-100":5}'],
     ])("%s=%s stops the start and names the variable", async (name, value) => {
         process.env[name] = value;
         await expect(loadCfg()).rejects.toThrow(name);

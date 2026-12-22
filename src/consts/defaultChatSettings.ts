@@ -1,10 +1,7 @@
 export const DEFAULT_CHAT_SETTINGS = {
-    greeting_msg: "Привіт, %NAME%! Тут спілкуються Українською.",
     reply_msg: [
         `%NAME%, тут спілкуються <a href="https://t.me/setlanguage/uk">Українською</a>.\n\nПричина: «%REASON%»`,
     ],
-
-    greeting_send: false,
 
     reply_max_amount: 5,
     reply_max_length: 150,
