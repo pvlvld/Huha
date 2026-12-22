@@ -38,17 +38,19 @@ describeIntegration("group rows in Postgres", () => {
         expect(await dbAdmin.getManyWithPerm(group.id)).toEqual([admin]);
     });
 
-    test("a new group is not stored at all when one of its admins is already known from another group", async () => {
+    test("a new group is stored when one of its admins is already known from another group", async () => {
         const known = newAdmin();
-        await dbGroup.upsertGroupWithAdminsMany(newGroup(), new Set([known]));
+        const first = newGroup();
+        await dbGroup.upsertGroupWithAdminsMany(first, new Set([known]));
         const second = newGroup();
+        const added = newAdmin();
 
-        const result = await dbGroup.upsertGroupWithAdminsMany(second, new Set([known, newAdmin()]));
+        await dbGroup.upsertGroupWithAdminsMany(second, new Set([known, added]));
 
-        // BUG?: the query always creates the admin instead of connecting an existing one, so the unique id of the
-        // admin fails the whole insert. The error is only logged.
-        expect(result).toBeNull();
-        expect(await dbGroup.get(second.id)).toBeNull();
+        expect(await dbGroup.get(second.id)).toEqual(second);
+        const ids = (await dbAdmin.getManyWithPerm(second.id)).map((admin) => admin.id);
+        expect(ids.sort()).toEqual([known.id, added.id].sort());
+        expect(await dbAdmin.getManyWithPerm(first.id)).toEqual([known]);
     });
 
     test("an update changes only the given group", async () => {

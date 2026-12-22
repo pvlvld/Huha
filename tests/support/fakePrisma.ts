@@ -128,7 +128,7 @@ const models: Record<string, Record<string, (args: IArgs) => unknown>> = {
                 : [];
             // The real query is one transaction: check for conflicts before the first write.
             for (const link of links) {
-                const id = link.create.admin.create.id;
+                const id = link.create.admin.create?.id;
                 if (db.admins.has(id)) throw prismaError("P2002", `Unique constraint failed: ${id}`);
             }
             const created = insertGroup(group);

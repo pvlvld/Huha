@@ -30,7 +30,10 @@ export const upsertGroupWithAdminsMany = async (
               has_moder_perm: admin.has_moder_perm,
               admin: {
                 // remove has_moder_perm & status fields from admin
-                create: (({ has_moder_perm, status, ...o }) => o)(admin)
+                connectOrCreate: {
+                  where: { id: admin.id },
+                  create: (({ has_moder_perm, status, ...o }) => o)(admin)
+                }
               }
             }
           }))
