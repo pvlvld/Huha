@@ -182,25 +182,12 @@ export const removeAdminsWithoutGroups = async (): Promise<boolean> => {
         console.log(`admin.removeAdminsWithoutGroups`);
     }
 
-    const adminsWithoutGroups = await prisma.admin
-        .findMany({
-            where: { groups: { none: {} } },
-        })
+    // One statement, so that nobody can get a group between the check and the delete.
+    return await prisma.admin
+        .deleteMany({ where: { groups: { none: {} } } })
+        .then(() => true)
         .catch((e) => {
             console.error(e);
+            return false;
         });
-
-    if (!adminsWithoutGroups) return false;
-
-    await Promise.all(
-        adminsWithoutGroups.map(async (admin) => {
-            return await prisma.admin.delete({
-                where: { id: admin.id },
-            });
-        })
-    ).catch((e) => {
-        console.log(e);
-        return false;
-    });
-    return true;
 };

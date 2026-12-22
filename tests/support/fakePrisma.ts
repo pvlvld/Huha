@@ -161,6 +161,11 @@ const models: Record<string, Record<string, (args: IArgs) => unknown>> = {
             if (admin) Object.assign(admin, defined(data));
             return { count: admin ? 1 : 0 };
         },
+        deleteMany: (args) => {
+            const idle = models.admin.findMany(args) as Admin[];
+            for (const admin of idle) db.admins.delete(admin.id);
+            return { count: idle.length };
+        },
         delete: ({ where }) => {
             const admin = existing(db.admins, where.id);
             db.admins.delete(where.id);

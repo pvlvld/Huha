@@ -12,14 +12,14 @@ import { getChatSettings } from "../../src/helpers/chatSettings";
  * Forces the race instead of hoping for it. Another connection inserts a row without committing, so queries
  * of the bot do not see it, try to insert the same row and wait. Once all of them wait, the other one commits.
  */
-async function whileInserting(insert: string, waiting: number, work: () => Promise<unknown>): Promise<void> {
+async function whileInserting(insert: string | string[], waiting: number, work: () => Promise<unknown>): Promise<void> {
     const { database, schema } = services!;
     const rival = new Bun.SQL(database.href, { max: 1 });
     const observer = new Bun.SQL(database.href, { max: 1 });
     try {
         await rival.unsafe(`SET search_path TO "${schema}"`);
         await rival.unsafe("BEGIN");
-        await rival.unsafe(insert);
+        for (const statement of [insert].flat()) await rival.unsafe(statement);
         const done = work();
         await eventually(async () => {
             const blocked = await observer.unsafe(
@@ -55,6 +55,25 @@ describeIntegration("admins stored at the same time", () => {
 
         await whileInserting(`INSERT INTO "Admin" (id, name) VALUES (${admin.id}, 'Olena')`, 1, () =>
             dbAdmin.upsertAdminWithGroup(admin, group),
+        );
+
+        expect(await dbAdmin.getManyWithPerm(group.id)).toMatchObject([{ id: admin.id }]);
+    });
+
+    test("the cleanup keeps an admin who gets a group while it runs", async () => {
+        const group = newGroup();
+        const admin = newAdmin();
+        await dbAdmin.upsertAdminWithGroup(admin, group);
+        await dbAdmin.remove(admin.id, group.id);
+
+        // The lock holds back the delete, but not the reads before it.
+        await whileInserting(
+            [
+                `LOCK TABLE "Admin" IN EXCLUSIVE MODE`,
+                `INSERT INTO "AdminToGroup" ("adminId", "groupId", has_moder_perm) VALUES (${admin.id}, ${group.id}, true)`,
+            ],
+            1,
+            () => dbAdmin.removeAdminsWithoutGroups(),
         );
 
         expect(await dbAdmin.getManyWithPerm(group.id)).toMatchObject([{ id: admin.id }]);
