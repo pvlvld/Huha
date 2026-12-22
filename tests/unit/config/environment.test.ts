@@ -35,6 +35,20 @@ describe("cfg", () => {
         }
     });
 
+    test("takes an optional Redis URL and does not repeat a bad one", async () => {
+        try {
+            expect(await loadCfg()).toMatchObject({ REDIS_URL: undefined });
+            process.env.REDIS_URL = "redis://:secret@example.org:6379";
+            expect(await loadCfg()).toMatchObject({ REDIS_URL: process.env.REDIS_URL });
+            process.env.REDIS_URL = "example.org:secret";
+            const error = await loadCfg().catch((e: Error) => e);
+            expect(String(error)).toContain("REDIS_URL");
+            expect(String(error)).not.toContain("secret");
+        } finally {
+            delete process.env.REDIS_URL;
+        }
+    });
+
     test("cannot be changed later", async () => {
         const cfg = await loadCfg();
 

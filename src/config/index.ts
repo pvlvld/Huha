@@ -27,6 +27,14 @@ function parseUserIds(value: string) {
     return ids.every((id) => id !== undefined) ? (ids as number[]) : undefined;
 }
 
+// Not through `optional`: its message repeats the value, and this one may hold a password.
+function redisUrl() {
+    const value = process.env.REDIS_URL?.trim();
+    if (value && !/^rediss?:\/\//.test(value))
+        throw new Error("Invalid .env: REDIS_URL must be a redis:// or rediss:// URL");
+    return value || undefined;
+}
+
 function parseConfig() {
     for (const name of requiredEnv) {
         if (!(name in process.env)) throw new Error(`Invalid .env: ${name} is missing`);
@@ -42,6 +50,8 @@ function parseConfig() {
         /** Log every database query. Any non-empty DEBUG turns it on. */
         DB_DEBUG: !!process.env.DEBUG,
         PRODUCTION: process.env.NODE_ENV === "production",
+        /** Unset: the local socket in production, localhost otherwise. */
+        REDIS_URL: redisUrl(),
         /** The chat whose admins may use !ban, !unban and !mute. */
         PRIVILEGED_CHAT_ID: optional(
             "PRIVILEGED_CHAT_ID",
