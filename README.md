@@ -33,6 +33,10 @@ counted as Russian if they:
 3. optionally, are a lone Russian preposition (`и с к`), a form of "хохол", or a dictionary word typed in Latin or
    Greek letters.
 
+The author built the dictionary: the base words come from several vocabularies, pymorphy2 generated their word forms
+(December 2022), every form that also exists in Ukrainian was removed, and thousands of words have been added by hand
+over the years.
+
 One such word is enough by default; a chat can ask for more words, or for a percentage of the message. It can also
 let through any message that has Ukrainian, Belarusian, Polish or Czech letters.
 
@@ -144,4 +148,7 @@ See [tests/README.md](tests/README.md) before writing a test.
 
 ## License
 
-[MIT](LICENSE)
+The code is [MIT](LICENSE). The word list, `data/ru_words.txt`, is offered under
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), because pymorphy2 generates word forms with the
+[OpenCorpora](https://opencorpora.org) dictionary it ships with. Credit: OpenCorpora and
+[pymorphy2](https://github.com/pymorphy2/pymorphy2). See [data/README.md](data/README.md).
