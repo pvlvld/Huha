@@ -95,6 +95,34 @@ describe("messages sent on behalf of a chat", () => {
         expect(await isModerated(chat, groupBot(), { sender_chat: linked })).toBe(false);
     });
 
+    test("the linked channel is looked up only for a message sent as a channel", async () => {
+        const admin = createUser();
+        const chat = await createChat({ admins: [admin] });
+        await writeRussian(chat, admin);
+
+        await isModerated(chat, createUser());
+
+        expect(telegram.payloads("getChat")).toEqual([]);
+    });
+
+    test("a channel linked later is recognized within six hours", async () => {
+        jest.useFakeTimers();
+        const admin = createUser();
+        const chat = await createChat({ admins: [admin], linkedChannelId: null });
+        const post = () => isModerated(chat, groupBot(), { sender_chat: someChannel });
+        expect(await post()).toBe(true);
+
+        telegram.addChat({
+            info: { ...chat, linked_chat_id: someChannel.id },
+            members: new Map([[admin.id, administrator(admin)]]),
+            memberCount: 10,
+        });
+        expect(await post()).toBe(true);
+
+        jest.advanceTimersByTime(6 * 60 * 60 * 1000 + 1000);
+        expect(await post()).toBe(false);
+    });
+
     describe("forwards, when ignore_forward is off", () => {
         const forwardFrom = (sender_chat: Message["sender_chat"]): Partial<Message> => ({
             forward_origin: { type: "chat", date: 0, sender_chat: sender_chat! },

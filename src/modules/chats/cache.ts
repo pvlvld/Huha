@@ -8,7 +8,7 @@ export type IAdminGroups = Readonly<Record<number, string>>;
 const admins = new TtlCache<IChatAdmins>(6 * 60 * 60);
 const adminsFallback = new TtlCache<IChatAdmins>(60);
 const memberCount = new TtlCache<number>();
-const linkedChannel = new TtlCache<number>();
+const linkedChannel = new TtlCache<number>(6 * 60 * 60);
 const adminChats = new TtlCache<IAdminGroups>(120);
 const botPermissions = new TtlCache<Readonly<Partial<IGroupAdministratorPermissions>>>(180);
 

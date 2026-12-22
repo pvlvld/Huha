@@ -51,14 +51,12 @@ beforeEach(() => CACHE.clear());
 describe("how long values are kept", () => {
     beforeEach(() => void jest.useFakeTimers());
 
-    test("settings and linked channels never expire", () => {
+    test("settings never expire", () => {
         CACHE.chat.settings.set(CHAT, GIF_OFF);
-        CACHE.chat.linkedChannel.set(CHAT, -1009);
 
         jest.advanceTimersByTime(30 * 24 * HOUR);
 
         expect(CACHE.chat.settings.get(CHAT)).toBe(GIF_OFF);
-        expect(CACHE.chat.linkedChannel.get(CHAT)).toBe(-1009);
     });
 
     test.each([
@@ -67,6 +65,12 @@ describe("how long values are kept", () => {
             lifetime: 6 * HOUR,
             set: () => CACHE.chat.admins.set(CHAT, listOf(newAdmin(1n))),
             isKept: () => CACHE.chat.admins.get(CHAT).size > 0,
+        },
+        {
+            what: "linked channel of a chat",
+            lifetime: 6 * HOUR,
+            set: () => CACHE.chat.linkedChannel.set(CHAT, -1009),
+            isKept: () => CACHE.chat.linkedChannel.get(CHAT) === -1009,
         },
         {
             what: "chats of an admin",

@@ -35,7 +35,9 @@ async function isAdmin(ctx: MyGroupContext, anyAdmin: boolean): Promise<boolean>
 }
 
 const isFromLinkedChannel = async (ctx: MyGroupContext) => {
-    const linkedChannel = await getLinkedChannel(ctx.api, BigInt(ctx.chat.id));
-    // Both are undefined for an ordinary member of a chat without a linked channel.
-    return linkedChannel !== undefined && ctx.msg?.sender_chat?.id === linkedChannel;
+    // Only a message sent as a channel can come from it: nothing is looked up for the others.
+    const sender = ctx.msg?.sender_chat?.id;
+    return (
+        sender !== undefined && sender === (await getLinkedChannel(ctx.api, BigInt(ctx.chat.id)))
+    );
 };

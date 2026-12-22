@@ -74,7 +74,13 @@ describe("the bot owner is told about failed requests", () => {
         await sendMessage({ chat: group, from: owner, text: "ok" });
         telegram.fail("getChat", { code: 400, description: "Bad Request: chat is unavailable" });
 
-        const post = { chat: group, from: createUser(), ...sticker(BLOCKED_STICKER_SET) };
+        const sender_chat = { id: -1_003_000_000_099, type: "channel", title: "News" } as const;
+        const post = {
+            chat: group,
+            from: createUser(),
+            sender_chat,
+            ...sticker(BLOCKED_STICKER_SET),
+        };
         const first = await sendMessage(post);
         const second = await sendMessage(post);
 
