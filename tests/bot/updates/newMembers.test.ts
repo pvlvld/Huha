@@ -50,14 +50,13 @@ describe("people join a chat", () => {
         expect(notice.text).toContain("CAS");
     });
 
-    // BUG?: when several people are added at once, only the first of them is checked.
-    test("the second person added in one go is not checked", async () => {
+    test("everybody added in one go is checked", async () => {
         const listed = createCasListedPerson();
         const group = await createGroup({ owner: createUser(), settings: CAS_ON });
 
-        await join(group, [createUser(), listed], createUser());
+        await join(group, [createUser(), listed, createUser()], createUser());
 
-        expect(telegram.calls("banChatMember")).toEqual([]);
+        expect(bannedUsers()).toEqual([listed.id]);
     });
 
     // BUG?: joining counts as a message, so with slow mode on, the first real message of a newcomer is deleted.
