@@ -7,7 +7,7 @@ export interface IChatSettingsHooks {
     forgetChat(chat_id: number | bigint): void;
 }
 
-/** What chats needs from the chat settings, which are built on top of it. They connect themselves when loaded. */
+/** What chats needs from the chat settings, which are built on top of it. app.ts connects them. */
 export const chatSettings = {} as IChatSettingsHooks;
 
 export function connectChatSettings(hooks: IChatSettingsHooks) {

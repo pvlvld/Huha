@@ -1,10 +1,7 @@
 import type { Api, Context } from "grammy";
 import config from "../../config";
 import { adminChatsCache, dbAdmin as DB, type IAdminGroups } from "../chats";
-
-export const NOT_ADMIN_ANYMORE = "Схоже, що ти вже не адмін в цій групі :(";
-export const NO_SETTINGS_RIGHTS =
-    "Налаштування доступні лише власнику чату та адмінам, які мають права видаляти повідомлення та обмежувати учасників.";
+import { NO_SETTINGS_RIGHTS, NOT_ADMIN_ANYMORE } from "./chat-settings.texts";
 
 type StoredGroups = Awaited<ReturnType<typeof DB.getAdminGroups>>;
 
@@ -91,13 +88,6 @@ export async function isGroupAdmin(user_id: bigint, group_id: bigint): Promise<b
 }
 
 function convertGroupsToAdminGroups(groups_arr: StoredGroups): IAdminGroups {
-    const groups: Record<number, string> = {};
-
-    for (let i = 0; i < groups_arr.length; i++) {
-        if (String(groups_arr[i].id).startsWith("-100")) {
-            groups[Number(groups_arr[i].id)] = groups_arr[i].name;
-        }
-    }
-
-    return groups;
+    const supergroups = groups_arr.filter(({ id }) => String(id).startsWith("-100"));
+    return Object.fromEntries(supergroups.map(({ id, name }) => [Number(id), name]));
 }

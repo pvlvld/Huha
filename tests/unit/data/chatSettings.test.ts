@@ -10,7 +10,7 @@ import {
     setChatSettings,
     toggleSetting,
     updateChatSettingsParam,
-} from "../../../src/modules/chat-settings/chatSettings";
+} from "../../../src/modules/chat-settings/chat-settings.service";
 
 const idOf = (group: IGroup) => BigInt(group.id);
 const storedRow = (group: IGroup) => db.groups.get(idOf(group));

@@ -1,7 +1,8 @@
 import type { NextFunction } from "grammy";
 import type { MyContext } from "../../core/context";
 import { settingsRefusal } from "./settingsAccess";
-import { menu_settings } from "./menus/settings";
+import { mainMenu } from "./menus";
+import { chatIdOf } from "./menus/chat-menu";
 
 // Menus that are not bound to a specific chat
 const UNGUARDED_MENUS = ["settings-main", "settings-button"];
@@ -17,10 +18,9 @@ export async function settingsAccessGuard(ctx: MyContext, next: NextFunction) {
     const menu_id = data.split("/")[0];
     if (!menu_id.startsWith("settings-") || UNGUARDED_MENUS.includes(menu_id)) return next();
 
-    const text = ctx.msg.text;
     let chat_id: bigint;
     try {
-        chat_id = BigInt(text.substring(text.lastIndexOf("-")));
+        chat_id = chatIdOf(ctx.msg.text);
     } catch {
         return next();
     }
@@ -34,10 +34,10 @@ export async function settingsAccessGuard(ctx: MyContext, next: NextFunction) {
             show_alert: true,
         })
         .catch(() => {});
-    // Only the menu middleware can render a menu, and `menu_settings` is mounted after this guard.
+    // Only the menu middleware can render a menu, and `mainMenu` is mounted after this guard.
     // The data is blanked first, so that the clicked button does not run.
     ctx.callbackQuery!.data = "";
-    await menu_settings.middleware()(ctx, async () => {
-        await ctx.editMessageText("Налаштування", { reply_markup: menu_settings }).catch(() => {});
+    await mainMenu.middleware()(ctx, async () => {
+        await ctx.editMessageText("Налаштування", { reply_markup: mainMenu }).catch(() => {});
     });
 }

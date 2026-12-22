@@ -1,3 +1,6 @@
+export type RestrictType = "off" | "mute" | "ban";
+export type ThresholdType = "number" | "percent";
+
 export const DEFAULT_CHAT_SETTINGS = {
     reply_msg: [
         `%NAME%, тут спілкуються <a href="https://t.me/setlanguage/uk">Українською</a>.\n\nПричина: «%REASON%»`,
@@ -20,7 +23,7 @@ export const DEFAULT_CHAT_SETTINGS = {
 
     ru_remove: true,
 
-    ru_threshold_type: "number",
+    ru_threshold_type: "number" as ThresholdType,
     ru_threshold: 1,
 
     ru_letters: true,
@@ -34,7 +37,7 @@ export const DEFAULT_CHAT_SETTINGS = {
     ru_preposition: false,
     restrict_hohol: false,
 
-    ru_restrict_type: "off",
+    ru_restrict_type: "off" as RestrictType,
     // in seconds
     ru_restrict_time: 0,
 
@@ -45,7 +48,7 @@ export const DEFAULT_CHAT_SETTINGS = {
     stickers: true,
     gif: true,
 
-    media_restrict_type: "mute",
+    media_restrict_type: "mute" as RestrictType,
     // in seconds
     media_restrict_time: 60,
 
