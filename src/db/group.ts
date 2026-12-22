@@ -39,7 +39,8 @@ export const upsertGroupWithAdminsMany = async (
           }))
         }
       },
-      update: { ...group },
+      // A count of 0 means Telegram did not tell, so the stored one stays.
+      update: { ...group, member_count: group.member_count || undefined },
       where: { id: group.id }
     })
     .catch((e) => {
@@ -62,7 +63,7 @@ export const update = async (group: DB.GroupInput) => {
         name,
         settings,
         username,
-        member_count
+        member_count: member_count || undefined
       }
     })
     .catch((e) => {

@@ -191,15 +191,14 @@ describe("changing settings", () => {
         expect(await getChatSettings(id)).toMatchObject({ gif: true, stickers: false });
     });
 
-    test("the stored member count becomes 0 when Telegram does not give it", async () => {
+    test("the stored member count is kept when Telegram does not give it", async () => {
         const group = await createGroup({ settings: { ru_threshold: 5 }, memberCount: 25 });
         telegram.fail("getChatMemberCount", { code: 400, description: "Bad Request: chat not found" }, 10);
 
         await updateChatSettingsParam(idOf(group), { gif: false });
         await settle();
 
-        // BUG?: the previous count was better than none. It is part of the total in the statistics.
-        expect(storedRow(group)?.member_count).toBe(0);
+        expect(storedRow(group)?.member_count).toBe(25);
     });
 });
 

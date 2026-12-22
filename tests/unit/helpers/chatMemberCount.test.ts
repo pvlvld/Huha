@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, jest, test } from "bun:test";
 import { botOwner, sendMessage, settle, telegram, type IGroup } from "../../support/bot";
 import { db } from "../../support/fakePrisma";
 import { createChat } from "./fixtures";
@@ -26,31 +26,30 @@ describe("the stored number of chat members", () => {
         expect(storedCount(chat)).toBe(40);
     });
 
-    // BUG?: the known number is overwritten with 0 when Telegram does not answer.
-    test("becomes 0 when Telegram refuses to tell it", async () => {
+    test("is kept when Telegram refuses to tell it", async () => {
         const chat = await createChat({ memberCount: 10 });
         telegram.fail("getChatMemberCount", { code: 400, description: "Bad Request: not available" }, 2);
 
         await changeSettings(chat);
 
-        expect(storedCount(chat)).toBe(0);
+        expect(storedCount(chat)).toBe(10);
     });
 
     // A limit of up to 60 seconds is waited out by the auto-retry plugin and never gets to this code.
-    // BUG?: the wait is parsed from the start of the error text ("Too Many..."), which gives NaN, so the bot
-    // repeats the request at once instead of waiting 101 seconds. Only the number found this way is cached.
-    test("after a long rate limit is asked again at once, and then does not change until the next day", async () => {
+    test("after a long rate limit is not asked again until the wait is over", async () => {
+        jest.useFakeTimers();
         const chat = await createChat({ memberCount: 25 });
         db.groups.get(BigInt(chat.id))!.member_count = 1;
         const error = { code: 429, description: "Too Many Requests: retry after 100", retryAfter: 100 };
         telegram.fail("getChatMemberCount", error);
 
         await changeSettings(chat);
-        for (let i = 0; i < 100 && storedCount(chat) !== 25; i++) await Bun.sleep(5);
-        await settle();
-        expect(storedCount(chat)).toBe(25);
+        jest.advanceTimersByTime(99_000);
+        await changeSettings(chat);
+        expect(telegram.payloads("getChatMemberCount")).toHaveLength(1);
+        expect(storedCount(chat)).toBe(1);
 
-        setMemberCount(chat, 40);
+        jest.advanceTimersByTime(2_000);
         await changeSettings(chat);
         expect(storedCount(chat)).toBe(25);
     });
