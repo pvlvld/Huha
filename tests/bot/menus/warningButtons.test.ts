@@ -103,7 +103,9 @@ describe("under a warning about a message without text or caption", () => {
         ["checklist", { checklist: { title: russian, tasks: [] } }],
         [
             "rich message",
-            { rich_message: { blocks: [{ type: "paragraph", text: russian }] } } as Partial<Message>,
+            {
+                rich_message: { blocks: [{ type: "paragraph", text: russian }] },
+            } as Partial<Message>,
         ],
     ])("about a %s they are the usual ones", async (_, content) => {
         const { warning } = await warned({}, { text: undefined, ...content });
@@ -140,20 +142,23 @@ describe("who may press them", () => {
         expect(telegram.calls("banChatMember")).toEqual([]);
     });
 
-    test("an admin without that right is accepted when the chat trusts all admins", async () => {
-        const weak = createUser();
-        const { group, offender, warning } = await warned({
-            owner: createUser(),
-            admins: [administrator(weak, weakRights)],
-            settings: { ignore_roles: true },
-        });
+    test.each(["Видалити", "Бан"])(
+        "%s stays refused when moderation ignores all admins",
+        async (button) => {
+            const weak = createUser();
+            const { warning } = await warned({
+                owner: createUser(),
+                admins: [administrator(weak, weakRights)],
+                settings: { ignore_roles: true },
+            });
 
-        await clickButton(warning, "Бан", weak);
+            await clickButton(warning, button, weak);
 
-        expect(telegram.payloads("banChatMember")).toEqual([
-            { chat_id: group.id, user_id: offender.id },
-        ]);
-    });
+            expect(alerts()).toEqual([REFUSAL]);
+            expect(telegram.calls("deleteMessage")).toEqual([]);
+            expect(telegram.calls("banChatMember")).toEqual([]);
+        },
+    );
 
     test("the person who runs the bot is accepted in every chat", async () => {
         const { group, offense, warning } = await warned();

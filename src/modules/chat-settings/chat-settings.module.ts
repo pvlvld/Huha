@@ -3,7 +3,7 @@ import { bangCommands, hasExtraText } from "../../core/commands";
 import type { MyContext, MyGroupContext } from "../../core/context";
 import { answerCallbackQueryIfNotAnswered } from "../../core/middlewares/answer-callback-query";
 import { isOwner } from "../../core/permissions";
-import { isFromAdmin } from "../chats";
+import { canModerate } from "../chats";
 import {
     addGroupSettings,
     showSettings,
@@ -46,7 +46,7 @@ export function createChatSettingsModule({ api }: { api: Api }) {
     commands
         .chatType(["group", "supergroup"])
         .command("ru_remove")
-        .filter(isFromAdmin, switchRuRemove);
+        .filter(canModerate, switchRuRemove);
 
     commands
         .chatType(["group", "supergroup"])

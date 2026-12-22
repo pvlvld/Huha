@@ -3,26 +3,31 @@ import { isOwner } from "../../core/permissions";
 import { getChatAdmins } from "./admins.service";
 import { getLinkedChannel } from "./linked-channel.service";
 
-/** The bot owner, a moderating admin, the chat itself or its linked channel. */
-export async function isFromAdmin(ctx: MyGroupContext): Promise<boolean> {
+/** May delete and restrict: the bot owner, an admin with these rights, the chat itself or its linked channel. */
+export const canModerate = (ctx: MyGroupContext) => isTrusted(ctx, false);
+
+/** Whom moderation leaves alone: also any other admin when the chat has `ignore_roles` on. */
+export const isFromAdmin = (ctx: MyGroupContext) => isTrusted(ctx, ctx.chat.settings.ignore_roles);
+
+async function isTrusted(ctx: MyGroupContext, anyAdmin: boolean): Promise<boolean> {
     return (
         isOwner(ctx) ||
         isFromThisChat(ctx) ||
-        (await isAdmin(ctx)) ||
+        (await isAdmin(ctx, anyAdmin)) ||
         (await isFromLinkedChannel(ctx))
     );
 }
 
 const isFromThisChat = (ctx: MyGroupContext): boolean => ctx.msg?.sender_chat?.id === ctx.chat.id;
 
-async function isAdmin(ctx: MyGroupContext): Promise<boolean> {
+async function isAdmin(ctx: MyGroupContext, anyAdmin: boolean): Promise<boolean> {
     const admins = await getChatAdmins(ctx.api, BigInt(ctx.chat.id));
     const admin = admins.get(ctx.from?.id ?? -1);
     if (!admin) return false;
     return (
         admin.status === "creator" ||
         admin.has_moder_perm === true ||
-        (ctx.chat.settings.ignore_roles && admin.status === "administrator")
+        (anyAdmin && admin.status === "administrator")
     );
 }
 

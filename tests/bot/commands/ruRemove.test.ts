@@ -70,19 +70,15 @@ describe("/ru_remove", () => {
         expect(actions()).toEqual([]);
     });
 
-    test("with ignore_roles on, any admin can use it, but not a member", async () => {
-        const { group, senders } = await groupWithEveryRole({ ignore_roles: true });
-
-        await sendMessage({ chat: group, ...senders["an ordinary member"], text: "/ru_remove" });
-        expect(actions()).toEqual([]);
-
-        await sendMessage({
-            chat: group,
-            ...senders["an admin without one of these rights"],
-            text: "/ru_remove",
-        });
-        expect(await storedSettings(group)).toMatchObject({ ru_remove: false });
-    });
+    test.each(["an admin without one of these rights", "an ordinary member"] as const)(
+        "ignore_roles does not let %s use it",
+        async (role) => {
+            const { group, senders } = await groupWithEveryRole({ ignore_roles: true });
+            await sendMessage({ chat: group, ...senders[role], text: "/ru_remove" });
+            expect(await storedSettings(group)).not.toHaveProperty("ru_remove");
+            expect(actions()).toEqual([]);
+        },
+    );
 
     test("a second use turns it back on", async () => {
         const { group, senders } = await groupWithEveryRole({ ru_remove: false });

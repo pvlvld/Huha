@@ -1,7 +1,7 @@
 import { logger } from "../../core/logger";
 import { Menu, MenuRange } from "@grammyjs/menu";
 import { MyGroupContext } from "../../core/context";
-import { getChatAdmins, getChatOwner, isFromAdmin, refreshChatAdmins } from "../chats";
+import { getChatAdmins, getChatOwner, canModerate, refreshChatAdmins } from "../chats";
 import { extractMetadata } from "./warning-metadata";
 import {
     BAN_BUTTON_FAILED,
@@ -22,8 +22,8 @@ function answer(ctx: MyGroupContext, text: string, show_alert = false) {
 
 // Admin cache may be stale (rights changed, missed update), so retry once with fresh admins
 async function isModerator(ctx: MyGroupContext) {
-    if (await isFromAdmin(ctx)) return true;
-    return (await refreshChatAdmins(ctx.api, BigInt(ctx.chat.id))) && (await isFromAdmin(ctx));
+    if (await canModerate(ctx)) return true;
+    return (await refreshChatAdmins(ctx.api, BigInt(ctx.chat.id))) && (await canModerate(ctx));
 }
 
 async function checkAccessAndGetMetadata(ctx: MyGroupContext) {
