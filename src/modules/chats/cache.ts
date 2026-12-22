@@ -67,6 +67,7 @@ export function forgetChat(chat_id: number | bigint) {
     chat.admins.del(chat_id);
     linkedChannel.delete(chat_id);
     memberCount.delete(chat_id);
+    botPermissions.delete(chat_id);
     chatSettings.forgetChat(chat_id);
 }
 

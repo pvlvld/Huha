@@ -6,7 +6,13 @@ import { reportError } from "../../core/errors";
 import { logger } from "../../core/logger";
 import { prepareStringForMarkdown } from "../../core/prepare-string-for-markdown";
 import { isAdminMember } from "./admin-record";
-import { getChatAdmins, getChatAdminsApi, getChatOwner, updateAdmins } from "./admins.service";
+import {
+    getChatAdmins,
+    getChatAdminsApi,
+    getChatOwner,
+    removeFormerAdmins,
+    updateAdmins,
+} from "./admins.service";
 import { toBotPermissions } from "./bot-permissions.service";
 import CACHE, { forgetChat } from "./cache";
 import * as dbGroup from "./chats.repository";
@@ -52,6 +58,8 @@ async function reportNewChat(api: Api, chat: IGroupContext["chat"], bot_id: numb
 async function registerChat(api: Api, chat_id: bigint) {
     const admins = await getChatAdmins(api, chat_id);
     for (const admin of admins.values()) CACHE.admin.chats.del(admin.id);
+    // A chat the bot has been in before may hold admins who were demoted while it was away.
+    await removeFormerAdmins(chat_id);
 }
 
 /** Tells the chat which rights the bot lacks. */
@@ -74,7 +82,7 @@ export async function onBotLeft(api: Api, chat_id: bigint) {
     const admins = await getChatAdmins(api, chat_id);
     await api.sendMessage(config.DADDY, leftChatReport(chat_id, admins.values())).catch(() => {});
 
-    dbGroup.remove(chat_id);
+    // The chat stays in the database, so that its settings apply again if the bot comes back.
     forgetChat(chat_id);
 }
 
@@ -82,6 +90,9 @@ export async function onBotLeft(api: Api, chat_id: bigint) {
 
 export async function onBotRightsChanged(api: Api, update: ChatMemberUpdated) {
     const chat_id = BigInt(update.chat.id);
+    const { status } = update.new_chat_member;
+    // Nothing can be asked about a chat the bot is out of.
+    if (status === "left" || status === "kicked") return forgetChat(chat_id);
     const admins = await getChatAdminsApi(api, chat_id);
     if (!admins) return;
     await updateAdmins(api, admins, chat_id, update);
