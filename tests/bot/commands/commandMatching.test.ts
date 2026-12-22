@@ -44,26 +44,63 @@ describe("recognizing a command", () => {
     });
 });
 
-describe("a message that starts with a command name", () => {
-    // BUG?: a matched command never passes the message on to the moderation handlers, not even when its sender may
-    // not use the command. Any member can avoid the language check by starting a message with "!t", "!del" and so on.
-    test.each(["!t", "!del", "!ban", "!ping", "!leave", "/ru_remove"])(
-        "from an ordinary member skips the language check: %s",
-        async (prefix) => {
-            const group = await newGroup();
-            const from = createUser();
+/** Commands that not everybody may use. `!broadcast` never matches, see below. */
+const RESTRICTED = [
+    "!updates",
+    "!leave",
+    "!rs",
+    "!setLocaleBotName",
+    "/broadcast_admins",
+    "/ru_remove",
+    "!wipe",
+    "!owner",
+    "!admins",
+    "!chat_info",
+    "!del",
+    "!clean_groups",
+    "!ban",
+    "!unban",
+    "!mute",
+    "!id",
+    "!status",
+    "!toggle",
+    "!ping",
+    "!hadv",
+    "!t",
+    "!r",
+    "!e",
+    "!hforward",
+];
 
-            await sendMessage({ chat: group, from, text: `${prefix} это ты` });
-            expect(actions()).toEqual([]);
-
-            const plain = await sendMessage({ chat: group, from, text: "это ты" });
-            expect(deletedIds()).toEqual([plain.message_id]);
-        },
-    );
-
-    test("is checked as usual when it starts with !id", async () => {
+describe("a command from somebody who may not use it is an ordinary message", () => {
+    test.each(RESTRICTED)("it is checked for the language: %s", async (command) => {
         const group = await newGroup();
-        const message = await sendMessage({ chat: group, from: createUser(), text: "!id это ты" });
+        const message = await sendMessage({ chat: group, from: createUser(), text: `${command} это ты` });
+        expect(deletedIds()).toEqual([message.message_id]);
+        expect(actions()).not.toContain("banChatMember");
+    });
+
+    test.each(RESTRICTED)("it counts for slow mode: %s", async (command) => {
+        const group = await createGroup({
+            settings: { cas_check: false, slow_mode: true, slow_mode_minutes: 5, slow_mode_notification: false },
+        });
+        const from = createUser();
+
+        // "!rs" matches only the exact text, "!r" and "!e" only with an argument.
+        const text = command === "!rs" ? command : `${command} 1`;
+
+        await sendMessage({ chat: group, from, text });
+        const second = await sendMessage({ chat: group, from, text });
+
+        expect(deletedIds()).toEqual([second.message_id]);
+    });
+
+    test.each(["!ban", "!mute"])("also in the privileged chat: %s", async (command) => {
+        const message = await sendMessage({
+            chat: privileged.group,
+            from: privileged.member,
+            text: `${command} это ты`,
+        });
         expect(deletedIds()).toEqual([message.message_id]);
     });
 });

@@ -1,5 +1,5 @@
 import { Bot, matchFilter, session } from "grammy";
-import { type MyContext } from "./types/context";
+import { type MyContext, type MyGroupContext } from "./types/context";
 import { conversations, createConversation } from "@grammyjs/conversations";
 import { ignoreOldMessages } from "./middlewares/ignoreOldMessages";
 import { DADDY, IS_DEBUG } from "./consts/const";
@@ -13,6 +13,7 @@ import { responseTimeLog } from "./middlewares/responseTimeLog";
 import { botPermissionHandler } from "./handlers/botPermissionHandler";
 import { banUser } from "./commands/banUser";
 import { getChatOwner } from "./helpers/getChatOwner";
+import { isFromAdmin } from "./helpers/isFromAdmin";
 import { prepareStringForMarkdown } from "./helpers/prepareStringForMarkdown";
 import { muteUser } from "./commands/muteUser";
 import { stickerHandler } from "./handlers/stickerHandler";
@@ -125,15 +126,25 @@ bot.use(addFullNameField);
 bot.on(":new_chat_title", chatTitleUpdateHandler);
 
 // COMMANDS
+// A command that the sender may not use has to reach the moderation handlers, so check the rights with
+// `.filter()`: it passes the update on. A check inside the handler swallows the message.
+const isOwner = (ctx: MyContext) => ctx.from?.id === DADDY;
+// Admins may use !ban, !unban and !mute only in the Поліна і Дрочілки group.
+const isModerationChat = (ctx: MyGroupContext) => ctx.chat.id === -1001610224897;
+const mayBan = async (ctx: MyGroupContext) => (isModerationChat(ctx) || isOwner(ctx)) && (await isFromAdmin(ctx));
+const mayMute = async (ctx: MyGroupContext) => isModerationChat(ctx) && (await isFromAdmin(ctx));
+
 bot.command(["settings", "start"], async (ctx) => settings_cmd(ctx));
 
-bot.chatType(["group", "supergroup"]).command("ru_remove", async (ctx) => {
-    if (matchFilter(":text")) ruRemove(ctx);
-});
+bot.chatType(["group", "supergroup"])
+    .command("ru_remove")
+    .filter(isFromAdmin, async (ctx) => {
+        if (matchFilter(":text")) ruRemove(ctx);
+    });
 
-bot.hears(getCommandRegExp("updates"), async (ctx) => getUpdatesStats(ctx));
+bot.hears(getCommandRegExp("updates")).filter(isOwner, async (ctx) => getUpdatesStats(ctx));
 
-bot.hears(getCommandRegExp("leave"), async (ctx) => {
+bot.hears(getCommandRegExp("leave")).filter(isOwner, async (ctx) => {
     leave(ctx);
 });
 
@@ -161,11 +172,11 @@ bot.hears(/^(,|<)kz(nm)?|cerf|kur*wa$/i, (ctx) => {
     }
 });
 
-bot.hears("!rs", async (ctx) => {
+bot.hears("!rs").filter(isOwner, async (ctx) => {
     banStickers(ctx);
 });
 
-bot.hears(getCommandRegExp("setLocaleBotName"), (ctx) => {
+bot.hears(getCommandRegExp("setLocaleBotName")).filter(isOwner, (ctx) => {
     if (matchFilter(":text")(ctx)) setLocaleBotName(ctx);
 });
 
@@ -173,7 +184,7 @@ bot.command("!broadcast", async (ctx) => {
     if (matchFilter(":text")(ctx)) broadcast(ctx);
 });
 
-bot.command("broadcast_admins", async (ctx) => {
+bot.command("broadcast_admins").filter(isOwner, async (ctx) => {
     if (matchFilter(":text")(ctx)) broadcast_admins(ctx);
 });
 
@@ -184,46 +195,44 @@ pm.hears(/^\/md/, async (ctx) => {
     textToMarkdown(ctx);
 });
 
-gm.hears(getCommandRegExp("wipe"), async (ctx) => wipeUser(ctx));
+gm.hears(getCommandRegExp("wipe")).filter(isOwner, async (ctx) => wipeUser(ctx));
 
-gm.hears(getCommandRegExp("owner"), async (ctx) => {
+gm.hears(getCommandRegExp("owner")).filter(isOwner, async (ctx) => {
     getChatOwnerClickable(ctx);
 });
 
-gm.hears(getCommandRegExp("admins"), async (ctx) => {
+gm.hears(getCommandRegExp("admins")).filter(isOwner, async (ctx) => {
     getChatAdminsClickable(ctx);
 });
 
-gm.hears(getCommandRegExp("chat_info"), async (ctx) => logChatInfo(ctx));
+gm.hears(getCommandRegExp("chat_info")).filter(isOwner, async (ctx) => logChatInfo(ctx));
 
 gm.command("uatg", async (ctx) => getUkrainianTelegramLang(ctx));
 
-gm.hears(getCommandRegExp("del"), async (ctx) => {
+gm.hears(getCommandRegExp("del")).filter(isOwner, async (ctx) => {
     deleteMessage(ctx);
 });
 
-gm.hears(getCommandRegExp("clean_groups"), async (ctx) => {
-    if (ctx.from.id === DADDY) cleanGroups(ctx);
+gm.hears(getCommandRegExp("clean_groups")).filter(isOwner, async (ctx) => {
+    cleanGroups(ctx);
 });
 
-gm.hears(getCommandRegExp("ban"), async (ctx) => {
-    if (ctx.chat?.id === -1001610224897 || ctx.from.id === DADDY) {
-        await banUser(ctx);
-        ctx.deleteMessage();
-    } // available only for Поліна і Дрочілки group
+gm.hears(getCommandRegExp("ban")).filter(mayBan, async (ctx) => {
+    await banUser(ctx);
+    ctx.deleteMessage();
 });
 
-gm.hears(getCommandRegExp("unban"), async (ctx) => {
-    if (ctx.chat?.id === -1001610224897 || ctx.from.id === DADDY) {
+gm.hears(getCommandRegExp("unban")).filter(
+    (ctx) => isModerationChat(ctx) || isOwner(ctx),
+    async (ctx) => {
         const userId = ctx.msg.reply_to_message?.from?.id;
         if (!userId) return;
         ctx.unbanChatMember(userId!).catch((e) => {});
         ctx.deleteMessage();
     }
-});
+);
 
-gm.hears(getCommandRegExp("mute"), async (ctx) => {
-    if (ctx.chat?.id !== -1001610224897) return; // available only for Поліна і Дрочілки group
+gm.hears(getCommandRegExp("mute")).filter(mayMute, async (ctx) => {
     await muteUser(ctx);
     ctx.deleteMessage();
 });
@@ -237,25 +246,24 @@ bot.filter((ctx) => ctx.from?.id == DADDY).hears(
     async (ctx) => await getId_cmd(ctx),
 );
 
-gm.hears(getCommandRegExp("status"), async (ctx) => status(ctx));
+gm.hears(getCommandRegExp("status")).filter(isOwner, async (ctx) => status(ctx));
 
-gm.hears(getCommandRegExp("toggle"), async (ctx) => {
+gm.hears(getCommandRegExp("toggle")).filter(isOwner, async (ctx) => {
     toggleSetting_cmd(ctx);
 });
 
-gm.hears(getCommandRegExp("ping"), async (ctx) => ping(ctx));
+gm.hears(getCommandRegExp("ping")).filter(isOwner, async (ctx) => ping(ctx));
 
-gm.hears(/^!hadv/, async (ctx) => adv_set_command(ctx));
+gm.hears(/^!hadv/).filter(isOwner, async (ctx) => adv_set_command(ctx));
 
-gm.hears(getCommandRegExp("t"), async (ctx) => trieCommand(ctx));
+gm.hears(getCommandRegExp("t")).filter(isOwner, async (ctx) => trieCommand(ctx));
 
 //@ts-expect-error
-gm.hears(/^!r /, async (ctx) => react(ctx));
+gm.hears(/^!r /).filter(isOwner, async (ctx) => react(ctx));
 
-gm.hears(/^!e /, async (ctx) => echo(ctx));
+gm.hears(/^!e /).filter(isOwner, async (ctx) => echo(ctx));
 
-gm.hears(getCommandRegExp("hforward"), async (ctx) => {
-    if (ctx.from?.id !== DADDY) return;
+gm.hears(getCommandRegExp("hforward")).filter(isOwner, async (ctx) => {
     if (!ctx.msg.reply_to_message) {
         return ctx.reply("Reply to a message to forward it.");
     }

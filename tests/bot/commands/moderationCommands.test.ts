@@ -1,11 +1,15 @@
-import { describe, expect, jest, test } from "bun:test";
+import { beforeEach, describe, expect, jest, test } from "bun:test";
 import { botOwner, createGroup, createUser, sendMessage, settle, telegram } from "../../support/bot";
-import { anonymousAdminOf, deletedIds, existingMessage, privileged, textsTo } from "./helpers";
+import { stubHttp } from "../../support/network";
+import { actions, anonymousAdminOf, deletedIds, existingMessage, privileged, textsTo } from "./helpers";
 
 const { group } = privileged;
 const NO_RIGHTS = { code: 400, description: "Bad Request: not enough rights" };
 
 const offence = () => existingMessage({ chat: group, from: createUser(), text: "spam" });
+
+// A command from somebody who may not use it is checked like any message, CAS included.
+beforeEach(() => stubHttp("https://api.cas.chat/", () => Response.json({ ok: false })));
 
 describe("!ban", () => {
     test.each(["owner", "moderator"] as const)("the %s of the privileged chat bans by reply", async (role) => {
@@ -29,9 +33,9 @@ describe("!ban", () => {
     });
 
     test.each(["member", "limitedAdmin"] as const)(
-        "a %s of the privileged chat bans nobody, and the command is deleted",
+        "a %s of the privileged chat bans nobody",
         async (role) => {
-            const command = await sendMessage({
+            await sendMessage({
                 chat: group,
                 from: privileged[role],
                 text: "!ban",
@@ -39,7 +43,7 @@ describe("!ban", () => {
             });
 
             expect(telegram.calls("banChatMember")).toEqual([]);
-            expect(deletedIds()).toEqual([command.message_id]);
+            expect(deletedIds()).toEqual([]);
         },
     );
 
@@ -164,9 +168,9 @@ describe("!mute", () => {
     });
 
     test.each(["member", "limitedAdmin"] as const)("a %s of the privileged chat mutes nobody", async (role) => {
-        const command = await sendMessage({ chat: group, from: privileged[role], text: "!mute 12345" });
+        await sendMessage({ chat: group, from: privileged[role], text: "!mute 12345" });
         expect(telegram.calls("restrictChatMember")).toEqual([]);
-        expect(deletedIds()).toEqual([command.message_id]);
+        expect(deletedIds()).toEqual([]);
     });
 
     test("a reply is not enough: the bot asks for an id", async () => {
@@ -183,7 +187,7 @@ describe("!mute", () => {
         await sendMessage({ chat: other, from: botOwner, text: "!mute 12345" });
         await sendMessage({ chat: other, from: chatOwner, text: "!mute 12345" });
 
-        expect(telegram.calls()).toEqual([]);
+        expect(actions()).toEqual([]);
     });
 });
 
