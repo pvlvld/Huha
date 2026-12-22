@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, jest, test } from "bun:test";
 import type { Message, User } from "@grammyjs/types";
 import { administrator, botOwner, createUser, telegram, type IGroup } from "../../support/bot";
 import { createChat, writeRussian } from "./fixtures";
@@ -75,8 +75,8 @@ describe("messages sent on behalf of a chat", () => {
         expect(await isModerated(chat, groupBot(), { sender_chat: someChannel })).toBe(true);
     });
 
-    // BUG?: one failed getChat is remembered as "no linked channel" until the bot restarts.
-    test("the linked channel is moderated for good after one failed lookup", async () => {
+    test("after a failed lookup of the linked channel, it is looked up again a minute later", async () => {
+        jest.useFakeTimers();
         const linked = { ...someChannel, id: -1_003_000_000_004 };
         const admin = createUser();
         const chat = await createChat({ admins: [admin], linkedChannelId: linked.id });
@@ -87,6 +87,10 @@ describe("messages sent on behalf of a chat", () => {
         expect(await isModerated(chat, groupBot(), { sender_chat: linked })).toBe(true);
         telegram.reset();
         expect(await isModerated(chat, groupBot(), { sender_chat: linked })).toBe(true);
+        expect(telegram.payloads("getChat")).toEqual([]);
+
+        jest.advanceTimersByTime(61_000);
+        expect(await isModerated(chat, groupBot(), { sender_chat: linked })).toBe(false);
     });
 
     describe("forwards, when ignore_forward is off", () => {

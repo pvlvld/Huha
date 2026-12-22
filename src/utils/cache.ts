@@ -53,8 +53,8 @@ const chat = {
     },
 
     linkedChannel: {
-        set: (chat_id: bigint | number, linkedChannel: number) => {
-            return MyCache.set(getCacheKey.linkedChannel(BigInt(chat_id)), linkedChannel, 0);
+        set: (chat_id: bigint | number, linkedChannel: number, ttl_seconds = 0) => {
+            return MyCache.set(getCacheKey.linkedChannel(BigInt(chat_id)), linkedChannel, ttl_seconds);
         },
         get: (chat_id: bigint | number): number | undefined => {
             return MyCache.get(getCacheKey.linkedChannel(BigInt(chat_id)));
