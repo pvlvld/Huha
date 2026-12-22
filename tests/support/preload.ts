@@ -1,6 +1,6 @@
 /**
  * Runs before every test file (once per file, because the suite runs with --isolate).
- * It makes the source safe to import: fake env values, no .env file, no network, no real services.
+ * It makes the source safe to import: fake env values, no network, no real services.
  */
 import { afterEach, beforeEach, jest, mock, setSystemTime } from "bun:test";
 import { createRequire } from "node:module";
@@ -13,12 +13,6 @@ Object.assign(process.env, TEST_ENV, {
     // Nothing listens on port 1. Unit tests use a fake client and never open a connection.
     DATABASE_URL: services?.databaseUrl ?? "postgresql://nobody:nothing@127.0.0.1:1/none",
 });
-
-// consts/const.ts and cfg.ts call dotenv.config(), which would add variables from a real .env file.
-mock.module("dotenv", () => ({
-    config: () => ({ parsed: {} }),
-    default: { config: () => ({ parsed: {} }) },
-}));
 
 installNetworkGuard(services ? [Number(services.redis.port), Number(services.database.port)] : []);
 

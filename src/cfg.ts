@@ -1,6 +1,3 @@
-import dotenv from "dotenv";
-dotenv.config({ quiet: true });
-
 // fuck that shit
 
 const requiredEnv = ["BOT_TOKEN", "DATABASE_URL", "DADDY"] as const;

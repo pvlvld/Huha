@@ -1,6 +1,3 @@
-import * as dotenv from "dotenv";
-dotenv.config({ path: `./.env`, quiet: true });
-
 export const IS_DEBUG = (): boolean =>
     process.env.DEBUG === "true" || process.argv.includes("DEBUG");
 
