@@ -70,9 +70,23 @@ describe("a link disguised as a @username (del_fake_username)", () => {
         expect(isDeleted(message)).toBe(true);
     });
 
-    // OPEN QUESTION: a separate setting, but it works only while the language filter is on.
-    test("stays when the language filter is off", async () => {
-        expect(isDeleted((await post(FAKE, { ru_letters: false })).message)).toBe(false);
-        expect(isDeleted((await post(FAKE, { ru_remove: false, reply_send: false })).message)).toBe(false);
+    test.each([
+        ["the language filter is off", { ru_letters: false }],
+        ["Russian messages are neither removed nor answered", { ru_remove: false, reply_send: false }],
+    ])("is removed when %s", async (_, settings) => {
+        const { group, message } = await post(FAKE, settings);
+        expect(isDeleted(message)).toBe(true);
+        expect(sentTo(group)).toHaveLength(1);
+    });
+
+    test("is removed in a forwarded message, although the language filter skips those", async () => {
+        const origin = { type: "hidden_user", sender_user_name: "Someone", date: 0 } as const;
+        expect(isDeleted((await post({ ...FAKE, forward_origin: origin })).message)).toBe(true);
+    });
+
+    test("stays when an admin posts it with the language filter off", async () => {
+        const admin = createUser();
+        const group = await chatWith({ ru_letters: false }, { admins: [admin] });
+        expect(isDeleted(await sendMessage({ chat: group, from: admin, ...FAKE }))).toBe(false);
     });
 });

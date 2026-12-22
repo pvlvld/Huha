@@ -138,12 +138,12 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
 
     if (messageText.includes("pvlvld")) ctx.react("👀").catch((e) => {});
 
-    if (!chatSettings?.ru_letters) return false;
-    if (!chatSettings.ru_remove && !chatSettings.reply_send) return false;
-    if (chatSettings.ignore_forward && ctx.msg.forward_origin) return false;
-    if (chatSettings.ignore_admins && (await isFromAdmin(ctx))) return false;
-
-    if (chatSettings.del_fake_username && isFakeUsername(ctx.msg)) {
+    // Not part of the language filter, so checked before its settings. Admins are exempt the same way.
+    if (
+        chatSettings?.del_fake_username &&
+        isFakeUsername(ctx.msg) &&
+        !(chatSettings.ignore_admins && (await isFromAdmin(ctx)))
+    ) {
         ctx.reply(
             `Повідомлення ${getUserNameLink.html(
                 ctx.from.full_name,
@@ -160,6 +160,11 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
         ctx.deleteMessage().catch((e) => {});
         return true;
     }
+
+    if (!chatSettings?.ru_letters) return false;
+    if (!chatSettings.ru_remove && !chatSettings.reply_send) return false;
+    if (chatSettings.ignore_forward && ctx.msg.forward_origin) return false;
+    if (chatSettings.ignore_admins && (await isFromAdmin(ctx))) return false;
 
     markColdStart("first message checked");
     const stopTimer = startTimer();
