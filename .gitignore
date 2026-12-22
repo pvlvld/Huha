@@ -1,0 +1,32 @@
+# dependencies
+node_modules
+
+# build output
+build/
+*.tsbuildinfo
+
+# env / secrets
+.env
+.env.*
+*.env
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+
+# local scratch (see .dockerignore)
+pig_pattern.txt
+bot_description.txt
+fly
+
+posts/
+filtering/
+
+# test coverage
+coverage/
