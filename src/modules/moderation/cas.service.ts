@@ -1,3 +1,4 @@
+import { shareRunning } from "../../core/cache";
 import type { MyGroupContext } from "../../core/context";
 import { logger } from "../../core/logger";
 import CACHE from "./cache";
@@ -42,10 +43,15 @@ export async function enforceCas(ctx: MyGroupContext): Promise<boolean> {
     return true;
 }
 
-async function checkCAS(user_id: number) {
-    const cached = CACHE.cas.get(user_id);
-    if (cached !== undefined) return cached;
+const sharedLookup = shareRunning<number, boolean>();
 
+function checkCAS(user_id: number): boolean | Promise<boolean> {
+    // A negative id is a channel: CAS lists only people.
+    if (user_id < 0) return false;
+    return CACHE.cas.get(user_id) ?? sharedLookup(user_id, () => lookUpCAS(user_id));
+}
+
+async function lookUpCAS(user_id: number) {
     const res = await fetchCAS(user_id);
     // A failed lookup says nothing about the user, so ask again next time.
     if (!res) return false;
@@ -56,8 +62,9 @@ async function checkCAS(user_id: number) {
 
 async function fetchCAS(user_id: number): Promise<ICASResponse | undefined> {
     try {
-        const res = (await fetch(CAS_API + user_id).then((response) =>
-            response.json(),
+        // Moderation waits for the answer, so a CAS that hangs must not hold the messages for long.
+        const res = (await fetch(CAS_API + user_id, { signal: AbortSignal.timeout(3000) }).then(
+            (response) => response.json(),
         )) as ICASResponse;
         return typeof res?.ok === "boolean" ? res : undefined;
     } catch (error) {

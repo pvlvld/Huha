@@ -13,6 +13,8 @@ const chat = {
 
 const cas = new LRUCache<number, boolean>({
     max: 10000,
+    // People get added to the list and appeal off it.
+    ttl: 24 * 60 * 60 * 1000,
 });
 
 /** Forgets everything but the CAS answers. */

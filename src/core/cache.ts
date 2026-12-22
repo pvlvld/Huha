@@ -34,3 +34,13 @@ export class TtlCache<V> {
         this.items.clear();
     }
 }
+
+/** Calls made while one for the same key is running get its result. A failure is not kept. */
+export function shareRunning<K, V>() {
+    const running = new Map<K, Promise<V>>();
+    return (key: K, job: () => Promise<V>): Promise<V> => {
+        let result = running.get(key);
+        if (!result) running.set(key, (result = job().finally(() => running.delete(key))));
+        return result;
+    };
+}

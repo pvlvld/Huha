@@ -101,8 +101,7 @@ describe("messages written in the name of a channel", () => {
         expect(telegram.calls("deleteMessage")).toHaveLength(1);
     });
 
-    // CAS lists users, but it is asked about the id of the channel too.
-    test("a channel is looked up in CAS", async () => {
+    test("a channel is not looked up in CAS, which lists only people", async () => {
         const group = await createGroup({ owner: createUser(), settings: { cas_check: true } });
         const asked: string[] = [];
         stubHttp("https://api.cas.chat/", (url) => {
@@ -112,7 +111,7 @@ describe("messages written in the name of a channel", () => {
 
         await sendMessage({ chat: group, from: CHANNEL_SENDER, sender_chat: channel, text: "ok" });
 
-        expect(asked).toEqual([String(channel.id)]);
+        expect(asked).toEqual([]);
     });
 
     test("an anonymous admin writes as the chat itself and is never looked up or slowed down", async () => {
