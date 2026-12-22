@@ -178,7 +178,6 @@ Never change `src` to make a test pass. Pin what happens now and say why it look
   the row. Pass at least one setting.
 - **Stored settings leave out defaults,** except arrays such as `reply_msg`, which are always written. Prefer
   `toMatchObject` over `toEqual`.
-- **Banned people.** Names with `bad name` and usernames with `badusername` match the fake block lists in `support/env.ts`.
 - **Old messages.** Messages older than 60 seconds are ignored, so do not hardcode `date`.
 - **Fake timers and caches.** Both `lru-cache` and `node-cache` entries expire when the fake clock moves.
 - **The fake Telegram is simple.** `banChatMember` and similar calls are recorded but do not change the member list

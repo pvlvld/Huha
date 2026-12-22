@@ -8,7 +8,7 @@ import {
     telegram,
     type IMessageInput,
 } from "../../support/bot";
-import { createBannedPerson, gif, photo, sticker, wasDeleted } from "./content";
+import { createCasListedPerson, gif, photo, sticker, wasDeleted } from "./content";
 
 type IContent = Partial<IMessageInput>;
 
@@ -22,9 +22,9 @@ const kinds: [string, IContent][] = [
 ];
 
 describe("the sender is checked whatever the message contains", () => {
-    test.each(kinds)("a person with a blocked name is banned for %s", async (_, content) => {
-        const person = createBannedPerson();
-        const group = await createGroup({ owner: createUser(), settings: { cas_check: false } });
+    test.each(kinds)("a person listed in CAS is banned for %s", async (_, content) => {
+        const person = createCasListedPerson();
+        const group = await createGroup({ owner: createUser(), settings: { cas_check: true } });
 
         const message = await sendMessage({ chat: group, from: person, ...content });
 
@@ -43,22 +43,23 @@ describe("the sender is checked whatever the message contains", () => {
     });
 
     test("editing a text or a caption is checked too, a changed photo is not", async () => {
-        const group = await createGroup({ owner: createUser(), settings: { cas_check: false } });
+        const listed = createCasListedPerson();
+        const group = await createGroup({ owner: createUser(), settings: { cas_check: true } });
         const from = createUser();
         const text = await sendMessage({ chat: group, from, text: "ok" });
         const captioned = await sendMessage({ chat: group, from, ...photo, caption: "ok" });
         const picture = await sendMessage({ chat: group, from, ...photo });
 
-        const renamed = { ...from, last_name: "Bad Name" };
-        await editMessage(text, { from: renamed, text: "fine" });
-        await editMessage(captioned, { from: renamed, caption: "fine" });
-        await editMessage(picture, { from: renamed });
+        // The edits arrive from a listed sender, so whatever gets checked is removed.
+        await editMessage(text, { from: listed, text: "fine" });
+        await editMessage(captioned, { from: listed, caption: "fine" });
+        await editMessage(picture, { from: listed });
 
         expect([text, captioned, picture].map(wasDeleted)).toEqual([true, true, false]);
     });
 
     test("nobody is checked in a private chat with the bot", async () => {
-        const person = createBannedPerson();
+        const person = createCasListedPerson();
 
         await sendMessage({ chat: privateChat(person), from: person, text: "ыыы" });
 

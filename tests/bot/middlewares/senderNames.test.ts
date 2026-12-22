@@ -84,35 +84,6 @@ describe("messages written in the name of a channel", () => {
         ]);
     });
 
-    // BUG?: the same mix-up for blocked names: banChatMember with the id of a channel does not work in Telegram.
-    test("a channel with a blocked name is banned as if it were a user", async () => {
-        const group = await createGroup({ owner: createUser(), settings: { cas_check: false } });
-
-        const message = await sendMessage({
-            chat: group,
-            from: CHANNEL_SENDER,
-            sender_chat: { ...channel, title: "Bad Name" },
-            text: "ok",
-        });
-
-        expect(wasDeleted(message)).toBe(true);
-        expect(telegram.payloads("banChatMember")).toEqual([{ chat_id: group.id, user_id: channel.id }]);
-        expect(telegram.calls("banChatSenderChat")).toEqual([]);
-    });
-
-    test("a blocked username of the channel counts as well", async () => {
-        const group = await createGroup({ owner: createUser(), settings: { cas_check: false } });
-
-        const message = await sendMessage({
-            chat: group,
-            from: CHANNEL_SENDER,
-            sender_chat: { ...channel, username: "my_badusername" },
-            text: "ok",
-        });
-
-        expect(wasDeleted(message)).toBe(true);
-    });
-
     // BUG?: CAS lists users, but it is asked about the id of the channel.
     test("a channel is looked up in CAS", async () => {
         const group = await createGroup({ owner: createUser(), settings: { cas_check: true } });

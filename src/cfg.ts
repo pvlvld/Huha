@@ -7,10 +7,6 @@ const requiredEnv = [
     "BOT_TOKEN",
     "DATABASE_URL",
     "DADDY",
-    "RU_RAID",
-    "RU_USERNAMES",
-    "RU_NAMES",
-    "RU_STARTS",
 ] as const;
 
 let _log_lvl = 0;

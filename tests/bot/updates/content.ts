@@ -2,6 +2,7 @@ import type { Animation, ChatMember, ChatMemberUpdated, Document, Message, Stick
 import { RU_GIFS } from "../../../src/consts/restricted.gifs";
 import { RU_STICKERS } from "../../../src/consts/restricted.stickers";
 import { createUser, sendUpdate, telegram, type IGroup } from "../../support/bot";
+import { stubHttp } from "../../support/network";
 
 /** Message content and updates shared by the tests of non-command updates. */
 
@@ -25,8 +26,17 @@ export const photo = {
     photo: [{ file_id: "photo-file", file_unique_id: "photo-unique", width: 90, height: 90 }],
 };
 
-/** A name from the fake block list in tests/support/env.ts. */
-export const createBannedPerson = (): User => createUser({ first_name: "Bad", last_name: "Name" });
+/** Somebody CAS lists as a spammer until the test ends. Only chats with `cas_check` on ask. */
+export function createCasListedPerson(): User {
+    const person = createUser();
+    const record = { reasons: [1], offenses: 1, messages: null, time_added: "" };
+    stubHttp("https://api.cas.chat/", (url) =>
+        Response.json(
+            new URL(url).searchParams.get("user_id") === String(person.id) ? { ok: true, result: record } : { ok: false },
+        ),
+    );
+    return person;
+}
 
 /** What Telegram shows as the sender of anonymous admins and of channels. */
 export const ANONYMOUS_ADMIN: User = {

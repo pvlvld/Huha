@@ -7,11 +7,6 @@ export const TEST_ENV = {
     TZ: "UTC",
     BOT_TOKEN: "100000001:TEST-TOKEN",
     DADDY: String(OWNER_ID),
-    // Substrings of names and usernames that get a user banned (see src/handlers/userHandler.ts).
-    RU_USERNAMES: "badusername|worseusername",
-    RU_NAMES: "bad name|worse name",
-    RU_RAID: "raid",
-    RU_STARTS: "start",
     // Any non-empty value turns on logging in src/db.
     DEBUG: "",
     // Without it, utils/getPublicIP.ts asks an external service.

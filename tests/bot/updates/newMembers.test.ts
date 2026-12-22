@@ -3,9 +3,10 @@ import type { User } from "@grammyjs/types";
 import { CHAT_WELCOME_MESSAGES } from "../../../src/consts/chatWelcomeMesages";
 import { createGroup, createUser, sendMessage, telegram, type IGroup } from "../../support/bot";
 import { stubHttp } from "../../support/network";
-import { createBannedPerson, wasDeleted } from "./content";
+import { createCasListedPerson, wasDeleted } from "./content";
 
 const SETTINGS = { cas_check: false };
+const CAS_ON = { cas_check: true };
 
 const join = (chat: IGroup, newcomers: User[], from = newcomers[0]) =>
     sendMessage({ chat, from, new_chat_members: newcomers });
@@ -23,20 +24,10 @@ describe("people join a chat", () => {
         expect(telegram.calls("banChatMember")).toEqual([]);
     });
 
-    test("a newcomer with a blocked name is banned and the join message is deleted", async () => {
-        const newcomer = createBannedPerson();
-        const group = await createGroup({ owner: createUser(), settings: SETTINGS });
-
-        const message = await join(group, [newcomer]);
-
-        expect(telegram.payloads("banChatMember")).toEqual([{ chat_id: group.id, user_id: newcomer.id }]);
-        expect(wasDeleted(message)).toBe(true);
-    });
-
     test("when an admin adds somebody, the added person is checked, not the admin", async () => {
         const admin = createUser();
-        const newcomer = createBannedPerson();
-        const group = await createGroup({ admins: [admin], settings: SETTINGS });
+        const newcomer = createCasListedPerson();
+        const group = await createGroup({ admins: [admin], settings: CAS_ON });
 
         await join(group, [newcomer], admin);
 
@@ -50,9 +41,10 @@ describe("people join a chat", () => {
             Response.json({ ok: true, result: { reasons: [1], offenses: 1, messages: null, time_added: "" } }),
         );
 
-        await join(group, [newcomer]);
+        const message = await join(group, [newcomer]);
 
         expect(bannedUsers()).toEqual([newcomer.id]);
+        expect(wasDeleted(message)).toBe(true);
         const [notice] = telegram.payloads("sendMessage");
         expect(notice.text).toContain("Spammer");
         expect(notice.text).toContain("CAS");
@@ -60,9 +52,10 @@ describe("people join a chat", () => {
 
     // BUG?: when several people are added at once, only the first of them is checked.
     test("the second person added in one go is not checked", async () => {
-        const group = await createGroup({ owner: createUser(), settings: SETTINGS });
+        const listed = createCasListedPerson();
+        const group = await createGroup({ owner: createUser(), settings: CAS_ON });
 
-        await join(group, [createUser(), createBannedPerson()], createUser());
+        await join(group, [createUser(), listed], createUser());
 
         expect(telegram.calls("banChatMember")).toEqual([]);
     });
@@ -86,8 +79,8 @@ describe("chats with a welcome message", () => {
     const greeted: number[] = [];
 
     /** Welcome messages are a constant in the source, listed by chat id. */
-    async function createGreetingGroup(text: string): Promise<IGroup> {
-        const group = await createGroup({ owner: createUser(), settings: SETTINGS });
+    async function createGreetingGroup(text: string, settings = SETTINGS): Promise<IGroup> {
+        const group = await createGroup({ owner: createUser(), settings });
         CHAT_WELCOME_MESSAGES[group.id] = text;
         greeted.push(group.id);
         return group;
@@ -126,14 +119,14 @@ describe("chats with a welcome message", () => {
     });
 
     test("the greeting of a banned newcomer is removed again", async () => {
-        const newcomer = createBannedPerson();
-        const group = await createGreetingGroup("Welcome!");
+        const newcomer = createCasListedPerson();
+        const group = await createGreetingGroup("Welcome!", CAS_ON);
 
         await join(group, [newcomer]);
 
         expect(bannedUsers()).toEqual([newcomer.id]);
-        const greeting = telegram.calls("sendMessage");
-        expect(greeting).toHaveLength(1);
-        expect(() => telegram.lastBotMessage(group.id)).toThrow("no message");
+        // Only the CAS notice stays.
+        expect(telegram.calls("sendMessage")).toHaveLength(2);
+        expect(telegram.lastBotMessage(group.id).text).toContain("CAS");
     });
 });

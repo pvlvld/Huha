@@ -36,7 +36,7 @@ describe("getPublicIP", () => {
 describe("cfg", () => {
     const loadCfg = async () => (await load("../../../src/cfg")).default;
 
-    for (const name of ["BOT_TOKEN", "DATABASE_URL", "DADDY", "RU_RAID", "RU_USERNAMES", "RU_NAMES", "RU_STARTS"]) {
+    for (const name of ["BOT_TOKEN", "DATABASE_URL", "DADDY"]) {
         test(`refuses to start without ${name} and says which variable is missing`, async () => {
             const saved = process.env[name];
             delete process.env[name];
@@ -49,9 +49,13 @@ describe("cfg", () => {
     }
 
     test("takes the values from the environment, also empty ones", async () => {
-        process.env.RU_RAID = "";
-
-        expect(await loadCfg()).toMatchObject({ RU_NAMES: TEST_ENV.RU_NAMES, RU_RAID: "" });
+        const saved = process.env.DATABASE_URL;
+        process.env.DATABASE_URL = "";
+        try {
+            expect(await loadCfg()).toMatchObject({ BOT_TOKEN: TEST_ENV.BOT_TOKEN, DATABASE_URL: "" });
+        } finally {
+            process.env.DATABASE_URL = saved;
+        }
     });
 
     test("cannot be changed later, except for the advertisement text", async () => {
