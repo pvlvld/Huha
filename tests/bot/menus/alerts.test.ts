@@ -69,6 +69,8 @@ describe("texts of warnings", () => {
         expect(telegram.payloads("sendMessage")).toEqual([
             { chat_id: owner.id, text: "<b>Українською!</b>", parse_mode: "HTML" },
         ]);
+        // Without an answer the button keeps spinning.
+        expect(telegram.calls("answerCallbackQuery")).toHaveLength(1);
     });
 
     test("the templates for texts are explained", async () => {
@@ -90,6 +92,8 @@ describe("texts of warnings", () => {
         expect(telegram.payloads("sendMessage")).toEqual([
             { chat_id: owner.id, text: "<b>Друга</b>", parse_mode: "HTML" },
         ]);
+        // Without an answer the button keeps spinning.
+        expect(telegram.calls("answerCallbackQuery")).toHaveLength(1);
     });
 
     test("the bin deletes the text next to it, until one is left", async () => {

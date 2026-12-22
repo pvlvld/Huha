@@ -25,6 +25,7 @@ export const settings_alert_messages = new Menu<MyContext>("settings-alert-messa
         range
             .text(group_settings.reply_msg[0], (ctx) => {
                 ctx.reply(group_settings.reply_msg[0], { parse_mode: "HTML" });
+                ctx.answerCallbackQuery();
             })
             .row()
             .text("➕", async (ctx) => {
@@ -52,6 +53,7 @@ export const settings_alert_messages = new Menu<MyContext>("settings-alert-messa
                         ],
                         { parse_mode: "HTML" }
                     );
+                    ctx.answerCallbackQuery();
                 })
                 .text("🗑", async (ctx) => {
                     await removeReply(
