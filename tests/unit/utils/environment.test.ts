@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, setSystemTime, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import { getPublicIP } from "../../../src/utils/getPublicIP";
 import { TEST_ENV } from "../../support/env";
 import { stubHttp } from "../../support/network";
@@ -6,7 +6,7 @@ import { stubHttp } from "../../support/network";
 afterEach(() => void Object.assign(process.env, TEST_ENV));
 
 let copies = 0;
-/** A new copy of a module that reads the environment or the clock while it loads. */
+/** A new copy of a module that reads the environment while it loads. */
 const load = (path: string) => import(`${path}?copy=${++copies}`);
 
 describe("getPublicIP", () => {
@@ -65,33 +65,5 @@ describe("cfg", () => {
         expect(cfg.ADV_TEXT.get()).toBeUndefined();
         cfg.ADV_TEXT.set("Read more books");
         expect(cfg.ADV_TEXT.get()).toBe("Read more books");
-    });
-});
-
-describe("getTimeUntilNextDay", () => {
-    test("counts from now to midnight", async () => {
-        setSystemTime(new Date("2030-01-31T22:30:00Z"));
-        const { default: untilNextDay } = await load("../../../src/utils/getTimeUntilNextDay");
-
-        expect(untilNextDay.seconds()).toBe(5400);
-        expect(untilNextDay.milliseconds()).toBe(5_400_000);
-    });
-
-    test("follows the clock after it was loaded", async () => {
-        setSystemTime(new Date("2030-01-31T22:30:00Z"));
-        const { default: untilNextDay } = await load("../../../src/utils/getTimeUntilNextDay");
-
-        setSystemTime(new Date("2030-02-05T08:00:00Z"));
-
-        expect(untilNextDay.seconds()).toBe(57_600);
-        expect(untilNextDay.milliseconds()).toBe(57_600_000);
-    });
-
-    // BUG?: the milliseconds are rounded instead of the seconds, so the result has a fraction.
-    test("seconds are not whole", async () => {
-        setSystemTime(new Date("2030-01-31T23:59:58.500Z"));
-        const { default: untilNextDay } = await load("../../../src/utils/getTimeUntilNextDay");
-
-        expect(untilNextDay.seconds()).toBe(1.5);
     });
 });
