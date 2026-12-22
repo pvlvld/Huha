@@ -18,7 +18,7 @@ async function getChatOwnerClickable(ctx: MyContext) {
   if (!chat_owner.length) return;
 
   return await ctx.reply(
-    `[${chat_owner[0].name}](tg://user?id=${chat_owner[0].id})\n@${chat_owner[0].username}`,
+    `[${chat_owner[0].name}](tg://user?id=${chat_owner[0].id})\n@${chat_owner[0].username || "-"}`,
     { parse_mode: "Markdown" }
   );
 }

@@ -18,7 +18,7 @@ async function getChatAdminsClickable(ctx: MyContext) {
   let reply = "";
 
   chat_admins.forEach((admin) => {
-    reply += `\n\n[${admin.name}](tg://user?id=${admin.id})\n@${admin.username}`;
+    reply += `\n\n[${admin.name}](tg://user?id=${admin.id})\n@${admin.username || "-"}`;
   });
 
   return await ctx.reply(reply, { parse_mode: "Markdown" });

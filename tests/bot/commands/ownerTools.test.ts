@@ -186,13 +186,12 @@ describe("!owner and !admins", () => {
         expect(text).not.toContain("Petro");
     });
 
-    // BUG?: a missing username is printed as "@null".
-    test("a person without a username is shown as @null", async () => {
+    test("a person without a username is shown with a dash", async () => {
         const group = await newGroup();
         const other = await newGroup();
         await run(group, `!owner ${other.id}`);
         await run(group, `!admins ${other.id}`);
-        expect(textsTo(group)).toEqual([expect.stringMatching(/@null$/), expect.stringMatching(/@null$/)]);
+        expect(textsTo(group)).toEqual([expect.stringMatching(/\n@-$/), expect.stringMatching(/\n@-$/)]);
     });
 
     test("both stay silent when nobody fits", async () => {
