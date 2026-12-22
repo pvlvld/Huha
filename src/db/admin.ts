@@ -13,28 +13,24 @@ export const createAdminWithGroup = async (adminWithPerm: AdminInputWithPerm, gr
     const { has_moder_perm, status } = adminWithPerm;
     const admin = (({ has_moder_perm, status, ...o }) => o)(adminWithPerm);
 
-    try {
-        // First check if admin exists
-        const existingAdmin = await prisma.admin.findUnique({
-            where: { id: admin.id }
-        });
+    // First check if admin exists
+    const existingAdmin = await prisma.admin.findUnique({
+        where: { id: admin.id }
+    });
 
-        // Create or connect admin based on existence
-        const adminData = existingAdmin 
-            ? { connect: { id: admin.id } }
-            : { create: admin };
+    // Create or connect admin based on existence
+    const adminData = existingAdmin 
+        ? { connect: { id: admin.id } }
+        : { create: admin };
 
-        return await prisma.adminToGroup.create({
-            data: {
-                has_moder_perm,
-                status,
-                group: { connectOrCreate: { where: { id: group.id }, create: group } },
-                admin: adminData,
-            },
-        });
-    } catch (e) {
-        console.error(e);
-    }
+    return await prisma.adminToGroup.create({
+        data: {
+            has_moder_perm,
+            status,
+            group: { connectOrCreate: { where: { id: group.id }, create: group } },
+            admin: adminData,
+        },
+    });
 };
 
 export const getAllAdminId = async () => {
@@ -67,7 +63,7 @@ export const updateAdminWithGroup = async (adminWithPerm: AdminInputWithPerm, gr
 };
 
 // Return type: Promise<Required<Prisma.AdminToGroupUncheckedUpdateInput>>
-export const upsertAdminWithGroup = async (adminWithPerm: AdminInputWithPerm, group: GroupInput) => {
+export const upsertAdminWithGroup = async (adminWithPerm: AdminInputWithPerm, group: GroupInput, retries = 2) => {
     //TODO: fix duplicates in db
     const admin_to_group = await prisma.adminToGroup.findFirst({
         where: {
@@ -76,14 +72,20 @@ export const upsertAdminWithGroup = async (adminWithPerm: AdminInputWithPerm, gr
         },
     });
 
-    if (!admin_to_group) {
-        try {
-            await createAdminWithGroup(adminWithPerm, group);
-        } catch (error) {
-            await updateAdminWithGroup(adminWithPerm, group);
-        }
-    } else {
+    if (admin_to_group) {
         await updateAdminWithGroup(adminWithPerm, group);
+        return;
+    }
+
+    try {
+        await createAdminWithGroup(adminWithPerm, group);
+    } catch (e) {
+        // Someone else inserted the same admin, group or link first. It exists now, so the next try connects it.
+        if (retries && e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+            await upsertAdminWithGroup(adminWithPerm, group, retries - 1);
+        } else {
+            console.error(e);
+        }
     }
 };
 
