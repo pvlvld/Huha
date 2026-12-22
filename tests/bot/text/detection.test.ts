@@ -96,12 +96,15 @@ describe("one-letter prepositions (ru_preposition)", () => {
         expect(await caughtWords(`їдемо в район с.${village} завтра`, on)).toEqual([]);
     });
 
-    // BUG?: removing smiles also cuts the last letter of any word that ends in "с" before ":" or ")",
-    // so turning the preposition filter on hides Russian words that are caught without it.
-    test("misses a Russian word ending in «с» before a colon or a bracket", async () => {
-        expect(await caughtWords("сейчас) добре")).toEqual(["сейчас"]);
-        expect(await caughtWords("сейчас) добре", on)).toEqual([]);
-        expect(await caughtWords("сейчас: добре", on)).toEqual([]);
+    test("keeps a word ending in «с» whole before a colon or a bracket", async () => {
+        expect(await caughtWords("сейчас) добре", on)).toEqual(["сейчас"]);
+        expect(await caughtWords("сейчас: добре", on)).toEqual(["сейчас"]);
+        expect(await caughtWords("сейчас:) добре", on)).toEqual(["сейчас"]);
+    });
+
+    test.each([":с", "с:", "с)", ":С"])("still ignores the smile «%s»", async (smile) => {
+        expect(await caughtWords(`добрий день ${smile}`, on)).toEqual([]);
+        expect(await caughtWords(`добрий день${smile === ":с" ? smile : ` ${smile}`}`, on)).toEqual([]);
     });
 
     // BUG?: the word "before" the first one is looked up at index -1, which is the last word of the message.

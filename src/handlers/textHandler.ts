@@ -60,7 +60,8 @@ function removeQuoted(text: string) {
 }
 
 function removeSsmile(text: string) {
-    return text.replace(/:с|с:|с\)/gi, " ");
+    // Only a "с" that is not part of a word: "сейчас)" is not a smile.
+    return text.replace(/:с(?!\p{L})|(?<!\p{L})с[:)]/giu, " ");
 }
 
 function removeUsernames(text: string) {
