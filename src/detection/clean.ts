@@ -44,7 +44,7 @@ const URL_REGEXP = /\bhttps?:\/\/\S+|\bt\.me\/\S+|\bwww\.\S+/g;
 // A word is a run of digits, letters, "+" or "-". Same words as replacing every other character
 // with a space and splitting on whitespace, in one pass. Keep the "i" flag: with "u" it makes
 // characters that case-fold to a letter (U+0345) count as letters, as the old replace() did.
-const WORD_REGEXP = /[\d\p{L}+\-]+/giu;
+const WORD_REGEXP = /[\d\p{L}+-]+/giu;
 
 // Unique words in order of first appearance, without apostrophes, usernames and links.
 export function getUniqueWords(text: string): string[] {

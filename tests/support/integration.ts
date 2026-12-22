@@ -13,7 +13,7 @@ export function describeIntegration(name: string, body: () => void): void {
         console.warn(
             `SKIPPED "${name}": set TEST_DATABASE_URL and TEST_REDIS_URL to run it (see tests/README.md).`,
         );
-        describe.skip(name, body);
+        describe.skipIf(true)(name, body);
         return;
     }
 

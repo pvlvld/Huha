@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import type { ChatMember, User } from "@grammyjs/types";
+import type { User } from "@grammyjs/types";
 import {
     administrator,
     botOwner,

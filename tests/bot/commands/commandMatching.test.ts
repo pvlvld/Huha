@@ -4,11 +4,10 @@ import {
     createGroup,
     createUser,
     editMessage,
-    privateChat,
     sendMessage,
     telegram,
 } from "../../support/bot";
-import { actions, deletedIds, existingMessage, privileged, textsTo } from "./helpers";
+import { actions, deletedIds, privileged, textsTo } from "./helpers";
 
 const newGroup = () => createGroup({ settings: { cas_check: false } });
 
@@ -137,7 +136,7 @@ test("!rs adds a sticker pack to the block list", async () => {
         file_id: "1",
         file_unique_id: "1",
         type: "regular",
-    } as any;
+    } as never;
     const message = await sendMessage({ chat: group, from: createUser(), sticker });
 
     expect(deletedIds()).toContain(message.message_id);

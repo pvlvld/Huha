@@ -148,7 +148,7 @@ describe("texts of warnings", () => {
     });
 
     test("at the maximum count the texts can still be deleted, but none added", async () => {
-        const { owner, menu } = await ownerInMenu(PATH, {
+        const { menu } = await ownerInMenu(PATH, {
             reply_msg: ["1", "2", "3"],
             reply_max_amount: 3,
         });

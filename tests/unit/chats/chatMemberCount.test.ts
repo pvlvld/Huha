@@ -1,5 +1,5 @@
 import { describe, expect, jest, test } from "bun:test";
-import { botOwner, sendMessage, settle, telegram, type IGroup } from "../../support/bot";
+import { botOwner, sendMessage, telegram, type IGroup } from "../../support/bot";
 import { db } from "../../support/fakePrisma";
 import { createChat } from "../fixtures";
 

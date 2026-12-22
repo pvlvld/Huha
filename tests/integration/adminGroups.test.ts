@@ -1,7 +1,6 @@
 import { expect, test } from "bun:test";
 import { getSlowModeRestrictionKey } from "../../src/modules/chat-settings/slow-mode-keys";
 import {
-    bot,
     botOwner,
     administrator,
     createGroup,

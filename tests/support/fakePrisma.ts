@@ -29,6 +29,8 @@ export function resetFakeDb(): void {
     for (const table of Object.values(db)) table.clear();
 }
 
+// The arguments of any Prisma query: the fake reads whichever keys the query has.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type IArgs = Record<string, any>;
 
 const linkKey = (adminId: bigint | number, groupId: bigint | number) => `${adminId}:${groupId}`;

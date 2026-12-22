@@ -4,11 +4,12 @@
  */
 import { serveTelegram } from "./network";
 import { BOT_USER } from "./telegram";
+import type { IPayload } from "./telegram";
 
 export interface IPolling {
     /** Answers to `getUpdates`, in turn: a list of updates, or an API error code. */
     batches: (object[] | number)[];
-    calls: { method: string; payload: Record<string, any> }[];
+    calls: { method: string; payload: IPayload }[];
     /** `sendMessage` is answered only after this. */
     sending: Promise<unknown>;
 }

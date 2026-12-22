@@ -11,9 +11,13 @@ import { serveTelegram } from "./network";
  * the member list, and message text is kept as sent, with its Markdown or HTML markup.
  */
 
+// The payload of any Bot API method. Tests read its fields without narrowing them by the method.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type IPayload = Record<string, any>;
+
 export interface IApiCall {
     method: string;
-    payload: Record<string, any>;
+    payload: IPayload;
 }
 
 export interface IApiError {
@@ -57,8 +61,7 @@ export const telegram = {
     calls: (method?: string): IApiCall[] =>
         calls.filter((call) => !method || call.method === method),
     /** Payloads of one method, the shortest way to assert on what the bot sent. */
-    payloads: (method: string): Record<string, any>[] =>
-        telegram.calls(method).map((call) => call.payload),
+    payloads: (method: string): IPayload[] => telegram.calls(method).map((call) => call.payload),
     /** Forgets recorded calls, e.g. those made while a test was being set up. */
     clearCalls: (): void => void calls.splice(0),
     /**
@@ -107,7 +110,7 @@ function chatById(id: unknown): ITestChat {
     return chat;
 }
 
-function sendMessage(payload: Record<string, any>): Message {
+function sendMessage(payload: IPayload): Message {
     const chat = chatById(payload.chat_id);
     const { text, caption, reply_markup } = payload;
     const message = {
@@ -123,7 +126,7 @@ function sendMessage(payload: Record<string, any>): Message {
     return message;
 }
 
-function editMessage(payload: Record<string, any>): Message {
+function editMessage(payload: IPayload): Message {
     const message = telegram.message(Number(payload.chat_id), payload.message_id);
     if (!message)
         throw new ApiFailure({ code: 400, description: "Bad Request: message to edit not found" });
@@ -141,7 +144,7 @@ function editMessage(payload: Record<string, any>): Message {
 
 const succeed = () => true;
 
-const methods: Record<string, (payload: Record<string, any>) => unknown> = {
+const methods: Record<string, (payload: IPayload) => unknown> = {
     getMe: () => ({
         ...BOT_USER,
         can_join_groups: true,
@@ -202,7 +205,7 @@ const methods: Record<string, (payload: Record<string, any>) => unknown> = {
     unbanChatSenderChat: succeed,
 };
 
-async function readPayload(init?: RequestInit): Promise<Record<string, any>> {
+async function readPayload(init?: RequestInit): Promise<IPayload> {
     const type = new Headers(init?.headers).get("content-type") ?? "";
     // grammY switches to a multipart stream when a call uploads a file.
     if (type.startsWith("multipart/"))
@@ -212,10 +215,7 @@ async function readPayload(init?: RequestInit): Promise<Record<string, any>> {
     return init?.body ? JSON.parse(String(init.body)) : {};
 }
 
-function takeFailure(
-    method: string,
-    payload: Record<string, any>,
-): IApiError | "network" | undefined {
+function takeFailure(method: string, payload: IPayload): IApiError | "network" | undefined {
     const failure = failures.get(method);
     if (!failure || (failure.chatId !== undefined && failure.chatId !== Number(payload.chat_id)))
         return undefined;
@@ -223,7 +223,7 @@ function takeFailure(
     return failure.error;
 }
 
-function answer(method: string, payload: Record<string, any>): Response {
+function answer(method: string, payload: IPayload): Response {
     try {
         const failure = takeFailure(method, payload);
         if (failure === "network") throw new Error("Test network failure");

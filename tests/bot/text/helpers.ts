@@ -8,6 +8,7 @@ import {
     type IGroup,
     type IMessageInput,
 } from "../../support/bot";
+import type { IPayload } from "../../support/telegram";
 
 /** A word from the Russian dictionary without letters that only Russian has, so only the dictionary finds it. */
 export const RUSSIAN = "сегодня";
@@ -30,7 +31,7 @@ export const isDeleted = (message: Message): boolean =>
     telegram.message(message.chat.id, message.message_id) === undefined;
 
 /** What the bot sent to one chat. Reports to the bot owner go to a different chat. */
-export const sentTo = (chat: { id: number }): Record<string, any>[] =>
+export const sentTo = (chat: { id: number }): IPayload[] =>
     telegram.payloads("sendMessage").filter((payload) => payload.chat_id === chat.id);
 
 export interface IPosted {

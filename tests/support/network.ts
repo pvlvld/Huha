@@ -72,6 +72,8 @@ export function installNetworkGuard(allowedPorts: number[]): void {
     }
 
     const connect = net.Socket.prototype.connect;
+    // `connect` is overloaded: the arguments are told apart below.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     net.Socket.prototype.connect = function (this: net.Socket, ...args: any[]) {
         // net.connect() passes its normalized arguments as one nested array.
         const [first, second] = Array.isArray(args[0]) ? args[0] : args;

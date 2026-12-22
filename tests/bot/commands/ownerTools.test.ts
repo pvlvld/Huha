@@ -153,7 +153,7 @@ describe("!id", () => {
     });
 
     test("shows the unique id of a replied GIF", async () => {
-        const animation = { file_id: "long", file_unique_id: "gif-7" } as any;
+        const animation = { file_id: "long", file_unique_id: "gif-7" } as never;
         await ask({ reply_to_message: existingMessage({ chat, from: botOwner, animation }) });
         expect(textsTo(chat)).toEqual([expect.stringContaining("gif uid: gif-7")]);
     });

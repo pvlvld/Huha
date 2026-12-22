@@ -1,6 +1,7 @@
 import type { Message, User } from "@grammyjs/types";
 import type { ChatSettings } from "../../src/modules/chat-settings/chat-settings.types";
 import { createGroup, createUser, sendMessage, telegram, type IGroup } from "../support/bot";
+import type { IPayload } from "../support/telegram";
 
 /** Two words from the dictionary, one of them with a letter that only Russian has. */
 export const RUSSIAN_TEXT = "это хорошо";
@@ -42,6 +43,6 @@ export async function russianWarning(
 }
 
 /** Messages the bot sent to one chat. Its reports to the owner go through the same method. */
-export function sentTo(chat: { id: number }): Record<string, any>[] {
+export function sentTo(chat: { id: number }): IPayload[] {
     return telegram.payloads("sendMessage").filter((payload) => payload.chat_id === chat.id);
 }

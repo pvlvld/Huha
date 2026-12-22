@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { TEST_ENV } from "../../support/env";
-import { stubHttp } from "../../support/network";
 
 afterEach(() => void Object.assign(process.env, TEST_ENV));
 

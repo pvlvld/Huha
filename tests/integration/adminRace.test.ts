@@ -4,7 +4,6 @@ import { describeIntegration, eventually } from "../support/integration";
 import { services } from "../support/mode";
 import { newAdmin, newGroup } from "./records";
 import * as dbAdmin from "../../src/modules/chats/admins.repository";
-import * as dbGroup from "../../src/modules/chats/chats.repository";
 import { getChatAdminsCache } from "../../src/modules/chats/admins.service";
 import { getChatSettings } from "../../src/modules/chat-settings";
 

@@ -1,10 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { botOwner, createGroup, createUser, sendMessage, telegram } from "../../support/bot";
+import type { IPayload } from "../../support/telegram";
 
 const TOPIC = { message_thread_id: 77, is_topic_message: true } as const;
 const SETTINGS = { cas_check: false };
 
-const threadOf = (call: Record<string, any>) => call.message_thread_id;
+const threadOf = (call: IPayload) => call.message_thread_id;
 
 describe("chats with topics", () => {
     test("the bot answers in the topic where it was asked", async () => {
