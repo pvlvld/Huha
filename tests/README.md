@@ -13,9 +13,15 @@ You need [Bun](https://bun.sh) on your `PATH` and installed dependencies (`bun i
 | `bun run test:integration` | `tests/integration` against local Postgres and Redis                      |
 | `bun run test:coverage`    | `bun run test` with a coverage table                                      |
 | `bun run typecheck`        | Type-checks tests together with `src`                                     |
+| `bun run bench`            | Speed of the text check and of reactions to updates, see `bench/`         |
 
 One file: `bun test --isolate tests/bot/toggleSetting.test.ts`. **Always pass `--isolate`** (or `--parallel`, which
 implies it): the bot is a singleton, and bunfig.toml has no option for this. Without the flag every test fails with a hint.
+
+Before and after a change that could affect speed, on the same idle machine:
+`bun run bench --json after.json && bun bench/compare.ts bench/baseline.json after.json`.
+Between identical runs expect about 2 % noise in p50 (7 % for detection), 10 % in p99 and throughput, and
+now and then a much larger p99 outlier. `bench/baseline.json` is the median of three runs.
 
 Services for the integration tests:
 

@@ -15,6 +15,7 @@
         "test": "bun test --isolate",
         "test:integration": "TEST_DATABASE_URL=${TEST_DATABASE_URL:-postgresql://postgres:test@127.0.0.1:55439/anime_test} TEST_REDIS_URL=${TEST_REDIS_URL:-redis://127.0.0.1:63799} bun test --isolate tests/integration",
         "test:coverage": "bun test --isolate --coverage",
+        "bench": "bun bench/run.ts",
         "format": "bun fmt",
         "format:check": "bun fmt --check",
         "lint": "bun lint"

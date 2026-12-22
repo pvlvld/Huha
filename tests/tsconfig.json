@@ -7,6 +7,6 @@
         "moduleResolution": "bundler",
         "types": ["bun"]
     },
-    "include": ["**/*.ts", "../src/**/*"],
+    "include": ["**/*.ts", "../src/**/*", "../bench/**/*.ts"],
     "exclude": ["../node_modules"]
 }
