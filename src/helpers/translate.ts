@@ -7,11 +7,11 @@ import perevodTranslate from "./perevodTranslate";
  * @throws {Error} On API error / timeout.
  */
 async function translate(text: string): Promise<string> | never {
-  try {
-    return await googleTranslate(text);
-  } catch {
-    return await perevodTranslate(text);
-  }
+    try {
+        return await googleTranslate(text);
+    } catch {
+        return await perevodTranslate(text);
+    }
 }
 
 export default translate;

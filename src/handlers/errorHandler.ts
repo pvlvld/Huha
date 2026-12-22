@@ -2,7 +2,11 @@ import type { ApiError, Chat } from "@grammyjs/types";
 import { bot } from "../bot";
 import { DADDY } from "../consts/const";
 
-export async function errorHandler(error: ApiError | Error | string, chat?: Chat, callerFn_name?: string | undefined) {
+export async function errorHandler(
+    error: ApiError | Error | string,
+    chat?: Chat,
+    callerFn_name?: string | undefined,
+) {
     let errorLogMessage = getErrorLogMessage(error, chat, callerFn_name);
     if (!errorLogMessage) {
         console.error(error);
@@ -12,7 +16,11 @@ export async function errorHandler(error: ApiError | Error | string, chat?: Chat
     bot.api.sendMessage(DADDY, errorLogMessage).catch(() => {});
 }
 
-function getErrorLogMessage(error: ApiError | Error | string, chat?: Chat, callerFn_name?: string | undefined) {
+function getErrorLogMessage(
+    error: ApiError | Error | string,
+    chat?: Chat,
+    callerFn_name?: string | undefined,
+) {
     if (chat && chat?.type === "private") return;
     let errorLogMessage = "";
 

@@ -22,11 +22,20 @@ export function createChat(options: Parameters<typeof createGroup>[0] = {}): Pro
 }
 
 /** An ordinary member writes in Russian. */
-export function writeRussian(chat: IGroup, from: User = createUser(), extra: Partial<Message> = {}): Promise<Message> {
-    return sendMessage({ chat, from, text: RUSSIAN_TEXT, ...extra } as Parameters<typeof sendMessage>[0]);
+export function writeRussian(
+    chat: IGroup,
+    from: User = createUser(),
+    extra: Partial<Message> = {},
+): Promise<Message> {
+    return sendMessage({ chat, from, text: RUSSIAN_TEXT, ...extra } as Parameters<
+        typeof sendMessage
+    >[0]);
 }
 
-export async function russianWarning(settings: Partial<ChatSettings>, from: User = createUser()): Promise<string> {
+export async function russianWarning(
+    settings: Partial<ChatSettings>,
+    from: User = createUser(),
+): Promise<string> {
     const chat = await createChat({ settings });
     await writeRussian(chat, from);
     return sentTo(chat)[0].text;

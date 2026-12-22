@@ -1,5 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { buttons, createGroup, createUser, privateChat, sendMessage, sendUpdate, telegram } from "../../support/bot";
+import {
+    buttons,
+    createGroup,
+    createUser,
+    privateChat,
+    sendMessage,
+    sendUpdate,
+    telegram,
+} from "../../support/bot";
 import { breakDatabase, db } from "../../support/fakePrisma";
 
 describe("a chat gets a new title", () => {
@@ -8,7 +16,11 @@ describe("a chat gets a new title", () => {
         const settings = { cas_check: false, gif: false };
         const group = await createGroup({ title: "Book club", owner, settings });
 
-        await sendMessage({ chat: { ...group, title: "Film club" }, from: owner, new_chat_title: "Film club" });
+        await sendMessage({
+            chat: { ...group, title: "Film club" },
+            from: owner,
+            new_chat_title: "Film club",
+        });
 
         expect(JSON.parse(db.groups.get(BigInt(group.id))!.settings)).toEqual(settings);
         await sendMessage({ chat: privateChat(owner), from: owner, text: "/settings" });
@@ -36,7 +48,11 @@ describe("a chat gets a new title", () => {
 
     test("a database failure reaches the error handler of the bot", async () => {
         const owner = createUser();
-        const group = await createGroup({ title: "Book club", owner, settings: { cas_check: false } });
+        const group = await createGroup({
+            title: "Book club",
+            owner,
+            settings: { cas_check: false },
+        });
         await sendMessage({ chat: group, from: owner, text: "ok" });
         breakDatabase();
 

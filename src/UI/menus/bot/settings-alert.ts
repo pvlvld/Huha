@@ -31,20 +31,20 @@ const settings_alert = new Menu<MyContext>("settings-alert", {
                                 reply_remove: DEFAULT_CHAT_SETTINGS.reply_remove,
                                 reply_ttl: DEFAULT_CHAT_SETTINGS.reply_ttl,
                             },
-                            BigInt(ctx.from.id)
+                            BigInt(ctx.from.id),
                         );
                         ctx.menu.update();
                     } else {
                         await toggleSetting(chat_id, "reply_send", BigInt(ctx.from.id));
                         ctx.menu.update();
                     }
-                }
+                },
             )
             .text("?", (ctx) =>
                 ctx.answerCallbackQuery({
                     show_alert: true,
                     text: "Бот буде відповідати на повідомлення з російською вказуючи до 5 виявлених слів",
-                })
+                }),
             )
             .row();
 
@@ -61,37 +61,37 @@ const settings_alert = new Menu<MyContext>("settings-alert", {
                                     reply_remove: !group_settings.reply_remove,
                                     reply_ttl: DEFAULT_CHAT_SETTINGS.reply_ttl,
                                 },
-                                BigInt(ctx.from.id)
+                                BigInt(ctx.from.id),
                             );
                             ctx.menu.update();
                         } else {
                             await toggleSetting(chat_id, "reply_remove", BigInt(ctx.from.id));
                             ctx.menu.update();
                         }
-                    }
+                    },
                 )
                 .text("?", (ctx) =>
                     ctx.answerCallbackQuery({
                         show_alert: true,
                         text: "Бот буде видаляти свої повідомлення з попередженням про російську.",
-                    })
+                    }),
                 )
                 .row()
                 .text(
                     `Кнопки модерації ${getSettingsStatus.emoji(
                         group_settings,
-                        "moderation_buttons"
+                        "moderation_buttons",
                     )}`,
                     async (ctx) => {
                         await toggleSetting(chat_id, "moderation_buttons", BigInt(ctx.from.id));
                         ctx.menu.update();
-                    }
+                    },
                 )
                 .text("?", (ctx) =>
                     ctx.answerCallbackQuery({
                         show_alert: true,
                         text: 'Додавання кнопок "Бан" та "Видалити" під попередженнями.',
-                    })
+                    }),
                 )
                 .row()
                 .submenu("Повідомлення", "settings-alert-messages")

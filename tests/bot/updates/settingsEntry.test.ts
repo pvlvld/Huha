@@ -12,7 +12,10 @@ import {
 } from "../../support/bot";
 import { db } from "../../support/fakePrisma";
 
-const REFUSAL = expect.objectContaining({ text: "Схоже, що ти вже не адмін в цій групі :(", show_alert: true });
+const REFUSAL = expect.objectContaining({
+    text: "Схоже, що ти вже не адмін в цій групі :(",
+    show_alert: true,
+});
 
 async function openSettings(user: User) {
     await sendMessage({ chat: privateChat(user), from: user, text: "/settings" });
@@ -62,11 +65,20 @@ describe("rights are verified with Telegram when a chat is opened", () => {
     test("a former admin loses this chat, but keeps the others", async () => {
         const user = createUser();
         const settings = { gif: false };
-        const lost = await createGroup({ title: "Lost chat", owner: createUser(), admins: [user], settings });
+        const lost = await createGroup({
+            title: "Lost chat",
+            owner: createUser(),
+            admins: [user],
+            settings,
+        });
         await createGroup({ title: "Own chat", owner: user, settings });
         const menu = await openSettings(user);
 
-        telegram.addChat({ info: lost, members: new Map([[user.id, member(user)]]), memberCount: 2 });
+        telegram.addChat({
+            info: lost,
+            members: new Map([[user.id, member(user)]]),
+            memberCount: 2,
+        });
         await clickButton(menu, "Lost chat", user);
 
         expect(telegram.payloads("answerCallbackQuery")).toContainEqual(REFUSAL);
@@ -85,6 +97,8 @@ describe("rights are verified with Telegram when a chat is opened", () => {
         expect(buttons(menu).flat()).toContain("Own chat");
 
         await clickButton(menu, "Own chat", user);
-        expect(telegram.message(user.id, menu.message_id)?.text).toContain('Налаштування: "Own chat"');
+        expect(telegram.message(user.id, menu.message_id)?.text).toContain(
+            'Налаштування: "Own chat"',
+        );
     });
 });

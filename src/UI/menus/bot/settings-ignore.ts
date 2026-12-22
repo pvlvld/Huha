@@ -28,19 +28,19 @@ const settings_ignore = new Menu<MyContext>("settings-ignore", {
                                 ignore_admins: false,
                                 ignore_roles: false,
                             },
-                            BigInt(ctx.from.id)
+                            BigInt(ctx.from.id),
                         );
                         return ctx.menu.update();
                     }
                     await toggleSetting(chat_id, "ignore_admins", BigInt(ctx.from.id));
                     ctx.menu.update();
-                }
+                },
             )
             .text("?", (ctx) =>
                 ctx.answerCallbackQuery({
                     show_alert: true,
                     text: "Ігнорування адміністраторів з правом на видалення повідомлень та бан учасників.\nПовідомлення від прив'язаного каналу будуть проігноровані в будь-якому випадку.",
-                })
+                }),
             )
             .row()
 
@@ -54,19 +54,19 @@ const settings_ignore = new Menu<MyContext>("settings-ignore", {
                                 ignore_admins: true,
                                 ignore_roles: true,
                             },
-                            BigInt(ctx.from.id)
+                            BigInt(ctx.from.id),
                         );
                         return ctx.menu.update();
                     }
                     await toggleSetting(chat_id, "ignore_roles", BigInt(ctx.from.id));
                     ctx.menu.update();
-                }
+                },
             )
             .text("?", (ctx) =>
                 ctx.answerCallbackQuery({
                     show_alert: true,
                     text: "Ігнорування всіх адміністраторів (ролей) з будь-якими правами.",
-                })
+                }),
             )
             .row();
 

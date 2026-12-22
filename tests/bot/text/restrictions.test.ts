@@ -16,7 +16,10 @@ describe("punishment for a Russian message (ru_restrict_type)", () => {
     });
 
     test("mute takes away the right to write for the configured time", async () => {
-        const { group, user, message } = await post(RUSSIAN, { ru_restrict_type: "mute", ru_restrict_time: 600 });
+        const { group, user, message } = await post(RUSSIAN, {
+            ru_restrict_type: "mute",
+            ru_restrict_time: 600,
+        });
 
         expect(punishments()).toHaveLength(1);
         const [mute] = telegram.payloads("restrictChatMember");
@@ -32,7 +35,10 @@ describe("punishment for a Russian message (ru_restrict_type)", () => {
     });
 
     test("ban removes the author for the configured time", async () => {
-        const { group, user } = await post(RUSSIAN, { ru_restrict_type: "ban", ru_restrict_time: 600 });
+        const { group, user } = await post(RUSSIAN, {
+            ru_restrict_type: "ban",
+            ru_restrict_time: 600,
+        });
 
         expect(punishments()).toHaveLength(1);
         const [ban] = telegram.payloads("banChatMember");
@@ -56,25 +62,40 @@ describe("punishment for a Russian message (ru_restrict_type)", () => {
         expect(punishments()).toEqual([]);
     });
 
-    test.each(["mute", "ban"] as const)("admins lose the message, but get no %s", async (ru_restrict_type) => {
-        const admin = createUser();
-        const group = await chatWith({ ignore_admins: false, ru_restrict_type }, { admins: [admin] });
+    test.each(["mute", "ban"] as const)(
+        "admins lose the message, but get no %s",
+        async (ru_restrict_type) => {
+            const admin = createUser();
+            const group = await chatWith(
+                { ignore_admins: false, ru_restrict_type },
+                { admins: [admin] },
+            );
 
-        const message = await sendMessage({ chat: group, from: admin, text: RUSSIAN });
+            const message = await sendMessage({ chat: group, from: admin, text: RUSSIAN });
 
-        expect(isDeleted(message)).toBe(true);
-        expect(punishments()).toEqual([]);
-    });
+            expect(isDeleted(message)).toBe(true);
+            expect(punishments()).toEqual([]);
+        },
+    );
 
     test("a channel is banned as a channel", async () => {
-        const { group } = await post({ text: RUSSIAN, sender_chat: channel }, { ru_restrict_type: "ban" });
+        const { group } = await post(
+            { text: RUSSIAN, sender_chat: channel },
+            { ru_restrict_type: "ban" },
+        );
         expect(punishments()).toEqual([
-            { method: "banChatSenderChat", payload: { chat_id: group.id, sender_chat_id: channel.id } },
+            {
+                method: "banChatSenderChat",
+                payload: { chat_id: group.id, sender_chat_id: channel.id },
+            },
         ]);
     });
 
     test("a channel is not muted, only its message is removed", async () => {
-        const { message } = await post({ text: RUSSIAN, sender_chat: channel }, { ru_restrict_type: "mute" });
+        const { message } = await post(
+            { text: RUSSIAN, sender_chat: channel },
+            { ru_restrict_type: "mute" },
+        );
         expect(punishments()).toEqual([]);
         expect(isDeleted(message)).toBe(true);
     });
@@ -83,11 +104,17 @@ describe("punishment for a Russian message (ru_restrict_type)", () => {
         ["mute", "restrictChatMember", {}],
         ["ban", "banChatMember", {}],
         ["ban", "banChatSenderChat", { sender_chat: channel }],
-    ] as const)("when %s fails in %s, the message is still removed", async (type, method, fields) => {
-        telegram.fail(method, { code: 400, description: "Bad Request: not enough rights" });
-        const { group, message } = await post({ text: RUSSIAN, ...fields }, { ru_restrict_type: type });
-        expect(telegram.calls(method)).toHaveLength(1);
-        expect(isDeleted(message)).toBe(true);
-        expect(sentTo(group)).toHaveLength(1);
-    });
+    ] as const)(
+        "when %s fails in %s, the message is still removed",
+        async (type, method, fields) => {
+            telegram.fail(method, { code: 400, description: "Bad Request: not enough rights" });
+            const { group, message } = await post(
+                { text: RUSSIAN, ...fields },
+                { ru_restrict_type: type },
+            );
+            expect(telegram.calls(method)).toHaveLength(1);
+            expect(isDeleted(message)).toBe(true);
+            expect(sentTo(group)).toHaveLength(1);
+        },
+    );
 });

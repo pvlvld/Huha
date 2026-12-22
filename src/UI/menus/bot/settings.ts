@@ -39,7 +39,9 @@ export const menu_settings = new Menu<MyContext>("settings-main", {
         const addHiddenHint = () => {
             if (!hidden) return range;
             return range
-                .text("Не бачите чат?", () => ctx.answerCallbackQuery({ show_alert: true, text: NO_SETTINGS_RIGHTS }))
+                .text("Не бачите чат?", () =>
+                    ctx.answerCallbackQuery({ show_alert: true, text: NO_SETTINGS_RIGHTS }),
+                )
                 .row();
         };
 
@@ -52,8 +54,10 @@ export const menu_settings = new Menu<MyContext>("settings-main", {
                         show_alert: true,
                         text:
                             "Якщо ви додали бота в чат, впевніться, що він має права адміністратора, а у вас є права на видалення повідомлень, обмеження учасників та вимкнена анонімність." +
-                            (cfg.AUTHOR_USERNAME ? `\n\nЯкщо не працює, звертайтеся до @${cfg.AUTHOR_USERNAME}` : ""),
-                    })
+                            (cfg.AUTHOR_USERNAME
+                                ? `\n\nЯкщо не працює, звертайтеся до @${cfg.AUTHOR_USERNAME}`
+                                : ""),
+                    }),
                 )
                 .row();
             return addHiddenHint();

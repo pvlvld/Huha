@@ -2,7 +2,9 @@ import { describe, expect, test } from "bun:test";
 import type { ChatSettings } from "../../../src/types/settings";
 import { createGroup, createUser, sendUpdate, telegram } from "../../support/bot";
 
-type IJoinSettings = Partial<Pick<ChatSettings, "join_allow_uk" | "join_allow_other" | "join_decline_ru">>;
+type IJoinSettings = Partial<
+    Pick<ChatSettings, "join_allow_uk" | "join_allow_other" | "join_decline_ru">
+>;
 
 const ALL_OFF = { join_allow_uk: false, join_allow_other: false, join_decline_ru: false };
 const ALL_ON = { join_allow_uk: true, join_allow_other: true, join_decline_ru: true };

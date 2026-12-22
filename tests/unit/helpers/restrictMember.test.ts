@@ -7,12 +7,15 @@ const NOW = new Date("2030-05-01T12:00:00Z");
 const nowSeconds = NOW.getTime() / 1000;
 const channel = { id: -1_003_000_000_010, type: "channel", title: "Some channel" } as const;
 
-const sendSticker = (chat: IGroup, from: User) => sendMessage({ chat, from, sticker: BANNED_STICKER });
+const sendSticker = (chat: IGroup, from: User) =>
+    sendMessage({ chat, from, sticker: BANNED_STICKER });
 
 function restrictions() {
     return telegram
         .calls()
-        .filter(({ method }) => ["restrictChatMember", "banChatMember", "banChatSenderChat"].includes(method));
+        .filter(({ method }) =>
+            ["restrictChatMember", "banChatMember", "banChatSenderChat"].includes(method),
+        );
 }
 
 describe("punishment for Russian text", () => {
@@ -26,20 +29,31 @@ describe("punishment for Russian text", () => {
     test("mute takes away every right for ru_restrict_time seconds", async () => {
         setSystemTime(NOW);
         const author = createUser();
-        const chat = await createChat({ settings: { ru_restrict_type: "mute", ru_restrict_time: 600 } });
+        const chat = await createChat({
+            settings: { ru_restrict_type: "mute", ru_restrict_time: 600 },
+        });
         await writeRussian(chat, author);
 
         const [{ method, payload }] = restrictions();
         expect(method).toBe("restrictChatMember");
-        expect(payload).toMatchObject({ chat_id: chat.id, user_id: author.id, until_date: nowSeconds + 600 });
-        expect(payload.permissions).toMatchObject({ can_send_messages: false, can_send_photos: false });
+        expect(payload).toMatchObject({
+            chat_id: chat.id,
+            user_id: author.id,
+            until_date: nowSeconds + 600,
+        });
+        expect(payload.permissions).toMatchObject({
+            can_send_messages: false,
+            can_send_photos: false,
+        });
         expect(Object.values(payload.permissions)).not.toContain(true);
     });
 
     test("ban removes the author for ru_restrict_time seconds", async () => {
         setSystemTime(NOW);
         const author = createUser();
-        const chat = await createChat({ settings: { ru_restrict_type: "ban", ru_restrict_time: 3600 } });
+        const chat = await createChat({
+            settings: { ru_restrict_type: "ban", ru_restrict_time: 3600 },
+        });
         await writeRussian(chat, author);
 
         expect(restrictions()).toEqual([
@@ -55,14 +69,24 @@ describe("punishment for Russian text", () => {
         await writeRussian(chat, createUser(), { sender_chat: channel });
 
         expect(restrictions()).toEqual([
-            { method: "banChatSenderChat", payload: { chat_id: chat.id, sender_chat_id: channel.id } },
+            {
+                method: "banChatSenderChat",
+                payload: { chat_id: chat.id, sender_chat_id: channel.id },
+            },
         ]);
     });
 
     test("mute only removes a channel's message: Telegram cannot mute channels", async () => {
-        const chat = await createChat({ settings: { ru_restrict_type: "mute", media_restrict_type: "mute" } });
+        const chat = await createChat({
+            settings: { ru_restrict_type: "mute", media_restrict_type: "mute" },
+        });
         await writeRussian(chat, createUser(), { sender_chat: channel });
-        await sendMessage({ chat, from: createUser(), sender_chat: channel, sticker: BANNED_STICKER });
+        await sendMessage({
+            chat,
+            from: createUser(),
+            sender_chat: channel,
+            sticker: BANNED_STICKER,
+        });
 
         expect(restrictions()).toEqual([]);
         expect(telegram.calls("deleteMessage")).toHaveLength(2);
@@ -70,7 +94,9 @@ describe("punishment for Russian text", () => {
 
     test("the end of the punishment is not rounded to seconds", async () => {
         setSystemTime(new Date(NOW.getTime() + 250));
-        const chat = await createChat({ settings: { ru_restrict_type: "mute", ru_restrict_time: 600 } });
+        const chat = await createChat({
+            settings: { ru_restrict_type: "mute", ru_restrict_time: 600 },
+        });
         await writeRussian(chat);
 
         expect(restrictions()[0].payload.until_date).toBe(nowSeconds + 600.25);
@@ -80,7 +106,9 @@ describe("punishment for Russian text", () => {
         test(`an edited ${field} is punished by the text rule, not the media rule`, async () => {
             setSystemTime(NOW);
             const author = createUser();
-            const chat = await createChat({ settings: { ru_restrict_type: "ban", ru_restrict_time: 600 } });
+            const chat = await createChat({
+                settings: { ru_restrict_type: "ban", ru_restrict_time: 600 },
+            });
             const message = await sendMessage({ chat, from: author, [field]: "Добрий вечір" });
 
             await editMessage(message, { [field]: RUSSIAN_TEXT });
@@ -95,7 +123,11 @@ describe("punishment for Russian text", () => {
 
         test(`an edited ${field} punishes nobody by default`, async () => {
             const chat = await createChat();
-            const message = await sendMessage({ chat, from: createUser(), [field]: "Добрий вечір" });
+            const message = await sendMessage({
+                chat,
+                from: createUser(),
+                [field]: "Добрий вечір",
+            });
 
             await editMessage(message, { [field]: RUSSIAN_TEXT });
 
@@ -105,7 +137,9 @@ describe("punishment for Russian text", () => {
     }
 
     test("media settings do not apply to text", async () => {
-        const chat = await createChat({ settings: { media_restrict_type: "ban", media_restrict_time: 60 } });
+        const chat = await createChat({
+            settings: { media_restrict_type: "ban", media_restrict_time: 60 },
+        });
         await writeRussian(chat);
 
         expect(restrictions()).toEqual([]);
@@ -119,7 +153,10 @@ describe("punishment for banned media", () => {
         await sendSticker(await createChat(), author);
 
         expect(restrictions()).toMatchObject([
-            { method: "restrictChatMember", payload: { user_id: author.id, until_date: nowSeconds + 60 } },
+            {
+                method: "restrictChatMember",
+                payload: { user_id: author.id, until_date: nowSeconds + 60 },
+            },
         ]);
     });
 
@@ -145,7 +182,9 @@ describe("punishment for banned media", () => {
     });
 
     test("off only deletes the sticker", async () => {
-        const chat = await createChat({ settings: { media_restrict_type: "off", ru_restrict_type: "ban" } });
+        const chat = await createChat({
+            settings: { media_restrict_type: "off", ru_restrict_type: "ban" },
+        });
         await sendSticker(chat, createUser());
 
         expect(restrictions()).toEqual([]);
@@ -159,7 +198,11 @@ describe("limits of the punishment", () => {
             const admin = createUser();
             const chat = await createChat({
                 admins: [admin],
-                settings: { ignore_admins: false, ru_restrict_type: type, media_restrict_type: type },
+                settings: {
+                    ignore_admins: false,
+                    ru_restrict_type: type,
+                    media_restrict_type: type,
+                },
             });
             await writeRussian(chat, admin);
             await sendSticker(chat, admin);

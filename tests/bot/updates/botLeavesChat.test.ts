@@ -18,7 +18,10 @@ const SETTINGS = { cas_check: false, media_restrict_type: "off" } as const;
 
 /** What Telegram answers once the bot is out of the chat. */
 const forbidGroupRequests = () => {
-    const error = { code: 403, description: "Forbidden: bot is not a member of the supergroup chat" };
+    const error = {
+        code: 403,
+        description: "Forbidden: bot is not a member of the supergroup chat",
+    };
     telegram.fail("getChatAdministrators", error, 100);
     telegram.fail("getChat", error, 100);
 };
@@ -26,8 +29,17 @@ const forbidGroupRequests = () => {
 describe("the bot is removed from a chat", () => {
     test("the chat is forgotten, together with admins who have no other chat", async () => {
         const [owner, busyAdmin] = [createUser(), createUser()];
-        const group = await createGroup({ title: "Book club", owner, admins: [busyAdmin], settings: SETTINGS });
-        const other = await createGroup({ title: "Chess club", owner: busyAdmin, settings: SETTINGS });
+        const group = await createGroup({
+            title: "Book club",
+            owner,
+            admins: [busyAdmin],
+            settings: SETTINGS,
+        });
+        const other = await createGroup({
+            title: "Chess club",
+            owner: busyAdmin,
+            settings: SETTINGS,
+        });
 
         await sendMessage({ chat: group, from: owner, left_chat_member: BOT_USER });
 
@@ -43,7 +55,10 @@ describe("the bot is removed from a chat", () => {
     test("the chat is forgotten even if the report to the bot owner cannot be delivered", async () => {
         const owner = createUser();
         const group = await createGroup({ owner, settings: SETTINGS });
-        telegram.fail("sendMessage", { code: 403, description: "Forbidden: bot was blocked by the user" });
+        telegram.fail("sendMessage", {
+            code: 403,
+            description: "Forbidden: bot was blocked by the user",
+        });
 
         await sendMessage({ chat: group, from: owner, left_chat_member: BOT_USER });
 
@@ -51,7 +66,11 @@ describe("the bot is removed from a chat", () => {
     });
 
     test("the bot owner gets the chat id and the list of its admins", async () => {
-        const owner = createUser({ first_name: "Taras", last_name: "Example", username: "taras_example" });
+        const owner = createUser({
+            first_name: "Taras",
+            last_name: "Example",
+            username: "taras_example",
+        });
         const admin = createUser({ first_name: "Iryna", username: "iryna_example" });
         const group = await createGroup({ owner, admins: [admin], settings: SETTINGS });
 
@@ -71,7 +90,9 @@ describe("the bot is removed from a chat", () => {
 
         await sendMessage({ chat: group, from: owner, left_chat_member: BOT_USER });
 
-        expect(telegram.payloads("sendMessage")[0].text).toContain(`Taras\ntaras_example\n${owner.id}`);
+        expect(telegram.payloads("sendMessage")[0].text).toContain(
+            `Taras\ntaras_example\n${owner.id}`,
+        );
         expect(await storedSettings(group)).toBeUndefined();
     });
 
@@ -103,7 +124,13 @@ describe("the bot is removed from a chat", () => {
         const group = await createGroup({ owner, settings: SETTINGS });
         forbidGroupRequests();
 
-        await changeMember(group, owner, administrator(BOT_USER), kicked(BOT_USER), "my_chat_member");
+        await changeMember(
+            group,
+            owner,
+            administrator(BOT_USER),
+            kicked(BOT_USER),
+            "my_chat_member",
+        );
 
         expect(await storedSettings(group)).toEqual(SETTINGS);
         expect(telegram.calls("sendMessage")).toEqual([]);

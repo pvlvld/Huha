@@ -16,7 +16,11 @@ const MyCache = new NodeCache({
 
 const chat = {
     settings: {
-        set: (chat_id: bigint | number, settings: Partial<ChatSettings> | "default", ttl_seconds = 0) => {
+        set: (
+            chat_id: bigint | number,
+            settings: Partial<ChatSettings> | "default",
+            ttl_seconds = 0,
+        ) => {
             return MyCache.set(getCacheKey.settings(BigInt(chat_id)), settings, ttl_seconds);
         },
         get: (chat_id: bigint | number): Partial<ChatSettings> | "default" | undefined => {
@@ -39,7 +43,10 @@ const chat = {
             return MyCache.has(getCacheKey.admins(BigInt(chat_id)));
         },
         del: (chat_id: bigint | number) => {
-            MyCache.del([getCacheKey.admins(BigInt(chat_id)), getCacheKey.adminsFallback(BigInt(chat_id))]);
+            MyCache.del([
+                getCacheKey.admins(BigInt(chat_id)),
+                getCacheKey.adminsFallback(BigInt(chat_id)),
+            ]);
         },
     },
 
@@ -55,7 +62,11 @@ const chat = {
 
     memberCount: {
         set: (chat_id: number | bigint, members_count: number, ttl_seconds: number) => {
-            return MyCache.set(getCacheKey.chatMembersCount(BigInt(chat_id)), members_count, ttl_seconds);
+            return MyCache.set(
+                getCacheKey.chatMembersCount(BigInt(chat_id)),
+                members_count,
+                ttl_seconds,
+            );
         },
         get: (chat_id: number | bigint): number | undefined => {
             return MyCache.get(getCacheKey.chatMembersCount(BigInt(chat_id))) ?? undefined;
@@ -67,7 +78,11 @@ const chat = {
 
     linkedChannel: {
         set: (chat_id: bigint | number, linkedChannel: number, ttl_seconds = 0) => {
-            return MyCache.set(getCacheKey.linkedChannel(BigInt(chat_id)), linkedChannel, ttl_seconds);
+            return MyCache.set(
+                getCacheKey.linkedChannel(BigInt(chat_id)),
+                linkedChannel,
+                ttl_seconds,
+            );
         },
         get: (chat_id: bigint | number): number | undefined => {
             return MyCache.get(getCacheKey.linkedChannel(BigInt(chat_id)));

@@ -19,7 +19,7 @@ const settings_media_restrictions_time = new Menu<MyContext>("settings-media-res
                         reply_markup: { force_reply: true },
                         parse_mode: "Markdown",
                         link_preview_options: { is_disabled: true },
-                    }
+                    },
                 );
                 await ctx.conversation.enter("askAndSetUserInputMediaRestrictionTime");
             })

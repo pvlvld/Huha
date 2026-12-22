@@ -5,7 +5,9 @@ import { stringify } from "../../../src/utils/stringify";
 
 describe("numberRangeLimiter", () => {
     test("moves a number outside the range to the nearest end and keeps the rest", () => {
-        const limited = [-5, 0, 1, 50, 100, 101, Infinity].map((n) => numberRangeLimiter(n, 1, 100));
+        const limited = [-5, 0, 1, 50, 100, 101, Infinity].map((n) =>
+            numberRangeLimiter(n, 1, 100),
+        );
 
         expect(limited).toEqual([1, 1, 1, 50, 100, 100, 100]);
     });
@@ -30,7 +32,10 @@ describe("getRandomInRange", () => {
 
 describe("stringify", () => {
     test("writes ids of type bigint as strings without losing digits, also in nested objects", () => {
-        const text = stringify({ id: -1001234567890123456n, admins: [{ id: 9007199254740993n, name: "Taras" }] });
+        const text = stringify({
+            id: -1001234567890123456n,
+            admins: [{ id: 9007199254740993n, name: "Taras" }],
+        });
 
         expect(JSON.parse(text)).toEqual({
             id: "-1001234567890123456",

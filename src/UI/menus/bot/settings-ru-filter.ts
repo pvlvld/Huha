@@ -31,13 +31,13 @@ const settings_ru_filter = new Menu<MyContext>("settings-ru-filter", {
                 async (ctx) => {
                     await toggleSetting(chat_id, "ru_preposition", BigInt(ctx.from.id));
                     ctx.menu.update();
-                }
+                },
             )
             .text("?", async (ctx) =>
                 ctx.answerCallbackQuery({
                     show_alert: true,
                     text: 'Бот буде реагувати на російські прийменники: "и", "с" та "к".',
-                })
+                }),
             )
             .row()
 
@@ -46,13 +46,13 @@ const settings_ru_filter = new Menu<MyContext>("settings-ru-filter", {
                 async (ctx) => {
                     await toggleSetting(chat_id, "restrict_hohol", BigInt(ctx.from.id));
                     ctx.menu.update();
-                }
+                },
             )
             .text("?", async (ctx) =>
                 ctx.answerCallbackQuery({
                     show_alert: true,
                     text: 'Бот буде реагувати на похідні від слова "хохол".',
-                })
+                }),
             )
             .row()
 
@@ -68,13 +68,13 @@ const settings_ru_filter = new Menu<MyContext>("settings-ru-filter", {
                     }
                     await toggleSetting(chat_id, "ru_translit", BigInt(ctx.from.id));
                     ctx.menu.update();
-                }
+                },
             )
             .text("?", async (ctx) =>
                 ctx.answerCallbackQuery({
                     show_alert: true,
                     text: 'Бот буде перекладати translit назад в кирилицю та перевіряти його на російську.\nПрацює лише з увімкненою перевіркою по словнику.\n\nПриклад: "kak dela" - "как дела"',
-                })
+                }),
             )
             .row();
 

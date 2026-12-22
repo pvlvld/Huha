@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { performance } from "node:perf_hooks";
-import { getStatusText, markColdStart, resetMetrics, startTimer } from "../../../src/utils/perfMetrics";
+import {
+    getStatusText,
+    markColdStart,
+    resetMetrics,
+    startTimer,
+} from "../../../src/utils/perfMetrics";
 
 let clock: ReturnType<typeof spyOn>;
 let now = 0;

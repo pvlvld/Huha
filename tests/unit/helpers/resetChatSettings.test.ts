@@ -1,5 +1,12 @@
 import { expect, test } from "bun:test";
-import { clickButton, createUser, privateChat, sendMessage, storedSettings, telegram } from "../../support/bot";
+import {
+    clickButton,
+    createUser,
+    privateChat,
+    sendMessage,
+    storedSettings,
+    telegram,
+} from "../../support/bot";
 import { createChat, sentTo, writeRussian } from "./fixtures";
 
 test("resetting a chat brings every setting back to its default", async () => {

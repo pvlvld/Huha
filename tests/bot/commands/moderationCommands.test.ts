@@ -1,7 +1,21 @@
 import { beforeEach, describe, expect, jest, test } from "bun:test";
-import { botOwner, createGroup, createUser, sendMessage, settle, telegram } from "../../support/bot";
+import {
+    botOwner,
+    createGroup,
+    createUser,
+    sendMessage,
+    settle,
+    telegram,
+} from "../../support/bot";
 import { stubHttp } from "../../support/network";
-import { actions, anonymousAdminOf, deletedIds, existingMessage, privileged, textsTo } from "./helpers";
+import {
+    actions,
+    anonymousAdminOf,
+    deletedIds,
+    existingMessage,
+    privileged,
+    textsTo,
+} from "./helpers";
 
 const { group } = privileged;
 const NO_RIGHTS = { code: 400, description: "Bad Request: not enough rights" };
@@ -22,24 +36,36 @@ const channelPost = () =>
 beforeEach(() => stubHttp("https://api.cas.chat/", () => Response.json({ ok: false })));
 
 describe("!ban", () => {
-    test.each(["owner", "moderator"] as const)("the %s of the privileged chat bans by reply", async (role) => {
-        const spam = offence();
+    test.each(["owner", "moderator"] as const)(
+        "the %s of the privileged chat bans by reply",
+        async (role) => {
+            const spam = offence();
 
-        const command = await sendMessage({
-            chat: group,
-            from: privileged[role],
-            text: "!ban",
-            reply_to_message: spam,
-        });
+            const command = await sendMessage({
+                chat: group,
+                from: privileged[role],
+                text: "!ban",
+                reply_to_message: spam,
+            });
 
-        expect(telegram.payloads("banChatMember")).toEqual([{ chat_id: group.id, user_id: spam.from.id }]);
-        expect(deletedIds()).toEqual([command.message_id]);
-    });
+            expect(telegram.payloads("banChatMember")).toEqual([
+                { chat_id: group.id, user_id: spam.from.id },
+            ]);
+            expect(deletedIds()).toEqual([command.message_id]);
+        },
+    );
 
     test("an anonymous admin of the privileged chat can ban", async () => {
         const spam = offence();
-        await sendMessage({ chat: group, ...anonymousAdminOf(group), text: "!ban", reply_to_message: spam });
-        expect(telegram.payloads("banChatMember")).toEqual([{ chat_id: group.id, user_id: spam.from.id }]);
+        await sendMessage({
+            chat: group,
+            ...anonymousAdminOf(group),
+            text: "!ban",
+            reply_to_message: spam,
+        });
+        expect(telegram.payloads("banChatMember")).toEqual([
+            { chat_id: group.id, user_id: spam.from.id },
+        ]);
     });
 
     test.each(["member", "limitedAdmin"] as const)(
@@ -69,8 +95,15 @@ describe("!ban", () => {
 
     test("a word instead of an id is ignored in a reply", async () => {
         const spam = offence();
-        await sendMessage({ chat: group, from: privileged.moderator, text: "!ban spammer", reply_to_message: spam });
-        expect(telegram.payloads("banChatMember")).toEqual([{ chat_id: group.id, user_id: spam.from.id }]);
+        await sendMessage({
+            chat: group,
+            from: privileged.moderator,
+            text: "!ban spammer",
+            reply_to_message: spam,
+        });
+        expect(telegram.payloads("banChatMember")).toEqual([
+            { chat_id: group.id, user_id: spam.from.id },
+        ]);
     });
 
     test("without a target the bot explains the format and removes the hint after 30 seconds", async () => {
@@ -110,47 +143,71 @@ describe("!ban", () => {
 
         await sendMessage({ chat: group, from: privileged.moderator, text: "!ban 12345" });
 
-        expect(textsTo(group)).toEqual([expect.stringContaining("Не вдалося заблокувати вказаний ID.")]);
+        expect(textsTo(group)).toEqual([
+            expect.stringContaining("Не вдалося заблокувати вказаний ID."),
+        ]);
         expect(textsTo(botOwner)).toEqual([expect.stringContaining(NO_RIGHTS.description)]);
     });
 
     test("a reply to a channel's message bans the channel, not the shared service account", async () => {
         const spam = channelPost();
 
-        await sendMessage({ chat: group, from: privileged.moderator, text: "!ban", reply_to_message: spam });
+        await sendMessage({
+            chat: group,
+            from: privileged.moderator,
+            text: "!ban",
+            reply_to_message: spam,
+        });
 
-        expect(telegram.payloads("banChatSenderChat")).toEqual([{ chat_id: group.id, sender_chat_id: CHANNEL.id }]);
+        expect(telegram.payloads("banChatSenderChat")).toEqual([
+            { chat_id: group.id, sender_chat_id: CHANNEL.id },
+        ]);
         expect(telegram.calls("banChatMember")).toEqual([]);
     });
 });
 
 describe("!unban", () => {
-    test.each(["owner", "moderator"] as const)("the %s of the privileged chat unbans by reply", async (role) => {
-        const spam = offence();
+    test.each(["owner", "moderator"] as const)(
+        "the %s of the privileged chat unbans by reply",
+        async (role) => {
+            const spam = offence();
 
-        const command = await sendMessage({
-            chat: group,
-            from: privileged[role],
-            text: "!unban",
-            reply_to_message: spam,
-        });
+            const command = await sendMessage({
+                chat: group,
+                from: privileged[role],
+                text: "!unban",
+                reply_to_message: spam,
+            });
 
-        expect(telegram.payloads("unbanChatMember")).toEqual([
-            { chat_id: group.id, user_id: spam.from.id, only_if_banned: true },
-        ]);
-        expect(deletedIds()).toEqual([command.message_id]);
-    });
+            expect(telegram.payloads("unbanChatMember")).toEqual([
+                { chat_id: group.id, user_id: spam.from.id, only_if_banned: true },
+            ]);
+            expect(deletedIds()).toEqual([command.message_id]);
+        },
+    );
 
-    test.each(["member", "limitedAdmin"] as const)("a %s of the privileged chat unbans nobody", async (role) => {
-        await sendMessage({ chat: group, from: privileged[role], text: "!unban", reply_to_message: offence() });
+    test.each(["member", "limitedAdmin"] as const)(
+        "a %s of the privileged chat unbans nobody",
+        async (role) => {
+            await sendMessage({
+                chat: group,
+                from: privileged[role],
+                text: "!unban",
+                reply_to_message: offence(),
+            });
 
-        expect(telegram.calls("unbanChatMember")).toEqual([]);
-        expect(deletedIds()).toEqual([]);
-    });
+            expect(telegram.calls("unbanChatMember")).toEqual([]);
+            expect(deletedIds()).toEqual([]);
+        },
+    );
 
     // Without `only_if_banned` Telegram would remove a person who is still in the chat.
     test("unbans by id, without removing somebody who is not banned", async () => {
-        const command = await sendMessage({ chat: group, from: privileged.moderator, text: "!unban 12345" });
+        const command = await sendMessage({
+            chat: group,
+            from: privileged.moderator,
+            text: "!unban 12345",
+        });
 
         expect(telegram.payloads("unbanChatMember")).toEqual([
             { chat_id: group.id, user_id: 12345, only_if_banned: true },
@@ -159,9 +216,16 @@ describe("!unban", () => {
     });
 
     test("a reply to a channel's message unbans the channel", async () => {
-        await sendMessage({ chat: group, from: privileged.moderator, text: "!unban", reply_to_message: channelPost() });
+        await sendMessage({
+            chat: group,
+            from: privileged.moderator,
+            text: "!unban",
+            reply_to_message: channelPost(),
+        });
 
-        expect(telegram.payloads("unbanChatSenderChat")).toEqual([{ chat_id: group.id, sender_chat_id: CHANNEL.id }]);
+        expect(telegram.payloads("unbanChatSenderChat")).toEqual([
+            { chat_id: group.id, sender_chat_id: CHANNEL.id },
+        ]);
         expect(telegram.calls("unbanChatMember")).toEqual([]);
     });
 
@@ -184,7 +248,11 @@ describe("!unban", () => {
 
 describe("!mute", () => {
     test("a moderator of the privileged chat mutes a user by id, without an end date", async () => {
-        const command = await sendMessage({ chat: group, from: privileged.moderator, text: "!mute 12345" });
+        const command = await sendMessage({
+            chat: group,
+            from: privileged.moderator,
+            text: "!mute 12345",
+        });
 
         expect(telegram.payloads("restrictChatMember")).toEqual([
             { chat_id: group.id, user_id: 12345, permissions: { can_send_messages: false } },
@@ -192,14 +260,22 @@ describe("!mute", () => {
         expect(deletedIds()).toEqual([command.message_id]);
     });
 
-    test.each(["member", "limitedAdmin"] as const)("a %s of the privileged chat mutes nobody", async (role) => {
-        await sendMessage({ chat: group, from: privileged[role], text: "!mute 12345" });
-        expect(telegram.calls("restrictChatMember")).toEqual([]);
-        expect(deletedIds()).toEqual([]);
-    });
+    test.each(["member", "limitedAdmin"] as const)(
+        "a %s of the privileged chat mutes nobody",
+        async (role) => {
+            await sendMessage({ chat: group, from: privileged[role], text: "!mute 12345" });
+            expect(telegram.calls("restrictChatMember")).toEqual([]);
+            expect(deletedIds()).toEqual([]);
+        },
+    );
 
     test("a reply is not enough: the bot asks for an id", async () => {
-        await sendMessage({ chat: group, from: privileged.moderator, text: "!mute", reply_to_message: offence() });
+        await sendMessage({
+            chat: group,
+            from: privileged.moderator,
+            text: "!mute",
+            reply_to_message: offence(),
+        });
 
         expect(telegram.calls("restrictChatMember")).toEqual([]);
         expect(textsTo(group)).toEqual([expect.stringContaining("!mute 123456")]);
@@ -219,14 +295,24 @@ describe("!mute", () => {
 describe("!del", () => {
     test("the bot owner deletes the replied message together with the command", async () => {
         const spam = offence();
-        const command = await sendMessage({ chat: group, from: botOwner, text: "!del", reply_to_message: spam });
+        const command = await sendMessage({
+            chat: group,
+            from: botOwner,
+            text: "!del",
+            reply_to_message: spam,
+        });
         expect(deletedIds().sort()).toEqual([spam.message_id, command.message_id].sort());
     });
 
     test.each(["owner", "moderator", "member"] as const)(
         "the %s of the privileged chat cannot use it",
         async (role) => {
-            await sendMessage({ chat: group, from: privileged[role], text: "!del", reply_to_message: offence() });
+            await sendMessage({
+                chat: group,
+                from: privileged[role],
+                text: "!del",
+                reply_to_message: offence(),
+            });
             expect(deletedIds()).toEqual([]);
         },
     );
@@ -237,7 +323,10 @@ describe("!del", () => {
     });
 
     test("the replied message is deleted even when the command cannot be, and the bot owner gets a report", async () => {
-        telegram.fail("deleteMessage", { code: 400, description: "Bad Request: message can't be deleted" });
+        telegram.fail("deleteMessage", {
+            code: 400,
+            description: "Bad Request: message can't be deleted",
+        });
         const spam = offence();
 
         await sendMessage({ chat: group, from: botOwner, text: "!del", reply_to_message: spam });
@@ -249,7 +338,11 @@ describe("!del", () => {
 });
 
 test("!del: only the failure to delete the command is reported, not the one for the replied message", async () => {
-    telegram.fail("deleteMessage", { code: 400, description: "Bad Request: message can't be deleted" }, 2);
+    telegram.fail(
+        "deleteMessage",
+        { code: 400, description: "Bad Request: message can't be deleted" },
+        2,
+    );
     await sendMessage({ chat: group, from: botOwner, text: "!del", reply_to_message: offence() });
     expect(deletedIds()).toHaveLength(2);
     expect(textsTo(botOwner)).toHaveLength(1);
@@ -275,9 +368,16 @@ describe("!wipe", () => {
     });
 
     test("a reply to a channel's message bans the channel", async () => {
-        await sendMessage({ chat: group, from: botOwner, text: "!wipe", reply_to_message: channelPost() });
+        await sendMessage({
+            chat: group,
+            from: botOwner,
+            text: "!wipe",
+            reply_to_message: channelPost(),
+        });
 
-        expect(telegram.payloads("banChatSenderChat")).toEqual([{ chat_id: group.id, sender_chat_id: CHANNEL.id }]);
+        expect(telegram.payloads("banChatSenderChat")).toEqual([
+            { chat_id: group.id, sender_chat_id: CHANNEL.id },
+        ]);
         expect(telegram.calls("banChatMember")).toEqual([]);
     });
 

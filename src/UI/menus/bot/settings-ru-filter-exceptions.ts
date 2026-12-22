@@ -19,7 +19,7 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
                 async (ctx) => {
                     await toggleSetting(chat_id, "ignore_quoted", BigInt(ctx.from.id));
                     ctx.menu.update();
-                }
+                },
             )
             .text("?", (ctx) => {
                 ctx.answerCallbackQuery({
@@ -31,12 +31,12 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
             .text(
                 `Українські літери  ${getSettingsStatus.emoji(
                     group_settings,
-                    "ignore_ua_letters"
+                    "ignore_ua_letters",
                 )}`,
                 async (ctx) => {
                     await toggleSetting(chat_id, "ignore_ua_letters", BigInt(ctx.from.id));
                     ctx.menu.update();
-                }
+                },
             )
             .text("?", (ctx) => {
                 ctx.answerCallbackQuery({
@@ -50,7 +50,7 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
                 async (ctx) => {
                     await toggleSetting(chat_id, "ignore_bel_letters", BigInt(ctx.from.id));
                     ctx.menu.update();
-                }
+                },
             )
             .text("?", (ctx) => {
                 ctx.answerCallbackQuery({
@@ -62,12 +62,12 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
             .text(
                 `Польські літери"  ${getSettingsStatus.emoji(
                     group_settings,
-                    "ignore_pol_letters"
+                    "ignore_pol_letters",
                 )}`,
                 async (ctx) => {
                     await toggleSetting(chat_id, "ignore_pol_letters", BigInt(ctx.from.id));
                     ctx.menu.update();
-                }
+                },
             )
             .text("?", (ctx) => {
                 ctx.answerCallbackQuery({
@@ -81,7 +81,7 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
                 async (ctx) => {
                     await toggleSetting(chat_id, "ignore_cze_letters", BigInt(ctx.from.id));
                     ctx.menu.update();
-                }
+                },
             )
             .text("?", (ctx) => {
                 ctx.answerCallbackQuery({
@@ -95,7 +95,7 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
                 async (ctx) => {
                     await toggleSetting(chat_id, "ignore_forward", BigInt(ctx.from.id));
                     ctx.menu.update();
-                }
+                },
             )
             .text("?", (ctx) => {
                 ctx.answerCallbackQuery({
@@ -107,16 +107,16 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
             .text(
                 `Прийменники ${getSettingsStatus.emoji(
                     group_settings,
-                    "ignore_preposition_if_ua_letters"
+                    "ignore_preposition_if_ua_letters",
                 )}`,
                 async (ctx) => {
                     await toggleSetting(
                         chat_id,
                         "ignore_preposition_if_ua_letters",
-                        BigInt(ctx.from.id)
+                        BigInt(ctx.from.id),
                     );
                     ctx.menu.update();
-                }
+                },
             )
             .text("?", (ctx) => {
                 ctx.answerCallbackQuery({

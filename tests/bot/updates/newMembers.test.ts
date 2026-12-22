@@ -37,7 +37,10 @@ describe("people join a chat", () => {
         const newcomer = createUser({ first_name: "Spammer" });
         const group = await createGroup({ owner: createUser(), settings: { cas_check: true } });
         stubHttp(`https://api.cas.chat/check?user_id=${newcomer.id}`, () =>
-            Response.json({ ok: true, result: { reasons: [1], offenses: 1, messages: null, time_added: "" } }),
+            Response.json({
+                ok: true,
+                result: { reasons: [1], offenses: 1, messages: null, time_added: "" },
+            }),
         );
 
         const message = await join(group, [newcomer]);
@@ -62,7 +65,12 @@ describe("people join a chat", () => {
         const newcomer = createUser();
         const group = await createGroup({
             owner: createUser(),
-            settings: { ...SETTINGS, slow_mode: true, slow_mode_minutes: 5, slow_mode_notification: false },
+            settings: {
+                ...SETTINGS,
+                slow_mode: true,
+                slow_mode_minutes: 5,
+                slow_mode_notification: false,
+            },
         });
 
         await join(group, [newcomer]);

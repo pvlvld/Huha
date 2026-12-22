@@ -60,7 +60,13 @@ export async function clickHelp(menu: Message, label: string, from: User): Promi
 /** Delivers a button press with an explicit message and data, for messages that are not in their latest state. */
 export async function pressRaw(message: Message, data: string, from: User): Promise<void> {
     await sendUpdate({
-        callback_query: { id: "1", from: { ...from }, chat_instance: "test", message: structuredClone(message), data },
+        callback_query: {
+            id: "1",
+            from: { ...from },
+            chat_instance: "test",
+            message: structuredClone(message),
+            data,
+        },
     } as Parameters<typeof sendUpdate>[0]);
 }
 

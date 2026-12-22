@@ -10,7 +10,9 @@ const MIGRATIONS = `${import.meta.dir}/../../prisma/migrations`;
  */
 export function describeIntegration(name: string, body: () => void): void {
     if (!services) {
-        console.warn(`SKIPPED "${name}": set TEST_DATABASE_URL and TEST_REDIS_URL to run it (see tests/README.md).`);
+        console.warn(
+            `SKIPPED "${name}": set TEST_DATABASE_URL and TEST_REDIS_URL to run it (see tests/README.md).`,
+        );
         describe.skip(name, body);
         return;
     }
@@ -22,7 +24,8 @@ export function describeIntegration(name: string, body: () => void): void {
             await sql.unsafe(`CREATE SCHEMA "${schema}"`);
             await sql.unsafe(`SET search_path TO "${schema}"`);
             const files = [...new Bun.Glob("*/migration.sql").scanSync(MIGRATIONS)].sort();
-            for (const file of files) await sql.unsafe(await Bun.file(`${MIGRATIONS}/${file}`).text()).simple();
+            for (const file of files)
+                await sql.unsafe(await Bun.file(`${MIGRATIONS}/${file}`).text()).simple();
             await sql.close();
         });
 

@@ -52,11 +52,13 @@ const restrictMember = {
     settings_based: async (
         ctx: MyGroupContext,
         // Not matchFilter(":text"): it does not match edited messages.
-        isText: boolean = !!(ctx.msg?.text || ctx.msg?.caption)
+        isText: boolean = !!(ctx.msg?.text || ctx.msg?.caption),
     ): Promise<boolean> => {
         if (await isFromAdmin(ctx)) return false;
 
-        const restrict_type = isText ? ctx.chat.settings.ru_restrict_type : ctx.chat.settings.media_restrict_type;
+        const restrict_type = isText
+            ? ctx.chat.settings.ru_restrict_type
+            : ctx.chat.settings.media_restrict_type;
 
         switch (restrict_type) {
             case "off":
@@ -76,7 +78,10 @@ function getUntilDate(ctx: MyGroupContext, isText?: boolean) {
         return 0;
     }
 
-    return Date.now() / 1000 + (isText ? ctx.chat.settings.ru_restrict_time : ctx.chat.settings.media_restrict_time);
+    return (
+        Date.now() / 1000 +
+        (isText ? ctx.chat.settings.ru_restrict_time : ctx.chat.settings.media_restrict_time)
+    );
 }
 
 export default restrictMember;

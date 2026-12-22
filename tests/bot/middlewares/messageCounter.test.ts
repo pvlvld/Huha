@@ -1,6 +1,13 @@
 import { expect, test } from "bun:test";
 import type { Message } from "@grammyjs/types";
-import { botOwner, createGroup, createUser, privateChat, sendMessage, telegram } from "../../support/bot";
+import {
+    botOwner,
+    createGroup,
+    createUser,
+    privateChat,
+    sendMessage,
+    telegram,
+} from "../../support/bot";
 import { BLOCKED_STICKER_SET, gif, photo, sticker } from "../updates/content";
 
 /** What the bot owner reads after `!updates`. The command itself is a message too, so it is subtracted. */
@@ -22,12 +29,22 @@ test("the owner's statistics count texts, captions, GIFs and files, but not stic
     await sendMessage({ chat: group, from, text: "ok" });
     await sendMessage({ chat: group, from, ...photo, caption: "ok" });
     await sendMessage({ chat: group, from, ...gif("harmless") });
-    await sendMessage({ chat: group, from, document: { file_id: "file", file_unique_id: "unique" } });
-    expect(await readCounters()).toEqual({ messages: before.messages + 4, deleted: before.deleted });
+    await sendMessage({
+        chat: group,
+        from,
+        document: { file_id: "file", file_unique_id: "unique" },
+    });
+    expect(await readCounters()).toEqual({
+        messages: before.messages + 4,
+        deleted: before.deleted,
+    });
 
     await sendMessage({ chat: group, from, ...photo });
     await sendMessage({ chat: group, from, ...sticker("friendly_cats") });
-    expect(await readCounters()).toEqual({ messages: before.messages + 4, deleted: before.deleted });
+    expect(await readCounters()).toEqual({
+        messages: before.messages + 4,
+        deleted: before.deleted,
+    });
 });
 
 test("a removed sticker and a removed text count as deleted", async () => {

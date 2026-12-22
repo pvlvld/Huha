@@ -1,5 +1,12 @@
 import { expect, test } from "bun:test";
-import { botOwner, createGroup, createUser, privateChat, sendMessage, storedSettings } from "../../support/bot";
+import {
+    botOwner,
+    createGroup,
+    createUser,
+    privateChat,
+    sendMessage,
+    storedSettings,
+} from "../../support/bot";
 import { actions } from "./helpers";
 
 // Permissions and the usual case are covered in tests/bot/toggleSetting.test.ts.
@@ -17,6 +24,10 @@ test.each([
 
 test("!toggle works only in groups", async () => {
     const group = await createGroup({ owner: createUser(), settings: { gif: false } });
-    await sendMessage({ chat: privateChat(botOwner), from: botOwner, text: `!toggle ${group.id} gif` });
+    await sendMessage({
+        chat: privateChat(botOwner),
+        from: botOwner,
+        text: `!toggle ${group.id} gif`,
+    });
     expect(await storedSettings(group)).toEqual({ gif: false });
 });

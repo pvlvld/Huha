@@ -21,7 +21,12 @@ const HIDDEN = "Не бачите чат?";
 const MISSING = ["can_delete_messages", "can_restrict_members"] as const;
 
 /** Telegram changes the rights of an admin. `notify` is the chat_member update the bot normally gets. */
-async function setRights(group: IGroup, user: User, rights: Parameters<typeof administrator>[1], notify = true) {
+async function setRights(
+    group: IGroup,
+    user: User,
+    rights: Parameters<typeof administrator>[1],
+    notify = true,
+) {
     const before = administrator(user);
     const after = administrator(user, rights);
     telegram.setMember(group.id, after);
@@ -134,7 +139,12 @@ describe("who may configure a chat", () => {
         const group = await createGroup({
             title: "Book club",
             owner: createUser(),
-            admins: [administrator(botOwner, { can_delete_messages: false, can_restrict_members: false })],
+            admins: [
+                administrator(botOwner, {
+                    can_delete_messages: false,
+                    can_restrict_members: false,
+                }),
+            ],
             settings: { gif: false },
         });
 

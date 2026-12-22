@@ -1,5 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { botOwner, createGroup, createUser, editMessage, privateChat, sendMessage, telegram } from "../../support/bot";
+import {
+    botOwner,
+    createGroup,
+    createUser,
+    editMessage,
+    privateChat,
+    sendMessage,
+    telegram,
+} from "../../support/bot";
 import { actions, deletedIds, existingMessage, privileged, textsTo } from "./helpers";
 
 const newGroup = () => createGroup({ settings: { cas_check: false } });
@@ -17,11 +25,14 @@ describe("recognizing a command", () => {
         expect(actions()).toEqual([]);
     });
 
-    test.each(["!delicious food", "!pingвін", "!statusreport"])("a longer word is not the command: %s", async (text) => {
-        const group = await newGroup();
-        await sendMessage({ chat: group, from: botOwner, text });
-        expect(actions()).toEqual([]);
-    });
+    test.each(["!delicious food", "!pingвін", "!statusreport"])(
+        "a longer word is not the command: %s",
+        async (text) => {
+            const group = await newGroup();
+            await sendMessage({ chat: group, from: botOwner, text });
+            expect(actions()).toEqual([]);
+        },
+    );
 
     test("a message edited into a command does not run it", async () => {
         const group = await newGroup();
@@ -74,14 +85,23 @@ const RESTRICTED = [
 describe("a command from somebody who may not use it is an ordinary message", () => {
     test.each(RESTRICTED)("it is checked for the language: %s", async (command) => {
         const group = await newGroup();
-        const message = await sendMessage({ chat: group, from: createUser(), text: `${command} это ты` });
+        const message = await sendMessage({
+            chat: group,
+            from: createUser(),
+            text: `${command} это ты`,
+        });
         expect(deletedIds()).toEqual([message.message_id]);
         expect(actions()).not.toContain("banChatMember");
     });
 
     test.each(RESTRICTED)("it counts for slow mode: %s", async (command) => {
         const group = await createGroup({
-            settings: { cas_check: false, slow_mode: true, slow_mode_minutes: 5, slow_mode_notification: false },
+            settings: {
+                cas_check: false,
+                slow_mode: true,
+                slow_mode_minutes: 5,
+                slow_mode_notification: false,
+            },
         });
         const from = createUser();
 
@@ -106,9 +126,18 @@ describe("a command from somebody who may not use it is an ordinary message", ()
 
 test("!rs adds a sticker pack to the block list", async () => {
     const group = await newGroup();
-    await sendMessage({ chat: group, from: botOwner, text: "!rs https://t.me/addstickers/Some_Test_Pack" });
+    await sendMessage({
+        chat: group,
+        from: botOwner,
+        text: "!rs https://t.me/addstickers/Some_Test_Pack",
+    });
 
-    const sticker = { set_name: "some_test_pack", file_id: "1", file_unique_id: "1", type: "regular" } as any;
+    const sticker = {
+        set_name: "some_test_pack",
+        file_id: "1",
+        file_unique_id: "1",
+        type: "regular",
+    } as any;
     const message = await sendMessage({ chat: group, from: createUser(), sticker });
 
     expect(deletedIds()).toContain(message.message_id);

@@ -12,7 +12,12 @@ describe("fixing text typed in the wrong keyboard layout", () => {
             const author = createUser({ first_name: "Taras", username: "taras_test" });
             const original = existingMessage({ chat: group, from: author, text: "ghbdsn" });
 
-            await sendMessage({ chat: group, from: createUser(), text, reply_to_message: original });
+            await sendMessage({
+                chat: group,
+                from: createUser(),
+                text,
+                reply_to_message: original,
+            });
 
             expect(telegram.payloads("sendMessage")).toEqual([
                 expect.objectContaining({
@@ -25,26 +30,41 @@ describe("fixing text typed in the wrong keyboard layout", () => {
         },
     );
 
-    test.each(["kz", "kurwa mac", "hello", "the scerfs", "o kurwa", "kuwa", "cerf!", "x ,kz"])("%p is not a trigger", async (text) => {
-        const group = await newGroup();
-        const original = existingMessage({ chat: group, from: createUser(), text: "ghbdsn" });
-        await sendMessage({ chat: group, from: createUser(), text, reply_to_message: original });
-        expect(actions()).toEqual([]);
-    });
+    test.each(["kz", "kurwa mac", "hello", "the scerfs", "o kurwa", "kuwa", "cerf!", "x ,kz"])(
+        "%p is not a trigger",
+        async (text) => {
+            const group = await newGroup();
+            const original = existingMessage({ chat: group, from: createUser(), text: "ghbdsn" });
+            await sendMessage({
+                chat: group,
+                from: createUser(),
+                text,
+                reply_to_message: original,
+            });
+            expect(actions()).toEqual([]);
+        },
+    );
 
     test("the caption of a photo is fixed too, also in a private chat", async () => {
         const user = createUser();
         const chat = privateChat(user);
         const original = existingMessage({ chat, from: user, caption: "ghbdsn" });
         await sendMessage({ chat, from: user, text: "cerf", reply_to_message: original });
-        expect(telegram.payloads("sendMessage")).toMatchObject([{ text: expect.stringContaining('"привіт"') }]);
+        expect(telegram.payloads("sendMessage")).toMatchObject([
+            { text: expect.stringContaining('"привіт"') },
+        ]);
     });
 
     test("without a reply, or when the original has no text, the bot stays silent", async () => {
         const group = await newGroup();
         const sticker = existingMessage({ chat: group, from: createUser() });
         await sendMessage({ chat: group, from: createUser(), text: "cerf" });
-        await sendMessage({ chat: group, from: createUser(), text: "cerf", reply_to_message: sticker });
+        await sendMessage({
+            chat: group,
+            from: createUser(),
+            text: "cerf",
+            reply_to_message: sticker,
+        });
         expect(actions()).toEqual([]);
     });
 
@@ -52,7 +72,12 @@ describe("fixing text typed in the wrong keyboard layout", () => {
         const group = await newGroup();
         const author = createUser({ first_name: "<b>Taras</b>", username: "taras_test" });
         const original = existingMessage({ chat: group, from: author, text: "ghbdsn" });
-        await sendMessage({ chat: group, from: createUser(), text: "cerf", reply_to_message: original });
+        await sendMessage({
+            chat: group,
+            from: createUser(),
+            text: "cerf",
+            reply_to_message: original,
+        });
 
         const [{ text }] = telegram.payloads("sendMessage");
         expect(text).toContain("&lt;b&gt;Taras&lt;/b&gt;");
@@ -61,7 +86,14 @@ describe("fixing text typed in the wrong keyboard layout", () => {
     test("a user without a username is linked by id", async () => {
         const group = await newGroup();
         const original = existingMessage({ chat: group, from: createUser(), text: "ghbdsn" });
-        await sendMessage({ chat: group, from: createUser(), text: "cerf", reply_to_message: original });
-        expect(telegram.payloads("sendMessage")[0].text).toMatch(/<a href="tg:\/\/user\?id=\d+">Olena<\/a>/);
+        await sendMessage({
+            chat: group,
+            from: createUser(),
+            text: "cerf",
+            reply_to_message: original,
+        });
+        expect(telegram.payloads("sendMessage")[0].text).toMatch(
+            /<a href="tg:\/\/user\?id=\d+">Olena<\/a>/,
+        );
     });
 });

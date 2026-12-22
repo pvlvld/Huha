@@ -1,15 +1,15 @@
 import type {
-  ExcludeNonBooleanProperties,
-  ExcludeNonNumberProperties,
-  PossiblyValues,
-  Writeable
+    ExcludeNonBooleanProperties,
+    ExcludeNonNumberProperties,
+    PossiblyValues,
+    Writeable,
 } from "./utils";
 import { DEFAULT_CHAT_SETTINGS } from "../consts/defaultChatSettings";
 
 type ChatSettings_RW = Writeable<typeof DEFAULT_CHAT_SETTINGS> & {
-  ru_threshold_type: "number" | "percent";
-  ru_restrict_type: restrict_types;
-  media_restrict_type: restrict_types;
+    ru_threshold_type: "number" | "percent";
+    ru_restrict_type: restrict_types;
+    media_restrict_type: restrict_types;
 };
 
 export type restrict_types = "off" | "mute" | "ban";

@@ -30,7 +30,11 @@ async function openSettings(
     return { owner, chat, menu };
 }
 
-async function alertAfterClick(menu: Message, label: string, from: User): Promise<string | undefined> {
+async function alertAfterClick(
+    menu: Message,
+    label: string,
+    from: User,
+): Promise<string | undefined> {
     telegram.clearCalls();
     await clickButton(menu, label, from);
     return telegram.payloads("answerCallbackQuery").find((payload) => payload.show_alert)?.text;
@@ -43,31 +47,85 @@ describe("a setting that needs a right the bot does not have", () => {
 
     for (const [setting, path, label, right, alert, before, after] of [
         ["ru_remove", ["російська"], "Видаляти", "can_delete_messages", DELETE, false, true],
-        ["ru_restrict_type", ["російська", "Покарання"], "Мут", "can_restrict_members", RESTRICT, "off", "mute"],
-        ["ru_restrict_type", ["російська", "Покарання"], "Бан", "can_restrict_members", RESTRICT, "off", "ban"],
-        ["media_restrict_type", ["Медіа", "Покарання"], "Бан", "can_restrict_members", RESTRICT, "off", "ban"],
-        ["join_allow_uk", ["Запити"], "Приймати українську", "can_invite_users", INVITE, false, true],
+        [
+            "ru_restrict_type",
+            ["російська", "Покарання"],
+            "Мут",
+            "can_restrict_members",
+            RESTRICT,
+            "off",
+            "mute",
+        ],
+        [
+            "ru_restrict_type",
+            ["російська", "Покарання"],
+            "Бан",
+            "can_restrict_members",
+            RESTRICT,
+            "off",
+            "ban",
+        ],
+        [
+            "media_restrict_type",
+            ["Медіа", "Покарання"],
+            "Бан",
+            "can_restrict_members",
+            RESTRICT,
+            "off",
+            "ban",
+        ],
+        [
+            "join_allow_uk",
+            ["Запити"],
+            "Приймати українську",
+            "can_invite_users",
+            INVITE,
+            false,
+            true,
+        ],
         ["join_allow_other", ["Запити"], "Приймати інші", "can_invite_users", INVITE, false, true],
-        ["join_decline_ru", ["Запити"], "Відхиляти російську", "can_invite_users", INVITE, false, true],
+        [
+            "join_decline_ru",
+            ["Запити"],
+            "Відхиляти російську",
+            "can_invite_users",
+            INVITE,
+            false,
+            true,
+        ],
     ] as const) {
         const value = async (chat: { id: number }) =>
             ({ ...DEFAULT_CHAT_SETTINGS, ...(await storedSettings(chat)) })[setting];
 
         test(`${setting}, "${label}": stays as it was, and the alert names the right`, async () => {
-            const { owner, chat, menu } = await openSettings([...path], { [right]: false }, { [setting]: before });
+            const { owner, chat, menu } = await openSettings(
+                [...path],
+                { [right]: false },
+                { [setting]: before },
+            );
 
             expect(await alertAfterClick(menu, label, owner)).toBe(alert);
             expect(await value(chat)).toBe(before);
         });
 
         test(`${setting}, "${label}": changes when ${right} is the only right the bot has`, async () => {
-            const rights = { can_delete_messages: false, can_restrict_members: false, can_invite_users: false };
+            const rights = {
+                can_delete_messages: false,
+                can_restrict_members: false,
+                can_invite_users: false,
+            };
             const botRights = { ...rights, [right]: true };
-            const { owner, chat, menu } = await openSettings([...path], botRights, { [setting]: before });
+            const { owner, chat, menu } = await openSettings([...path], botRights, {
+                [setting]: before,
+            });
 
             expect(await alertAfterClick(menu, label, owner)).toBeUndefined();
             expect(await value(chat)).toBe(after);
-            expect(buttons(menu).flat().find((text) => text.startsWith(label))).toContain("🟢");
+            expect(
+                buttons(menu)
+                    .flat()
+                    .find((text) => text.startsWith(label)),
+            ).toContain("🟢");
         });
     }
 });
@@ -75,7 +133,9 @@ describe("a setting that needs a right the bot does not have", () => {
 test("the settings of a chat where the bot is not an admin do not open", async () => {
     const { owner, menu } = await openSettings([], false);
 
-    expect(await alertAfterClick(menu, "Book club", owner)).toStartWith("Бот має бути адміністратором.");
+    expect(await alertAfterClick(menu, "Book club", owner)).toStartWith(
+        "Бот має бути адміністратором.",
+    );
     expect(buttons(menu).flat()).not.toContain("російська");
 });
 
@@ -85,7 +145,11 @@ describe("rights granted to the bot while the menu is open", () => {
     async function openThenGrantRight() {
         const start = Date.now();
         setSystemTime(start);
-        const opened = await openSettings(["російська"], { can_delete_messages: false }, { ru_remove: false });
+        const opened = await openSettings(
+            ["російська"],
+            { can_delete_messages: false },
+            { ru_remove: false },
+        );
         const { chat, owner } = opened;
         telegram.addChat({
             info: chat,

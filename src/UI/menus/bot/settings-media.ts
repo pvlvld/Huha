@@ -19,13 +19,13 @@ const settings_media = new Menu<MyContext>("settings-media", {
                 async (ctx) => {
                     await toggleSetting(chat_id, "stickers", BigInt(ctx.from.id));
                     ctx.menu.update();
-                }
+                },
             )
             .text("?", (ctx) =>
                 ctx.answerCallbackQuery({
                     show_alert: true,
                     text: "Видалення українофобних та рейдерських стікерпаків зі списку Хухи.",
-                })
+                }),
             )
             .row()
 
@@ -37,7 +37,7 @@ const settings_media = new Menu<MyContext>("settings-media", {
                 ctx.answerCallbackQuery({
                     show_alert: true,
                     text: "Видалення українофобних та рейдерських гіфок зі списку Хухи.",
-                })
+                }),
             )
             .row()
             .submenu("Покарання", "settings-media-restriction")

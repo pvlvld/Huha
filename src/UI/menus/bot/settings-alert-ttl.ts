@@ -17,7 +17,7 @@ const settings_alert_ttl = new Menu<MyContext>("settings-alert-ttl")
                     `Надішліть бажану затримку видалення в секундах. Мінімум: 5, максиум: 1800 (30хв)\nid: ${chat_id}`,
                     {
                         reply_markup: { force_reply: true },
-                    }
+                    },
                 );
                 await ctx.conversation.enter("askAndSetUserInputTtl");
             })

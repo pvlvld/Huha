@@ -9,11 +9,15 @@ export async function status(ctx: MyContext) {
     const arg = ctx.message?.text?.trim().split(/\s+/)[1]?.toLowerCase();
     if (arg === "reset") {
         resetMetrics();
-        await ctx.reply("metrics reset", { reply_parameters: { message_id: ctx.msgId! } }).catch(() => {});
+        await ctx
+            .reply("metrics reset", { reply_parameters: { message_id: ctx.msgId! } })
+            .catch(() => {});
         return;
     }
 
-    await ctx.reply(getStatusText(), { reply_parameters: { message_id: ctx.msgId! } }).catch(() => {});
+    await ctx
+        .reply(getStatusText(), { reply_parameters: { message_id: ctx.msgId! } })
+        .catch(() => {});
 }
 
 export default status;

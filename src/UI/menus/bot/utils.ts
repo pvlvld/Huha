@@ -10,7 +10,7 @@ export const STATUS_UK = ["Вимкнено", "Увімкнено"];
 export function isSettingStatusEqual(
     settings: Settings.ChatSettings,
     param: Settings.ChatSettingsKeys,
-    equal: string | boolean
+    equal: string | boolean,
 ) {
     return settings[param] === equal ? STATUS_EMOJI[1] : STATUS_EMOJI[0];
 }
@@ -27,7 +27,7 @@ export const getSettingsStatus = {
 export async function sendUserErrorIfBotHasNoPermForSetting(
     ctx: MyContext,
     chat_id: number | bigint,
-    setting: AvailableSettingKeysToPerm
+    setting: AvailableSettingKeysToPerm,
 ) {
     const permInfo = await getBotPermissionForSettingInfo(chat_id, setting);
 

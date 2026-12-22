@@ -22,9 +22,14 @@ describeIntegration("admin rows in Postgres", () => {
         const admin = newAdmin({ status: "creator" });
 
         await dbAdmin.upsertAdminWithGroup(admin, first);
-        await dbAdmin.upsertAdminWithGroup({ ...admin, status: "administrator", has_moder_perm: false }, second);
+        await dbAdmin.upsertAdminWithGroup(
+            { ...admin, status: "administrator", has_moder_perm: false },
+            second,
+        );
 
-        expect(await dbAdmin.getManyWithPerm(first.id)).toMatchObject([{ status: "creator", has_moder_perm: true }]);
+        expect(await dbAdmin.getManyWithPerm(first.id)).toMatchObject([
+            { status: "creator", has_moder_perm: true },
+        ]);
         expect(await dbAdmin.getManyWithPerm(second.id)).toMatchObject([
             { status: "administrator", has_moder_perm: false },
         ]);
@@ -38,12 +43,24 @@ describeIntegration("admin rows in Postgres", () => {
         await dbAdmin.upsertAdminWithGroup(admin, group);
 
         await dbAdmin.upsertAdminWithGroup(
-            { ...admin, name: "Olha", username: "olha_test", status: "creator", has_moder_perm: false },
+            {
+                ...admin,
+                name: "Olha",
+                username: "olha_test",
+                status: "creator",
+                has_moder_perm: false,
+            },
             { ...group, name: "Film club" },
         );
 
         expect(await dbAdmin.getManyWithPerm(group.id)).toEqual([
-            { ...admin, name: "Olha", username: "olha_test", status: "creator", has_moder_perm: false },
+            {
+                ...admin,
+                name: "Olha",
+                username: "olha_test",
+                status: "creator",
+                has_moder_perm: false,
+            },
         ]);
         expect((await dbGroup.get(group.id))?.name).toBe("Book club");
     });
@@ -55,7 +72,9 @@ describeIntegration("admin rows in Postgres", () => {
 
         await dbAdmin.upsertAdminWithGroup({ ...admin, name: "Olha", username: null }, second);
 
-        expect(await dbAdmin.getManyWithPerm(first.id)).toMatchObject([{ name: "Olha", username: null }]);
+        expect(await dbAdmin.getManyWithPerm(first.id)).toMatchObject([
+            { name: "Olha", username: null },
+        ]);
     });
 
     test("removing an admin from one group keeps the person and their other groups", async () => {
@@ -91,7 +110,10 @@ describeIntegration("admin rows in Postgres", () => {
         for (const admin of former) await dbAdmin.remove(admin.id, group.id);
         expect(await dbAdmin.get(former[0].id)).not.toBeNull();
 
-        await Promise.all([dbAdmin.removeAdminsWithoutGroups(), dbAdmin.removeAdminsWithoutGroups()]);
+        await Promise.all([
+            dbAdmin.removeAdminsWithoutGroups(),
+            dbAdmin.removeAdminsWithoutGroups(),
+        ]);
 
         for (const admin of former) expect(await dbAdmin.get(admin.id)).toBeNull();
         expect(await dbAdmin.getManyWithPerm(group.id)).toEqual([active]);

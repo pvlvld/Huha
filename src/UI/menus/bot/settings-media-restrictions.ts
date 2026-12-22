@@ -21,13 +21,13 @@ const settings_media_restrictions = new Menu<MyContext>("settings-media-restrict
                             {
                                 media_restrict_type: "off",
                             },
-                            BigInt(ctx.from.id)
+                            BigInt(ctx.from.id),
                         );
                         ctx.menu.update();
                     } else {
                         ctx.answerCallbackQuery();
                     }
-                }
+                },
             )
             .row()
             .text(
@@ -37,7 +37,7 @@ const settings_media_restrictions = new Menu<MyContext>("settings-media-restrict
                         await sendUserErrorIfBotHasNoPermForSetting(
                             ctx,
                             chat_id,
-                            "media_restrict_type"
+                            "media_restrict_type",
                         )
                     ) {
                         if (["ban", "mute"].includes(group_settings.media_restrict_type)) {
@@ -46,7 +46,7 @@ const settings_media_restrictions = new Menu<MyContext>("settings-media-restrict
                                 {
                                     media_restrict_type: "off",
                                 },
-                                BigInt(ctx.from.id)
+                                BigInt(ctx.from.id),
                             );
                             ctx.menu.update();
                         }
@@ -56,11 +56,11 @@ const settings_media_restrictions = new Menu<MyContext>("settings-media-restrict
                             {
                                 media_restrict_type: "mute",
                             },
-                            BigInt(ctx.from.id)
+                            BigInt(ctx.from.id),
                         );
                         ctx.menu.update();
                     }
-                }
+                },
             )
             .row()
             .text(
@@ -70,7 +70,7 @@ const settings_media_restrictions = new Menu<MyContext>("settings-media-restrict
                         await sendUserErrorIfBotHasNoPermForSetting(
                             ctx,
                             chat_id,
-                            "media_restrict_type"
+                            "media_restrict_type",
                         )
                     ) {
                         if (["ban", "mute"].includes(group_settings.media_restrict_type)) {
@@ -79,7 +79,7 @@ const settings_media_restrictions = new Menu<MyContext>("settings-media-restrict
                                 {
                                     media_restrict_type: "off",
                                 },
-                                BigInt(ctx.from.id)
+                                BigInt(ctx.from.id),
                             );
                             ctx.menu.update();
                         }
@@ -89,11 +89,11 @@ const settings_media_restrictions = new Menu<MyContext>("settings-media-restrict
                             {
                                 media_restrict_type: "ban",
                             },
-                            BigInt(ctx.from.id)
+                            BigInt(ctx.from.id),
                         );
                         ctx.menu.update();
                     }
-                }
+                },
             )
             .row()
             .submenu("Термін покарання", "settings-media-restriction-time")

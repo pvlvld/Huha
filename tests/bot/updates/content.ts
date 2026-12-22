@@ -1,4 +1,12 @@
-import type { Animation, ChatMember, ChatMemberUpdated, Document, Message, Sticker, User } from "@grammyjs/types";
+import type {
+    Animation,
+    ChatMember,
+    ChatMemberUpdated,
+    Document,
+    Message,
+    Sticker,
+    User,
+} from "@grammyjs/types";
 import { RU_GIFS } from "../../../src/consts/restricted.gifs";
 import { RU_STICKERS } from "../../../src/consts/restricted.stickers";
 import { createUser, sendUpdate, telegram, type IGroup } from "../../support/bot";
@@ -10,9 +18,20 @@ export const BLOCKED_STICKER_SET = RU_STICKERS[0];
 export const BLOCKED_GIF_ID = RU_GIFS[0];
 
 export function sticker(setName: string | undefined): Pick<Message.StickerMessage, "sticker"> {
-    const file = { file_id: "sticker-file", file_unique_id: "sticker-unique", width: 512, height: 512 };
+    const file = {
+        file_id: "sticker-file",
+        file_unique_id: "sticker-unique",
+        width: 512,
+        height: 512,
+    };
     return {
-        sticker: { ...file, type: "regular", is_animated: false, is_video: false, set_name: setName } as Sticker,
+        sticker: {
+            ...file,
+            type: "regular",
+            is_animated: false,
+            is_video: false,
+            set_name: setName,
+        } as Sticker,
     };
 }
 
@@ -32,7 +51,9 @@ export function createCasListedPerson(): User {
     const record = { reasons: [1], offenses: 1, messages: null, time_added: "" };
     stubHttp("https://api.cas.chat/", (url) =>
         Response.json(
-            new URL(url).searchParams.get("user_id") === String(person.id) ? { ok: true, result: record } : { ok: false },
+            new URL(url).searchParams.get("user_id") === String(person.id)
+                ? { ok: true, result: record }
+                : { ok: false },
         ),
     );
     return person;

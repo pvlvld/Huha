@@ -23,13 +23,13 @@ const settings_ru_restriction = new Menu<MyContext>("settings-ru-restriction", {
                             {
                                 ru_restrict_type: "off",
                             },
-                            BigInt(ctx.from.id)
+                            BigInt(ctx.from.id),
                         );
                         ctx.menu.update();
                     } else {
                         ctx.answerCallbackQuery();
                     }
-                }
+                },
             )
             .row()
             .text(
@@ -39,7 +39,7 @@ const settings_ru_restriction = new Menu<MyContext>("settings-ru-restriction", {
                         await sendUserErrorIfBotHasNoPermForSetting(
                             ctx,
                             chat_id,
-                            "ru_restrict_type"
+                            "ru_restrict_type",
                         )
                     ) {
                         if (["ban", "mute"].includes(group_settings.ru_restrict_type)) {
@@ -48,7 +48,7 @@ const settings_ru_restriction = new Menu<MyContext>("settings-ru-restriction", {
                                 {
                                     ru_restrict_type: "off",
                                 },
-                                BigInt(ctx.from.id)
+                                BigInt(ctx.from.id),
                             );
                             ctx.menu.update();
                         }
@@ -58,11 +58,11 @@ const settings_ru_restriction = new Menu<MyContext>("settings-ru-restriction", {
                             {
                                 ru_restrict_type: "mute",
                             },
-                            BigInt(ctx.from.id)
+                            BigInt(ctx.from.id),
                         );
                         ctx.menu.update();
                     }
-                }
+                },
             )
             .row()
             .text(
@@ -72,7 +72,7 @@ const settings_ru_restriction = new Menu<MyContext>("settings-ru-restriction", {
                         await sendUserErrorIfBotHasNoPermForSetting(
                             ctx,
                             chat_id,
-                            "ru_restrict_type"
+                            "ru_restrict_type",
                         )
                     ) {
                         if (["ban", "mute"].includes(group_settings.ru_restrict_type)) {
@@ -81,7 +81,7 @@ const settings_ru_restriction = new Menu<MyContext>("settings-ru-restriction", {
                                 {
                                     ru_restrict_type: "off",
                                 },
-                                BigInt(ctx.from.id)
+                                BigInt(ctx.from.id),
                             );
                             ctx.menu.update();
                         }
@@ -91,11 +91,11 @@ const settings_ru_restriction = new Menu<MyContext>("settings-ru-restriction", {
                             {
                                 ru_restrict_type: "ban",
                             },
-                            BigInt(ctx.from.id)
+                            BigInt(ctx.from.id),
                         );
                         ctx.menu.update();
                     }
-                }
+                },
             )
             .row()
             .submenu("Термін покарання", "settings-ru-restriction-time")

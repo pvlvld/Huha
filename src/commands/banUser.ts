@@ -26,12 +26,14 @@ export async function banUser(ctx: MyGroupContext) {
             ctx,
             `Не вдалося розпізнати ID.\nКоманда повинна мати формат: !ban 123456..\nОтримати ID можна через бота:\n@chatIDrobot`,
             chat_settings.reply_remove,
-            chat_settings.reply_ttl
+            chat_settings.reply_ttl,
         );
         return;
     }
     const ban =
-        target_id < 0 ? bot.api.banChatSenderChat(chat_id, target_id) : bot.api.banChatMember(chat_id, target_id);
+        target_id < 0
+            ? bot.api.banChatSenderChat(chat_id, target_id)
+            : bot.api.banChatMember(chat_id, target_id);
     ban.catch((error) => {
         errorHandler(error, ctx.chat, banUser.name);
         sendMessage(
@@ -40,7 +42,7 @@ export async function banUser(ctx: MyGroupContext) {
             ctx,
             `Не вдалося заблокувати вказаний ID.\nОтримати ID можна через бота:\n@chatIDrobot`,
             chat_settings.reply_remove,
-            chat_settings.reply_ttl
+            chat_settings.reply_ttl,
         );
     });
 }
@@ -53,7 +55,8 @@ export function parseTargetId(command: string, message: Message): number | undef
 
     const { sender_chat, is_automatic_forward, from } = message.reply_to_message!;
     // For a message sent as a channel, `from` is a service account shared by all channels.
-    if (sender_chat && sender_chat.id !== message.chat.id && !is_automatic_forward) return sender_chat.id;
+    if (sender_chat && sender_chat.id !== message.chat.id && !is_automatic_forward)
+        return sender_chat.id;
 
     return Number(from?.id);
 }

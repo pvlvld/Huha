@@ -1,13 +1,23 @@
 import { describe, expect, test } from "bun:test";
 import type { Message } from "@grammyjs/types";
-import { administrator, buttons, clickButton, createUser, storedSettings, telegram } from "../../support/bot";
+import {
+    administrator,
+    buttons,
+    clickButton,
+    createUser,
+    storedSettings,
+    telegram,
+} from "../../support/bot";
 import { bot } from "../../../src/bot";
 import { updateChatSettingsParam } from "../../../src/helpers/chatSettings";
 import { alerts, clickHelp, label, openMenu, ownerInMenu, pressRaw } from "./menuHelpers";
 
 describe("warnings", () => {
     test("switching them off hides their options and resets how they are deleted", async () => {
-        const { owner, group, menu } = await ownerInMenu(["Попередження"], { reply_remove: false, reply_ttl: 600 });
+        const { owner, group, menu } = await ownerInMenu(["Попередження"], {
+            reply_remove: false,
+            reply_ttl: 600,
+        });
 
         await clickButton(menu, "Надсилати", owner);
 
@@ -87,8 +97,15 @@ describe("texts of warnings", () => {
     });
 
     test("with several texts, each one is shown by its own button", async () => {
-        const { owner, menu } = await ownerInMenu(PATH, { reply_msg: ["Перша", "<b>Друга</b>", "Третя"] });
-        expect(buttons(menu).slice(0, 4)).toEqual([["Перша", "🗑"], ["<b>Друга</b>", "🗑"], ["Третя", "🗑"], ["➕"]]);
+        const { owner, menu } = await ownerInMenu(PATH, {
+            reply_msg: ["Перша", "<b>Друга</b>", "Третя"],
+        });
+        expect(buttons(menu).slice(0, 4)).toEqual([
+            ["Перша", "🗑"],
+            ["<b>Друга</b>", "🗑"],
+            ["Третя", "🗑"],
+            ["➕"],
+        ]);
 
         await clickButton(menu, "<b>Друга</b>", owner);
 
@@ -111,10 +128,14 @@ describe("texts of warnings", () => {
     });
 
     test("the bin deletes the text next to it, until one is left", async () => {
-        const { owner, group, menu } = await ownerInMenu(PATH, { reply_msg: ["Перша", "Друга", "Третя"] });
+        const { owner, group, menu } = await ownerInMenu(PATH, {
+            reply_msg: ["Перша", "Друга", "Третя"],
+        });
         const bin = async (row: number) => {
             const current = telegram.message(owner.id, menu.message_id)!;
-            const button = current.reply_markup!.inline_keyboard[row][1] as { callback_data: string };
+            const button = current.reply_markup!.inline_keyboard[row][1] as {
+                callback_data: string;
+            };
             await pressRaw(current, button.callback_data, owner);
         };
 
@@ -127,18 +148,26 @@ describe("texts of warnings", () => {
     });
 
     test("at the maximum count the texts can still be deleted, but none added", async () => {
-        const { owner, menu } = await ownerInMenu(PATH, { reply_msg: ["1", "2", "3"], reply_max_amount: 3 });
+        const { owner, menu } = await ownerInMenu(PATH, {
+            reply_msg: ["1", "2", "3"],
+            reply_max_amount: 3,
+        });
 
         expect(buttons(menu)).toEqual([["1", "🗑"], ["2", "🗑"], ["3", "🗑"], ["🔙 Назад"]]);
     });
 
     /** The data of the bin in `row`, as the menu showed it before anything else happened. */
     const binData = (menu: Message, row: number): string =>
-        (telegram.message(menu.chat.id, menu.message_id)!.reply_markup!.inline_keyboard[row][1] as { callback_data: string })
-            .callback_data;
+        (
+            telegram.message(menu.chat.id, menu.message_id)!.reply_markup!.inline_keyboard[
+                row
+            ][1] as { callback_data: string }
+        ).callback_data;
 
     test("the bin deletes the text the user saw, even if the list changed meanwhile", async () => {
-        const { owner, group, menu } = await ownerInMenu(PATH, { reply_msg: ["Перша", "Друга", "Третя"] });
+        const { owner, group, menu } = await ownerInMenu(PATH, {
+            reply_msg: ["Перша", "Друга", "Третя"],
+        });
         const seen = structuredClone(telegram.message(owner.id, menu.message_id)!);
         const data = binData(menu, 0);
         await updateChatSettingsParam(BigInt(group.id), { reply_msg: ["Нова", "Перша", "Третя"] });
@@ -149,14 +178,18 @@ describe("texts of warnings", () => {
     });
 
     test("the bin of a text that is already gone deletes nothing", async () => {
-        const { owner, group, menu } = await ownerInMenu(PATH, { reply_msg: ["Перша", "Друга", "Третя"] });
+        const { owner, group, menu } = await ownerInMenu(PATH, {
+            reply_msg: ["Перша", "Друга", "Третя"],
+        });
         const seen = structuredClone(telegram.message(owner.id, menu.message_id)!);
         const data = binData(menu, 1);
         await updateChatSettingsParam(BigInt(group.id), { reply_msg: ["Перша", "Третя", "Нова"] });
 
         await pressRaw(seen, data, owner);
 
-        expect(await storedSettings(group)).toMatchObject({ reply_msg: ["Перша", "Третя", "Нова"] });
+        expect(await storedSettings(group)).toMatchObject({
+            reply_msg: ["Перша", "Третя", "Нова"],
+        });
     });
 
     test("a text added while another is deleted is kept", async () => {
@@ -168,7 +201,9 @@ describe("texts of warnings", () => {
         bot.api.config.use(async (prev, method, payload, signal) => {
             if (method === "getChat" && !added) {
                 added = true;
-                await updateChatSettingsParam(BigInt(group.id), ({ reply_msg }) => ({ reply_msg: [...reply_msg, "Нова"] }));
+                await updateChatSettingsParam(BigInt(group.id), ({ reply_msg }) => ({
+                    reply_msg: [...reply_msg, "Нова"],
+                }));
             }
             return prev(method, payload, signal);
         });
@@ -180,16 +215,23 @@ describe("texts of warnings", () => {
 
     test("the owner is told when an admin deletes a text", async () => {
         const admin = createUser();
-        const { owner, group } = await ownerInMenu(PATH, { reply_msg: ["Перша", "Друга"] }, {
-            admins: [administrator(admin)],
-        });
+        const { owner, group } = await ownerInMenu(
+            PATH,
+            { reply_msg: ["Перша", "Друга"] },
+            {
+                admins: [administrator(admin)],
+            },
+        );
         const menu = await openMenu(admin, "Book club", ...PATH);
 
         await pressRaw(telegram.message(admin.id, menu.message_id)!, binData(menu, 0), admin);
 
         expect(await storedSettings(group)).toMatchObject({ reply_msg: ["Друга"] });
         expect(telegram.payloads("sendMessage")).toEqual([
-            expect.objectContaining({ chat_id: owner.id, text: expect.stringContaining("reply_msg: Друга") }),
+            expect.objectContaining({
+                chat_id: owner.id,
+                text: expect.stringContaining("reply_msg: Друга"),
+            }),
         ]);
     });
 });

@@ -90,7 +90,7 @@ async function removeReply(chat_id: bigint, id: string, admin_id: bigint) {
             if (index < 0 || reply_msg.length <= 1) return;
             return { reply_msg: reply_msg.filter((_, i) => i !== index) };
         },
-        admin_id
+        admin_id,
     );
 }
 

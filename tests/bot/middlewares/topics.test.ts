@@ -23,7 +23,13 @@ describe("chats with topics", () => {
         const group = await createGroup({ admins: [user], settings: SETTINGS });
 
         await sendMessage({ chat: group, from: user, text: "/settings", ...TOPIC });
-        await sendMessage({ chat: group, from: user, text: "/settings", ...TOPIC, message_thread_id: 78 });
+        await sendMessage({
+            chat: group,
+            from: user,
+            text: "/settings",
+            ...TOPIC,
+            message_thread_id: 78,
+        });
         await sendMessage({ chat: group, from: user, text: "/settings" });
 
         expect(telegram.payloads("sendMessage").map(threadOf)).toEqual([77, 78, undefined]);
@@ -46,7 +52,9 @@ describe("chats with topics", () => {
 
         const sent = telegram.payloads("sendMessage");
         expect(sent.filter((call) => call.chat_id === group.id).map(threadOf)).toEqual([77]);
-        expect(sent.filter((call) => call.chat_id === botOwner.id).map(threadOf)).toEqual([undefined]);
+        expect(sent.filter((call) => call.chat_id === botOwner.id).map(threadOf)).toEqual([
+            undefined,
+        ]);
         expect(telegram.payloads("deleteMessage").map(threadOf)).toEqual([undefined]);
     });
 
@@ -65,7 +73,10 @@ describe("chats with topics", () => {
         });
 
         const [forward] = telegram.payloads("forwardMessage");
-        expect(forward).toMatchObject({ chat_id: String(group.id), message_id: original.message_id });
+        expect(forward).toMatchObject({
+            chat_id: String(group.id),
+            message_id: original.message_id,
+        });
         expect(forward).not.toHaveProperty("message_thread_id");
     });
 

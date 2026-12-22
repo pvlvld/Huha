@@ -7,7 +7,7 @@ import { translate } from "@vitalets/google-translate-api";
  * @throws {Error} On API error / timeout.
  */
 async function googleTranslate(text: string) {
-  return (await translate(text, { from: "ru", to: "uk" }))?.text;
+    return (await translate(text, { from: "ru", to: "uk" }))?.text;
 }
 
 export default googleTranslate;

@@ -24,13 +24,20 @@ async function openSlowModeMenu(admin: ReturnType<typeof createUser>, title: str
 describe("slow mode settings", () => {
     test("the toggle button saves the new state and shows it", async () => {
         const owner = createUser();
-        const group = await createGroup({ title: "Book club", owner, settings: { slow_mode_minutes: 5 } });
+        const group = await createGroup({
+            title: "Book club",
+            owner,
+            settings: { slow_mode_minutes: 5 },
+        });
         const menu = await openSlowModeMenu(owner, "Book club");
         expect(buttons(menu)[0]).toEqual(["Повільний режим: Вимкнено"]);
 
         await clickButton(menu, "Повільний режим", owner);
 
-        expect(await storedSettings(group)).toMatchObject({ slow_mode: true, slow_mode_minutes: 5 });
+        expect(await storedSettings(group)).toMatchObject({
+            slow_mode: true,
+            slow_mode_minutes: 5,
+        });
         expect(buttons(menu)[0]).toEqual(["Повільний режим: Увімкнено"]);
     });
 
@@ -89,7 +96,10 @@ describe("slow mode settings", () => {
         await clickButton(menu, "Book club", formerAdmin);
 
         expect(telegram.payloads("answerCallbackQuery")).toContainEqual(
-            expect.objectContaining({ text: "Схоже, що ти вже не адмін в цій групі :(", show_alert: true }),
+            expect.objectContaining({
+                text: "Схоже, що ти вже не адмін в цій групі :(",
+                show_alert: true,
+            }),
         );
         expect(buttons(menu)[0]).toEqual(["Чатів не знайдено"]);
     });

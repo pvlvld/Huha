@@ -1,20 +1,20 @@
 import type { GroupAdministratorPermissions } from "../types/chatAdmin";
 
 export type AvailableSettingKeysToPerm =
-  | "ru_remove"
-  | "reply_remove"
-  | "reply_ttl"
-  | "join_allow_uk"
-  | "join_allow_other"
-  | "join_decline_ru"
-  | "ru_restrict_type"
-  | "ru_restrict_time"
-  | "media_restrict_type"
-  | "media_restrict_time";
+    | "ru_remove"
+    | "reply_remove"
+    | "reply_ttl"
+    | "join_allow_uk"
+    | "join_allow_other"
+    | "join_decline_ru"
+    | "ru_restrict_type"
+    | "ru_restrict_time"
+    | "media_restrict_type"
+    | "media_restrict_time";
 
 const botSettingsToPermissionMap = new Map<
-  AvailableSettingKeysToPerm,
-  keyof GroupAdministratorPermissions
+    AvailableSettingKeysToPerm,
+    keyof GroupAdministratorPermissions
 >();
 
 botSettingsToPermissionMap.set("ru_remove", "can_delete_messages");

@@ -14,7 +14,8 @@ import { actions, deletedIds, existingMessage, textsTo } from "./helpers";
 // Who may run these commands is covered in ownerOnly.test.ts. Here the bot owner runs all of them.
 
 const newGroup = () => createGroup({ owner: createUser(), settings: { cas_check: false } });
-const run = (chat: IGroup, text: string, fields: object = {}) => sendMessage({ chat, from: botOwner, text, ...fields });
+const run = (chat: IGroup, text: string, fields: object = {}) =>
+    sendMessage({ chat, from: botOwner, text, ...fields });
 
 describe("!hforward", () => {
     test("forwards the replied message to the given chat without an answer", async () => {
@@ -34,7 +35,10 @@ describe("!hforward", () => {
         const original = existingMessage({ chat: group, from: createUser(), text: "news" });
         await run(group, "!hforward 123");
         await run(group, "!hforward", { reply_to_message: original });
-        expect(textsTo(group)).toEqual(["Reply to a message to forward it.", "Usage: !hforward <chat_id>"]);
+        expect(textsTo(group)).toEqual([
+            "Reply to a message to forward it.",
+            "Usage: !hforward <chat_id>",
+        ]);
         expect(telegram.calls("forwardMessage")).toEqual([]);
     });
 
@@ -42,7 +46,9 @@ describe("!hforward", () => {
         const group = await newGroup();
         const original = existingMessage({ chat: group, from: createUser(), text: "news" });
         await run(group, "!hforward -100123", { reply_to_message: original });
-        expect(textsTo(group)).toEqual([expect.stringMatching(/^Forward failed: .*chat not found/)]);
+        expect(textsTo(group)).toEqual([
+            expect.stringMatching(/^Forward failed: .*chat not found/),
+        ]);
     });
 });
 
@@ -63,13 +69,20 @@ describe("!e", () => {
         const command = await run(group, "!e good  morning", { reply_to_message: original });
         expect(deletedIds()).toEqual([command.message_id]);
         expect(telegram.payloads("sendMessage")).toMatchObject([
-            { chat_id: group.id, text: "good  morning", reply_parameters: { message_id: original.message_id } },
+            {
+                chat_id: group.id,
+                text: "good  morning",
+                reply_parameters: { message_id: original.message_id },
+            },
         ]);
     });
 
     test("speaks even when the command cannot be deleted", async () => {
         const group = await newGroup();
-        telegram.fail("deleteMessage", { code: 400, description: "Bad Request: message can't be deleted" });
+        telegram.fail("deleteMessage", {
+            code: 400,
+            description: "Bad Request: message can't be deleted",
+        });
         await run(group, "!e hello");
         expect(textsTo(group)).toEqual(["hello"]);
     });
@@ -81,7 +94,11 @@ describe("!r", () => {
         const original = existingMessage({ chat: group, from: createUser(), text: "hello" });
         const command = await run(group, "!r 👍 please", { reply_to_message: original });
         expect(telegram.payloads("setMessageReaction")).toEqual([
-            { chat_id: group.id, message_id: original.message_id, reaction: [{ type: "emoji", emoji: "👍" }] },
+            {
+                chat_id: group.id,
+                message_id: original.message_id,
+                reaction: [{ type: "emoji", emoji: "👍" }],
+            },
         ]);
         expect(deletedIds()).toEqual([command.message_id]);
     });
@@ -89,7 +106,10 @@ describe("!r", () => {
     test("a reaction Telegram does not allow is not reported in the chat", async () => {
         const group = await newGroup();
         const original = existingMessage({ chat: group, from: createUser(), text: "hello" });
-        telegram.fail("setMessageReaction", { code: 400, description: "Bad Request: REACTION_INVALID" });
+        telegram.fail("setMessageReaction", {
+            code: 400,
+            description: "Bad Request: REACTION_INVALID",
+        });
         await run(group, "!r x", { reply_to_message: original });
         expect(actions().sort()).toEqual(["deleteMessage", "setMessageReaction"]);
     });
@@ -103,7 +123,8 @@ describe("!r", () => {
 
 describe("!id", () => {
     const chat = privateChat(botOwner);
-    const ask = (fields: object = {}) => sendMessage({ chat, from: botOwner, text: "!id", ...fields });
+    const ask = (fields: object = {}) =>
+        sendMessage({ chat, from: botOwner, text: "!id", ...fields });
 
     test("in a private chat shows the ids of the chat, the sender and the replied user", async () => {
         const author = createUser();
@@ -112,13 +133,17 @@ describe("!id", () => {
 
         const [plain, reply] = textsTo(chat);
         expect(plain.trim()).toBe(`chat id: ${chat.id}\nuser id: ${botOwner.id}`);
-        expect(reply.trim()).toBe(`chat id: ${chat.id}\nuser id: ${botOwner.id}\nreply to user id: ${author.id}`);
+        expect(reply.trim()).toBe(
+            `chat id: ${chat.id}\nuser id: ${botOwner.id}\nreply to user id: ${author.id}`,
+        );
     });
 
     test("in a group it shows the id of the group", async () => {
         const group = await newGroup();
         await run(group, "!id");
-        expect(textsTo(group).map((text) => text.trim())).toEqual([`chat id: ${group.id}\nuser id: ${botOwner.id}`]);
+        expect(textsTo(group).map((text) => text.trim())).toEqual([
+            `chat id: ${group.id}\nuser id: ${botOwner.id}`,
+        ]);
     });
 
     test("other people get no answer", async () => {
@@ -143,11 +168,23 @@ describe("!id", () => {
 describe("!owner and !admins", () => {
     test("!owner links to the owner of another chat", async () => {
         const group = await newGroup();
-        const owner = createUser({ first_name: "Taras", last_name: "Test", username: "taras_test" });
-        const other = await createGroup({ owner, admins: [createUser()], settings: { gif: false } });
+        const owner = createUser({
+            first_name: "Taras",
+            last_name: "Test",
+            username: "taras_test",
+        });
+        const other = await createGroup({
+            owner,
+            admins: [createUser()],
+            settings: { gif: false },
+        });
         await run(group, `!owner ${other.id}`);
         expect(telegram.payloads("sendMessage")).toEqual([
-            { chat_id: group.id, text: `[Taras Test](tg://user?id=${owner.id})\n@taras_test`, parse_mode: "Markdown" },
+            {
+                chat_id: group.id,
+                text: `[Taras Test](tg://user?id=${owner.id})\n@taras_test`,
+                parse_mode: "Markdown",
+            },
         ]);
     });
 
@@ -155,8 +192,14 @@ describe("!owner and !admins", () => {
         const group = await newGroup();
         const owner = createUser({ first_name: "Taras", username: "taras_test" });
         const moderator = createUser({ first_name: "Ivan", username: "ivan_test" });
-        const limited = administrator(createUser({ first_name: "Petro" }), { can_delete_messages: false });
-        const other = await createGroup({ owner, admins: [moderator, limited], settings: { gif: false } });
+        const limited = administrator(createUser({ first_name: "Petro" }), {
+            can_delete_messages: false,
+        });
+        const other = await createGroup({
+            owner,
+            admins: [moderator, limited],
+            settings: { gif: false },
+        });
 
         await run(group, `!admins ${other.id}`);
 
@@ -172,7 +215,10 @@ describe("!owner and !admins", () => {
         const other = await newGroup();
         await run(group, `!owner ${other.id}`);
         await run(group, `!admins ${other.id}`);
-        expect(textsTo(group)).toEqual([expect.stringMatching(/\n@-$/), expect.stringMatching(/\n@-$/)]);
+        expect(textsTo(group)).toEqual([
+            expect.stringMatching(/\n@-$/),
+            expect.stringMatching(/\n@-$/),
+        ]);
     });
 
     test("both stay silent when nobody fits", async () => {
@@ -206,7 +252,10 @@ describe("!leave", () => {
 
     test("leaves even when the bot cannot write to the chat", async () => {
         const [group, target] = [await newGroup(), await newGroup()];
-        telegram.fail("sendPhoto", { code: 403, description: "Forbidden: bot can't send messages" });
+        telegram.fail("sendPhoto", {
+            code: 403,
+            description: "Forbidden: bot can't send messages",
+        });
         await run(group, `!leave ${target.id}`);
         expect(telegram.calls("leaveChat")).toHaveLength(1);
     });
@@ -221,7 +270,9 @@ describe("!setLocaleBotName", () => {
     test("sets the name of the bot for one language", async () => {
         const group = await newGroup();
         await run(group, "!setLocaleBotName Помічник чату uk");
-        expect(telegram.payloads("setMyName")).toEqual([{ name: "Помічник чату", language_code: "uk" }]);
+        expect(telegram.payloads("setMyName")).toEqual([
+            { name: "Помічник чату", language_code: "uk" },
+        ]);
         expect(textsTo(group)).toEqual(["Ім'я успішно оновлено на: Помічник чату"]);
     });
 
@@ -234,7 +285,10 @@ describe("!setLocaleBotName", () => {
 
     test("shows the error when Telegram refuses", async () => {
         const group = await newGroup();
-        telegram.fail("setMyName", { code: 400, description: "Bad Request: language code is invalid" });
+        telegram.fail("setMyName", {
+            code: 400,
+            description: "Bad Request: language code is invalid",
+        });
         await run(group, "!setLocaleBotName Помічник xx");
         expect(textsTo(group)).toEqual(["Bad Request: language code is invalid"]);
     });
@@ -249,7 +303,8 @@ describe("!setLocaleBotName", () => {
 });
 
 describe("!t, the list of Russian words", () => {
-    const write = (group: IGroup, text: string) => sendMessage({ chat: group, from: createUser(), text });
+    const write = (group: IGroup, text: string) =>
+        sendMessage({ chat: group, from: createUser(), text });
 
     test("an added word gets messages deleted, and a removed one does not", async () => {
         const group = await newGroup();
@@ -279,10 +334,13 @@ describe("!t, the list of Russian words", () => {
         expect(deletedIds()).toEqual([]);
     });
 
-    test.each(["!t", "!t a", "!t a two words"])("%p has the wrong number of arguments and gets no answer", async (text) => {
-        await run(await newGroup(), text);
-        expect(actions()).toEqual([]);
-    });
+    test.each(["!t", "!t a", "!t a two words"])(
+        "%p has the wrong number of arguments and gets no answer",
+        async (text) => {
+            await run(await newGroup(), text);
+            expect(actions()).toEqual([]);
+        },
+    );
 });
 
 describe("statistics", () => {
@@ -298,7 +356,9 @@ describe("statistics", () => {
         expect(reset).toBe("metrics reset");
         expect(afterMessage).toContain("ru detection, last 1 of 1 msgs");
         expect(afterReset).toContain("ru detection, last 0 of 0 msgs");
-        expect(telegram.payloads("sendMessage")[1].reply_parameters).toEqual({ message_id: command.message_id });
+        expect(telegram.payloads("sendMessage")[1].reply_parameters).toEqual({
+            message_id: command.message_id,
+        });
     });
 
     test("!updates counts today's messages and those deleted for Russian", async () => {
@@ -309,7 +369,9 @@ describe("statistics", () => {
             const command = await run(group, "!updates");
             expect(deletedIds()).toEqual([command.message_id]);
             const [, total, average, deleted] =
-                /^(\d+) messages in 12\.00h\navg ([\d.]+) per hour\n(\d+) deleted$/.exec(textsTo(group)[0])!;
+                /^(\d+) messages in 12\.00h\navg ([\d.]+) per hour\n(\d+) deleted$/.exec(
+                    textsTo(group)[0],
+                )!;
             return { total: Number(total), average, deleted: Number(deleted) };
         };
 

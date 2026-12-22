@@ -6,7 +6,7 @@ import cfg from "../cfg";
 const schema = new URL(cfg.DATABASE_URL).searchParams.get("schema") ?? undefined;
 const adapter = new PrismaPg(
     { connectionString: cfg.DATABASE_URL, options: schema && `-c search_path="${schema}"` },
-    { schema }
+    { schema },
 );
 const prisma = new PrismaClient({ adapter });
 

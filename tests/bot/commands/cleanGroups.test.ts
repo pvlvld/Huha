@@ -1,5 +1,12 @@
 import { describe, expect, jest, test } from "bun:test";
-import { botOwner, createGroup, createUser, sendMessage, settle, telegram } from "../../support/bot";
+import {
+    botOwner,
+    createGroup,
+    createUser,
+    sendMessage,
+    settle,
+    telegram,
+} from "../../support/bot";
 import { db } from "../../support/fakePrisma";
 import { textsTo } from "./helpers";
 
@@ -28,7 +35,9 @@ describe("!clean_groups", () => {
         expect(db.groups.has(BigInt(active.id))).toBe(true);
         expect(db.admins.has(BigInt(admin.id))).toBe(false); // was an admin only there
         expect(db.admins.size).toBe(1);
-        expect(textsTo(botOwner)).toEqual(["Finished group cleaning!\n\nBefore: 2\nAfter:1\nDeleted:1"]);
+        expect(textsTo(botOwner)).toEqual([
+            "Finished group cleaning!\n\nBefore: 2\nAfter:1\nDeleted:1",
+        ]);
     });
 
     test("keeps chats the bot is in, and chats with any other error", async () => {
@@ -36,13 +45,19 @@ describe("!clean_groups", () => {
         telegram.fail("getChat", { code: 400, description: "Bad Request: something else" });
         await clean();
         expect(isStored()).toBe(true);
-        expect(textsTo(botOwner)).toEqual(["Finished group cleaning!\n\nBefore: 2\nAfter:2\nDeleted:0"]);
+        expect(textsTo(botOwner)).toEqual([
+            "Finished group cleaning!\n\nBefore: 2\nAfter:2\nDeleted:0",
+        ]);
     });
 
     test("waits out a rate limit instead of taking it for a lost chat", async () => {
         const { isStored, clean } = await setUp();
         jest.useFakeTimers();
-        telegram.fail("getChat", { code: 429, description: "Too Many Requests: retry after 5", retryAfter: 5 });
+        telegram.fail("getChat", {
+            code: 429,
+            description: "Too Many Requests: retry after 5",
+            retryAfter: 5,
+        });
 
         const done = clean();
         await settle();

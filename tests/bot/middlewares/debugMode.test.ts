@@ -14,7 +14,11 @@ test("with DEBUG=true the time spent on each update is logged, and updates are h
     const group = await createGroup({ owner: createUser(), settings: { cas_check: false } });
     const log = spyOn(console, "log").mockImplementation(() => {});
 
-    const message = await sendMessage({ chat: group, from: createUser(), ...sticker(BLOCKED_STICKER_SET) });
+    const message = await sendMessage({
+        chat: group,
+        from: createUser(),
+        ...sticker(BLOCKED_STICKER_SET),
+    });
     const lines = log.mock.calls.map(String);
     log.mockRestore();
 

@@ -4,7 +4,12 @@ import { createUser, sendMessage, telegram } from "../../support/bot";
 import { chatWith, isDeleted, post, sentTo } from "./helpers";
 
 /** Text that looks like a mention of @olena_ok but opens another page. */
-const link = (offset: number): MessageEntity => ({ type: "text_link", offset, length: 9, url: "https://example.com" });
+const link = (offset: number): MessageEntity => ({
+    type: "text_link",
+    offset,
+    length: 9,
+    url: "https://example.com",
+});
 const FAKE = { text: "Пишіть @olena_ok", entities: [link(7)] };
 
 describe("a link disguised as a @username (del_fake_username)", () => {
@@ -14,7 +19,10 @@ describe("a link disguised as a @username (del_fake_username)", () => {
 
         expect(isDeleted(message)).toBe(true);
         expect(sentTo(group)).toHaveLength(1);
-        expect(sentTo(group)[0]).toMatchObject({ parse_mode: "HTML", link_preview_options: { is_disabled: true } });
+        expect(sentTo(group)[0]).toMatchObject({
+            parse_mode: "HTML",
+            link_preview_options: { is_disabled: true },
+        });
         expect(sentTo(group)[0].text).toStartWith(
             `Повідомлення <a href="tg://user?id=${user.id}">Taras &lt;T&gt;</a> було видалено через використання`,
         );
@@ -34,7 +42,10 @@ describe("a link disguised as a @username (del_fake_username)", () => {
 
     test.each([
         ["a link with other text", { text: "Пишіть сюди гарно", entities: [link(7)] }],
-        ["a real mention", { text: "@olena_ok", entities: [{ type: "mention", offset: 0, length: 9 } as const] }],
+        [
+            "a real mention",
+            { text: "@olena_ok", entities: [{ type: "mention", offset: 0, length: 9 } as const] },
+        ],
         ["a mention next to a link", { text: "@olena_ok докладніше", entities: [link(10)] }],
     ])("does not include %s", async (_, content) => {
         expect(isDeleted((await post(content)).message)).toBe(false);
@@ -49,8 +60,15 @@ describe("a link disguised as a @username (del_fake_username)", () => {
 
     test("is removed even when the explanation cannot be sent", async () => {
         const group = await chatWith({ gif: false });
-        telegram.fail("sendMessage", { code: 400, description: "Bad Request: can't parse entities" }, 1, group.id);
-        expect(isDeleted(await sendMessage({ chat: group, from: createUser(), ...FAKE }))).toBe(true);
+        telegram.fail(
+            "sendMessage",
+            { code: 400, description: "Bad Request: can't parse entities" },
+            1,
+            group.id,
+        );
+        expect(isDeleted(await sendMessage({ chat: group, from: createUser(), ...FAKE }))).toBe(
+            true,
+        );
     });
 
     test("the explanation is valid HTML: its only link is closed once", async () => {
@@ -72,7 +90,10 @@ describe("a link disguised as a @username (del_fake_username)", () => {
 
     test.each([
         ["the language filter is off", { ru_letters: false }],
-        ["Russian messages are neither removed nor answered", { ru_remove: false, reply_send: false }],
+        [
+            "Russian messages are neither removed nor answered",
+            { ru_remove: false, reply_send: false },
+        ],
     ])("is removed when %s", async (_, settings) => {
         const { group, message } = await post(FAKE, settings);
         expect(isDeleted(message)).toBe(true);

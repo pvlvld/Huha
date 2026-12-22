@@ -1,6 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import type { MessageEntity } from "@grammyjs/types";
-import { createGroup, createUser, editMessage, privateChat, sendMessage, telegram } from "../../support/bot";
+import {
+    createGroup,
+    createUser,
+    editMessage,
+    privateChat,
+    sendMessage,
+    telegram,
+} from "../../support/bot";
 import { photo, wasDeleted } from "./content";
 
 const FORBIDDEN = "https://opensea.io/collection/trumpbased/overview";
@@ -21,7 +28,12 @@ describe("the forbidden NFT collection link", () => {
         });
         const text = `look ${FORBIDDEN}`;
 
-        const message = await sendMessage({ chat: group, from: sender, text, entities: linkIn(text, FORBIDDEN) });
+        const message = await sendMessage({
+            chat: group,
+            from: sender,
+            text,
+            entities: linkIn(text, FORBIDDEN),
+        });
 
         expect(wasDeleted(message)).toBe(true);
         expect(telegram.calls("sendMessage")).toEqual([]);
@@ -45,7 +57,10 @@ describe("the forbidden NFT collection link", () => {
 
     test("a refusal from Telegram is ignored, nobody is notified", async () => {
         const group = await createGroup({ owner: createUser(), settings: SETTINGS });
-        telegram.fail("deleteMessage", { code: 400, description: "Bad Request: message can't be deleted" });
+        telegram.fail("deleteMessage", {
+            code: 400,
+            description: "Bad Request: message can't be deleted",
+        });
 
         await sendMessage({
             chat: group,

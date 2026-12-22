@@ -1,5 +1,8 @@
 import Redis from "ioredis";
-import { getSlowModeRestrictionKey, getSlowModeRestrictionKeyBase } from "../UI/menus/bot/settings-slow-mode";
+import {
+    getSlowModeRestrictionKey,
+    getSlowModeRestrictionKeyBase,
+} from "../UI/menus/bot/settings-slow-mode";
 import { getChatSettings } from "../helpers/chatSettings";
 
 const redis = new Redis({
@@ -50,14 +53,17 @@ redis["deleteKeysByPattern"] = async function deleteKeysByPattern(pattern: strin
 
 redis["slow_isUserRestricted"] = async function slow_isUserRestricted(
     chat_id: number,
-    user_id: number
+    user_id: number,
 ): Promise<boolean> {
     const key = getSlowModeRestrictionKey(chat_id, user_id);
     const ttl = await redis.ttl(key);
     return ttl > 0;
 };
 
-redis["slow_restrictUser"] = async function slow_restrictUser(chat_id: number, user_id: number): Promise<void> {
+redis["slow_restrictUser"] = async function slow_restrictUser(
+    chat_id: number,
+    user_id: number,
+): Promise<void> {
     const key = getSlowModeRestrictionKey(chat_id, user_id);
     const settings = getChatSettings(BigInt(chat_id));
     const slow_mode_minutes = (await settings).slow_mode_minutes as number;

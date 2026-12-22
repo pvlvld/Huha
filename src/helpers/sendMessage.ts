@@ -11,7 +11,7 @@ export async function sendMessage(
     text: string,
     selfDestruct: boolean,
     ttl: number,
-    moderation_buttons = false
+    moderation_buttons = false,
 ) {
     const chat_id = ctx.chat.id;
     try {
@@ -65,7 +65,7 @@ export async function sendReason(
     text: string,
     selfDestruct: boolean,
     ttl: number,
-    moderation_buttons: boolean
+    moderation_buttons: boolean,
 ) {
     const chat_id = ctx.chat.id;
     try {

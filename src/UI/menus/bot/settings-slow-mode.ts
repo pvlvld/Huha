@@ -1,6 +1,10 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
 import { MyContext } from "../../../types/context";
-import { getChatSettings, getChatSettingsParam, toggleSetting } from "../../../helpers/chatSettings";
+import {
+    getChatSettings,
+    getChatSettingsParam,
+    toggleSetting,
+} from "../../../helpers/chatSettings";
 import moment from "moment";
 import redis from "../../../db/redis";
 
@@ -22,24 +26,39 @@ const settings_slow_mode = new Menu<MyContext>("settings-slow-mode")
         const currentTimeout = settings.slow_mode_minutes;
         moment.locale("uk");
         range
-            .text(`Повільний режим: ${settings.slow_mode ? "Увімкнено" : "Вимкнено"}`, async (ctx) => {
-                const status = await toggleSetting(chat_id, "slow_mode", BigInt(ctx.from?.id || -1));
-                if (!status) {
-                    redis.deleteKeysByPattern(`${getSlowModeRestrictionKeyBase(Number(chat_id))}*`).catch(() => {});
-                }
-                ctx.menu.update();
-            })
+            .text(
+                `Повільний режим: ${settings.slow_mode ? "Увімкнено" : "Вимкнено"}`,
+                async (ctx) => {
+                    const status = await toggleSetting(
+                        chat_id,
+                        "slow_mode",
+                        BigInt(ctx.from?.id || -1),
+                    );
+                    if (!status) {
+                        redis
+                            .deleteKeysByPattern(
+                                `${getSlowModeRestrictionKeyBase(Number(chat_id))}*`,
+                            )
+                            .catch(() => {});
+                    }
+                    ctx.menu.update();
+                },
+            )
             .row()
             .text(
                 `Сповіщення про ⏳ режим: ${settings.slow_mode_notification ? "Увімкнено" : "Вимкнено"}`,
                 async (ctx) => {
-                    await toggleSetting(chat_id, "slow_mode_notification", BigInt(ctx.from?.id || -1));
+                    await toggleSetting(
+                        chat_id,
+                        "slow_mode_notification",
+                        BigInt(ctx.from?.id || -1),
+                    );
                     ctx.menu.update();
-                }
+                },
             )
             .row()
             .text(
-                `Затримка: ${currentTimeout > 0 ? moment.duration(currentTimeout, "minutes").humanize() : "Вимкнено"}`
+                `Затримка: ${currentTimeout > 0 ? moment.duration(currentTimeout, "minutes").humanize() : "Вимкнено"}`,
             )
             .row()
             .text("Змінити", async (ctx) => {
@@ -49,7 +68,7 @@ const settings_slow_mode = new Menu<MyContext>("settings-slow-mode")
                         reply_markup: { force_reply: true },
                         parse_mode: "Markdown",
                         link_preview_options: { is_disabled: true },
-                    }
+                    },
                 );
                 await ctx.conversation.enter("askAndSetChatSlowMode");
             })

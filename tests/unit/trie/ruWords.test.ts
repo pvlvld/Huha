@@ -14,7 +14,20 @@ describe("the dictionary of Russian words", () => {
 
     // A false hit deletes somebody's message, so words that Ukrainian has too must stay out.
     test("does not have Ukrainian words, including those spelled the same in Russian", () => {
-        const words = ["мова", "дякую", "привіт", "добре", "так", "не", "на", "вода", "рука", "ми", "вони", "дуже"];
+        const words = [
+            "мова",
+            "дякую",
+            "привіт",
+            "добре",
+            "так",
+            "не",
+            "на",
+            "вода",
+            "рука",
+            "ми",
+            "вони",
+            "дуже",
+        ];
 
         expect(words.filter((word) => ruWords.has(word))).toEqual([]);
     });

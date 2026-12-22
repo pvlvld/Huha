@@ -29,7 +29,10 @@ const settings_copy = new Menu<MyContext>("settings-copy", {
         range
             .text(chats[id], async (ctx) => {
                 const settings = await getChatSettings(BigInt(id));
-                await setChatSettings(await formatChat(await bot.api.getChat(Number(chat_id))), settings);
+                await setChatSettings(
+                    await formatChat(await bot.api.getChat(Number(chat_id))),
+                    settings,
+                );
                 ctx.answerCallbackQuery(`Успішно застосовано налаштування ${chats[id]}`);
 
                 // - inform chat owner - //
@@ -50,13 +53,13 @@ const settings_copy = new Menu<MyContext>("settings-copy", {
                     .sendMessage(
                         owner_id,
                         `${Escape.html(chats[Number(chat_id)] || String(chat_id))}\n${Escape.html(
-                            admin_name
+                            admin_name,
                         )} встановив налаштування з чату ${Escape.html(chats[id])}`,
                         {
                             disable_notification: true,
                             link_preview_options: { is_disabled: true },
                             parse_mode: "HTML",
-                        }
+                        },
                     )
                     .catch((e) => {});
             })

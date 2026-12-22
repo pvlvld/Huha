@@ -1,26 +1,50 @@
 import { describe, expect, test, jest } from "bun:test";
-import { createGroup, createUser, sendMessage, storedSettings, telegram, settle } from "../../support/bot";
+import {
+    createGroup,
+    createUser,
+    sendMessage,
+    storedSettings,
+    telegram,
+    settle,
+} from "../../support/bot";
 import { breakDatabase, db } from "../../support/fakePrisma";
 import { BLOCKED_STICKER_SET, sticker, wasDeleted } from "../updates/content";
 
 describe("settings of the chat a message comes from", () => {
     test("a chat the bot does not know is stored and checked with default settings", async () => {
-        const group = await createGroup({ title: "Book club", owner: createUser(), memberCount: 42 });
+        const group = await createGroup({
+            title: "Book club",
+            owner: createUser(),
+            memberCount: 42,
+        });
 
-        const message = await sendMessage({ chat: group, from: createUser(), ...sticker(BLOCKED_STICKER_SET) });
+        const message = await sendMessage({
+            chat: group,
+            from: createUser(),
+            ...sticker(BLOCKED_STICKER_SET),
+        });
 
         expect(wasDeleted(message)).toBe(true);
         expect(telegram.calls("restrictChatMember")).toHaveLength(1);
         expect(await storedSettings(group)).toBeDefined();
-        expect(db.groups.get(BigInt(group.id))).toMatchObject({ name: "Book club", member_count: 42 });
+        expect(db.groups.get(BigInt(group.id))).toMatchObject({
+            name: "Book club",
+            member_count: 42,
+        });
     });
 
     test("every chat is checked with its own settings", async () => {
         const settings = { cas_check: false, media_restrict_type: "off" } as const;
-        const strict = await createGroup({ admins: [createUser()], settings: { ...settings, ignore_admins: false } });
+        const strict = await createGroup({
+            admins: [createUser()],
+            settings: { ...settings, ignore_admins: false },
+        });
         const admin = createUser();
         const relaxed = await createGroup({ admins: [admin], settings });
-        const other = await createGroup({ admins: [admin], settings: { ...settings, ignore_admins: false } });
+        const other = await createGroup({
+            admins: [admin],
+            settings: { ...settings, ignore_admins: false },
+        });
 
         const sent = [];
         for (const chat of [strict, relaxed, other]) {
@@ -37,7 +61,11 @@ describe("settings of the chat a message comes from", () => {
         });
         breakDatabase();
 
-        const message = await sendMessage({ chat: group, from: createUser(), ...sticker(BLOCKED_STICKER_SET) });
+        const message = await sendMessage({
+            chat: group,
+            from: createUser(),
+            ...sticker(BLOCKED_STICKER_SET),
+        });
 
         expect(wasDeleted(message)).toBe(true);
         expect(telegram.calls("restrictChatMember")).toHaveLength(1);

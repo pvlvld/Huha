@@ -28,7 +28,11 @@ describe("the stored number of chat members", () => {
 
     test("is kept when Telegram refuses to tell it", async () => {
         const chat = await createChat({ memberCount: 10 });
-        telegram.fail("getChatMemberCount", { code: 400, description: "Bad Request: not available" }, 2);
+        telegram.fail(
+            "getChatMemberCount",
+            { code: 400, description: "Bad Request: not available" },
+            2,
+        );
 
         await changeSettings(chat);
 
@@ -40,7 +44,11 @@ describe("the stored number of chat members", () => {
         jest.useFakeTimers();
         const chat = await createChat({ memberCount: 25 });
         db.groups.get(BigInt(chat.id))!.member_count = 1;
-        const error = { code: 429, description: "Too Many Requests: retry after 100", retryAfter: 100 };
+        const error = {
+            code: 429,
+            description: "Too Many Requests: retry after 100",
+            retryAfter: 100,
+        };
         telegram.fail("getChatMemberCount", error);
 
         await changeSettings(chat);

@@ -25,7 +25,7 @@ const settings_joinRequests = new Menu<MyContext>("settings-joinRequests", {
                     await toggleSetting(chat_id, "join_allow_uk", BigInt(ctx.from.id));
                     ctx.menu.update();
                 }
-            }
+            },
         )
         .row()
         .text(
@@ -40,7 +40,7 @@ const settings_joinRequests = new Menu<MyContext>("settings-joinRequests", {
                     await toggleSetting(chat_id, "join_decline_ru", BigInt(ctx.from.id));
                     ctx.menu.update();
                 }
-            }
+            },
         )
         .row()
         .text(
@@ -55,7 +55,7 @@ const settings_joinRequests = new Menu<MyContext>("settings-joinRequests", {
                     await toggleSetting(chat_id, "join_allow_other", BigInt(ctx.from.id));
                     ctx.menu.update();
                 }
-            }
+            },
         )
         .row()
         .text("?", async (ctx) => {

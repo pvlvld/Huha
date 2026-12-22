@@ -7,7 +7,9 @@ import { createChat, writeRussian } from "./fixtures";
 async function isModerated(chat: IGroup, from: User, extra?: Partial<Message>): Promise<boolean> {
     telegram.clearCalls();
     const message = await writeRussian(chat, from, extra);
-    return telegram.payloads("deleteMessage").some((payload) => payload.message_id === message.message_id);
+    return telegram
+        .payloads("deleteMessage")
+        .some((payload) => payload.message_id === message.message_id);
 }
 
 describe("who counts as an admin", () => {
@@ -106,9 +108,18 @@ describe("messages sent on behalf of a chat", () => {
 
         test("a foreign group that forwards its own message is not an admin", async () => {
             const chat = await createChat({ settings: { ignore_forward: false } });
-            const foreign = { id: -1_003_000_000_005, type: "supergroup", title: "Foreign" } as const;
+            const foreign = {
+                id: -1_003_000_000_005,
+                type: "supergroup",
+                title: "Foreign",
+            } as const;
 
-            expect(await isModerated(chat, groupBot(), { sender_chat: foreign, ...forwardFrom(foreign) })).toBe(true);
+            expect(
+                await isModerated(chat, groupBot(), {
+                    sender_chat: foreign,
+                    ...forwardFrom(foreign),
+                }),
+            ).toBe(true);
             expect(await isModerated(chat, groupBot(), { sender_chat: foreign })).toBe(true);
         });
     });

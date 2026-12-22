@@ -19,7 +19,7 @@ const settings_ru_restriction_time = new Menu<MyContext>("settings-ru-restrictio
                         reply_markup: { force_reply: true },
                         parse_mode: "Markdown",
                         link_preview_options: { is_disabled: true },
-                    }
+                    },
                 );
                 await ctx.conversation.enter("askAndSetUserInputRuRestrictionTime");
             })

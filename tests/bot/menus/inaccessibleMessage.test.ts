@@ -28,15 +28,27 @@ test.each([
     { path: ["Повільний режим"], button: "Повільний режим" },
     { path: ["Копіювати налаштування"], button: "Book club" },
     { path: [], button: "Скинути налаштування" },
-])("$button in $path: an old message changes nothing and the user is told", async ({ path, button }) => {
-    const { owner, group, menu } = await ownerInMenu(path, { slow_mode_minutes: 7 });
-    const current = telegram.message(owner.id, menu.message_id)!;
-    const pressed = current.reply_markup!.inline_keyboard.flat().find((b) => b.text.startsWith(button))!;
-    const inaccessible = { message_id: menu.message_id, chat: menu.chat, date: 0 } as typeof menu;
+])(
+    "$button in $path: an old message changes nothing and the user is told",
+    async ({ path, button }) => {
+        const { owner, group, menu } = await ownerInMenu(path, { slow_mode_minutes: 7 });
+        const current = telegram.message(owner.id, menu.message_id)!;
+        const pressed = current
+            .reply_markup!.inline_keyboard.flat()
+            .find((b) => b.text.startsWith(button))!;
+        const inaccessible = {
+            message_id: menu.message_id,
+            chat: menu.chat,
+            date: 0,
+        } as typeof menu;
 
-    await pressRaw(inaccessible, (pressed as { callback_data: string }).callback_data, owner);
+        await pressRaw(inaccessible, (pressed as { callback_data: string }).callback_data, owner);
 
-    expect(await storedSettings(group)).toEqual({ slow_mode_minutes: 7 });
-    const shown = [...buttons(menu).flat(), ...telegram.payloads("sendMessage").map((sent) => sent.text)];
-    expect(shown).toContain("Щось пішло не так");
-});
+        expect(await storedSettings(group)).toEqual({ slow_mode_minutes: 7 });
+        const shown = [
+            ...buttons(menu).flat(),
+            ...telegram.payloads("sendMessage").map((sent) => sent.text),
+        ];
+        expect(shown).toContain("Щось пішло не так");
+    },
+);

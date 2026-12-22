@@ -23,7 +23,7 @@ export async function muteUser(ctx: MyGroupContext) {
             ctx,
             `Не вдалося розпізнати ID.\nКоманда повинна мати формат: !mute 123456..\nОтримати ID можна через бота:\n@Get_Channel_User_Telegram_ID_Bot`,
             chat_settings.reply_remove,
-            30
+            30,
         );
         return;
     }

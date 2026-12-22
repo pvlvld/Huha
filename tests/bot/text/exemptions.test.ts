@@ -12,8 +12,10 @@ import {
 } from "../../support/bot";
 import { chatWith, isDeleted, post, RUSSIAN, sentTo, UKRAINIAN } from "./helpers";
 
-const anonymousAdmin = () => createUser({ first_name: "Group", username: "GroupAnonymousBot", is_bot: true });
-const channelSender = () => createUser({ first_name: "Channel", username: "Channel_Bot", is_bot: true });
+const anonymousAdmin = () =>
+    createUser({ first_name: "Group", username: "GroupAnonymousBot", is_bot: true });
+const channelSender = () =>
+    createUser({ first_name: "Channel", username: "Channel_Bot", is_bot: true });
 
 describe("whose messages are checked", () => {
     test("everybody but the staff by default, and the staff too when ignore_admins is off", async () => {
@@ -25,7 +27,9 @@ describe("whose messages are checked", () => {
                 const message = await sendMessage({ chat: group, from, text: RUSSIAN });
                 expect(isDeleted(message)).toBe(!ignore_admins);
             }
-            expect(isDeleted(await sendMessage({ chat: group, from: member, text: RUSSIAN }))).toBe(true);
+            expect(isDeleted(await sendMessage({ chat: group, from: member, text: RUSSIAN }))).toBe(
+                true,
+            );
         }
     });
 
@@ -35,7 +39,10 @@ describe("whose messages are checked", () => {
     ])("an admin without the right to %s is exempt only with ignore_roles", async (_, rights) => {
         for (const ignore_roles of [false, true]) {
             const admin = createUser();
-            const group = await chatWith({ ignore_roles, gif: false }, { admins: [administrator(admin, rights)] });
+            const group = await chatWith(
+                { ignore_roles, gif: false },
+                { admins: [administrator(admin, rights)] },
+            );
 
             const message = await sendMessage({ chat: group, from: admin, text: RUSSIAN });
 
@@ -84,10 +91,18 @@ describe("whose messages are checked", () => {
     test("when Telegram does not return the admins, the stored ones are exempt", async () => {
         const [admin, member] = [createUser(), createUser()];
         const group = await chatWith({}, { admins: [admin] });
-        telegram.fail("getChatAdministrators", { code: 400, description: "Bad Request: CHAT_ADMIN_REQUIRED" }, 10);
+        telegram.fail(
+            "getChatAdministrators",
+            { code: 400, description: "Bad Request: CHAT_ADMIN_REQUIRED" },
+            10,
+        );
 
-        expect(isDeleted(await sendMessage({ chat: group, from: admin, text: RUSSIAN }))).toBe(false);
-        expect(isDeleted(await sendMessage({ chat: group, from: member, text: RUSSIAN }))).toBe(true);
+        expect(isDeleted(await sendMessage({ chat: group, from: admin, text: RUSSIAN }))).toBe(
+            false,
+        );
+        expect(isDeleted(await sendMessage({ chat: group, from: member, text: RUSSIAN }))).toBe(
+            true,
+        );
     });
 });
 

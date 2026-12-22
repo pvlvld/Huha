@@ -6,14 +6,18 @@ import { createChat, sentTo } from "./fixtures";
 const GOOGLE = "https://translate.google.com/translate_a/";
 const PEREVOD = "https://perevod.i.ua/";
 
-const googleAnswers = (...parts: string[]) => Response.json({ sentences: parts.map((trans) => ({ trans })) });
-const perevodPage = (text: string) => new Response(`<textarea name="translated_text]">\n${text}</textarea>`);
+const googleAnswers = (...parts: string[]) =>
+    Response.json({ sentences: parts.map((trans) => ({ trans })) });
+const perevodPage = (text: string) =>
+    new Response(`<textarea name="translated_text]">\n${text}</textarea>`);
 const linkFor = (word: string) =>
     `<a href="https://translate.google.com/?sl=ru&tl=uk&text=${encodeURIComponent(word)}">${word}</a>`;
 
 /** What %REASON_UK% turns into when somebody writes `text`. */
 async function translationInReply(text: string): Promise<string> {
-    const chat = await createChat({ settings: { reply_msg: ["[%REASON_UK%]"], moderation_buttons: false } });
+    const chat = await createChat({
+        settings: { reply_msg: ["[%REASON_UK%]"], moderation_buttons: false },
+    });
     await sendMessage({ chat, from: createUser(), text });
     return /\[([^]*)\]/.exec(sentTo(chat)[0].text)![1];
 }

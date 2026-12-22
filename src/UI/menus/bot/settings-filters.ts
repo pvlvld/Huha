@@ -53,7 +53,7 @@ const settings_filters = new Menu<MyContext>("settings-filters")
                     disable_notification: true,
                     link_preview_options: { is_disabled: true },
                     parse_mode: "HTML",
-                }
+                },
             )
             .catch((e) => {});
     })

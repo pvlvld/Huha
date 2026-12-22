@@ -7,9 +7,17 @@ describe("letters and dictionary", () => {
         ["each of the letters ы, э, ё, ъ", "аыа аэа аёа аъа", ["аыа", "аэа", "аёа", "аъа"]],
         ["a dictionary word without such letters", "добре сегодня", ["сегодня"]],
         ["upper case text", "СЕГОДНЯ ДОБРЕ", ["сегодня"]],
-        ["words next to punctuation or on another line", "добре,сегодня!\nспасибо", ["сегодня", "спасибо"]],
+        [
+            "words next to punctuation or on another line",
+            "добре,сегодня!\nспасибо",
+            ["сегодня", "спасибо"],
+        ],
         ["a dictionary word with a hyphen, as a whole", "це какой-то жарт", ["какой-то"]],
-        ["a word split by an apostrophe or a backtick", "сего'дня спа`сибо", ["сегодня", "спасибо"]],
+        [
+            "a word split by an apostrophe or a backtick",
+            "сего'дня спа`сибо",
+            ["сегодня", "спасибо"],
+        ],
         ["a repeated word, reported once", "сегодня Сегодня сегодня", ["сегодня"]],
     ])("catches %s", async (_, text, words) => {
         expect(await caughtWords(text)).toEqual(words);
@@ -30,7 +38,9 @@ describe("letters and dictionary", () => {
     });
 
     test("with the letters mode off, nothing is checked, not even against the dictionary", async () => {
-        expect(await caughtWords("сегодня мыло", { ru_letters: false, ru_vocabulary: true })).toEqual([]);
+        expect(
+            await caughtWords("сегодня мыло", { ru_letters: false, ru_vocabulary: true }),
+        ).toEqual([]);
     });
 });
 
@@ -46,12 +56,15 @@ describe("disguised words (ru_translit)", () => {
     });
 
     test("does not take ordinary English for Russian", async () => {
-        const text = "Hello my friend, how are you? This game is super, please send the link to the chat";
+        const text =
+            "Hello my friend, how are you? This game is super, please send the link to the chat";
         expect(await caughtWords(text, { ru_translit: true })).toEqual([]);
     });
 
     test("needs the dictionary", async () => {
-        expect(await caughtWords("segodnya", { ru_translit: true, ru_vocabulary: false })).toEqual([]);
+        expect(await caughtWords("segodnya", { ru_translit: true, ru_vocabulary: false })).toEqual(
+            [],
+        );
     });
 
     test("adds disguised words when the plain ones are below the threshold", async () => {
@@ -64,10 +77,13 @@ describe("disguised words (ru_translit)", () => {
 describe("one-letter prepositions (ru_preposition)", () => {
     const on = { ru_preposition: true };
 
-    test.each(["и", "с", "к"])("catches a standalone «%s» only when the setting is on", async (letter) => {
-        expect(await caughtWords(`йдемо ${letter} дому`, on)).toEqual([letter]);
-        expect(await caughtWords(`йдемо ${letter} дому`)).toEqual([]);
-    });
+    test.each(["и", "с", "к"])(
+        "catches a standalone «%s» only when the setting is on",
+        async (letter) => {
+            expect(await caughtWords(`йдемо ${letter} дому`, on)).toEqual([letter]);
+            expect(await caughtWords(`йдемо ${letter} дому`)).toEqual([]);
+        },
+    );
 
     test("ignores other one-letter words", async () => {
         expect(await caughtWords("він і вона у хаті а кіт з мишею", on)).toEqual([]);
@@ -92,9 +108,12 @@ describe("one-letter prepositions (ru_preposition)", () => {
         expect(await caughtWords(text, on)).toEqual([]);
     });
 
-    test.each(["Іванків", "Єрки", "Їжаківка", "Ґданськ"])("ignores the abbreviation before «%s»", async (village) => {
-        expect(await caughtWords(`їдемо в район с.${village} завтра`, on)).toEqual([]);
-    });
+    test.each(["Іванків", "Єрки", "Їжаківка", "Ґданськ"])(
+        "ignores the abbreviation before «%s»",
+        async (village) => {
+            expect(await caughtWords(`їдемо в район с.${village} завтра`, on)).toEqual([]);
+        },
+    );
 
     test("keeps a word ending in «с» whole before a colon or a bracket", async () => {
         expect(await caughtWords("сейчас) добре", on)).toEqual(["сейчас"]);
@@ -104,7 +123,9 @@ describe("one-letter prepositions (ru_preposition)", () => {
 
     test.each([":с", "с:", "с)", ":С"])("still ignores the smile «%s»", async (smile) => {
         expect(await caughtWords(`добрий день ${smile}`, on)).toEqual([]);
-        expect(await caughtWords(`добрий день${smile === ":с" ? smile : ` ${smile}`}`, on)).toEqual([]);
+        expect(await caughtWords(`добрий день${smile === ":с" ? smile : ` ${smile}`}`, on)).toEqual(
+            [],
+        );
     });
 
     test("the first word has no neighbour before it", async () => {
@@ -128,7 +149,11 @@ describe("one-letter prepositions (ru_preposition)", () => {
 describe("restricted slurs (restrict_hohol)", () => {
     test("catches words starting with a slur only when the setting is on", async () => {
         const text = "хохли та хохол і хахли";
-        expect(await caughtWords(text, { restrict_hohol: true })).toEqual(["хохли", "хохол", "хахли"]);
+        expect(await caughtWords(text, { restrict_hohol: true })).toEqual([
+            "хохли",
+            "хохол",
+            "хахли",
+        ]);
         expect(await caughtWords(text)).toEqual([]);
     });
 

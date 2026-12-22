@@ -33,7 +33,7 @@ async function askAndSetChatSlowMode(conversation: MyConversation, ctx: MyContex
         {
             slow_mode_minutes: newRestrictionTime,
         },
-        BigInt(ctx.chat.id)
+        BigInt(ctx.chat.id),
     );
     moment.locale("uk");
     const answer = newRestrictionTime

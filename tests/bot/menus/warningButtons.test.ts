@@ -30,14 +30,22 @@ interface IWarning {
 }
 
 /** Someone writes in Russian, and the bot answers with a warning that has the moderation buttons. */
-async function warned(options: IGroupOptions = {}, offense: Partial<Message> = {}): Promise<IWarning> {
+async function warned(
+    options: IGroupOptions = {},
+    offense: Partial<Message> = {},
+): Promise<IWarning> {
     const offender = createUser({ first_name: "Offender" });
     const group = await createGroup({
         title: "Book club",
         ...options,
         settings: { ru_remove: false, reply_remove: false, cas_check: false, ...options.settings },
     });
-    const sent = await sendMessage({ chat: group, from: offender, text: "это сообщение", ...offense });
+    const sent = await sendMessage({
+        chat: group,
+        from: offender,
+        text: "это сообщение",
+        ...offense,
+    });
     const warning = withLinkEntity(telegram.lastBotMessage(group.id));
     telegram.clearCalls();
     return { group, offender, offense: sent, warning };
@@ -46,7 +54,10 @@ async function warned(options: IGroupOptions = {}, offense: Partial<Message> = {
 /** Telegram turns links in HTML into entities. The buttons find the offender in the last one. */
 function withLinkEntity(message: Message): Message {
     const url = [...message.text!.matchAll(/href="([^"]+)"/g)].at(-1)![1];
-    const parsed = { ...message, entities: [{ type: "text_link", offset: 0, length: 1, url }] } as Message;
+    const parsed = {
+        ...message,
+        entities: [{ type: "text_link", offset: 0, length: 1, url }],
+    } as Message;
     telegram.storeMessage(parsed);
     return parsed;
 }
@@ -58,11 +69,14 @@ describe("buttons under a warning", () => {
         { settings: { ru_remove: false }, expected: ["Видалити", "Бан"] },
         { settings: { ru_remove: true }, expected: ["Бан"] },
         { settings: { ru_remove: false, ru_restrict_type: "ban" }, expected: ["Видалити"] },
-    ])("with $settings only what the bot has not done itself is offered", async ({ settings, expected }) => {
-        const { warning } = await warned({ settings: settings as IGroupOptions["settings"] });
+    ])(
+        "with $settings only what the bot has not done itself is offered",
+        async ({ settings, expected }) => {
+            const { warning } = await warned({ settings: settings as IGroupOptions["settings"] });
 
-        expect(buttons(warning).flat()).toEqual([...expected]);
-    });
+            expect(buttons(warning).flat()).toEqual([...expected]);
+        },
+    );
 });
 
 describe("who may press them", () => {
@@ -82,7 +96,10 @@ describe("who may press them", () => {
 
     test("an admin without the right to restrict members is refused", async () => {
         const weak = createUser();
-        const { warning } = await warned({ owner: createUser(), admins: [administrator(weak, weakRights)] });
+        const { warning } = await warned({
+            owner: createUser(),
+            admins: [administrator(weak, weakRights)],
+        });
 
         await clickButton(warning, "Бан", weak);
 
@@ -100,7 +117,9 @@ describe("who may press them", () => {
 
         await clickButton(warning, "Бан", weak);
 
-        expect(telegram.payloads("banChatMember")).toEqual([{ chat_id: group.id, user_id: offender.id }]);
+        expect(telegram.payloads("banChatMember")).toEqual([
+            { chat_id: group.id, user_id: offender.id },
+        ]);
     });
 
     test("the person who runs the bot is accepted in every chat", async () => {
@@ -108,7 +127,9 @@ describe("who may press them", () => {
 
         await clickButton(warning, "Видалити", botOwner);
 
-        expect(telegram.payloads("deleteMessage")).toEqual([{ chat_id: group.id, message_id: offense.message_id }]);
+        expect(telegram.payloads("deleteMessage")).toEqual([
+            { chat_id: group.id, message_id: offense.message_id },
+        ]);
     });
 
     test("an admin the bot does not know yet is accepted after one look at the current admins", async () => {
@@ -116,7 +137,11 @@ describe("who may press them", () => {
         const owner = createUser();
         const { group, warning } = await warned({ owner });
         const members = [creator(owner), administrator(newAdmin), administrator(BOT_USER)];
-        telegram.addChat({ info: group, members: new Map(members.map((m) => [m.user.id, m])), memberCount: 10 });
+        telegram.addChat({
+            info: group,
+            members: new Map(members.map((m) => [m.user.id, m])),
+            memberCount: 10,
+        });
 
         await clickButton(warning, "Видалити", newAdmin);
 
@@ -141,7 +166,9 @@ describe("the delete button", () => {
 
         await clickButton(warning, "Видалити", owner);
 
-        expect(telegram.payloads("deleteMessage")).toEqual([{ chat_id: group.id, message_id: offense.message_id }]);
+        expect(telegram.payloads("deleteMessage")).toEqual([
+            { chat_id: group.id, message_id: offense.message_id },
+        ]);
         expect(buttons(warning)).toEqual([]);
         expect(answers()).toEqual(["Повідомлення видалено."]);
         expect(telegram.calls("banChatMember")).toEqual([]);
@@ -150,7 +177,10 @@ describe("the delete button", () => {
     test("treats a message that is already gone as deleted", async () => {
         const owner = createUser();
         const { warning } = await warned({ owner });
-        telegram.fail("deleteMessage", { code: 400, description: "Bad Request: message to delete not found" });
+        telegram.fail("deleteMessage", {
+            code: 400,
+            description: "Bad Request: message to delete not found",
+        });
 
         await clickButton(warning, "Видалити", owner);
 
@@ -181,8 +211,12 @@ describe("the ban button", () => {
 
         await clickButton(warning, "Бан", owner);
 
-        expect(telegram.payloads("banChatMember")).toEqual([{ chat_id: group.id, user_id: offender.id }]);
-        expect(telegram.payloads("deleteMessage")).toEqual([{ chat_id: group.id, message_id: offense.message_id }]);
+        expect(telegram.payloads("banChatMember")).toEqual([
+            { chat_id: group.id, user_id: offender.id },
+        ]);
+        expect(telegram.payloads("deleteMessage")).toEqual([
+            { chat_id: group.id, message_id: offense.message_id },
+        ]);
         expect(buttons(warning)).toEqual([]);
         expect(answers()).toEqual(["Користувача забанено."]);
         expect(telegram.payloads("sendMessage")).toEqual([]);
@@ -205,7 +239,9 @@ describe("the ban button", () => {
 
         await clickButton(warning, "Бан", owner);
 
-        expect(telegram.payloads("banChatSenderChat")).toEqual([{ chat_id: group.id, sender_chat_id: channel.id }]);
+        expect(telegram.payloads("banChatSenderChat")).toEqual([
+            { chat_id: group.id, sender_chat_id: channel.id },
+        ]);
         expect(telegram.calls("banChatMember")).toEqual([]);
         expect(answers()).toEqual(["Канал забанено."]);
     });
@@ -213,7 +249,11 @@ describe("the ban button", () => {
     test("by an admin is reported to the owner, with names escaped", async () => {
         const owner = createUser();
         const admin = createUser({ first_name: "<Taras>" });
-        const { offender, warning } = await warned({ title: "Books & tea", owner, admins: [admin] });
+        const { offender, warning } = await warned({
+            title: "Books & tea",
+            owner,
+            admins: [admin],
+        });
 
         await clickButton(warning, "Бан", admin);
 
@@ -250,9 +290,15 @@ describe("the ban button", () => {
     });
 
     test.each([
-        ["Bad Request: user is an administrator of the chat", "Не можна забанити адміністратора чату."],
+        [
+            "Bad Request: user is an administrator of the chat",
+            "Не можна забанити адміністратора чату.",
+        ],
         ["Bad Request: can't remove chat owner", "Не можна забанити власника чату."],
-        ["Bad Request: not enough rights to restrict/unrestrict chat member", "У бота немає прав на бан."],
+        [
+            "Bad Request: not enough rights to restrict/unrestrict chat member",
+            "У бота немає прав на бан.",
+        ],
         ["Bad Request: something new", "Щось пішло не так. Не вдалось забанити."],
     ])("explains the error %p and touches nothing else", async (description, explanation) => {
         const owner = createUser();
@@ -272,7 +318,9 @@ test("a warning without the hidden link to the offender cannot be acted on", asy
     const { warning } = await warned({ owner });
     telegram.storeMessage({
         ...warning,
-        entities: [{ type: "text_link", offset: 0, length: 1, url: "https://example.com/some/page" }],
+        entities: [
+            { type: "text_link", offset: 0, length: 1, url: "https://example.com/some/page" },
+        ],
     } as Message);
 
     await clickButton(warning, "Бан", owner);
@@ -286,7 +334,11 @@ test("a warning too old for Telegram to include its text cannot be acted on", as
     const { group, warning } = await warned({ owner });
     const ban = warning.reply_markup!.inline_keyboard[0][1] as { callback_data: string };
 
-    await pressRaw({ message_id: warning.message_id, chat: { ...group }, date: 0 } as Message, ban.callback_data, owner);
+    await pressRaw(
+        { message_id: warning.message_id, chat: { ...group }, date: 0 } as Message,
+        ban.callback_data,
+        owner,
+    );
 
     expect(telegram.calls("banChatMember")).toEqual([]);
     expect(buttons(warning).flat()).toEqual(["Щось пішло не так"]);

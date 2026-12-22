@@ -15,7 +15,10 @@ Object.assign(process.env, TEST_ENV, {
 });
 
 // consts/const.ts and cfg.ts call dotenv.config(), which would add variables from a real .env file.
-mock.module("dotenv", () => ({ config: () => ({ parsed: {} }), default: { config: () => ({ parsed: {} }) } }));
+mock.module("dotenv", () => ({
+    config: () => ({ parsed: {} }),
+    default: { config: () => ({ parsed: {} }) },
+}));
 
 installNetworkGuard(services ? [Number(services.redis.port), Number(services.database.port)] : []);
 
@@ -51,7 +54,9 @@ const file = Bun.main;
 
 beforeEach(() => {
     if (Bun.main !== file) {
-        throw new Error("Test files must not share modules. Use `bun run test` or `bun test --isolate`.");
+        throw new Error(
+            "Test files must not share modules. Use `bun run test` or `bun test --isolate`.",
+        );
     }
 });
 

@@ -18,7 +18,7 @@ const settings_ru = new Menu<MyContext>("settings-ru", {
                 const hasNoPermission = await sendUserErrorIfBotHasNoPermForSetting(
                     ctx,
                     chat_id,
-                    "ru_remove"
+                    "ru_remove",
                 );
                 if (hasNoPermission) return;
             }

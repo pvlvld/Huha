@@ -52,7 +52,10 @@ describe("cfg", () => {
         const saved = process.env.DATABASE_URL;
         process.env.DATABASE_URL = "";
         try {
-            expect(await loadCfg()).toMatchObject({ BOT_TOKEN: TEST_ENV.BOT_TOKEN, DATABASE_URL: "" });
+            expect(await loadCfg()).toMatchObject({
+                BOT_TOKEN: TEST_ENV.BOT_TOKEN,
+                DATABASE_URL: "",
+            });
         } finally {
             process.env.DATABASE_URL = saved;
         }
@@ -91,7 +94,10 @@ describe("optional cfg variables", () => {
     test("lists may have spaces and a username may start with @", async () => {
         process.env.HEART_REACTION_USER_IDS = "1, 2";
         process.env.AUTHOR_USERNAME = "@Test_Author";
-        expect(await loadCfg()).toMatchObject({ HEART_REACTION_USER_IDS: [1, 2], AUTHOR_USERNAME: "Test_Author" });
+        expect(await loadCfg()).toMatchObject({
+            HEART_REACTION_USER_IDS: [1, 2],
+            AUTHOR_USERNAME: "Test_Author",
+        });
     });
 
     test.each([

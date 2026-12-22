@@ -49,7 +49,9 @@ export function installNetworkGuard(allowedPorts: number[]): void {
     globalThis.fetch = guard;
     // Bun replaces node-fetch (used by grammY and google-translate-api) with a native version
     // that ignores globalThis.fetch and node:http, so it needs its own mock.
-    mock.module("node-fetch", () => Object.assign(guard, { default: guard, fetch: guard, __esModule: true }));
+    mock.module("node-fetch", () =>
+        Object.assign(guard, { default: guard, fetch: guard, __esModule: true }),
+    );
 
     // Second line of defence for native clients that cannot be patched, like Bun.fetch: a dead local proxy.
     for (const name of ["HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"]) {
@@ -75,7 +77,8 @@ export function installNetworkGuard(allowedPorts: number[]): void {
         const [first, second] = Array.isArray(args[0]) ? args[0] : args;
         const options = typeof first === "object" ? first : { port: first, host: second };
         const isTestService =
-            ["127.0.0.1", "localhost", "::1"].includes(options.host) && allowedPorts.includes(Number(options.port));
+            ["127.0.0.1", "localhost", "::1"].includes(options.host) &&
+            allowedPorts.includes(Number(options.port));
         if (!isTestService) throw blocked(options.path ?? `${options.host}:${options.port}`);
         return connect.apply(this, args as never);
     } as typeof connect;

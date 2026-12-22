@@ -1,5 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { botOwner, createGroup, createUser, privateChat, sendMessage, telegram, type IGroup } from "../../support/bot";
+import {
+    botOwner,
+    createGroup,
+    createUser,
+    privateChat,
+    sendMessage,
+    telegram,
+    type IGroup,
+} from "../../support/bot";
 import { actions, anonymousAdminOf, existingMessage } from "./helpers";
 
 // !id is not in the list: it works only in a private chat, see ownerTools.test.ts.
@@ -14,7 +22,12 @@ interface IOwnerCommand {
 
 const OWNER_COMMANDS: IOwnerCommand[] = [
     { name: "!updates", text: () => "!updates", effect: "sendMessage", worksInPrivateChat: true },
-    { name: "!leave", text: (target) => `!leave ${target}`, effect: "leaveChat", worksInPrivateChat: true },
+    {
+        name: "!leave",
+        text: (target) => `!leave ${target}`,
+        effect: "leaveChat",
+        worksInPrivateChat: true,
+    },
     {
         name: "!setLocaleBotName",
         text: () => "!setLocaleBotName Helper uk",
@@ -71,15 +84,21 @@ describe.each(OWNER_COMMANDS)("$name in an ordinary group", ({ text, effect }) =
 describe("the bot owner in a private chat with the bot", () => {
     const run = async ({ text }: IOwnerCommand) => {
         const chat = privateChat(botOwner);
-        const target: IGroup = await createGroup({ owner: createUser(), settings: { cas_check: false } });
+        const target: IGroup = await createGroup({
+            owner: createUser(),
+            settings: { cas_check: false },
+        });
         const reply_to_message = existingMessage({ chat, from: botOwner, text: "hello" });
         await sendMessage({ chat, from: botOwner, text: text(target.id), reply_to_message });
     };
 
-    test.each(OWNER_COMMANDS.filter((command) => command.worksInPrivateChat))("can use $name", async (command) => {
-        await run(command);
-        expect(actions()).toContain(command.effect);
-    });
+    test.each(OWNER_COMMANDS.filter((command) => command.worksInPrivateChat))(
+        "can use $name",
+        async (command) => {
+            await run(command);
+            expect(actions()).toContain(command.effect);
+        },
+    );
 
     test.each(OWNER_COMMANDS.filter((command) => !command.worksInPrivateChat))(
         "gets no answer to $name, a group command",
@@ -96,7 +115,12 @@ describe("the bot owner in a private chat with the bot", () => {
         const reply_to_message = existingMessage({ chat, from: stranger, text: "hello" });
 
         for (const command of OWNER_COMMANDS.filter((c) => c.worksInPrivateChat)) {
-            await sendMessage({ chat, from: stranger, text: command.text(target.id), reply_to_message });
+            await sendMessage({
+                chat,
+                from: stranger,
+                text: command.text(target.id),
+                reply_to_message,
+            });
         }
 
         expect(actions()).toEqual([]);
@@ -107,7 +131,13 @@ test("the bot owner is not recognized when writing on behalf of a channel", asyn
     const { group, reply_to_message } = await setUp();
     const channel = { id: -1_002_888_000_001, type: "channel" as const, title: "Owner's channel" };
 
-    await sendMessage({ chat: group, from: botOwner, sender_chat: channel, text: "!ban", reply_to_message });
+    await sendMessage({
+        chat: group,
+        from: botOwner,
+        sender_chat: channel,
+        text: "!ban",
+        reply_to_message,
+    });
 
     expect(telegram.calls("banChatMember")).toEqual([]);
 });

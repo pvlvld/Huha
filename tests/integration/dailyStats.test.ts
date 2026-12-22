@@ -20,7 +20,11 @@ describeIntegration("daily statistics in Postgres", () => {
     test("creating a day twice keeps the first numbers", async () => {
         await dbStats.create({ day: new Date("2030-01-31T10:00:00Z"), ...NUMBERS });
 
-        const second = await dbStats.create({ day: new Date("2030-01-31T11:00:00Z"), ...NUMBERS, total_messages: 1 });
+        const second = await dbStats.create({
+            day: new Date("2030-01-31T11:00:00Z"),
+            ...NUMBERS,
+            total_messages: 1,
+        });
 
         expect(second).toBeNull();
         expect(await dbStats.get(new Date("2030-01-31"))).toMatchObject(NUMBERS);
@@ -30,7 +34,11 @@ describeIntegration("daily statistics in Postgres", () => {
         await dbStats.create({ day: new Date("2030-01-30"), ...NUMBERS });
         await dbStats.create({ day: new Date("2030-01-31"), ...NUMBERS });
 
-        await dbStats.update({ day: new Date("2030-01-31T18:00:00Z"), ...NUMBERS, total_messages: 300 });
+        await dbStats.update({
+            day: new Date("2030-01-31T18:00:00Z"),
+            ...NUMBERS,
+            total_messages: 300,
+        });
         expect(await dbStats.update({ day: new Date("2030-02-01"), ...NUMBERS })).toBeNull();
 
         const rows = await prisma.stats.findMany({ orderBy: { day: "asc" } });
@@ -41,6 +49,8 @@ describeIntegration("daily statistics in Postgres", () => {
         await dbStats.upsert({ day: new Date("2030-01-31T10:00:00Z"), ...NUMBERS });
         await dbStats.upsert({ day: new Date("2030-01-31T11:00:00Z"), ...NUMBERS, users: 60 });
 
-        expect(await prisma.stats.findMany()).toEqual([{ day: new Date("2030-01-31"), ...NUMBERS, users: 60 }]);
+        expect(await prisma.stats.findMany()).toEqual([
+            { day: new Date("2030-01-31"), ...NUMBERS, users: 60 },
+        ]);
     });
 });

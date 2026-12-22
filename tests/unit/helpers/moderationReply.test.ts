@@ -30,7 +30,9 @@ describe("the reply to a Russian message", () => {
 
         test(`disappears after reply_ttl seconds, moderation buttons: ${moderation_buttons}`, async () => {
             jest.useFakeTimers();
-            const chat = await createChat({ settings: { moderation_buttons, ru_remove: false, reply_ttl: 45 } });
+            const chat = await createChat({
+                settings: { moderation_buttons, ru_remove: false, reply_ttl: 45 },
+            });
             await writeRussian(chat);
             const reply = telegram.lastBotMessage(chat.id);
 
@@ -40,7 +42,9 @@ describe("the reply to a Russian message", () => {
 
             jest.advanceTimersByTime(1_000);
             await settle();
-            expect(telegram.payloads("deleteMessage")).toEqual([{ chat_id: chat.id, message_id: reply.message_id }]);
+            expect(telegram.payloads("deleteMessage")).toEqual([
+                { chat_id: chat.id, message_id: reply.message_id },
+            ]);
         });
     }
 
@@ -59,7 +63,10 @@ describe("the reply to a Russian message", () => {
         jest.useFakeTimers();
         const chat = await createChat({ settings: { ru_remove: false } });
         await writeRussian(chat);
-        telegram.fail("deleteMessage", { code: 400, description: "Bad Request: message to delete not found" });
+        telegram.fail("deleteMessage", {
+            code: 400,
+            description: "Bad Request: message to delete not found",
+        });
 
         jest.advanceTimersByTime(30_000);
         await settle();
@@ -72,7 +79,8 @@ describe("the reply to a Russian message", () => {
 
 describe("when Telegram refuses the reply", () => {
     /** The report about the deleted message uses sendMessage too, so both calls have to fail. */
-    const failReply = (error: Parameters<typeof telegram.fail>[1]) => telegram.fail("sendMessage", error, 2);
+    const failReply = (error: Parameters<typeof telegram.fail>[1]) =>
+        telegram.fail("sendMessage", error, 2);
 
     test("a rate limited chat gets no replies for two minutes, but messages are still deleted", async () => {
         const chat = await createChat({ settings: { moderation_buttons: false } });
@@ -83,7 +91,9 @@ describe("when Telegram refuses the reply", () => {
         setSystemTime(Date.now() + 110_000);
         const second = await writeRussian(chat);
         expect(sentTo(chat)).toEqual([]);
-        expect(telegram.payloads("deleteMessage")).toEqual([{ chat_id: chat.id, message_id: second.message_id }]);
+        expect(telegram.payloads("deleteMessage")).toEqual([
+            { chat_id: chat.id, message_id: second.message_id },
+        ]);
 
         setSystemTime(Date.now() + 11_000);
         await writeRussian(chat);
@@ -113,7 +123,10 @@ describe("when Telegram refuses the reply", () => {
     });
 
     test("other errors are reported to the bot owner and do not pause the replies", async () => {
-        const chat = await createChat({ title: "Book club", settings: { moderation_buttons: false } });
+        const chat = await createChat({
+            title: "Book club",
+            settings: { moderation_buttons: false },
+        });
         failReply({ code: 400, description: "Bad Request: message to be replied not found" });
         await writeRussian(chat);
 
@@ -130,7 +143,10 @@ describe("when Telegram refuses the reply", () => {
 describe("deleting a Russian message", () => {
     test("the setting turns itself off when the bot may not delete messages in the chat", async () => {
         const chat = await createChat();
-        telegram.fail("deleteMessage", { code: 400, description: "Bad Request: message can't be deleted" });
+        telegram.fail("deleteMessage", {
+            code: 400,
+            description: "Bad Request: message can't be deleted",
+        });
 
         await writeRussian(chat);
         expect(await storedSettings(chat)).toMatchObject({ ru_remove: false });
@@ -143,7 +159,10 @@ describe("deleting a Russian message", () => {
 
     test("any other error keeps the setting and is reported to the bot owner", async () => {
         const chat = await createChat();
-        telegram.fail("deleteMessage", { code: 400, description: "Bad Request: message to delete not found" });
+        telegram.fail("deleteMessage", {
+            code: 400,
+            description: "Bad Request: message to delete not found",
+        });
 
         await writeRussian(chat);
 
@@ -159,7 +178,10 @@ describe("placeholders in the reply text", () => {
         const author = createUser({ first_name: "Taras", last_name: "Koval" });
         const link = `<a href="tg://user?id=${author.id}">Taras Koval</a>`;
 
-        const text = await russianWarning({ reply_msg: ["%NAME%, hi %NAME%"], moderation_buttons: false }, author);
+        const text = await russianWarning(
+            { reply_msg: ["%NAME%, hi %NAME%"], moderation_buttons: false },
+            author,
+        );
 
         expect(text).toStartWith(`${link}, hi ${link}`);
     });
@@ -167,7 +189,10 @@ describe("placeholders in the reply text", () => {
     test("HTML in the author's name is escaped", async () => {
         const author = createUser({ first_name: "<i>Taras" });
 
-        const text = await russianWarning({ reply_msg: ["%NAME%"], moderation_buttons: false }, author);
+        const text = await russianWarning(
+            { reply_msg: ["%NAME%"], moderation_buttons: false },
+            author,
+        );
 
         expect(text).toStartWith(`<a href="tg://user?id=${author.id}">&lt;i&gt;Taras</a>`);
     });
@@ -175,7 +200,10 @@ describe("placeholders in the reply text", () => {
     test("a name with $& in it is inserted as it is", async () => {
         const author = createUser({ first_name: "Cash $&" });
 
-        const text = await russianWarning({ reply_msg: ["%NAME%"], moderation_buttons: false }, author);
+        const text = await russianWarning(
+            { reply_msg: ["%NAME%"], moderation_buttons: false },
+            author,
+        );
 
         expect(text).toStartWith(`<a href="tg://user?id=${author.id}">Cash $&amp;</a>`);
     });
@@ -203,7 +231,9 @@ describe("the hidden link that remembers whose message was deleted", () => {
 
         await clickButton(parseHiddenLink(chat), "Бан", admin);
 
-        expect(telegram.payloads("banChatMember")).toEqual([{ chat_id: chat.id, user_id: author.id }]);
+        expect(telegram.payloads("banChatMember")).toEqual([
+            { chat_id: chat.id, user_id: author.id },
+        ]);
     });
 
     test("the ban button bans the channel when the message was sent on its behalf", async () => {
@@ -214,7 +244,9 @@ describe("the hidden link that remembers whose message was deleted", () => {
 
         await clickButton(parseHiddenLink(chat), "Бан", admin);
 
-        expect(telegram.payloads("banChatSenderChat")).toEqual([{ chat_id: chat.id, sender_chat_id: channel.id }]);
+        expect(telegram.payloads("banChatSenderChat")).toEqual([
+            { chat_id: chat.id, sender_chat_id: channel.id },
+        ]);
         expect(telegram.calls("banChatMember")).toEqual([]);
     });
 
@@ -225,7 +257,9 @@ describe("the hidden link that remembers whose message was deleted", () => {
 
         await clickButton(parseHiddenLink(chat), "Видалити", admin);
 
-        expect(telegram.payloads("deleteMessage")).toEqual([{ chat_id: chat.id, message_id: message.message_id }]);
+        expect(telegram.payloads("deleteMessage")).toEqual([
+            { chat_id: chat.id, message_id: message.message_id },
+        ]);
     });
 
     test("a reply whose last link is a different one cannot be used to ban", async () => {

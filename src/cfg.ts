@@ -3,11 +3,7 @@ dotenv.config({ quiet: true });
 
 // fuck that shit
 
-const requiredEnv = [
-    "BOT_TOKEN",
-    "DATABASE_URL",
-    "DADDY",
-] as const;
+const requiredEnv = ["BOT_TOKEN", "DATABASE_URL", "DADDY"] as const;
 
 let _log_lvl = 0;
 const LOG_LVL = {
@@ -45,11 +41,16 @@ type ICfg = Record<(typeof requiredEnv)[number], string> & {
 };
 
 /** Unset and empty both mean that the feature is off. `parse` returns undefined for a malformed value. */
-function optional<T>(name: string, format: string, parse: (value: string) => T | undefined): T | undefined {
+function optional<T>(
+    name: string,
+    format: string,
+    parse: (value: string) => T | undefined,
+): T | undefined {
     const value = process.env[name]?.trim();
     if (!value) return;
     const parsed = parse(value);
-    if (parsed === undefined) throw new Error(`Bruh, fix your .env! ${name} must be ${format}, got: ${value}`);
+    if (parsed === undefined)
+        throw new Error(`Bruh, fix your .env! ${name} must be ${format}, got: ${value}`);
     return parsed;
 }
 
@@ -77,13 +78,15 @@ function getCfg() {
         throw new Error(`Bruh, fix your .env! Where's the ${e}?`);
     }
     cfg.IGNORE_IDS = [1087968824, 136817688, 777000, -1];
-    cfg.PRIVILEGED_CHAT_ID = optional("PRIVILEGED_CHAT_ID", "a group id such as -1001234567890", (v) =>
-        parseId(v, CHAT_ID)
+    cfg.PRIVILEGED_CHAT_ID = optional(
+        "PRIVILEGED_CHAT_ID",
+        "a group id such as -1001234567890",
+        (v) => parseId(v, CHAT_ID),
     );
     cfg.HEART_REACTION_USER_IDS =
         optional("HEART_REACTION_USER_IDS", "user ids separated by commas", parseUserIds) ?? [];
     cfg.AUTHOR_USERNAME = optional("AUTHOR_USERNAME", "a Telegram username", (v) =>
-        /^@?\w{4,32}$/.test(v) ? v.replace("@", "") : undefined
+        /^@?\w{4,32}$/.test(v) ? v.replace("@", "") : undefined,
     );
     /** 5m */
     cfg.LOG_LVL = LOG_LVL;

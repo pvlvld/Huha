@@ -20,7 +20,8 @@ describe("threshold as a number of words", () => {
 });
 
 describe("threshold as a percentage", () => {
-    const percent = (ru_threshold: number) => ({ ru_threshold_type: "percent", ru_threshold }) as const;
+    const percent = (ru_threshold: number) =>
+        ({ ru_threshold_type: "percent", ru_threshold }) as const;
 
     test("the message is removed when the share of Russian words reaches it", async () => {
         expect(await caughtWords("сегодня добре", percent(50))).toEqual(["сегодня"]);

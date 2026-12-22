@@ -92,7 +92,13 @@ function removeApostrophe(text: string) {
 const WORD_REGEXP = /[\d\p{L}+\-]+/giu;
 
 function getArrayOfUniqueMsgWords(message: string) {
-    return [...new Set(removeURL(removeUsernames(removeApostrophe(breakLineToSpaces(message)))).match(WORD_REGEXP))];
+    return [
+        ...new Set(
+            removeURL(removeUsernames(removeApostrophe(breakLineToSpaces(message)))).match(
+                WORD_REGEXP,
+            ),
+        ),
+    ];
 }
 
 const pipe =
@@ -122,7 +128,9 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
 
     if (
         messageText.includes("lsr_offical_bot") ||
-        ctx.msg.entities?.some((e) => e.type === "text_link" && e.url?.includes("lsr_offical_bot")) ||
+        ctx.msg.entities?.some(
+            (e) => e.type === "text_link" && e.url?.includes("lsr_offical_bot"),
+        ) ||
         messageText.includes("://beacons.ai/")
     ) {
         ctx.deleteMessage().catch((e) => {});
@@ -217,7 +225,11 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
         addRuWordsFromMessage_trie(translitToCyrillic(messageUniqueWords), RU_WORDS_IN_MESSAGE);
     }
 
-    const isRu = isAboveThreshold(messageUniqueWords.length, RU_WORDS_IN_MESSAGE.size, chatSettings);
+    const isRu = isAboveThreshold(
+        messageUniqueWords.length,
+        RU_WORDS_IN_MESSAGE.size,
+        chatSettings,
+    );
     stopTimer();
 
     if (isRu) {
@@ -260,7 +272,11 @@ function langLettersChecks(chatSettings: ChatSettings, text: string) {
     return false;
 }
 
-function isAboveThreshold(amountOfUniqueWords: number, amountOfDetected: number, chatSettings: ChatSettings) {
+function isAboveThreshold(
+    amountOfUniqueWords: number,
+    amountOfDetected: number,
+    chatSettings: ChatSettings,
+) {
     switch (chatSettings.ru_threshold_type) {
         case "number":
             return amountOfDetected >= chatSettings.ru_threshold;
@@ -396,7 +412,8 @@ function isPreposition(messageWords: string[], index: number) {
     if (messageWords.length === 1 || messageWords[index].length !== 1) return false;
 
     // false if previous or next word 1 letter length
-    if (messageWords.at(index + 1)?.length === 1 || messageWords[index - 1]?.length === 1) return false;
+    if (messageWords.at(index + 1)?.length === 1 || messageWords[index - 1]?.length === 1)
+        return false;
 
     //The exception for the case is when each letter in the word is
     //written through space or it is the letter "K" for thousand / letter "C" for seconds

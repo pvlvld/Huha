@@ -1,6 +1,19 @@
 import { describe, expect, setSystemTime, test } from "bun:test";
-import { administrator, createGroup, createUser, privateChat, sendMessage, telegram } from "../../support/bot";
-import { ANONYMOUS_ADMIN, BLOCKED_STICKER_SET, CHANNEL_SENDER, sticker, wasDeleted } from "./content";
+import {
+    administrator,
+    createGroup,
+    createUser,
+    privateChat,
+    sendMessage,
+    telegram,
+} from "../../support/bot";
+import {
+    ANONYMOUS_ADMIN,
+    BLOCKED_STICKER_SET,
+    CHANNEL_SENDER,
+    sticker,
+    wasDeleted,
+} from "./content";
 
 const NO_CAS = { cas_check: false };
 
@@ -11,14 +24,21 @@ describe("stickers from blocked sets", () => {
         const member = createUser();
         const group = await createGroup({ owner: createUser(), settings: NO_CAS });
 
-        const message = await sendMessage({ chat: group, from: member, ...sticker(BLOCKED_STICKER_SET) });
+        const message = await sendMessage({
+            chat: group,
+            from: member,
+            ...sticker(BLOCKED_STICKER_SET),
+        });
 
         expect(wasDeleted(message)).toBe(true);
         const [mute, ...others] = telegram.payloads("restrictChatMember");
         expect(others).toEqual([]);
         expect(mute).toMatchObject({ chat_id: group.id, user_id: member.id });
         expect(Object.values(mute.permissions)).not.toContain(true);
-        expect(mute.permissions).toMatchObject({ can_send_messages: false, can_send_other_messages: false });
+        expect(mute.permissions).toMatchObject({
+            can_send_messages: false,
+            can_send_other_messages: false,
+        });
         expect(Math.round(mute.until_date)).toBe(now + 60);
     });
 
@@ -27,7 +47,12 @@ describe("stickers from blocked sets", () => {
         setSystemTime(new Date(now * 1000));
         const group = await createGroup({
             owner: createUser(),
-            settings: { ...NO_CAS, media_restrict_time: 3600, ru_restrict_type: "ban", ru_restrict_time: 5 },
+            settings: {
+                ...NO_CAS,
+                media_restrict_time: 3600,
+                ru_restrict_type: "ban",
+                ru_restrict_time: 5,
+            },
         });
 
         await sendMessage({ chat: group, from: createUser(), ...sticker(BLOCKED_STICKER_SET) });
@@ -45,7 +70,11 @@ describe("stickers from blocked sets", () => {
             settings: { ...NO_CAS, media_restrict_type: "ban", media_restrict_time: 600 },
         });
 
-        const message = await sendMessage({ chat: group, from: member, ...sticker(BLOCKED_STICKER_SET) });
+        const message = await sendMessage({
+            chat: group,
+            from: member,
+            ...sticker(BLOCKED_STICKER_SET),
+        });
 
         expect(wasDeleted(message)).toBe(true);
         expect(telegram.calls("restrictChatMember")).toEqual([]);
@@ -55,9 +84,16 @@ describe("stickers from blocked sets", () => {
     });
 
     test("the sticker is only deleted when media restrictions are off", async () => {
-        const group = await createGroup({ owner: createUser(), settings: { ...NO_CAS, media_restrict_type: "off" } });
+        const group = await createGroup({
+            owner: createUser(),
+            settings: { ...NO_CAS, media_restrict_type: "off" },
+        });
 
-        const message = await sendMessage({ chat: group, from: createUser(), ...sticker(BLOCKED_STICKER_SET) });
+        const message = await sendMessage({
+            chat: group,
+            from: createUser(),
+            ...sticker(BLOCKED_STICKER_SET),
+        });
 
         expect(wasDeleted(message)).toBe(true);
         expect(telegram.calls("restrictChatMember")).toEqual([]);
@@ -92,15 +128,26 @@ describe("stickers from blocked sets", () => {
     test("a set whose name has capital letters is blocked too", async () => {
         const group = await createGroup({ owner: createUser(), settings: NO_CAS });
 
-        const message = await sendMessage({ chat: group, from: createUser(), ...sticker("UkrainianPigs") });
+        const message = await sendMessage({
+            chat: group,
+            from: createUser(),
+            ...sticker("UkrainianPigs"),
+        });
 
         expect(wasDeleted(message)).toBe(true);
     });
 
     test("a blocked sticker stays when the chat has turned the sticker filter off", async () => {
-        const group = await createGroup({ owner: createUser(), settings: { ...NO_CAS, stickers: false } });
+        const group = await createGroup({
+            owner: createUser(),
+            settings: { ...NO_CAS, stickers: false },
+        });
 
-        const message = await sendMessage({ chat: group, from: createUser(), ...sticker(BLOCKED_STICKER_SET) });
+        const message = await sendMessage({
+            chat: group,
+            from: createUser(),
+            ...sticker(BLOCKED_STICKER_SET),
+        });
 
         expect(wasDeleted(message)).toBe(false);
     });
@@ -134,7 +181,11 @@ describe("who may send blocked stickers", () => {
             settings: { ...NO_CAS, ignore_admins: false },
         });
 
-        const message = await sendMessage({ chat: group, from: admin, ...sticker(BLOCKED_STICKER_SET) });
+        const message = await sendMessage({
+            chat: group,
+            from: admin,
+            ...sticker(BLOCKED_STICKER_SET),
+        });
 
         expect(wasDeleted(message)).toBe(true);
         expect(telegram.calls("restrictChatMember")).toEqual([]);
@@ -150,12 +201,22 @@ describe("who may send blocked stickers", () => {
             settings: { ...NO_CAS, ignore_roles: true },
         });
 
-        const removed = await sendMessage({ chat: strict, from: helper, ...sticker(BLOCKED_STICKER_SET) });
-        const kept = await sendMessage({ chat: relaxed, from: helper, ...sticker(BLOCKED_STICKER_SET) });
+        const removed = await sendMessage({
+            chat: strict,
+            from: helper,
+            ...sticker(BLOCKED_STICKER_SET),
+        });
+        const kept = await sendMessage({
+            chat: relaxed,
+            from: helper,
+            ...sticker(BLOCKED_STICKER_SET),
+        });
 
         expect(wasDeleted(removed)).toBe(true);
         expect(wasDeleted(kept)).toBe(false);
-        expect(telegram.payloads("restrictChatMember").map((call) => call.chat_id)).toEqual([strict.id]);
+        expect(telegram.payloads("restrictChatMember").map((call) => call.chat_id)).toEqual([
+            strict.id,
+        ]);
     });
 
     test("an anonymous admin may", async () => {
@@ -177,8 +238,14 @@ describe("who may send blocked stickers", () => {
         const post = { chat: group, from: CHANNEL_SENDER, ...sticker(BLOCKED_STICKER_SET) };
         const channel = { type: "channel", title: "Some channel" } as const;
 
-        const own = await sendMessage({ ...post, sender_chat: { ...channel, id: linkedChannelId } });
-        const foreign = await sendMessage({ ...post, sender_chat: { ...channel, id: -1_002_555_000_002 } });
+        const own = await sendMessage({
+            ...post,
+            sender_chat: { ...channel, id: linkedChannelId },
+        });
+        const foreign = await sendMessage({
+            ...post,
+            sender_chat: { ...channel, id: -1_002_555_000_002 },
+        });
 
         expect(wasDeleted(own)).toBe(false);
         expect(wasDeleted(foreign)).toBe(true);

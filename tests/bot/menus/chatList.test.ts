@@ -8,7 +8,16 @@ import {
     storedSettings,
     telegram,
 } from "../../support/bot";
-import { alerts, BACK, demote, label, NOT_ADMIN_ANYMORE, openMenu, openSettings, pressRaw } from "./menuHelpers";
+import {
+    alerts,
+    BACK,
+    demote,
+    label,
+    NOT_ADMIN_ANYMORE,
+    openMenu,
+    openSettings,
+    pressRaw,
+} from "./menuHelpers";
 
 const chatButtons = (menu: Parameters<typeof buttons>[0]) =>
     buttons(menu)
@@ -19,8 +28,18 @@ describe("list of chats in /settings", () => {
     test("shows every chat the user administers and no other chat", async () => {
         const admin = createUser();
         await createGroup({ title: "Book club", owner: admin, settings: { gif: false } });
-        await createGroup({ title: "Chess club", owner: createUser(), admins: [admin], settings: { gif: false } });
-        await createGroup({ title: "Foreign club", owner: createUser(), members: [admin], settings: { gif: false } });
+        await createGroup({
+            title: "Chess club",
+            owner: createUser(),
+            admins: [admin],
+            settings: { gif: false },
+        });
+        await createGroup({
+            title: "Foreign club",
+            owner: createUser(),
+            members: [admin],
+            settings: { gif: false },
+        });
 
         const menu = await openSettings(admin);
 
@@ -47,7 +66,9 @@ describe("list of chats in /settings", () => {
 
         expect(buttons(telegram.lastBotMessage(group.id))).toEqual([["Налаштування"]]);
         expect(telegram.payloads("sendMessage")).toHaveLength(1);
-        expect(telegram.payloads("sendMessage")[0].reply_markup.inline_keyboard[0][0].url).toStartWith("tg://resolve");
+        expect(
+            telegram.payloads("sendMessage")[0].reply_markup.inline_keyboard[0][0].url,
+        ).toStartWith("tg://resolve");
     });
 });
 
@@ -58,7 +79,9 @@ describe("opening a chat", () => {
 
         const menu = await openMenu(owner, "Book club");
 
-        expect(telegram.message(owner.id, menu.message_id)?.text).toBe(`Налаштування: "Book club"\nid: ${group.id}`);
+        expect(telegram.message(owner.id, menu.message_id)?.text).toBe(
+            `Налаштування: "Book club"\nid: ${group.id}`,
+        );
         expect(buttons(menu).flat()).toEqual([
             "російська",
             "Попередження",
@@ -86,7 +109,12 @@ describe("opening a chat", () => {
 
     test("is refused while the bot is not an admin of the chat", async () => {
         const owner = createUser();
-        await createGroup({ title: "Book club", owner, botRights: false, settings: { gif: false } });
+        await createGroup({
+            title: "Book club",
+            owner,
+            botRights: false,
+            settings: { gif: false },
+        });
         const menu = await openSettings(owner);
 
         await clickButton(menu, "Book club", owner);
@@ -99,7 +127,10 @@ describe("opening a chat", () => {
         const owner = createUser();
         await createGroup({ title: "Book club", owner, settings: { gif: false } });
         const menu = await openSettings(owner);
-        telegram.fail("getChatMember", { code: 400, description: "Bad Request: CHAT_ADMIN_REQUIRED" });
+        telegram.fail("getChatMember", {
+            code: 400,
+            description: "Bad Request: CHAT_ADMIN_REQUIRED",
+        });
 
         await clickButton(menu, "Book club", owner);
 
@@ -170,12 +201,21 @@ describe("access to the settings of an opened chat", () => {
     test("an admin of one chat cannot use the menu with the id of another chat", async () => {
         const intruder = createUser();
         await createGroup({ title: "Own chat", owner: intruder, settings: { gif: false } });
-        const victim = await createGroup({ title: "Book club", owner: createUser(), settings: { stickers: false } });
+        const victim = await createGroup({
+            title: "Book club",
+            owner: createUser(),
+            settings: { stickers: false },
+        });
         const menu = await openMenu(intruder, "Own chat", "Медіа");
         const current = telegram.message(intruder.id, menu.message_id)!;
-        const button = current.reply_markup!.inline_keyboard.flat().find((b) => b.text.startsWith("Гіфки"))!;
+        const button = current
+            .reply_markup!.inline_keyboard.flat()
+            .find((b) => b.text.startsWith("Гіфки"))!;
 
-        const forged = { ...current, text: `Налаштування: "Book club"\nid: ${victim.id}` } as typeof menu;
+        const forged = {
+            ...current,
+            text: `Налаштування: "Book club"\nid: ${victim.id}`,
+        } as typeof menu;
         await pressRaw(forged, (button as { callback_data: string }).callback_data, intruder);
 
         expect(alerts()).toEqual([NOT_ADMIN_ANYMORE]);
@@ -184,7 +224,11 @@ describe("access to the settings of an opened chat", () => {
 
     test("a press on an outdated copy of the menu refreshes it instead of switching the setting back", async () => {
         const owner = createUser();
-        const group = await createGroup({ title: "Book club", owner, settings: { stickers: false } });
+        const group = await createGroup({
+            title: "Book club",
+            owner,
+            settings: { stickers: false },
+        });
         const first = await openMenu(owner, "Book club", "Медіа");
         const second = await openMenu(owner, "Book club", "Медіа");
         await clickButton(first, "Гіфки", owner);
@@ -198,8 +242,16 @@ describe("access to the settings of an opened chat", () => {
 
     test("two open menus change only their own chat", async () => {
         const owner = createUser();
-        const books = await createGroup({ title: "Book club", owner, settings: { stickers: false } });
-        const chess = await createGroup({ title: "Chess club", owner, settings: { stickers: false } });
+        const books = await createGroup({
+            title: "Book club",
+            owner,
+            settings: { stickers: false },
+        });
+        const chess = await createGroup({
+            title: "Chess club",
+            owner,
+            settings: { stickers: false },
+        });
         const booksMenu = await openMenu(owner, "Book club", "Медіа");
         await openMenu(owner, "Chess club", "Медіа");
 

@@ -7,12 +7,12 @@ return values. It is the safety net for refactoring, so a test that breaks on a 
 
 You need [Bun](https://bun.sh) on your `PATH` and installed dependencies (`bun install && bunx prisma generate`).
 
-| Command                    | What it does                                                             |
-| -------------------------- | ------------------------------------------------------------------------ |
-| `bun run test`                 | Everything that needs no services. Integration tests are shown as skipped |
-| `bun run test:integration` | `tests/integration` against local Postgres and Redis                     |
-| `bun run test:coverage`    | `bun run test` with a coverage table                                         |
-| `bun run test:typecheck`   | Type-checks tests together with `src`                                    |
+| Command                    | What it does                                                              |
+| -------------------------- | ------------------------------------------------------------------------- |
+| `bun run test`             | Everything that needs no services. Integration tests are shown as skipped |
+| `bun run test:integration` | `tests/integration` against local Postgres and Redis                      |
+| `bun run test:coverage`    | `bun run test` with a coverage table                                      |
+| `bun run test:typecheck`   | Type-checks tests together with `src`                                     |
 
 One file: `bun test --isolate tests/bot/toggleSetting.test.ts`. **Always pass `--isolate`** (or `--parallel`, which
 implies it): the bot is a singleton, and bunfig.toml has no option for this. Without the flag every test fails with a hint.
@@ -54,7 +54,9 @@ test("the bot owner turns a setting on, and it is saved", async () => {
 
     await sendMessage({ chat: group, from: botOwner, text: `!toggle ${group.id} ru_translit` });
 
-    expect(telegram.payloads("sendMessage")).toEqual([{ chat_id: group.id, text: "Toggled ru_translit to true" }]);
+    expect(telegram.payloads("sendMessage")).toEqual([
+        { chat_id: group.id, text: "Toggled ru_translit to true" },
+    ]);
     expect(await storedSettings(group)).toMatchObject({ ru_translit: true });
 });
 ```
@@ -69,7 +71,15 @@ Menus and conversations (see `bot/slowModeMenu.test.ts`):
 
 ```ts
 import { expect, test } from "bun:test";
-import { buttons, clickButton, createGroup, createUser, privateChat, sendMessage, telegram } from "../support/bot";
+import {
+    buttons,
+    clickButton,
+    createGroup,
+    createUser,
+    privateChat,
+    sendMessage,
+    telegram,
+} from "../support/bot";
 
 test("the owner opens the settings of a chat", async () => {
     const owner = createUser();
@@ -87,7 +97,15 @@ Any other content or update, API errors, HTTP services and time:
 
 ```ts
 import { expect, jest, test } from "bun:test";
-import { BOT_USER, createGroup, createUser, sendMessage, sendUpdate, settle, telegram } from "../support/bot";
+import {
+    BOT_USER,
+    createGroup,
+    createUser,
+    sendMessage,
+    sendUpdate,
+    settle,
+    telegram,
+} from "../support/bot";
 import { stubHttp } from "../support/network";
 
 test("other kinds of input", async () => {
@@ -96,12 +114,25 @@ test("other kinds of input", async () => {
     stubHttp("https://api.cas.chat/", () => Response.json({ ok: false }));
 
     // Stickers, forwards, replies, entities, old dates: pass the Message fields.
-    await sendMessage({ chat: group, from: user, caption: "Добрий день", date: Math.floor(Date.now() / 1000) - 5 });
+    await sendMessage({
+        chat: group,
+        from: user,
+        caption: "Добрий день",
+        date: Math.floor(Date.now() / 1000) - 5,
+    });
     // Everything that is not a message.
-    const request = { chat: group, from: user, user_chat_id: user.id, date: Math.floor(Date.now() / 1000) };
+    const request = {
+        chat: group,
+        from: user,
+        user_chat_id: user.id,
+        date: Math.floor(Date.now() / 1000),
+    };
     await sendUpdate({ chat_join_request: request });
 
-    telegram.fail("deleteMessage", { code: 400, description: "Bad Request: message can't be deleted" });
+    telegram.fail("deleteMessage", {
+        code: 400,
+        description: "Bad Request: message can't be deleted",
+    });
     telegram.fail("sendMessage", "network", 2); // the next two calls do not reach Telegram
 });
 

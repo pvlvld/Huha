@@ -29,20 +29,20 @@ const settings_ru_filter_mode = new Menu<MyContext>("settings-ru-filter-mode", {
                                 ru_letters: !group_settings.ru_letters,
                                 ru_translit: false,
                             },
-                            BigInt(ctx.from.id)
+                            BigInt(ctx.from.id),
                         );
                         ctx.menu.update();
                     } else {
                         await toggleSetting(chat_id, "ru_letters", BigInt(ctx.from.id));
                         ctx.menu.update();
                     }
-                }
+                },
             )
             .text("?", (ctx) =>
                 ctx.answerCallbackQuery({
                     show_alert: true,
                     text: "Бот видалить повідомлення лише за наявності в ньому російських літер.",
-                })
+                }),
             )
             .row()
 
@@ -56,7 +56,7 @@ const settings_ru_filter_mode = new Menu<MyContext>("settings-ru-filter-mode", {
                                 ru_letters: true,
                                 ru_vocabulary: true,
                             },
-                            BigInt(ctx.from.id)
+                            BigInt(ctx.from.id),
                         );
                         ctx.menu.update();
                     } else {
@@ -66,17 +66,17 @@ const settings_ru_filter_mode = new Menu<MyContext>("settings-ru-filter-mode", {
                                 ru_vocabulary: false,
                                 ru_translit: false,
                             },
-                            BigInt(ctx.from.id)
+                            BigInt(ctx.from.id),
                         );
                         ctx.menu.update();
                     }
-                }
+                },
             )
             .text("?", (ctx) =>
                 ctx.answerCallbackQuery({
                     show_alert: true,
                     text: "На додачу до попередніх фільтрів, бот буде перевіряти кожне слово на наявність в російському словнику.",
-                })
+                }),
             )
             .row();
 

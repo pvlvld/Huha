@@ -77,7 +77,9 @@ const autoRetryTransformer = autoRetry({
 });
 
 const retrySomeMethods: Transformer = async (prev, method, payload, signal) => {
-    if (["getChat", "getChatMemberCount", "deleteMessage", "answerCallbackQuery"].includes(method)) {
+    if (
+        ["getChat", "getChatMemberCount", "deleteMessage", "answerCallbackQuery"].includes(method)
+    ) {
         return autoRetryTransformer(prev, method, payload, signal);
     }
 
@@ -97,7 +99,7 @@ bot.use(
                 return next();
             },
         ],
-    })
+    }),
 );
 // A command or a button press abandons an unanswered question, otherwise the waiting conversation swallows it.
 bot.chatType("private").use(async (ctx, next) => {
@@ -120,7 +122,7 @@ bot.api.config.use(retrySomeMethods);
 // Posts of the linked channel are left alone. `ctx.msg` would also match buttons under such a post.
 bot.filter(
     (ctx) => !!(ctx.message ?? ctx.editedMessage)?.is_automatic_forward,
-    () => {}
+    () => {},
 );
 
 // MIDDLEWARES
@@ -147,11 +149,13 @@ bot.on(":new_chat_title", chatTitleUpdateHandler);
 const isOwner = (ctx: MyContext) => ctx.from?.id === DADDY;
 // Admins may use !ban, !unban and !mute only in this one chat.
 const isModerationChat = (ctx: MyGroupContext) => ctx.chat.id === cfg.PRIVILEGED_CHAT_ID;
-const mayBan = async (ctx: MyGroupContext) => (isModerationChat(ctx) || isOwner(ctx)) && (await isFromAdmin(ctx));
+const mayBan = async (ctx: MyGroupContext) =>
+    (isModerationChat(ctx) || isOwner(ctx)) && (await isFromAdmin(ctx));
 const mayMute = async (ctx: MyGroupContext) => isModerationChat(ctx) && (await isFromAdmin(ctx));
 
 // Anything written after a command is an ordinary message too, so in groups it goes on to moderation.
-const hasExtraText = (ctx: MyContext) => !/^\/\w+(@\w+)?\s*$/.test(ctx.msg?.text ?? ctx.msg?.caption ?? "");
+const hasExtraText = (ctx: MyContext) =>
+    !/^\/\w+(@\w+)?\s*$/.test(ctx.msg?.text ?? ctx.msg?.caption ?? "");
 
 bot.command(["settings", "start"], async (ctx, next) => {
     await settings_cmd(ctx);
@@ -178,7 +182,7 @@ bot.hears(/^((,|<)kz(nm)?|cerf|kur+wa)$/i, (ctx) => {
             `${getUserNameLink.html(
                 ctx.msg.reply_to_message.from.first_name,
                 ctx.msg.reply_to_message.from?.username,
-                ctx.msg.reply_to_message.from.id
+                ctx.msg.reply_to_message.from.id,
             )} намагався сказати:\n"${Escape.html(ukrainianFromEnglishKeyboard(text))}"`,
             {
                 parse_mode: "HTML",
@@ -189,7 +193,7 @@ bot.hears(/^((,|<)kz(nm)?|cerf|kur+wa)$/i, (ctx) => {
                 link_preview_options: {
                     is_disabled: true,
                 },
-            }
+            },
         );
     }
 });
@@ -296,7 +300,11 @@ gm.hears(getCommandRegExp("hforward")).filter(isOwner, async (ctx) => {
         return ctx.reply("Usage: !hforward <chat_id>");
     }
     try {
-        await ctx.api.forwardMessage(targetChatId, ctx.chat.id, ctx.msg.reply_to_message.message_id);
+        await ctx.api.forwardMessage(
+            targetChatId,
+            ctx.chat.id,
+            ctx.msg.reply_to_message.message_id,
+        );
     } catch (e) {
         await ctx.reply(`Forward failed: ${(e as Error).message}`);
     }
@@ -324,7 +332,7 @@ gm.on(":new_chat_members:me", async (ctx) => {
     await ctx
         .reply(
             `За замовчуванням адміністратори чату ігноруються, змінити це та інші налаштування можна в [діалозі з ботом.](tg://resolve?domain=${ctx.me.username})`,
-            { parse_mode: "Markdown" }
+            { parse_mode: "Markdown" },
         )
         .catch(() => {});
     botJoinHandler(ctx.chat);
@@ -349,11 +357,11 @@ gm.on(":new_chat_members:me", async (ctx) => {
         Tag: @${CHAT_OWNER?.username || "-"}
       
       Status: ${BOT_INFO.status || "-"}
-      Can delMsg: ${BOT_INFO.status == "administrator" ? BOT_INFO.can_delete_messages : "-"}`
+      Can delMsg: ${BOT_INFO.status == "administrator" ? BOT_INFO.can_delete_messages : "-"}`,
             ),
             {
                 parse_mode: "Markdown",
-            }
+            },
         );
     }, 10000);
 });

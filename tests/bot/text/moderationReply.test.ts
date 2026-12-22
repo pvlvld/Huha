@@ -60,7 +60,11 @@ describe("the reply to a removed message", () => {
     });
 
     test("goes to the forum topic of the message", async () => {
-        const { group } = await post({ text: RUSSIAN, message_thread_id: 77, is_topic_message: true });
+        const { group } = await post({
+            text: RUSSIAN,
+            message_thread_id: 77,
+            is_topic_message: true,
+        });
         expect(sentTo(group)[0]).toMatchObject({ message_thread_id: 77 });
     });
 
@@ -87,7 +91,9 @@ describe("reply templates", () => {
     });
 
     test("every occurrence of a placeholder is replaced", async () => {
-        expect(await replyBody("сегодня спасибо", "%REASON%! %REASON%!")).toBe("сегодня, спасибо! сегодня, спасибо!");
+        expect(await replyBody("сегодня спасибо", "%REASON%! %REASON%!")).toBe(
+            "сегодня, спасибо! сегодня, спасибо!",
+        );
     });
 
     test("at most five words are listed", async () => {
@@ -114,13 +120,22 @@ describe("%REASON_UK%, the translated reason", () => {
             return Response.json({ sentences: [{ trans: "сьогодні, " }, { trans: "дякую" }] });
         });
 
-        expect(await replyBody("сегодня спасибо", "Українською: %REASON_UK%")).toBe("Українською: сьогодні, дякую");
-        expect(Object.fromEntries(query!)).toMatchObject({ sl: "ru", tl: "uk", q: "сегодня, спасибо" });
+        expect(await replyBody("сегодня спасибо", "Українською: %REASON_UK%")).toBe(
+            "Українською: сьогодні, дякую",
+        );
+        expect(Object.fromEntries(query!)).toMatchObject({
+            sl: "ru",
+            tl: "uk",
+            q: "сегодня, спасибо",
+        });
     });
 
     test("comes from perevod.i.ua when Google fails", async () => {
         stubHttp(GOOGLE, () => new Response("", { status: 500 }));
-        stubHttp(PEREVOD, () => new Response('<textarea name="x[translated_text]">\nсьогодні</textarea>'));
+        stubHttp(
+            PEREVOD,
+            () => new Response('<textarea name="x[translated_text]">\nсьогодні</textarea>'),
+        );
 
         expect(await replyBody(RUSSIAN, "%REASON_UK%")).toBe("сьогодні");
     });
@@ -151,11 +166,14 @@ describe("removing the reply later", () => {
         return reply;
     }
 
-    test.each([true, false])("the reply disappears after reply_ttl seconds (buttons: %p)", async (buttonsOn) => {
-        const settings = { reply_ttl: 40, moderation_buttons: buttonsOn };
-        expect(isDeleted(await replyAfter(39, settings))).toBe(false);
-        expect(isDeleted(await replyAfter(40, settings))).toBe(true);
-    });
+    test.each([true, false])(
+        "the reply disappears after reply_ttl seconds (buttons: %p)",
+        async (buttonsOn) => {
+            const settings = { reply_ttl: 40, moderation_buttons: buttonsOn };
+            expect(isDeleted(await replyAfter(39, settings))).toBe(false);
+            expect(isDeleted(await replyAfter(40, settings))).toBe(true);
+        },
+    );
 
     test("a reply that somebody has already removed is no problem", async () => {
         const gone = { code: 400, description: "Bad Request: message to delete not found" };
@@ -179,15 +197,23 @@ describe("removing the reply later", () => {
 describe("when the reply cannot be sent", () => {
     const TOO_MANY = { code: 429, description: "Too Many Requests: retry after 5", retryAfter: 5 };
 
-    test.each([true, false])("the message is still removed (buttons: %p)", async (moderation_buttons) => {
-        const group = await chatWith({ moderation_buttons, gif: false });
-        telegram.fail("sendMessage", { code: 400, description: "Bad Request: not enough rights" }, 1, group.id);
+    test.each([true, false])(
+        "the message is still removed (buttons: %p)",
+        async (moderation_buttons) => {
+            const group = await chatWith({ moderation_buttons, gif: false });
+            telegram.fail(
+                "sendMessage",
+                { code: 400, description: "Bad Request: not enough rights" },
+                1,
+                group.id,
+            );
 
-        const message = await sendMessage({ chat: group, from: createUser(), text: RUSSIAN });
+            const message = await sendMessage({ chat: group, from: createUser(), text: RUSSIAN });
 
-        expect(() => telegram.lastBotMessage(group.id)).toThrow(); // the reply did fail
-        expect(isDeleted(message)).toBe(true);
-    });
+            expect(() => telegram.lastBotMessage(group.id)).toThrow(); // the reply did fail
+            expect(isDeleted(message)).toBe(true);
+        },
+    );
 
     async function repliesAfterFlood(moderation_buttons: boolean) {
         jest.useFakeTimers();
@@ -214,9 +240,16 @@ describe("when the reply cannot be sent", () => {
         for (const moderation_buttons of [true, false]) {
             const group = await chatWith({ moderation_buttons, gif: false });
             telegram.clearCalls();
-            telegram.fail("sendMessage", { code: 400, description: "Bad Request: not enough rights" }, 1, group.id);
+            telegram.fail(
+                "sendMessage",
+                { code: 400, description: "Bad Request: not enough rights" },
+                1,
+                group.id,
+            );
             await sendMessage({ chat: group, from: createUser(), text: RUSSIAN });
-            const reports = sentTo(botOwner).filter((payload) => payload.text.includes("not enough rights"));
+            const reports = sentTo(botOwner).filter((payload) =>
+                payload.text.includes("not enough rights"),
+            );
             expect(reports).toHaveLength(moderation_buttons ? 0 : 1);
         }
     });

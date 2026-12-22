@@ -27,7 +27,8 @@ describe.each(MENUS)("punishment $name", ({ path, type, time, byDefault }) => {
 
     test("mute, ban and off exclude each other", async () => {
         const { owner, group, menu } = await ownerInMenu(path, { gif: false, [type]: "off" });
-        const savedType = async () => ({ [type]: byDefault, ...(await storedSettings(group)) })[type];
+        const savedType = async () =>
+            ({ [type]: byDefault, ...(await storedSettings(group)) })[type];
         expect(states(menu)).toEqual([true, false, false]);
 
         await clickButton(menu, "Мут", owner);
@@ -51,24 +52,40 @@ describe.each(MENUS)("punishment $name", ({ path, type, time, byDefault }) => {
         expect(await storedSettings(group)).toEqual({ gif: false, [type]: "off" });
     });
 
-    test.each(["Мут", "Бан"])("%s is refused while the bot may not restrict members", async (button) => {
-        const { owner, group, menu } = await ownerInMenu(path, { gif: false, [type]: "off" }, NO_RIGHT);
+    test.each(["Мут", "Бан"])(
+        "%s is refused while the bot may not restrict members",
+        async (button) => {
+            const { owner, group, menu } = await ownerInMenu(
+                path,
+                { gif: false, [type]: "off" },
+                NO_RIGHT,
+            );
 
-        await clickButton(menu, button, owner);
+            await clickButton(menu, button, owner);
 
-        expect(alerts()).toEqual(["Боту потрібні права на обмеження учасників."]);
-        expect(await storedSettings(group)).toEqual({ gif: false, [type]: "off" });
-    });
+            expect(alerts()).toEqual(["Боту потрібні права на обмеження учасників."]);
+            expect(await storedSettings(group)).toEqual({ gif: false, [type]: "off" });
+        },
+    );
 
-    test.each(["Мут", "Бан"])("%s without that right switches an active punishment off", async (button) => {
-        const { owner, group, menu } = await ownerInMenu(path, { gif: false, [type]: "ban" }, NO_RIGHT);
+    test.each(["Мут", "Бан"])(
+        "%s without that right switches an active punishment off",
+        async (button) => {
+            const { owner, group, menu } = await ownerInMenu(
+                path,
+                { gif: false, [type]: "ban" },
+                NO_RIGHT,
+            );
 
-        await clickButton(menu, button, owner);
+            await clickButton(menu, button, owner);
 
-        expect(alerts()).toEqual(["Боту потрібні права на обмеження учасників."]);
-        expect({ [type]: byDefault, ...(await storedSettings(group)) }).toMatchObject({ [type]: "off" });
-        expect(states(menu)).toEqual([true, false, false]);
-    });
+            expect(alerts()).toEqual(["Боту потрібні права на обмеження учасників."]);
+            expect({ [type]: byDefault, ...(await storedSettings(group)) }).toMatchObject({
+                [type]: "off",
+            });
+            expect(states(menu)).toEqual([true, false, false]);
+        },
+    );
 
     test("the submenu shows how long the punishment lasts", async () => {
         const { menu } = await ownerInMenu([...path, "Термін покарання"], { [time]: 90 });

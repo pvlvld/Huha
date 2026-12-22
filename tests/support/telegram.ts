@@ -38,7 +38,10 @@ export const BOT_USER = {
 const chats = new Map<number, ITestChat>();
 const messages = new Map<string, Message>();
 const calls: IApiCall[] = [];
-const failures = new Map<string, { error: IApiError | "network"; times: number; chatId?: number }>();
+const failures = new Map<
+    string,
+    { error: IApiError | "network"; times: number; chatId?: number }
+>();
 let inFlight = 0;
 
 /**
@@ -50,9 +53,11 @@ export const nextId = (): number => ++lastId;
 
 export const telegram = {
     /** Everything the bot sent during the current test, oldest first, optionally for one method only. */
-    calls: (method?: string): IApiCall[] => calls.filter((call) => !method || call.method === method),
+    calls: (method?: string): IApiCall[] =>
+        calls.filter((call) => !method || call.method === method),
     /** Payloads of one method, the shortest way to assert on what the bot sent. */
-    payloads: (method: string): Record<string, any>[] => telegram.calls(method).map((call) => call.payload),
+    payloads: (method: string): Record<string, any>[] =>
+        telegram.calls(method).map((call) => call.payload),
     /** Forgets recorded calls, e.g. those made while a test was being set up. */
     clearCalls: (): void => void calls.splice(0),
     /**
@@ -63,18 +68,24 @@ export const telegram = {
         failures.set(method, { error, times, chatId });
     },
     /** The current state of a message, after all edits. Undefined when it was deleted. */
-    message: (chatId: number, messageId: number): Message | undefined => messages.get(`${chatId}:${messageId}`),
+    message: (chatId: number, messageId: number): Message | undefined =>
+        messages.get(`${chatId}:${messageId}`),
     lastBotMessage(chatId: number): Message {
-        const found = [...messages.values()].findLast((m) => m.chat.id === chatId && m.from?.id === BOT_USER.id);
+        const found = [...messages.values()].findLast(
+            (m) => m.chat.id === chatId && m.from?.id === BOT_USER.id,
+        );
         if (!found) throw new Error(`The bot has no message in chat ${chatId}`);
         return found;
     },
     addChat: (chat: ITestChat): void => void chats.set(chat.info.id, chat),
     /** Changes the role or rights of a user, as Telegram sees it. */
-    setMember: (chatId: number, member: ChatMember): void => void chats.get(chatId)?.members.set(member.user.id, member),
+    setMember: (chatId: number, member: ChatMember): void =>
+        void chats.get(chatId)?.members.set(member.user.id, member),
     /** The user leaves the chat or loses the admin role, as Telegram sees it. */
-    removeMember: (chatId: number, userId: number): void => void chats.get(chatId)?.members.delete(userId),
-    storeMessage: (message: Message): void => void messages.set(`${message.chat.id}:${message.message_id}`, message),
+    removeMember: (chatId: number, userId: number): void =>
+        void chats.get(chatId)?.members.delete(userId),
+    storeMessage: (message: Message): void =>
+        void messages.set(`${message.chat.id}:${message.message_id}`, message),
     isIdle: (): boolean => inFlight === 0,
     reset(): void {
         calls.length = 0;
@@ -112,7 +123,8 @@ function sendMessage(payload: Record<string, any>): Message {
 
 function editMessage(payload: Record<string, any>): Message {
     const message = telegram.message(Number(payload.chat_id), payload.message_id);
-    if (!message) throw new ApiFailure({ code: 400, description: "Bad Request: message to edit not found" });
+    if (!message)
+        throw new ApiFailure({ code: 400, description: "Bad Request: message to edit not found" });
     const { text, caption, reply_markup } = payload;
     // Like Telegram, an edit without reply_markup removes the keyboard.
     const edited = {
@@ -137,7 +149,9 @@ const methods: Record<string, (payload: Record<string, any>) => unknown> = {
     getChat: ({ chat_id }) => chatById(chat_id).info,
     getChatMemberCount: ({ chat_id }) => chatById(chat_id).memberCount,
     getChatAdministrators: ({ chat_id }) =>
-        [...chatById(chat_id).members.values()].filter((m) => m.status === "creator" || m.status === "administrator"),
+        [...chatById(chat_id).members.values()].filter(
+            (m) => m.status === "creator" || m.status === "administrator",
+        ),
     getChatMember: ({ chat_id, user_id }) =>
         chatById(chat_id).members.get(Number(user_id)) ?? {
             status: "left",
@@ -174,13 +188,19 @@ async function readPayload(init?: RequestInit): Promise<Record<string, any>> {
     const type = new Headers(init?.headers).get("content-type") ?? "";
     // grammY switches to a multipart stream when a call uploads a file.
     if (type.startsWith("multipart/"))
-        return { multipart: await new Response(init!.body, { headers: { "content-type": type } }).text() };
+        return {
+            multipart: await new Response(init!.body, { headers: { "content-type": type } }).text(),
+        };
     return init?.body ? JSON.parse(String(init.body)) : {};
 }
 
-function takeFailure(method: string, payload: Record<string, any>): IApiError | "network" | undefined {
+function takeFailure(
+    method: string,
+    payload: Record<string, any>,
+): IApiError | "network" | undefined {
     const failure = failures.get(method);
-    if (!failure || (failure.chatId !== undefined && failure.chatId !== Number(payload.chat_id))) return undefined;
+    if (!failure || (failure.chatId !== undefined && failure.chatId !== Number(payload.chat_id)))
+        return undefined;
     if (--failure.times <= 0) failures.delete(method);
     return failure.error;
 }
@@ -191,7 +211,10 @@ function answer(method: string, payload: Record<string, any>): Response {
         if (failure === "network") throw new Error("Test network failure");
         if (failure) throw new ApiFailure(failure);
         const respond = methods[method];
-        if (!respond) throw fault(`Fake Telegram does not implement "${method}". Add it to tests/support/telegram.ts.`);
+        if (!respond)
+            throw fault(
+                `Fake Telegram does not implement "${method}". Add it to tests/support/telegram.ts.`,
+            );
         return Response.json({ ok: true, result: respond(payload) });
     } catch (error) {
         if (!(error instanceof ApiFailure)) throw error;
@@ -233,9 +256,16 @@ export const MODERATOR_RIGHTS: ChatAdministratorRights = {
     can_delete_stories: false,
 };
 
-export const creator = (user: User): ChatMember => ({ status: "creator", user, is_anonymous: false });
+export const creator = (user: User): ChatMember => ({
+    status: "creator",
+    user,
+    is_anonymous: false,
+});
 export const member = (user: User): ChatMember => ({ status: "member", user });
-export const administrator = (user: User, rights: Partial<ChatAdministratorRights> = {}): ChatMember => ({
+export const administrator = (
+    user: User,
+    rights: Partial<ChatAdministratorRights> = {},
+): ChatMember => ({
     status: "administrator",
     user,
     can_be_edited: false,

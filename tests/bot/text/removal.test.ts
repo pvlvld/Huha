@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { botOwner, createUser, privateChat, sendMessage, storedSettings, telegram } from "../../support/bot";
+import {
+    botOwner,
+    createUser,
+    privateChat,
+    sendMessage,
+    storedSettings,
+    telegram,
+} from "../../support/bot";
 import { chatWith, isDeleted, post, RUSSIAN, sentTo } from "./helpers";
 
 describe("removing a Russian message", () => {
@@ -11,7 +18,10 @@ describe("removing a Russian message", () => {
 
     test("when the bot has no right to delete, removal is turned off for the chat", async () => {
         const group = await chatWith({ ru_threshold: 1, gif: false });
-        telegram.fail("deleteMessage", { code: 400, description: "Bad Request: message can't be deleted" });
+        telegram.fail("deleteMessage", {
+            code: 400,
+            description: "Bad Request: message can't be deleted",
+        });
 
         await sendMessage({ chat: group, from: createUser(), text: RUSSIAN });
         const next = await sendMessage({ chat: group, from: createUser(), text: RUSSIAN });
@@ -23,7 +33,10 @@ describe("removing a Russian message", () => {
 
     test("any other error is reported to the bot owner and changes no settings", async () => {
         const group = await chatWith({ gif: false });
-        telegram.fail("deleteMessage", { code: 400, description: "Bad Request: message to delete not found" });
+        telegram.fail("deleteMessage", {
+            code: 400,
+            description: "Bad Request: message to delete not found",
+        });
 
         await sendMessage({ chat: group, from: createUser(), text: RUSSIAN });
 
@@ -44,7 +57,13 @@ describe("the log of removed messages", () => {
         expect(others).toEqual([]);
         expect(log.parse_mode).toBe("Markdown");
         // Underscores are escaped, otherwise Telegram takes them for italics.
-        for (const part of ["Book\\_club", "@book\\_chat", String(group.id), "Olena Koval", "@olena\\_ok"]) {
+        for (const part of [
+            "Book\\_club",
+            "@book\\_chat",
+            String(group.id),
+            "Olena Koval",
+            "@olena\\_ok",
+        ]) {
             expect(log.text).toContain(part);
         }
         expect(log.text).toContain(`tg://user?id=${user.id}`);
@@ -58,7 +77,12 @@ describe("the log of removed messages", () => {
     });
 
     test("a log that cannot be sent does not stop the removal", async () => {
-        telegram.fail("sendMessage", { code: 400, description: "Bad Request: can't parse entities" }, 1, botOwner.id);
+        telegram.fail(
+            "sendMessage",
+            { code: 400, description: "Bad Request: can't parse entities" },
+            1,
+            botOwner.id,
+        );
         const { group, message } = await post(RUSSIAN);
         expect(isDeleted(message)).toBe(true);
         expect(sentTo(group)).toHaveLength(1);

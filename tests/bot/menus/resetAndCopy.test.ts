@@ -41,7 +41,11 @@ describe("resetting the settings", () => {
 
     test("in a chat without a known owner is not reported to anyone", async () => {
         const admin = createUser();
-        const group = await createGroup({ title: "Book club", admins: [admin], settings: { gif: false } });
+        const group = await createGroup({
+            title: "Book club",
+            admins: [admin],
+            settings: { gif: false },
+        });
         const menu = await openMenu(admin, "Book club");
 
         await clickButton(menu, RESET, admin);
@@ -53,7 +57,12 @@ describe("resetting the settings", () => {
     test("names in the report are escaped for HTML", async () => {
         const owner = createUser();
         const admin = createUser({ first_name: "<Taras" });
-        await createGroup({ title: "Books & <3", owner, admins: [admin], settings: { gif: false } });
+        await createGroup({
+            title: "Books & <3",
+            owner,
+            admins: [admin],
+            settings: { gif: false },
+        });
         const menu = await openMenu(admin, "Books & <3");
 
         await clickButton(menu, RESET, admin);
@@ -66,22 +75,37 @@ describe("resetting the settings", () => {
     test("names in the report about copied settings are escaped for HTML", async () => {
         const owner = createUser();
         const admin = createUser({ first_name: "<Taras" });
-        await createGroup({ title: "Books & <3", owner, admins: [admin], settings: { gif: false } });
+        await createGroup({
+            title: "Books & <3",
+            owner,
+            admins: [admin],
+            settings: { gif: false },
+        });
         await createGroup({ title: "<Chess>", owner: admin, settings: { stickers: false } });
         const menu = await openMenu(admin, "Books & <3", "Копіювати налаштування");
 
         await clickButton(menu, "<Chess>", admin);
 
         const [report] = telegram.payloads("sendMessage");
-        expect(report.text).toBe("Books &amp; &lt;3\n&lt;Taras встановив налаштування з чату &lt;Chess&gt;");
+        expect(report.text).toBe(
+            "Books &amp; &lt;3\n&lt;Taras встановив налаштування з чату &lt;Chess&gt;",
+        );
     });
 });
 
 describe("copying settings from another chat", () => {
     test("replaces all settings of the opened chat and leaves the source alone", async () => {
         const owner = createUser();
-        const target = await createGroup({ title: "Book club", owner, settings: { gif: false, slow_mode: true } });
-        const source = await createGroup({ title: "Chess club", owner, settings: { stickers: false, ru_threshold: 3 } });
+        const target = await createGroup({
+            title: "Book club",
+            owner,
+            settings: { gif: false, slow_mode: true },
+        });
+        const source = await createGroup({
+            title: "Chess club",
+            owner,
+            settings: { stickers: false, ru_threshold: 3 },
+        });
         const menu = await openMenu(owner, "Book club", "Медіа", BACK, "Копіювати налаштування");
 
         await clickButton(menu, "Chess club", owner);
@@ -159,26 +183,38 @@ describe("copying settings from another chat", () => {
 });
 
 test.each([
-    { path: [], button: "Скинути налаштування", report: "Book club\nАдмін скинув налаштування чату." },
+    {
+        path: [],
+        button: "Скинути налаштування",
+        report: "Book club\nАдмін скинув налаштування чату.",
+    },
     {
         path: ["Копіювати налаштування"],
         button: "Chess club",
         report: "Book club\nАдмін встановив налаштування з чату Chess club",
     },
-])("$button by someone who is not among the current admins is reported without a name", async (example) => {
-    const owner = createUser();
-    const admin = createUser({ first_name: "Taras" });
-    const group = await createGroup({ title: "Book club", owner, admins: [admin], settings: { gif: false } });
-    await createGroup({ title: "Chess club", owner: admin, settings: { gif: false } });
-    const menu = await openMenu(admin, "Book club", ...example.path);
-    telegram.removeMember(group.id, admin.id); // the bot missed this update
+])(
+    "$button by someone who is not among the current admins is reported without a name",
+    async (example) => {
+        const owner = createUser();
+        const admin = createUser({ first_name: "Taras" });
+        const group = await createGroup({
+            title: "Book club",
+            owner,
+            admins: [admin],
+            settings: { gif: false },
+        });
+        await createGroup({ title: "Chess club", owner: admin, settings: { gif: false } });
+        const menu = await openMenu(admin, "Book club", ...example.path);
+        telegram.removeMember(group.id, admin.id); // the bot missed this update
 
-    await clickButton(menu, example.button, admin);
+        await clickButton(menu, example.button, admin);
 
-    expect(telegram.payloads("sendMessage")).toEqual([
-        expect.objectContaining({ chat_id: owner.id, text: example.report }),
-    ]);
-});
+        expect(telegram.payloads("sendMessage")).toEqual([
+            expect.objectContaining({ chat_id: owner.id, text: example.report }),
+        ]);
+    },
+);
 
 test("copied settings are not reported when the chat has no known owner", async () => {
     const admin = createUser();

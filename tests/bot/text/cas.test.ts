@@ -3,7 +3,10 @@ import { createUser, sendMessage, telegram, type IGroup } from "../../support/bo
 import { stubHttp } from "../../support/network";
 import { chatWith, isDeleted, RUSSIAN, sentTo, UKRAINIAN } from "./helpers";
 
-const LISTED = { ok: true, result: { reasons: [1], offenses: 3, messages: null, time_added: "2030-01-01T00:00:00Z" } };
+const LISTED = {
+    ok: true,
+    result: { reasons: [1], offenses: 3, messages: null, time_added: "2030-01-01T00:00:00Z" },
+};
 const banned = () => telegram.payloads("banChatMember").map((payload) => payload.user_id);
 
 /** Answers CAS requests and returns the list of user ids the bot asked about. */
@@ -16,7 +19,8 @@ function stubCas(respond: () => Response | Promise<Response>): number[] {
     return asked;
 }
 
-const say = (chat: IGroup, from = createUser(), text = UKRAINIAN) => sendMessage({ chat, from, text });
+const say = (chat: IGroup, from = createUser(), text = UKRAINIAN) =>
+    sendMessage({ chat, from, text });
 
 describe("the CAS spammer database (cas_check)", () => {
     test("a listed member is banned, the message is removed and the chat is told", async () => {
@@ -42,7 +46,10 @@ describe("the CAS spammer database (cas_check)", () => {
 
     test.each([
         ["is not listed", () => Response.json({ ok: false, description: "Record not found." })],
-        ["has a record without reasons", () => Response.json({ ok: true, result: { ...LISTED.result, reasons: [] } })],
+        [
+            "has a record without reasons",
+            () => Response.json({ ok: true, result: { ...LISTED.result, reasons: [] } }),
+        ],
         ["gets an unknown answer", () => Response.json({ error: "maintenance" })],
         ["gets an error page", () => new Response("<html>", { status: 502 })],
         ["cannot be checked", () => Promise.reject(new Error("Test network failure"))],
@@ -102,7 +109,10 @@ describe("the CAS spammer database (cas_check)", () => {
 
     test("the chat is not told about a ban that failed", async () => {
         stubCas(() => Response.json(LISTED));
-        telegram.fail("banChatMember", { code: 400, description: "Bad Request: not enough rights" });
+        telegram.fail("banChatMember", {
+            code: 400,
+            description: "Bad Request: not enough rights",
+        });
         const group = await chatWith({ cas_check: true, gif: false });
         const message = await say(group);
         expect(isDeleted(message)).toBe(true);

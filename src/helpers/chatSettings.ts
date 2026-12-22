@@ -26,9 +26,14 @@ function inTurn<T>(chat_id: bigint, job: () => Promise<T>): Promise<T> {
 
 // `defaultsIfDbFails` is for moderation, which has to go on without the database. Whoever saves settings must
 // leave it off, or the defaults would replace the saved ones.
-export async function getChatSettings(chat_id: bigint, defaultsIfDbFails = false): Promise<Settings.ChatSettings> {
+export async function getChatSettings(
+    chat_id: bigint,
+    defaultsIfDbFails = false,
+): Promise<Settings.ChatSettings> {
     // Deep copy: callers push to reply_msg.
-    const DEFAULT_CHAT_SETTINGS_COPY = structuredClone(DEFAULT_CHAT_SETTINGS as Settings.ChatSettings);
+    const DEFAULT_CHAT_SETTINGS_COPY = structuredClone(
+        DEFAULT_CHAT_SETTINGS as Settings.ChatSettings,
+    );
 
     let settings: Partial<Settings.ChatSettings> | undefined | "default";
 
@@ -70,14 +75,15 @@ export async function getChatSettings(chat_id: bigint, defaultsIfDbFails = false
     } catch (e) {
         console.error(e);
         // Forgotten in a minute, so that the chat is registered later without a request for every message.
-        if (CACHE.chat.settings.get(chat_id) === "default") CACHE.chat.settings.set(chat_id, "default", 60);
+        if (CACHE.chat.settings.get(chat_id) === "default")
+            CACHE.chat.settings.set(chat_id, "default", 60);
     }
     return DEFAULT_CHAT_SETTINGS_COPY;
 }
 
 export async function getChatSettingsParam(
     chat_id: bigint,
-    param: Settings.ChatSettingsKeys
+    param: Settings.ChatSettingsKeys,
 ): Promise<string | boolean | number | string[]> {
     return (await getChatSettings(chat_id))[param];
 }
@@ -85,7 +91,7 @@ export async function getChatSettingsParam(
 export function setChatSettings(
     chat: GroupInputWithoutSettings,
     settings: Partial<Settings.ChatSettings>,
-    admin_id?: bigint
+    admin_id?: bigint,
 ) {
     return inTurn(chat.id, () => saveChatSettings(chat, settings, admin_id));
 }
@@ -93,7 +99,7 @@ export function setChatSettings(
 async function saveChatSettings(
     chat: GroupInputWithoutSettings,
     settings: Partial<Settings.ChatSettings>,
-    admin_id?: bigint
+    admin_id?: bigint,
 ) {
     const nonDefaultSettings = removeDefaultChatSettingsKeys(settings);
     // Must be read before the cache gets the new settings.
@@ -139,7 +145,7 @@ ${changes[0]}: ${Escape.html(String(changes[1]))}
                     disable_notification: true,
                     link_preview_options: { is_disabled: true },
                     parse_mode: "HTML",
-                }
+                },
             )
             .catch((e) => {});
     }
@@ -147,7 +153,7 @@ ${changes[0]}: ${Escape.html(String(changes[1]))}
 
 async function dbUpsertGroup(
     chat: GroupInputWithoutSettings,
-    settings: Partial<Settings.ChatSettings>
+    settings: Partial<Settings.ChatSettings>,
 ): Promise<GroupInput | null> {
     // If the lookup fails, upsert: that writes the same settings whether or not the row exists.
     const existingGroup = await group.get(chat.id).catch((e) => console.error(e));
@@ -166,7 +172,7 @@ async function dbUpsertGroup(
     } else {
         return await group.upsertGroupWithAdminsMany(
             { ...chat, settings: JSON.stringify(settings) },
-            await getChatAdmins(chat.id)
+            await getChatAdmins(chat.id),
         );
     }
 }
@@ -180,7 +186,7 @@ export async function updateChatSettingsParam(
     new_param:
         | Partial<Settings.ChatSettings>
         | ((current: Settings.ChatSettings) => Partial<Settings.ChatSettings> | undefined),
-    admin_id?: bigint
+    admin_id?: bigint,
 ): Promise<boolean> {
     const chat = await formatChat(await bot.api.getChat(Number(chat_id)));
 
@@ -196,7 +202,7 @@ export async function updateChatSettingsParam(
 export async function toggleSetting(
     chat_id: bigint,
     param: Settings.ChatSettingsOnlyBooleanKeys,
-    admin_id?: bigint
+    admin_id?: bigint,
 ): Promise<boolean> {
     const chat = await formatChat(await bot.api.getChat(Number(chat_id)));
 
@@ -216,7 +222,10 @@ function jsonParseSettings(json_string: string | null): Partial<Settings.ChatSet
             if (!Object.hasOwn(DEFAULT_CHAT_SETTINGS, key)) continue;
 
             const expected = DEFAULT_CHAT_SETTINGS[key as Settings.ChatSettingsKeys];
-            if (typeof value === typeof expected && Array.isArray(value) === Array.isArray(expected)) {
+            if (
+                typeof value === typeof expected &&
+                Array.isArray(value) === Array.isArray(expected)
+            ) {
                 settings[key] = value;
             }
         }
@@ -240,12 +249,16 @@ export async function formatChatWithUniqueSettings(chat: ChatFullInfo | Chat): P
         id: BigInt(chat.id),
         name: `${"title" in chat ? chat.title : "-"}`,
         username: `${"username" in chat ? chat.username : "-"}`,
-        settings: JSON.stringify(removeDefaultChatSettingsKeys(await getChatSettings(BigInt(chat.id), true))),
+        settings: JSON.stringify(
+            removeDefaultChatSettingsKeys(await getChatSettings(BigInt(chat.id), true)),
+        ),
         member_count: await getChatMemberCount(chat.id),
     };
 }
 
-function removeDefaultChatSettingsKeys(settings: Partial<Settings.ChatSettings>): Partial<Settings.ChatSettings> {
+function removeDefaultChatSettingsKeys(
+    settings: Partial<Settings.ChatSettings>,
+): Partial<Settings.ChatSettings> {
     const nonDefaultSettings: Partial<Settings.ChatSettings> = {};
 
     for (const [key, value] of Object.entries(settings)) {
@@ -260,6 +273,8 @@ function removeDefaultChatSettingsKeys(settings: Partial<Settings.ChatSettings>)
     return nonDefaultSettings;
 }
 
-export function isBooleanKey(param: Settings.ChatSettingsKeys): param is Settings.ChatSettingsOnlyBooleanKeys {
+export function isBooleanKey(
+    param: Settings.ChatSettingsKeys,
+): param is Settings.ChatSettingsOnlyBooleanKeys {
     return param in DEFAULT_CHAT_SETTINGS && typeof DEFAULT_CHAT_SETTINGS[param] === "boolean";
 }

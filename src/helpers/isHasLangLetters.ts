@@ -5,7 +5,8 @@ type LanguageKey = keyof typeof LANG_LETTERS;
 function createIsHasLetters() {
     // Every letter is a single UTF-16 code unit, so includes() gives the same answer
     // as building a Set of the text's characters, without the per-character allocations.
-    const check = (lang_letters: string[], text: string) => lang_letters.some((l) => text.includes(l));
+    const check = (lang_letters: string[], text: string) =>
+        lang_letters.some((l) => text.includes(l));
 
     const isHasLetters: Record<LanguageKey, (text: string) => boolean> = {} as any;
 

@@ -45,7 +45,12 @@ describe("messages that were sent while the bot was not running", () => {
     test("old commands are not answered", async () => {
         const user = createUser();
 
-        await sendMessage({ chat: privateChat(user), from: user, text: "/settings", date: NOW - 60 });
+        await sendMessage({
+            chat: privateChat(user),
+            from: user,
+            text: "/settings",
+            date: NOW - 60,
+        });
 
         expect(telegram.calls()).toEqual([]);
     });

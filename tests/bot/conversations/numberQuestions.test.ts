@@ -116,7 +116,9 @@ describe.each(QUESTIONS)("question about $setting", (example) => {
 
         await reply(owner, question, { text });
 
-        expect({ [setting]: byDefault, ...(await storedSettings(group)) }).toMatchObject({ [setting]: saved });
+        expect({ [setting]: byDefault, ...(await storedSettings(group)) }).toMatchObject({
+            [setting]: saved,
+        });
     });
 
     test("an accepted answer is confirmed, and the question and the answer are deleted", async () => {
@@ -133,8 +135,15 @@ describe.each(QUESTIONS)("question about $setting", (example) => {
     test("the value is saved even when the confirmation cannot be sent and nothing can be deleted", async () => {
         const log = spyOn(console, "error").mockImplementation(() => {});
         const { owner, group, question } = await ask();
-        telegram.fail("sendMessage", { code: 403, description: "Forbidden: bot was blocked by the user" });
-        telegram.fail("deleteMessage", { code: 400, description: "Bad Request: message can't be deleted" }, 2);
+        telegram.fail("sendMessage", {
+            code: 403,
+            description: "Forbidden: bot was blocked by the user",
+        });
+        telegram.fail(
+            "deleteMessage",
+            { code: 400, description: "Bad Request: message can't be deleted" },
+            2,
+        );
 
         await reply(owner, question, { text: "55" });
         log.mockRestore();
@@ -190,11 +199,17 @@ describe.each(QUESTIONS)("question about $setting", (example) => {
     });
 
     test("an answer to a message about a foreign chat changes nothing there", async () => {
-        const foreign = await createGroup({ title: "Foreign", owner: createUser(), settings: before });
+        const foreign = await createGroup({
+            title: "Foreign",
+            owner: createUser(),
+            settings: before,
+        });
         const { owner, group, question } = await ask();
         telegram.clearCalls();
 
-        await reply(owner, { ...question, text: `id: ${foreign.id}` } as typeof question, { text: "55" });
+        await reply(owner, { ...question, text: `id: ${foreign.id}` } as typeof question, {
+            text: "55",
+        });
 
         expect(await storedSettings(foreign)).toEqual(before);
         expect(await storedSettings(group)).toEqual(before);
@@ -260,17 +275,24 @@ describe("leaving a question unanswered", () => {
     });
 });
 
-test.each(["0", "-5"])("a slow mode delay of %p is answered with slow mode being off", async (text) => {
-    const { owner, question } = await askedFor(["Повільний режим"], "Змінити", { slow_mode_minutes: 40 });
-    telegram.clearCalls();
+test.each(["0", "-5"])(
+    "a slow mode delay of %p is answered with slow mode being off",
+    async (text) => {
+        const { owner, question } = await askedFor(["Повільний режим"], "Змінити", {
+            slow_mode_minutes: 40,
+        });
+        telegram.clearCalls();
 
-    await reply(owner, question, { text });
+        await reply(owner, question, { text });
 
-    expect(sentTexts()).toEqual(["Затримка 0: повільний режим вимкнено."]);
-});
+        expect(sentTexts()).toEqual(["Затримка 0: повільний режим вимкнено."]);
+    },
+);
 
 test("a new slow mode delay frees the waiting members of that chat only", async () => {
-    const { owner, group, question } = await askedFor(["Повільний режим"], "Змінити", { slow_mode_minutes: 40 });
+    const { owner, group, question } = await askedFor(["Повільний режим"], "Змінити", {
+        slow_mode_minutes: 40,
+    });
     redisStore.set(`chat:${group.id}:user_slow_mode:1`, "1", 300);
     redisStore.set("chat:-1009999:user_slow_mode:1", "1", 300);
 

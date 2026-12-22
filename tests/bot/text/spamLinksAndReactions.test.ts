@@ -27,24 +27,36 @@ describe("known spam links", () => {
         ["a hidden link to the spam bot", { text: "Тисни", entities: [textLink] }],
         ["a beacons.ai page", { text: "https://beacons.ai/someone" }],
         ["a caption with a beacons.ai page", { caption: "https://beacons.ai/someone" }],
-        ["the opensea collection", { text: "https://opensea.io/collection/trumpbased/overview", entities: [url] }],
-    ])("a message with %s disappears without a reply, even with the filter off", async (_, content) => {
-        const { group, message } = await post(content, FILTER_OFF);
-        expect(isDeleted(message)).toBe(true);
-        expect(sentTo(group)).toEqual([]);
-    });
+        [
+            "the opensea collection",
+            { text: "https://opensea.io/collection/trumpbased/overview", entities: [url] },
+        ],
+    ])(
+        "a message with %s disappears without a reply, even with the filter off",
+        async (_, content) => {
+            const { group, message } = await post(content, FILTER_OFF);
+            expect(isDeleted(message)).toBe(true);
+            expect(sentTo(group)).toEqual([]);
+        },
+    );
 
     test("an admin's spam is removed too", async () => {
         const admin = createUser();
         const group = await chatWith({ gif: false }, { admins: [admin] });
-        const message = await sendMessage({ chat: group, from: admin, text: "https://beacons.ai/someone" });
+        const message = await sendMessage({
+            chat: group,
+            from: admin,
+            text: "https://beacons.ai/someone",
+        });
         expect(isDeleted(message)).toBe(true);
     });
 
     test("other pages of the same sites stay", async () => {
         expect(isDeleted((await post("beacons.ai is a site")).message)).toBe(false);
         const text = "https://opensea.io/collection/other/overview";
-        expect(isDeleted((await post({ text, entities: [{ ...url, length: text.length }] })).message)).toBe(false);
+        expect(
+            isDeleted((await post({ text, entities: [{ ...url, length: text.length }] })).message),
+        ).toBe(false);
     });
 
     test("weep.world is removed without a reply, but only where the language filter works", async () => {
@@ -61,13 +73,20 @@ describe("known spam links", () => {
 });
 
 describe("reactions", () => {
-    test.each(["Смерть русні", "смерть росні!", "СМЕРТЬ РУСНІ."])("«%s» gets a fire", async (text) => {
-        const { message, group } = await post(text, FILTER_OFF);
-        expect(telegram.payloads("setMessageReaction")).toMatchObject([
-            { chat_id: group.id, message_id: message.message_id, reaction: [{ type: "emoji", emoji: "🔥" }] },
-        ]);
-        expect(isDeleted(message)).toBe(false);
-    });
+    test.each(["Смерть русні", "смерть росні!", "СМЕРТЬ РУСНІ."])(
+        "«%s» gets a fire",
+        async (text) => {
+            const { message, group } = await post(text, FILTER_OFF);
+            expect(telegram.payloads("setMessageReaction")).toMatchObject([
+                {
+                    chat_id: group.id,
+                    message_id: message.message_id,
+                    reaction: [{ type: "emoji", emoji: "🔥" }],
+                },
+            ]);
+            expect(isDeleted(message)).toBe(false);
+        },
+    );
 
     test("the phrase inside a longer message gets nothing", async () => {
         await post("Кажуть, смерть русні", FILTER_OFF);
@@ -89,7 +108,10 @@ describe("reactions", () => {
     });
 
     test("a failed reaction does not stop the check", async () => {
-        telegram.fail("setMessageReaction", { code: 400, description: "Bad Request: REACTION_INVALID" });
+        telegram.fail("setMessageReaction", {
+            code: 400,
+            description: "Bad Request: REACTION_INVALID",
+        });
         const { message } = await post(`${RUSSIAN} @test_author`);
         expect(telegram.calls("setMessageReaction")).toHaveLength(1);
         expect(isDeleted(message)).toBe(true);

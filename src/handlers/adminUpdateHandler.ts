@@ -21,7 +21,12 @@ export async function adminUpdateHandler(chatMember: ChatMemberUpdated): Promise
     // Another update of this chat may have changed the list during the wait. No await between this read and the write.
     if (known) admins = CACHE.chat.admins.get(BigInt(chatMember.chat.id));
     // A promotion must not leave one person cached as the whole list. A demotion still has to reach the database.
-    if (!known && !admins.size && ["administrator", "creator"].includes(chatMember.new_chat_member.status)) return;
+    if (
+        !known &&
+        !admins.size &&
+        ["administrator", "creator"].includes(chatMember.new_chat_member.status)
+    )
+        return;
     try {
         await updateAdmins(admins, BigInt(chatMember.chat.id), chatMember);
     } finally {
@@ -33,7 +38,7 @@ export async function adminUpdateHandler(chatMember: ChatMemberUpdated): Promise
 export async function updateAdmins(
     admins: Set<AdminInputWithPerm>,
     chat_id: bigint,
-    chatMember: ChatMemberUpdated
+    chatMember: ChatMemberUpdated,
 ): Promise<Set<AdminInput>> {
     const newAdmin = chatMember.new_chat_member;
     const oldAdmin = chatMember.old_chat_member;
@@ -74,7 +79,11 @@ export async function updateAdmins(
     return admins;
 }
 
-async function upsertAdmin(new_admin: AdminInputWithPerm, admins: Set<AdminInputWithPerm>, chat_id: bigint) {
+async function upsertAdmin(
+    new_admin: AdminInputWithPerm,
+    admins: Set<AdminInputWithPerm>,
+    chat_id: bigint,
+) {
     const old_admin = findAdminInSet(new_admin.id, admins);
     if (old_admin) {
         admins.delete(old_admin);

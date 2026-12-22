@@ -12,7 +12,11 @@ import {
 } from "../../support/bot";
 import { actions, anonymousAdminOf, deletedIds, textsTo } from "./helpers";
 
-const LINKED_CHANNEL = { id: -1_002_777_000_001, type: "channel" as const, title: "Linked channel" };
+const LINKED_CHANNEL = {
+    id: -1_002_777_000_001,
+    type: "channel" as const,
+    title: "Linked channel",
+};
 const OTHER_CHANNEL = { id: -1_002_777_000_002, type: "channel" as const, title: "Other channel" };
 
 /** Everyone who can write to one group, with the fields of their messages. */
@@ -55,15 +59,16 @@ describe("/ru_remove", () => {
         expect(deletedIds()).toEqual([command.message_id]);
     });
 
-    test.each(["an admin without one of these rights", "another channel", "an ordinary member"] as const)(
-        "%s cannot use it",
-        async (role) => {
-            const { group, senders } = await groupWithEveryRole();
-            await sendMessage({ chat: group, ...senders[role], text: "/ru_remove" });
-            expect(await storedSettings(group)).not.toHaveProperty("ru_remove");
-            expect(actions()).toEqual([]);
-        },
-    );
+    test.each([
+        "an admin without one of these rights",
+        "another channel",
+        "an ordinary member",
+    ] as const)("%s cannot use it", async (role) => {
+        const { group, senders } = await groupWithEveryRole();
+        await sendMessage({ chat: group, ...senders[role], text: "/ru_remove" });
+        expect(await storedSettings(group)).not.toHaveProperty("ru_remove");
+        expect(actions()).toEqual([]);
+    });
 
     test("with ignore_roles on, any admin can use it, but not a member", async () => {
         const { group, senders } = await groupWithEveryRole({ ignore_roles: true });
@@ -71,7 +76,11 @@ describe("/ru_remove", () => {
         await sendMessage({ chat: group, ...senders["an ordinary member"], text: "/ru_remove" });
         expect(actions()).toEqual([]);
 
-        await sendMessage({ chat: group, ...senders["an admin without one of these rights"], text: "/ru_remove" });
+        await sendMessage({
+            chat: group,
+            ...senders["an admin without one of these rights"],
+            text: "/ru_remove",
+        });
         expect(await storedSettings(group)).toMatchObject({ ru_remove: false });
     });
 
@@ -84,8 +93,14 @@ describe("/ru_remove", () => {
 
     test("the setting changes even when the bot can neither answer nor delete the command", async () => {
         const { group, senders } = await groupWithEveryRole();
-        telegram.fail("sendMessage", { code: 403, description: "Forbidden: bot can't send messages" });
-        telegram.fail("deleteMessage", { code: 400, description: "Bad Request: message can't be deleted" });
+        telegram.fail("sendMessage", {
+            code: 403,
+            description: "Forbidden: bot can't send messages",
+        });
+        telegram.fail("deleteMessage", {
+            code: 400,
+            description: "Bad Request: message can't be deleted",
+        });
         await sendMessage({ chat: group, ...senders["the chat owner"], text: "/ru_remove" });
         expect(await storedSettings(group)).toMatchObject({ ru_remove: false });
     });

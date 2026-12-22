@@ -29,7 +29,9 @@ describe("the sender is checked whatever the message contains", () => {
         const message = await sendMessage({ chat: group, from: person, ...content });
 
         expect(wasDeleted(message)).toBe(true);
-        expect(telegram.payloads("banChatMember")).toEqual([{ chat_id: group.id, user_id: person.id }]);
+        expect(telegram.payloads("banChatMember")).toEqual([
+            { chat_id: group.id, user_id: person.id },
+        ]);
     });
 
     test.each(kinds)("an ordinary member may send %s", async (_, content) => {

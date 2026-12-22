@@ -14,7 +14,9 @@ describe("links", () => {
     });
 
     test("transliterated words inside a link are not checked", async () => {
-        expect(await caughtWords("ось https://example.com/?q=segodnya", { ru_translit: true })).toEqual([]);
+        expect(
+            await caughtWords("ось https://example.com/?q=segodnya", { ru_translit: true }),
+        ).toEqual([]);
     });
 
     test("a link ends at the next space or line break", async () => {
@@ -37,9 +39,14 @@ describe("usernames and programming languages", () => {
         expect(await caughtWords("@сегодня")).toEqual(["сегодня"]);
     });
 
-    test.each(["С#", "с#", "С++", "с++"])("%s with a Cyrillic letter is not a Russian preposition", async (name) => {
-        expect(await caughtWords(`пишу на ${name} щодня`, { ru_preposition: true })).toEqual([]);
-    });
+    test.each(["С#", "с#", "С++", "с++"])(
+        "%s with a Cyrillic letter is not a Russian preposition",
+        async (name) => {
+            expect(await caughtWords(`пишу на ${name} щодня`, { ru_preposition: true })).toEqual(
+                [],
+            );
+        },
+    );
 });
 
 describe("quotes (ignore_quoted)", () => {
@@ -84,15 +91,20 @@ describe("messages with letters of other languages", () => {
         ["Belarusian", "ignore_bel_letters", "ў сегодня"],
         ["Polish", "ignore_pol_letters", "łąka сегодня"],
         ["Czech", "ignore_cze_letters", "řeka сегодня"],
-    ] as const)("%s letters excuse the whole message only when %s is on", async (_, setting, text) => {
-        expect(await caughtWords(text)).toEqual(["сегодня"]);
-        expect(await caughtWords(text, { [setting]: true })).toEqual([]);
-        expect(await caughtWords("добре сегодня", { [setting]: true })).toEqual(["сегодня"]);
-    });
+    ] as const)(
+        "%s letters excuse the whole message only when %s is on",
+        async (_, setting, text) => {
+            expect(await caughtWords(text)).toEqual(["сегодня"]);
+            expect(await caughtWords(text, { [setting]: true })).toEqual([]);
+            expect(await caughtWords("добре сегодня", { [setting]: true })).toEqual(["сегодня"]);
+        },
+    );
 
     test("letters inside a skipped quote do not excuse the rest", async () => {
         const text = "«її» сегодня";
         expect(await caughtWords(text, { ignore_ua_letters: true })).toEqual(["сегодня"]);
-        expect(await caughtWords(text, { ignore_ua_letters: true, ignore_quoted: false })).toEqual([]);
+        expect(await caughtWords(text, { ignore_ua_letters: true, ignore_quoted: false })).toEqual(
+            [],
+        );
     });
 });

@@ -1,5 +1,12 @@
 import type { Message, User } from "@grammyjs/types";
-import { clickButton, type createGroup, type IGroup, privateChat, sendMessage, telegram } from "../../support/bot";
+import {
+    clickButton,
+    type createGroup,
+    type IGroup,
+    privateChat,
+    sendMessage,
+    telegram,
+} from "../../support/bot";
 import { ownerInMenu } from "../menus/menuHelpers";
 
 type IGroupOptions = NonNullable<Parameters<typeof createGroup>[0]>;

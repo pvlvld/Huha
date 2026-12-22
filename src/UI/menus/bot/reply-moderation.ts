@@ -57,7 +57,10 @@ const reply_moderation_menu = new Menu<MyGroupContext>("reply-moderation-menu", 
                     if (e.description?.includes("message to delete not found")) {
                         return true;
                     }
-                    if (e.description?.includes("not enough rights") || e.description?.includes("can't be deleted")) {
+                    if (
+                        e.description?.includes("not enough rights") ||
+                        e.description?.includes("can't be deleted")
+                    ) {
                         await answer(ctx, "У бота немає прав на видалення.", true);
                         return false;
                     }
@@ -124,7 +127,9 @@ const reply_moderation_menu = new Menu<MyGroupContext>("reply-moderation-menu", 
             }
 
             const user_link =
-                metadata.uid > 0 ? `<a href="tg://user?id=${metadata.uid}">користувачу</a>` : `анонімному каналу`;
+                metadata.uid > 0
+                    ? `<a href="tg://user?id=${metadata.uid}">користувачу</a>`
+                    : `анонімному каналу`;
             await ctx.api
                 .sendMessage(
                     owner_id,

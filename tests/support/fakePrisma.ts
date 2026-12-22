@@ -39,8 +39,11 @@ function prismaError(code: string, message: string): Error {
 }
 
 function pick(value: IArgs, allowed: string[], where: string): IArgs {
-    const unknown = Object.keys(value).filter((key) => value[key] !== undefined && !allowed.includes(key));
-    if (unknown.length) throw fault(`fakePrisma: ${where} does not support "${unknown.join(", ")}"`);
+    const unknown = Object.keys(value).filter(
+        (key) => value[key] !== undefined && !allowed.includes(key),
+    );
+    if (unknown.length)
+        throw fault(`fakePrisma: ${where} does not support "${unknown.join(", ")}"`);
     return value;
 }
 
@@ -74,7 +77,13 @@ function insertGroup(data: IArgs): Group {
         member_count = 0,
     } = pick(data, ["id", "name", "username", "settings", "member_count"], "group.create");
     if (typeof settings !== "string") throw new Error("Argument `settings` is missing.");
-    return insert(db.groups, BigInt(id), { id: BigInt(id), name, username, settings, member_count });
+    return insert(db.groups, BigInt(id), {
+        id: BigInt(id),
+        name,
+        username,
+        settings,
+        member_count,
+    });
 }
 
 function insertAdmin(data: IArgs): Admin {
@@ -83,7 +92,11 @@ function insertAdmin(data: IArgs): Admin {
 }
 
 /** Resolves a nested `{ connect } | { create } | { connectOrCreate }` relation to the related id. */
-function relate(relation: IArgs, table: Map<bigint, unknown>, create: (data: IArgs) => { id: bigint }): bigint {
+function relate(
+    relation: IArgs,
+    table: Map<bigint, unknown>,
+    create: (data: IArgs) => { id: bigint },
+): bigint {
     pick(relation, ["connect", "create", "connectOrCreate"], "relation");
     if (relation.connect) return existing(table, relation.connect.id) && relation.connect.id;
     if (relation.create) return create(relation.create).id;
@@ -98,10 +111,16 @@ function insertLink(data: IArgs): AdminToGroup {
         status = null,
         has_moder_perm,
     } = pick(data, ["admin", "group", "status", "has_moder_perm"], "adminToGroup.create");
-    if (typeof has_moder_perm !== "boolean") throw new Error("Argument `has_moder_perm` is missing.");
+    if (typeof has_moder_perm !== "boolean")
+        throw new Error("Argument `has_moder_perm` is missing.");
     const groupId = relate(group, db.groups, insertGroup);
     const adminId = relate(admin, db.admins, insertAdmin);
-    return insert(db.links, linkKey(adminId, groupId), { adminId, groupId, status, has_moder_perm });
+    return insert(db.links, linkKey(adminId, groupId), {
+        adminId,
+        groupId,
+        status,
+        has_moder_perm,
+    });
 }
 
 function deleteLinks(match: (link: AdminToGroup) => boolean): void {
@@ -113,7 +132,9 @@ const models: Record<string, Record<string, (args: IArgs) => unknown>> = {
         findUnique: ({ where }) => copy(db.groups.get(where.id)),
         findMany: (args) => {
             pick(args, ["select"], "group.findMany");
-            return [...db.groups.values()].map((group) => (args.select ? project(group, args.select) : { ...group }));
+            return [...db.groups.values()].map((group) =>
+                args.select ? project(group, args.select) : { ...group },
+            );
         },
         count: () => db.groups.size,
         update: ({ where, data }) => {
@@ -129,10 +150,12 @@ const models: Record<string, Record<string, (args: IArgs) => unknown>> = {
             // The real query is one transaction: check for conflicts before the first write.
             for (const link of links) {
                 const id = link.create.admin.create?.id;
-                if (db.admins.has(id)) throw prismaError("P2002", `Unique constraint failed: ${id}`);
+                if (db.admins.has(id))
+                    throw prismaError("P2002", `Unique constraint failed: ${id}`);
             }
             const created = insertGroup(group);
-            for (const link of links) insertLink({ ...link.create, group: { connect: { id: created.id } } });
+            for (const link of links)
+                insertLink({ ...link.create, group: { connect: { id: created.id } } });
             return created;
         },
         delete: ({ where }) => {
@@ -153,7 +176,9 @@ const models: Record<string, Record<string, (args: IArgs) => unknown>> = {
                 const linked = new Set([...db.links.values()].map((link) => link.adminId));
                 admins = admins.filter((admin) => !linked.has(admin.id));
             }
-            return admins.map((admin) => (args.select ? project(admin, args.select) : { ...admin }));
+            return admins.map((admin) =>
+                args.select ? project(admin, args.select) : { ...admin },
+            );
         },
         updateMany: ({ where, data }) => {
             pick(data, ["name", "username"], "admin.updateMany");
@@ -183,10 +208,16 @@ const models: Record<string, Record<string, (args: IArgs) => unknown>> = {
             pick(where, ["groupId"], "adminToGroup.findMany");
             return [...db.links.values()]
                 .filter((link) => link.groupId === where.groupId)
-                .map((link) => ({ ...link, ...(include?.admin && { admin: copy(db.admins.get(link.adminId)) }) }));
+                .map((link) => ({
+                    ...link,
+                    ...(include?.admin && { admin: copy(db.admins.get(link.adminId)) }),
+                }));
         },
         update: ({ where, data }) => {
-            const link = existing(db.links, linkKey(where.adminId_groupId.adminId, where.adminId_groupId.groupId));
+            const link = existing(
+                db.links,
+                linkKey(where.adminId_groupId.adminId, where.adminId_groupId.groupId),
+            );
             const { admin, group, ...columns } = pick(
                 data,
                 ["admin", "group", "status", "has_moder_perm"],
@@ -212,7 +243,9 @@ const models: Record<string, Record<string, (args: IArgs) => unknown>> = {
     stats: {
         findFirst: ({ where }) => copy(db.stats.get(dayKey(where.day))),
         create: ({ data }) => insert(db.stats, dayKey(data.day), { ...(data as Stats) }),
-        update: ({ where, data }) => ({ ...Object.assign(existing(db.stats, dayKey(where.day)), defined(data)) }),
+        update: ({ where, data }) => ({
+            ...Object.assign(existing(db.stats, dayKey(where.day)), defined(data)),
+        }),
     },
 };
 
@@ -231,7 +264,12 @@ function queryRaw(sql: string, values: unknown[]): unknown {
             .filter((link) => link.adminId === values[0])
             .map((link) =>
                 Object.assign(
-                    project(db.groups.get(link.groupId)!, { id: true, name: true, username: true, settings: true }),
+                    project(db.groups.get(link.groupId)!, {
+                        id: true,
+                        name: true,
+                        username: true,
+                        settings: true,
+                    }),
                     { status: link.status, has_moder_perm: link.has_moder_perm },
                 ),
             );
@@ -249,7 +287,8 @@ function strict<T extends object>(target: T, name: string): T {
     return new Proxy(target, {
         get(object, key) {
             // `then` is probed by `await`, symbols by the console and the test runner.
-            if (key in object || typeof key === "symbol" || key === "then") return Reflect.get(object, key);
+            if (key in object || typeof key === "symbol" || key === "then")
+                return Reflect.get(object, key);
             throw fault(`fakePrisma: ${name}.${key} is not implemented`);
         },
     });

@@ -35,7 +35,8 @@ export class FakeRedis extends EventEmitter {
         // Methods can be added by the source (`redis["x"] = ...`), but calling a missing one is a test failure.
         return new Proxy(this, {
             get(target, key) {
-                if (key in target || typeof key === "symbol" || key === "then") return Reflect.get(target, key);
+                if (key in target || typeof key === "symbol" || key === "then")
+                    return Reflect.get(target, key);
                 throw fault(`fakeRedis: "${key}" is not implemented`);
             },
         });
@@ -51,7 +52,8 @@ export class FakeRedis extends EventEmitter {
         if (mode && !(Number.isInteger(seconds) && seconds! > 0)) {
             throw new Error("ERR invalid expire time in 'set' command");
         }
-        if (condition && condition !== "NX") throw fault(`fakeRedis: set condition "${condition}" is not implemented`);
+        if (condition && condition !== "NX")
+            throw fault(`fakeRedis: set condition "${condition}" is not implemented`);
         if (condition && read(key)) return null;
         redisStore.set(key, value, seconds);
         return "OK";

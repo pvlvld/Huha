@@ -9,7 +9,10 @@ describe("blocked GIFs", () => {
         const now = 1_900_000_000;
         setSystemTime(new Date(now * 1000));
         const member = createUser();
-        const group = await createGroup({ owner: createUser(), settings: { ...NO_CAS, media_restrict_time: 120 } });
+        const group = await createGroup({
+            owner: createUser(),
+            settings: { ...NO_CAS, media_restrict_time: 120 },
+        });
 
         const message = await sendMessage({ chat: group, from: member, ...gif(BLOCKED_GIF_ID) });
 
@@ -29,7 +32,10 @@ describe("blocked GIFs", () => {
     });
 
     test("they stay when the chat has turned the GIF filter off", async () => {
-        const group = await createGroup({ owner: createUser(), settings: { ...NO_CAS, gif: false } });
+        const group = await createGroup({
+            owner: createUser(),
+            settings: { ...NO_CAS, gif: false },
+        });
 
         await sendMessage({ chat: group, from: createUser(), ...gif(BLOCKED_GIF_ID) });
 
@@ -40,7 +46,10 @@ describe("blocked GIFs", () => {
     test("an admin may send them, unless the chat checks admins too", async () => {
         const admin = createUser();
         const relaxed = await createGroup({ admins: [admin], settings: NO_CAS });
-        const strict = await createGroup({ admins: [admin], settings: { ...NO_CAS, ignore_admins: false } });
+        const strict = await createGroup({
+            admins: [admin],
+            settings: { ...NO_CAS, ignore_admins: false },
+        });
 
         const kept = await sendMessage({ chat: relaxed, from: admin, ...gif(BLOCKED_GIF_ID) });
         const removed = await sendMessage({ chat: strict, from: admin, ...gif(BLOCKED_GIF_ID) });
@@ -54,7 +63,12 @@ describe("blocked GIFs", () => {
         const member = createUser();
         const group = await createGroup({ owner: createUser(), settings: NO_CAS });
 
-        const message = await sendMessage({ chat: group, from: member, caption: "ok", ...gif(BLOCKED_GIF_ID) });
+        const message = await sendMessage({
+            chat: group,
+            from: member,
+            caption: "ok",
+            ...gif(BLOCKED_GIF_ID),
+        });
 
         expect(wasDeleted(message)).toBe(true);
         expect(telegram.payloads("restrictChatMember")).toMatchObject([{ user_id: member.id }]);
@@ -63,7 +77,12 @@ describe("blocked GIFs", () => {
     test("a harmless GIF with a Russian caption is still checked as text", async () => {
         const group = await createGroup({ owner: createUser(), settings: NO_CAS });
 
-        const message = await sendMessage({ chat: group, from: createUser(), caption: "это ты", ...gif("harmless") });
+        const message = await sendMessage({
+            chat: group,
+            from: createUser(),
+            caption: "это ты",
+            ...gif("harmless"),
+        });
 
         expect(wasDeleted(message)).toBe(true);
     });
@@ -71,7 +90,11 @@ describe("blocked GIFs", () => {
     test("a GIF that Telegram does not also describe as a document is not recognized", async () => {
         const group = await createGroup({ owner: createUser(), settings: NO_CAS });
 
-        await sendMessage({ chat: group, from: createUser(), animation: gif(BLOCKED_GIF_ID).animation });
+        await sendMessage({
+            chat: group,
+            from: createUser(),
+            animation: gif(BLOCKED_GIF_ID).animation,
+        });
 
         expect(telegram.calls("deleteMessage")).toEqual([]);
     });

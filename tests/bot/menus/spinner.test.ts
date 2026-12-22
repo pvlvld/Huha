@@ -26,6 +26,8 @@ describe("every button press is answered once", () => {
 
         await clickHelp(menu, "Надсилати", owner);
 
-        expect(telegram.payloads("answerCallbackQuery")).toEqual([expect.objectContaining({ show_alert: true })]);
+        expect(telegram.payloads("answerCallbackQuery")).toEqual([
+            expect.objectContaining({ show_alert: true }),
+        ]);
     });
 });

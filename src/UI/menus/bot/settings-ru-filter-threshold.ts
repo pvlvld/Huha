@@ -29,11 +29,11 @@ const settings_ru_filter_threshold = new Menu<MyContext>("settings-ru-filter-thr
                             // Inversed. If will turned in to the percent then set to 15(%) else to 1(word).
                             ru_threshold: ru_threshold_type === "number" ? 15 : 1,
                         },
-                        BigInt(ctx.from.id)
+                        BigInt(ctx.from.id),
                     );
 
                     ctx.menu.update();
-                }
+                },
             )
             .row();
 
@@ -44,7 +44,7 @@ const settings_ru_filter_threshold = new Menu<MyContext>("settings-ru-filter-thr
                         await updateChatSettingsParam(
                             chat_id,
                             { ru_threshold: 1 },
-                            BigInt(ctx.from.id)
+                            BigInt(ctx.from.id),
                         );
                         ctx.menu.update();
                     })
@@ -52,7 +52,7 @@ const settings_ru_filter_threshold = new Menu<MyContext>("settings-ru-filter-thr
                         await updateChatSettingsParam(
                             chat_id,
                             { ru_threshold: 2 },
-                            BigInt(ctx.from.id)
+                            BigInt(ctx.from.id),
                         );
                         ctx.menu.update();
                     })
@@ -60,7 +60,7 @@ const settings_ru_filter_threshold = new Menu<MyContext>("settings-ru-filter-thr
                         await updateChatSettingsParam(
                             chat_id,
                             { ru_threshold: 3 },
-                            BigInt(ctx.from.id)
+                            BigInt(ctx.from.id),
                         );
                         ctx.menu.update();
                     })
@@ -68,7 +68,7 @@ const settings_ru_filter_threshold = new Menu<MyContext>("settings-ru-filter-thr
                         await updateChatSettingsParam(
                             chat_id,
                             { ru_threshold: 4 },
-                            BigInt(ctx.from.id)
+                            BigInt(ctx.from.id),
                         );
                         ctx.menu.update();
                     })
@@ -76,7 +76,7 @@ const settings_ru_filter_threshold = new Menu<MyContext>("settings-ru-filter-thr
                         await updateChatSettingsParam(
                             chat_id,
                             { ru_threshold: 5 },
-                            BigInt(ctx.from.id)
+                            BigInt(ctx.from.id),
                         );
                         ctx.menu.update();
                     })

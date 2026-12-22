@@ -42,7 +42,13 @@ export async function userHandler(ctx: MyGroupContext) {
         const key = getSlowModeRestrictionKey(ctx.chat.id, ctx.from.id);
         const album = ctx.msg?.media_group_id;
         // Claimed in one step, so messages that arrive together cannot all get through.
-        const claimed = await redis.set(key, album ?? "1", "EX", settings.slow_mode_minutes * 60, "NX");
+        const claimed = await redis.set(
+            key,
+            album ?? "1",
+            "EX",
+            settings.slow_mode_minutes * 60,
+            "NX",
+        );
         // The other items of the album that started the delay belong to the same message.
         if (!claimed && !(album && (await redis.get(key)) === album)) {
             ctx.deleteMessage().catch((e) => {});
@@ -51,7 +57,7 @@ export async function userHandler(ctx: MyGroupContext) {
                     .reply(
                         `⏳ Будь ласка, зачекайте перед надсиланням наступного повідомлення.\n\nВ чаті діє затримка в ${moment
                             .duration(settings.slow_mode_minutes, "minutes")
-                            .humanize()}.`
+                            .humanize()}.`,
                     )
                     .catch((e) => {});
                 setTimeout(() => {
@@ -70,14 +76,14 @@ export async function userHandler(ctx: MyGroupContext) {
             console.log(
                 `CAS restricted user ${ctx.from.id} (${ctx.from.first_name} ${ctx.from.last_name || ""}) in chat ${
                     ctx.chat.id
-                }`
+                }`,
             );
             const ban = ctx.banChatMember(ctx.from.id).catch((err) => false);
             ctx.deleteMessage().catch((err) => {});
             if (!(await ban)) return true;
             ctx.reply(
                 `Користувач <a href="tg://user?id=${ctx.from.id}">${Escape.html(
-                    ctx.from.first_name
+                    ctx.from.first_name,
                 )}</a> був заблокований через систему <a href="${`https://t.me/combot/cas?startapp=${ctx.from.id}`}">CAS</a>.`,
                 {
                     parse_mode: "HTML",
@@ -88,7 +94,7 @@ export async function userHandler(ctx: MyGroupContext) {
                         message_id: ctx.msg?.message_id || -1,
                         allow_sending_without_reply: true,
                     },
-                }
+                },
             ).catch((err) => {});
             return true;
         }
@@ -112,7 +118,9 @@ export async function checkCAS(user_id: number) {
 
 async function fetchCAS(user_id: number): Promise<ICASResponse | undefined> {
     try {
-        const res = (await fetch(CAS_API + user_id).then((response) => response.json())) as ICASResponse;
+        const res = (await fetch(CAS_API + user_id).then((response) =>
+            response.json(),
+        )) as ICASResponse;
         return typeof res?.ok === "boolean" ? res : undefined;
     } catch (error) {
         console.error("CAS fetch error:", error);

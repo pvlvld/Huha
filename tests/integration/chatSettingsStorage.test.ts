@@ -2,7 +2,11 @@ import { expect, test } from "bun:test";
 import { createGroup, createUser, storedSettings } from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
 import * as dbGroup from "../../src/db/group";
-import { getChatSettings, toggleSetting, updateChatSettingsParam } from "../../src/helpers/chatSettings";
+import {
+    getChatSettings,
+    toggleSetting,
+    updateChatSettingsParam,
+} from "../../src/helpers/chatSettings";
 import CACHE from "../../src/utils/cache";
 
 describeIntegration("chat settings in Postgres", () => {
@@ -12,7 +16,9 @@ describeIntegration("chat settings in Postgres", () => {
         const replies = ["Перша відповідь", 'Друга, з "лапками" та 🇺🇦'];
 
         await updateChatSettingsParam(id, { reply_msg: replies, ru_threshold: 7 });
-        await eventually(async () => expect(await storedSettings(group)).toMatchObject({ ru_threshold: 7 }));
+        await eventually(async () =>
+            expect(await storedSettings(group)).toMatchObject({ ru_threshold: 7 }),
+        );
         CACHE.chat.del_chat(id);
 
         expect(await getChatSettings(id)).toMatchObject({
@@ -24,7 +30,11 @@ describeIntegration("chat settings in Postgres", () => {
     });
 
     test("saving settings also refreshes the title, username and member count of the group", async () => {
-        const group = await createGroup({ title: "New title", username: "new_name", settings: { gif: false } });
+        const group = await createGroup({
+            title: "New title",
+            username: "new_name",
+            settings: { gif: false },
+        });
         const id = BigInt(group.id);
         const old = (await dbGroup.get(id))!;
         await dbGroup.update({ ...old, name: "Old title", username: "old_name", member_count: 1 });
@@ -32,7 +42,11 @@ describeIntegration("chat settings in Postgres", () => {
         await toggleSetting(id, "stickers");
 
         await eventually(async () => {
-            expect(await dbGroup.get(id)).toMatchObject({ name: "New title", username: "new_name", member_count: 10 });
+            expect(await dbGroup.get(id)).toMatchObject({
+                name: "New title",
+                username: "new_name",
+                member_count: 10,
+            });
         });
     });
 });

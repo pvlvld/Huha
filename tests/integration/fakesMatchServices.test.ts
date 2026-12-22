@@ -28,7 +28,11 @@ async function outcomes(client: PrismaClient, steps: IQuery[]): Promise<unknown[
     for (const step of steps) {
         try {
             const result = await step(client);
-            results.push(Array.isArray(result) ? result.map((row) => Bun.inspect(row, { sorted: true })).sort() : result);
+            results.push(
+                Array.isArray(result)
+                    ? result.map((row) => Bun.inspect(row, { sorted: true })).sort()
+                    : result,
+            );
         } catch (error) {
             results.push({ failedWith: (error as { code?: string }).code });
         }
@@ -79,7 +83,11 @@ const upsertGroup =
                 admins: {
                     connectOrCreate: admins.map((admin) => ({
                         where: { adminId_groupId: { adminId: admin.id, groupId: group.id } },
-                        create: { status: "administrator", has_moder_perm: true, admin: { create: admin } },
+                        create: {
+                            status: "administrator",
+                            has_moder_perm: true,
+                            admin: { create: admin },
+                        },
                     })),
                 },
             },
@@ -122,8 +130,12 @@ describeIntegration("the fakes answer like the real services", () => {
             connectAdmin(ADMIN.id, OTHER_GROUP),
             connectAdmin(ADMIN.id, OTHER_GROUP),
             connectAdmin(404n, GROUP),
-            (client) => client.adminToGroup.findFirst({ where: { adminId: ADMIN.id, groupId: OTHER_GROUP.id } }),
-            (client) => client.adminToGroup.findFirst({ where: { adminId: ADMIN.id, groupId: 404n } }),
+            (client) =>
+                client.adminToGroup.findFirst({
+                    where: { adminId: ADMIN.id, groupId: OTHER_GROUP.id },
+                }),
+            (client) =>
+                client.adminToGroup.findFirst({ where: { adminId: ADMIN.id, groupId: 404n } }),
             adminsOf(GROUP.id),
             adminsOf(OTHER_GROUP.id),
         );
@@ -140,14 +152,22 @@ describeIntegration("the fakes answer like the real services", () => {
                     data: {
                         status: "creator",
                         has_moder_perm: false,
-                        admin: { connectOrCreate: { where: { id: ADMIN.id }, create: { ...ADMIN, name: "Olha" } } },
+                        admin: {
+                            connectOrCreate: {
+                                where: { id: ADMIN.id },
+                                create: { ...ADMIN, name: "Olha" },
+                            },
+                        },
                         group: { connectOrCreate: { where: { id: GROUP.id }, create: GROUP } },
                     },
                 });
         const rename =
             (id: bigint): IQuery =>
             (client) =>
-                client.group.update({ where: { id }, data: { name: "Renamed", username: undefined, settings: undefined } });
+                client.group.update({
+                    where: { id },
+                    data: { name: "Renamed", username: undefined, settings: undefined },
+                });
 
         await expectSameOutcomes(
             addAdmin(ADMIN, { ...GROUP, settings: '{"gif":false}' }),
@@ -167,7 +187,12 @@ describeIntegration("the fakes answer like the real services", () => {
         const unlink: IQuery = (client) =>
             // src passes plain numbers here, unlike everywhere else.
             client.adminToGroup.delete({
-                where: { adminId_groupId: { adminId: Number(second.id), groupId: Number(OTHER_GROUP.id) } },
+                where: {
+                    adminId_groupId: {
+                        adminId: Number(second.id),
+                        groupId: Number(OTHER_GROUP.id),
+                    },
+                },
             });
         await expectSameOutcomes(
             addAdmin(ADMIN, GROUP),
@@ -226,19 +251,28 @@ describeIntegration("the fakes answer like the real services", () => {
         // Without the day, see the known differences above.
         const numbers = (stats: object | null) => stats && { ...stats, day: undefined };
         await expectSameOutcomes(
-            async (client) => numbers(await client.stats.create({ data: { day: at("10:00:00"), ...row } })),
+            async (client) =>
+                numbers(await client.stats.create({ data: { day: at("10:00:00"), ...row } })),
             (client) => client.stats.create({ data: { day: at("11:00:00"), ...row } }),
-            async (client) => numbers(await client.stats.findFirst({ where: { day: at("23:59:59") } })),
+            async (client) =>
+                numbers(await client.stats.findFirst({ where: { day: at("23:59:59") } })),
             (client) => client.stats.findFirst({ where: { day: new Date("2030-02-01") } }),
             async (client) =>
-                numbers(await client.stats.update({ where: { day: at("12:00:00") }, data: { ...row, users: 9 } })),
+                numbers(
+                    await client.stats.update({
+                        where: { day: at("12:00:00") },
+                        data: { ...row, users: 9 },
+                    }),
+                ),
             (client) => client.stats.update({ where: { day: new Date("2030-02-01") }, data: row }),
         );
     });
 
     test("Redis commands", async () => {
         const prefix = `chat:-${nextId()}:user_slow_mode:`;
-        const run = async (client: Pick<FakeRedis, "get" | "set" | "ttl" | "unlink" | "pipeline" | "scanStream">) => {
+        const run = async (
+            client: Pick<FakeRedis, "get" | "set" | "ttl" | "unlink" | "pipeline" | "scanStream">,
+        ) => {
             const results: unknown[] = [];
             const attempt = async (command: () => Promise<unknown>) =>
                 results.push(await command().catch((error: Error) => `failed: ${error.message}`));
@@ -252,7 +286,8 @@ describeIntegration("the fakes answer like the real services", () => {
                 await attempt(() => client.get(prefix + user));
             }
             const found: string[] = [];
-            for await (const keys of client.scanStream({ match: `${prefix}*`, count: 100 })) found.push(...keys);
+            for await (const keys of client.scanStream({ match: `${prefix}*`, count: 100 }))
+                found.push(...keys);
             results.push(found.sort());
             await attempt(() => client.pipeline().unlink(`${prefix}1`).unlink(`${prefix}3`).exec());
             await attempt(() => client.unlink(`${prefix}1`, `${prefix}2`));

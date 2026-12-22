@@ -22,7 +22,8 @@ describe("getCommandRegExp", () => {
         for (const text of ["!delicious", "!delay", "!del_all", "!del2", "!delі", "!del."]) {
             expect(del.test(text)).toBe(false);
         }
-        for (const text of ["!del", "!del 5", "!del\nnow", "!DEL\tx"]) expect(del.test(text)).toBe(true);
+        for (const text of ["!del", "!del 5", "!del\nnow", "!DEL\tx"])
+            expect(del.test(text)).toBe(true);
         expect(getCommandRegExp("t").test("!toggle")).toBe(false);
     });
 });
@@ -50,7 +51,9 @@ describe("prepareStringForMarkdown", () => {
 
     test("keeps the links of a report working, also next to a stray bracket", () => {
         const link = "[Taras](tg://user?id=1)";
-        expect(prepareStringForMarkdown(`${link} [a[b](t.me/c/1)`)).toBe(`${link} \\[a[b](t.me/c/1)`);
+        expect(prepareStringForMarkdown(`${link} [a[b](t.me/c/1)`)).toBe(
+            `${link} \\[a[b](t.me/c/1)`,
+        );
     });
 });
 
@@ -60,7 +63,8 @@ describe("isHasLetters", () => {
         RU_LETTERS: ["рыба", "эхо", "ёлка", "съезд"],
         BEL_LETTERS: ["воўк"],
         POL_LETTERS: ["mąka", "ćma", "ręka", "łapa", "koń", "góra", "środa", "źrebak", "żaba"],
-        CZE_LETTERS: "pták čaj ďas léto děda místo daň gól řeka škola ťukat útes důl sýr žena".split(" "),
+        CZE_LETTERS:
+            "pták čaj ďas léto děda místo daň gól řeka škola ťukat útes důl sýr žena".split(" "),
     };
 
     for (const [language, examples] of Object.entries(words) as [keyof typeof words, string[]][]) {

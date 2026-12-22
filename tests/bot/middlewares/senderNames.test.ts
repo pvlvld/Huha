@@ -1,7 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { createGroup, createUser, sendMessage, telegram } from "../../support/bot";
 import { stubHttp } from "../../support/network";
-import { ANONYMOUS_ADMIN, BLOCKED_STICKER_SET, CHANNEL_SENDER, sticker, wasDeleted } from "../updates/content";
+import {
+    ANONYMOUS_ADMIN,
+    BLOCKED_STICKER_SET,
+    CHANNEL_SENDER,
+    sticker,
+    wasDeleted,
+} from "../updates/content";
 
 const channel = { id: -1_002_888_000_001, type: "channel", title: "Some channel" } as const;
 const SETTINGS = { cas_check: false, reply_msg: ["To: %NAME%."], moderation_buttons: false };
@@ -22,7 +28,9 @@ describe("how people are named in messages of the bot", () => {
 
         await sendMessage({ chat: group, from: user, text: "ыыы" });
 
-        expect(textsTo(group)[0]).toStartWith(`To: <a href="tg://user?id=${user.id}">${shown}</a>.`);
+        expect(textsTo(group)[0]).toStartWith(
+            `To: <a href="tg://user?id=${user.id}">${shown}</a>.`,
+        );
     });
 });
 
@@ -33,18 +41,28 @@ describe("messages written in the name of a channel", () => {
 
         await sendMessage({ chat: group, from: CHANNEL_SENDER, sender_chat: channel, text: "ыыы" });
 
-        expect(textsTo(group)[0]).toStartWith(`To: <a href="tg://user?id=${channel.id}">Some channel</a>.`);
+        expect(textsTo(group)[0]).toStartWith(
+            `To: <a href="tg://user?id=${channel.id}">Some channel</a>.`,
+        );
     });
 
     test("slow mode is counted for each channel separately", async () => {
         const group = await createGroup({
             owner: createUser(),
-            settings: { cas_check: false, slow_mode: true, slow_mode_minutes: 5, slow_mode_notification: false },
+            settings: {
+                cas_check: false,
+                slow_mode: true,
+                slow_mode_minutes: 5,
+                slow_mode_notification: false,
+            },
         });
         const post = { chat: group, from: CHANNEL_SENDER, text: "ok" };
 
         const first = await sendMessage({ ...post, sender_chat: channel });
-        const other = await sendMessage({ ...post, sender_chat: { ...channel, id: channel.id - 1 } });
+        const other = await sendMessage({
+            ...post,
+            sender_chat: { ...channel, id: channel.id - 1 },
+        });
         const second = await sendMessage({ ...post, sender_chat: channel });
 
         expect([first, other, second].map(wasDeleted)).toEqual([false, false, true]);
@@ -63,7 +81,9 @@ describe("messages written in the name of a channel", () => {
             ...sticker(BLOCKED_STICKER_SET),
         });
 
-        expect(telegram.payloads("banChatSenderChat")).toEqual([{ chat_id: group.id, sender_chat_id: channel.id }]);
+        expect(telegram.payloads("banChatSenderChat")).toEqual([
+            { chat_id: group.id, sender_chat_id: channel.id },
+        ]);
         expect(telegram.calls("banChatMember")).toEqual([]);
     });
 

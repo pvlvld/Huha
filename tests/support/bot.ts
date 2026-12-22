@@ -29,7 +29,12 @@ afterEach(async () => {
 });
 
 export function createUser(overrides: Partial<User> = {}): User {
-    const user: User = { id: 200_000_000 + nextId(), is_bot: false, first_name: "Olena", ...overrides };
+    const user: User = {
+        id: 200_000_000 + nextId(),
+        is_bot: false,
+        first_name: "Olena",
+        ...overrides,
+    };
     telegram.addChat({ info: privateChat(user), members: new Map(), memberCount: 2 });
     return user;
 }
@@ -72,7 +77,9 @@ export async function createGroup(options: IGroupOptions = {}): Promise<IGroup> 
         memberCount = 10,
     } = options;
     const linkedChannelId =
-        options.linkedChannelId === undefined ? -1_002_000_000_000 - nextId() : options.linkedChannelId;
+        options.linkedChannelId === undefined
+            ? -1_002_000_000_000 - nextId()
+            : options.linkedChannelId;
     // The source tells supergroups by the "-100" prefix of the id.
     const group = {
         id: -1_001_000_000_000 - nextId(),
@@ -113,9 +120,13 @@ export async function createGroup(options: IGroupOptions = {}): Promise<IGroup> 
                     status: admin.status,
                     has_moder_perm:
                         admin.status === "creator" ||
-                        (admin.status === "administrator" && admin.can_delete_messages && admin.can_restrict_members),
+                        (admin.status === "administrator" &&
+                            admin.can_delete_messages &&
+                            admin.can_restrict_members),
                     group: { connect: { id: BigInt(group.id) } },
-                    admin: isKnown ? { connect: { id: BigInt(id) } } : { create: { id: BigInt(id), name, username } },
+                    admin: isKnown
+                        ? { connect: { id: BigInt(id) } }
+                        : { create: { id: BigInt(id), name, username } },
                 },
             });
         }
@@ -124,14 +135,19 @@ export async function createGroup(options: IGroupOptions = {}): Promise<IGroup> 
 }
 
 /** Settings of a chat as stored in the database, without defaults. Undefined when the chat is not stored. */
-export async function storedSettings(chat: { id: number }): Promise<Partial<ChatSettings> | undefined> {
+export async function storedSettings(chat: {
+    id: number;
+}): Promise<Partial<ChatSettings> | undefined> {
     const row = await prisma.group.findUnique({ where: { id: BigInt(chat.id) } });
     return row ? JSON.parse(row.settings) : undefined;
 }
 
-export type IMessageInput = { chat: Chat; from: User; text?: string; entities?: MessageEntity[] } & Partial<
-    Omit<Message, "chat" | "from">
->;
+export type IMessageInput = {
+    chat: Chat;
+    from: User;
+    text?: string;
+    entities?: MessageEntity[];
+} & Partial<Omit<Message, "chat" | "from">>;
 
 export function createMessage(input: IMessageInput): Message {
     const command = /^\/\w+(@\w+)?/.exec(input.text ?? "");
@@ -139,7 +155,9 @@ export function createMessage(input: IMessageInput): Message {
         message_id: nextId(),
         date: Math.floor(Date.now() / 1000),
         // Telegram marks commands with an entity, and bot.command() relies on it.
-        ...(command && { entities: [{ type: "bot_command", offset: 0, length: command[0].length }] }),
+        ...(command && {
+            entities: [{ type: "bot_command", offset: 0, length: command[0].length }],
+        }),
         ...input,
         // The bot adds fields to ctx.chat, so every update needs its own copy, as in production.
         chat: { ...input.chat },
@@ -176,7 +194,9 @@ export function buttons(message: Message): string[][] {
 }
 
 function keyboard(message: Message): InlineKeyboardButton[][] {
-    return telegram.message(message.chat.id, message.message_id)?.reply_markup?.inline_keyboard ?? [];
+    return (
+        telegram.message(message.chat.id, message.message_id)?.reply_markup?.inline_keyboard ?? []
+    );
 }
 
 /** Presses the button whose label is or starts with `label`, on the current state of the message. */
@@ -184,7 +204,9 @@ export async function clickButton(message: Message, label: string, from: User): 
     const all = keyboard(message).flat();
     const button = all.find((b) => b.text === label) ?? all.find((b) => b.text.startsWith(label));
     if (!button || !("callback_data" in button)) {
-        throw new Error(`No clickable button "${label}". Buttons: ${all.map((b) => b.text).join(" | ")}`);
+        throw new Error(
+            `No clickable button "${label}". Buttons: ${all.map((b) => b.text).join(" | ")}`,
+        );
     }
     const current = structuredClone(telegram.message(message.chat.id, message.message_id)!);
     await sendUpdate({

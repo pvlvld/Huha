@@ -7,19 +7,19 @@ import { ChatSettings } from "./settings";
 import { type Conversation, type ConversationFlavor } from "@grammyjs/conversations";
 
 export interface MyBot extends Bot {
-  daddy: number;
+    daddy: number;
 }
 
 export type MyUser = User & {
-  full_name: string;
+    full_name: string;
 };
 
 type MyGroupChat = Chat.GroupChat & {
-  settings: ChatSettings;
+    settings: ChatSettings;
 };
 
 type MySupergroupChat = Chat.SupergroupChat & {
-  settings: ChatSettings;
+    settings: ChatSettings;
 };
 
 export type MyChat = Chat.PrivateChat | Chat.ChannelChat | MyGroupChat | MySupergroupChat;
@@ -29,7 +29,7 @@ export type MyContext = ConversationFlavor<Context> & {
     readonly daddy: DADDY;
     get from(): MyUser | undefined;
     get chat(): MyChat | undefined;
-  };
+};
 
 export type MyGroupContext = ChatTypeContext<MyContext, "group" | "supergroup">;
 

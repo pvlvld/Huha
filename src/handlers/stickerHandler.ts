@@ -21,7 +21,7 @@ export async function stickerHandler(ctx: Filter<MyGroupContext, ":sticker">): P
 
     if (IS_DEBUG()) {
         console.debug(
-            `\nSTICKER SET: ${set_name}\nFromID: ${ctx.from?.id} username: ${ctx.from?.username}\nRestricted: ${restricted}`
+            `\nSTICKER SET: ${set_name}\nFromID: ${ctx.from?.id} username: ${ctx.from?.username}\nRestricted: ${restricted}`,
         );
     }
 

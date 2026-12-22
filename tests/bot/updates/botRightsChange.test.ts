@@ -29,12 +29,23 @@ async function openChatSettings(owner: ReturnType<typeof createUser>, title: str
 describe("the rights of the bot change", () => {
     test("settings open as soon as the bot is promoted, although it was refused a moment ago", async () => {
         const owner = createUser();
-        const group = await createGroup({ title: "Book club", owner, botRights: false, settings: { gif: false } });
+        const group = await createGroup({
+            title: "Book club",
+            owner,
+            botRights: false,
+            settings: { gif: false },
+        });
         await openChatSettings(owner, "Book club");
         expect(telegram.payloads("answerCallbackQuery")).toContainEqual(NEEDS_ADMIN);
         telegram.clearCalls();
 
-        await changeMember(group, owner, member(BOT_USER), administrator(BOT_USER), "my_chat_member");
+        await changeMember(
+            group,
+            owner,
+            member(BOT_USER),
+            administrator(BOT_USER),
+            "my_chat_member",
+        );
         const menu = await openChatSettings(owner, "Book club");
 
         expect(telegram.payloads("answerCallbackQuery")).not.toContainEqual(NEEDS_ADMIN);
@@ -47,7 +58,13 @@ describe("the rights of the bot change", () => {
         await openChatSettings(owner, "Book club");
         telegram.clearCalls();
 
-        await changeMember(group, owner, administrator(BOT_USER), member(BOT_USER), "my_chat_member");
+        await changeMember(
+            group,
+            owner,
+            administrator(BOT_USER),
+            member(BOT_USER),
+            "my_chat_member",
+        );
         const menu = await openChatSettings(owner, "Book club");
 
         expect(telegram.payloads("answerCallbackQuery")).toContainEqual(NEEDS_ADMIN);
@@ -59,9 +76,18 @@ describe("the rights of the bot change", () => {
         const group = await createGroup({ title: "Book club", owner, settings: { gif: false } });
         await openChatSettings(owner, "Book club");
         telegram.clearCalls();
-        telegram.fail("getChatAdministrators", { code: 400, description: "Bad Request: member list is inaccessible" });
+        telegram.fail("getChatAdministrators", {
+            code: 400,
+            description: "Bad Request: member list is inaccessible",
+        });
 
-        await changeMember(group, owner, administrator(BOT_USER), member(BOT_USER), "my_chat_member");
+        await changeMember(
+            group,
+            owner,
+            administrator(BOT_USER),
+            member(BOT_USER),
+            "my_chat_member",
+        );
         await openChatSettings(owner, "Book club");
 
         expect(telegram.payloads("answerCallbackQuery")).not.toContainEqual(NEEDS_ADMIN);
@@ -73,10 +99,22 @@ describe("the rights of the bot change", () => {
         const storedAdmins = () => [...db.links.values()].map((link) => link.adminId);
         expect(storedAdmins()).toEqual([BigInt(owner.id)]);
 
-        await changeMember(group, owner, member(BOT_USER), administrator(BOT_USER), "my_chat_member");
+        await changeMember(
+            group,
+            owner,
+            member(BOT_USER),
+            administrator(BOT_USER),
+            "my_chat_member",
+        );
         expect(storedAdmins()).toEqual([BigInt(owner.id)]);
 
-        await changeMember(group, owner, administrator(BOT_USER), member(BOT_USER), "my_chat_member");
+        await changeMember(
+            group,
+            owner,
+            administrator(BOT_USER),
+            member(BOT_USER),
+            "my_chat_member",
+        );
         expect(storedAdmins()).toEqual([BigInt(owner.id)]);
     });
 });

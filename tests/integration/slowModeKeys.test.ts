@@ -1,7 +1,10 @@
 import { expect, test } from "bun:test";
 import { createGroup, createUser, sendMessage, telegram } from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
-import { getSlowModeRestrictionKey, getSlowModeRestrictionKeyBase } from "../../src/UI/menus/bot/settings-slow-mode";
+import {
+    getSlowModeRestrictionKey,
+    getSlowModeRestrictionKeyBase,
+} from "../../src/UI/menus/bot/settings-slow-mode";
 import redis from "../../src/db/redis";
 
 const ONE_WEEK_IN_MINUTES = 7 * 24 * 60;
@@ -9,7 +12,10 @@ const ONE_WEEK_IN_MINUTES = 7 * 24 * 60;
 describeIntegration("slow mode in Redis", () => {
     test("a limit applies to one person in one chat", async () => {
         const settings = { slow_mode_minutes: 5 };
-        const [chat, otherChat] = [await createGroup({ settings }), await createGroup({ settings })];
+        const [chat, otherChat] = [
+            await createGroup({ settings }),
+            await createGroup({ settings }),
+        ];
         const [user, otherUser] = [createUser(), createUser()];
 
         await redis.slow_restrictUser(chat.id, user.id);
@@ -49,15 +55,24 @@ describeIntegration("slow mode in Redis", () => {
         const user = createUser();
 
         // Callers have to check the delay first, as userHandler does.
-        await expect(redis.slow_restrictUser(chat.id, user.id)).rejects.toThrow("invalid expire time");
+        await expect(redis.slow_restrictUser(chat.id, user.id)).rejects.toThrow(
+            "invalid expire time",
+        );
         expect(await redis.slow_isUserRestricted(chat.id, user.id)).toBe(false);
     });
 
     test("of messages that arrive together one gets through, or one whole album", async () => {
-        const settings = { slow_mode: true, slow_mode_minutes: 5, slow_mode_notification: false, cas_check: false };
+        const settings = {
+            slow_mode: true,
+            slow_mode_minutes: 5,
+            slow_mode_notification: false,
+            cas_check: false,
+        };
         const chat = await createGroup({ settings });
         const photo = [{ file_id: "photo", file_unique_id: "photo", width: 10, height: 10 }];
-        const sendThree = async (content: { text: string } | { photo: typeof photo; media_group_id: string }) => {
+        const sendThree = async (
+            content: { text: string } | { photo: typeof photo; media_group_id: string },
+        ) => {
             telegram.clearCalls();
             const from = createUser();
             await Promise.all([1, 2, 3].map(() => sendMessage({ chat, from, ...content })));
@@ -77,7 +92,8 @@ describeIntegration("slow mode in Redis", () => {
         const [chat, otherChat] = [await createGroup(), await createGroup()];
         // More than one batch of the scan, which reads about 100 keys at a time.
         const restricted = redis.pipeline();
-        for (let user = 1; user <= 350; user++) restricted.set(getSlowModeRestrictionKey(chat.id, user), "1", "EX", 60);
+        for (let user = 1; user <= 350; user++)
+            restricted.set(getSlowModeRestrictionKey(chat.id, user), "1", "EX", 60);
         await restricted.exec();
         const spared = [
             getSlowModeRestrictionKey(otherChat.id, 1),
@@ -96,6 +112,8 @@ describeIntegration("slow mode in Redis", () => {
 
     test("lifting limits in a chat without any succeeds", async () => {
         const chat = await createGroup();
-        expect(await redis.deleteKeysByPattern(`${getSlowModeRestrictionKeyBase(chat.id)}*`)).toBeUndefined();
+        expect(
+            await redis.deleteKeysByPattern(`${getSlowModeRestrictionKeyBase(chat.id)}*`),
+        ).toBeUndefined();
     });
 });

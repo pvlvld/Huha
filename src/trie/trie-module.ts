@@ -6,13 +6,13 @@
  * @param {string} options.delimiter - Delimiter for breaking up values
  */
 function Trie(data: string[]) {
-  data = data || [];
+    data = data || [];
 
-  this.root = { children: {}, isFlagged: 0 };
+    this.root = { children: {}, isFlagged: 0 };
 
-  data.forEach((val) => this.add(val));
+    data.forEach((val) => this.add(val));
 
-  data = null;
+    data = null;
 }
 
 /**
@@ -20,18 +20,18 @@ function Trie(data: string[]) {
  * @returns {Trie} Same instance of Trie for chaining
  */
 Trie.prototype.add = function (value) {
-  let current = this.root;
+    let current = this.root;
 
-  for (let piece of value) {
-    if (!current.children[piece]) {
-      current.children[piece] = { children: {}, isFlagged: 0 };
+    for (let piece of value) {
+        if (!current.children[piece]) {
+            current.children[piece] = { children: {}, isFlagged: 0 };
+        }
+
+        current = current.children[piece];
     }
 
-    current = current.children[piece];
-  }
-
-  current.isFlagged = 1;
-  return this;
+    current.isFlagged = 1;
+    return this;
 };
 
 /**
@@ -39,33 +39,33 @@ Trie.prototype.add = function (value) {
  * @return {Trie} Same instance of Trie for chaining
  */
 Trie.prototype.remove = function (value) {
-  let current = this.root;
-  const hierarchy = [current];
-  const words = [];
+    let current = this.root;
+    const hierarchy = [current];
+    const words = [];
 
-  for (let piece of value) {
-    words.unshift(piece);
-    if (!current.children[piece]) {
-      return this;
+    for (let piece of value) {
+        words.unshift(piece);
+        if (!current.children[piece]) {
+            return this;
+        }
+
+        current = current.children[piece];
+        hierarchy.unshift(current);
     }
 
-    current = current.children[piece];
-    hierarchy.unshift(current);
-  }
+    current.isFlagged = 0;
 
-  current.isFlagged = 0;
+    for (let j = 0; j < hierarchy.length; j++) {
+        if (Object.keys(hierarchy[j].children).length > 0 || hierarchy[j].isFlagged) {
+            break;
+        }
 
-  for (let j = 0; j < hierarchy.length; j++) {
-    if (Object.keys(hierarchy[j].children).length > 0 || hierarchy[j].isFlagged) {
-      break;
+        if (j + 1 < hierarchy.length) {
+            delete hierarchy[j + 1].children[words[j]];
+        }
     }
 
-    if (j + 1 < hierarchy.length) {
-      delete hierarchy[j + 1].children[words[j]];
-    }
-  }
-
-  return this;
+    return this;
 };
 
 /**
@@ -73,17 +73,17 @@ Trie.prototype.remove = function (value) {
  * @return {Boolean} True if the value exists
  */
 Trie.prototype.lookup = function (value) {
-  let current = this.root;
+    let current = this.root;
 
-  for (let piece of value) {
-    if (!current.children[piece]) {
-      return 0;
+    for (let piece of value) {
+        if (!current.children[piece]) {
+            return 0;
+        }
+
+        current = current.children[piece];
     }
 
-    current = current.children[piece];
-  }
-
-  return current.isFlagged;
+    return current.isFlagged;
 };
 
 /**
@@ -91,17 +91,17 @@ Trie.prototype.lookup = function (value) {
  * @return {Boolean} True if the value is a prefix
  */
 Trie.prototype.isPrefix = function (value) {
-  let current = this.root;
+    let current = this.root;
 
-  for (let piece of value) {
-    if (!current.children[piece]) {
-      return 0;
+    for (let piece of value) {
+        if (!current.children[piece]) {
+            return 0;
+        }
+
+        current = current.children[piece];
     }
 
-    current = current.children[piece];
-  }
-
-  return Object.keys(current.children).length > 0;
+    return Object.keys(current.children).length > 0;
 };
 
 module.exports = Trie;

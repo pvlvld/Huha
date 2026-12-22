@@ -5,7 +5,11 @@ const translit = (word: string) => translitToCyrillic([word])[0];
 
 describe("translitToCyrillic", () => {
     test("turns Russian typed with Latin letters into Cyrillic", () => {
-        expect(translitToCyrillic(["privet", "pochemu", "shchuka"])).toEqual(["привет", "почему", "щука"]);
+        expect(translitToCyrillic(["privet", "pochemu", "shchuka"])).toEqual([
+            "привет",
+            "почему",
+            "щука",
+        ]);
     });
 
     test("keeps the number and the order of the words", () => {
@@ -20,7 +24,8 @@ describe("translitToCyrillic", () => {
     });
 
     test("leaves Cyrillic words alone", () => {
-        for (const word of ["щось", "ёлка", "подъезд", "будь-який", "їжак"]) expect(translit(word)).toBe(word);
+        for (const word of ["щось", "ёлка", "подъезд", "будь-який", "їжак"])
+            expect(translit(word)).toBe(word);
     });
 
     test("joins letters written as a base letter with a separate accent", () => {

@@ -17,9 +17,14 @@ const MINUTE = 60_000;
 const photo = [{ file_id: "photo", file_unique_id: "photo", width: 10, height: 10 }];
 
 /** Sends the messages one after another and tells which of them were removed. */
-async function removedOf(group: IGroup, from: User, contents: Omit<IMessageInput, "chat" | "from">[]) {
+async function removedOf(
+    group: IGroup,
+    from: User,
+    contents: Omit<IMessageInput, "chat" | "from">[],
+) {
     const result: boolean[] = [];
-    for (const content of contents) result.push(isDeleted(await sendMessage({ chat: group, from, ...content })));
+    for (const content of contents)
+        result.push(isDeleted(await sendMessage({ chat: group, from, ...content })));
     return result;
 }
 const text = { text: UKRAINIAN };
@@ -57,12 +62,19 @@ describe("slow mode", () => {
     test("messages without text count too", async () => {
         const group = await chatWith(SLOW);
         const voice = { voice: { file_id: "voice", file_unique_id: "voice", duration: 3 } };
-        expect(await removedOf(group, createUser(), [voice, { photo }, text])).toEqual([false, true, true]);
+        expect(await removedOf(group, createUser(), [voice, { photo }, text])).toEqual([
+            false,
+            true,
+            true,
+        ]);
     });
 
     test("a message removed as Russian does not start the delay", async () => {
         const group = await chatWith(SLOW);
-        expect(await removedOf(group, createUser(), [{ text: RUSSIAN }, text])).toEqual([true, false]);
+        expect(await removedOf(group, createUser(), [{ text: RUSSIAN }, text])).toEqual([
+            true,
+            false,
+        ]);
     });
 
     test("does not apply to admins and the bot owner, even with ignore_admins off", async () => {
@@ -104,7 +116,12 @@ describe("slow mode", () => {
     test("a notice that cannot be sent changes nothing else", async () => {
         jest.useFakeTimers();
         const group = await chatWith(SLOW);
-        telegram.fail("sendMessage", { code: 400, description: "Bad Request: not enough rights" }, 1, group.id);
+        telegram.fail(
+            "sendMessage",
+            { code: 400, description: "Bad Request: not enough rights" },
+            1,
+            group.id,
+        );
         expect(await removedOf(group, createUser(), [text, text])).toEqual([false, true]);
 
         jest.advanceTimersByTime(3_500);
@@ -138,7 +155,11 @@ describe("slow mode", () => {
         const item = { photo, media_group_id: "album" };
         const nextItem = { photo, media_group_id: "next album" };
         expect(await removedOf(group, user, [item, item, item])).toEqual([false, false, false]);
-        expect(await removedOf(group, user, [text, nextItem, nextItem])).toEqual([true, true, true]);
+        expect(await removedOf(group, user, [text, nextItem, nextItem])).toEqual([
+            true,
+            true,
+            true,
+        ]);
     });
 
     test.each([
@@ -147,7 +168,9 @@ describe("slow mode", () => {
     ])("when %s arrive together", async (_, content, removed) => {
         const group = await chatWith(SLOW);
         const from = createUser();
-        const messages = await Promise.all([1, 2, 3].map(() => sendMessage({ chat: group, from, ...content })));
+        const messages = await Promise.all(
+            [1, 2, 3].map(() => sendMessage({ chat: group, from, ...content })),
+        );
         expect(messages.filter(isDeleted)).toHaveLength(removed);
     });
 
@@ -155,6 +178,11 @@ describe("slow mode", () => {
         const group = await chatWith(SLOW);
         const user = createUser();
         const join = { new_chat_members: [user] };
-        expect(await removedOf(group, user, [join, text, join, text])).toEqual([false, false, false, true]);
+        expect(await removedOf(group, user, [join, text, join, text])).toEqual([
+            false,
+            false,
+            false,
+            true,
+        ]);
     });
 });

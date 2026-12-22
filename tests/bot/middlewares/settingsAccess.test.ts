@@ -16,7 +16,10 @@ import { breakDatabase } from "../../support/fakePrisma";
 import { pressRaw } from "../menus/menuHelpers";
 import { changeMember } from "../updates/content";
 
-const REFUSAL = expect.objectContaining({ text: "Схоже, що ти вже не адмін в цій групі :(", show_alert: true });
+const REFUSAL = expect.objectContaining({
+    text: "Схоже, що ти вже не адмін в цій групі :(",
+    show_alert: true,
+});
 const SETTINGS = { slow_mode_minutes: 5 };
 
 /** Leaves the menu open on a page with buttons that change settings of the chat. */
@@ -32,7 +35,12 @@ async function openSlowModePage(user: User, title: string) {
 describe("buttons inside the settings of a chat", () => {
     test("a former admin with an open menu is refused on every click and sent back to the list of chats", async () => {
         const [owner, admin] = [createUser(), createUser()];
-        const group = await createGroup({ title: "Book club", owner, admins: [admin], settings: SETTINGS });
+        const group = await createGroup({
+            title: "Book club",
+            owner,
+            admins: [admin],
+            settings: SETTINGS,
+        });
         const menu = await openSlowModePage(admin, "Book club");
         await sendMessage({ chat: group, from: owner, text: "ok" }); // The bot knows the admins of the chat.
         await changeMember(group, owner, administrator(admin), member(admin));
@@ -52,11 +60,19 @@ describe("buttons inside the settings of a chat", () => {
 
     test("a click of a former admin changes nothing even if Telegram refuses the alert", async () => {
         const [owner, admin] = [createUser(), createUser()];
-        const group = await createGroup({ title: "Book club", owner, admins: [admin], settings: SETTINGS });
+        const group = await createGroup({
+            title: "Book club",
+            owner,
+            admins: [admin],
+            settings: SETTINGS,
+        });
         const menu = await openSlowModePage(admin, "Book club");
         await sendMessage({ chat: group, from: owner, text: "ok" });
         await changeMember(group, owner, administrator(admin), member(admin));
-        telegram.fail("answerCallbackQuery", { code: 400, description: "Bad Request: query is too old" });
+        telegram.fail("answerCallbackQuery", {
+            code: 400,
+            description: "Bad Request: query is too old",
+        });
 
         await clickButton(menu, "Повільний режим", admin);
 

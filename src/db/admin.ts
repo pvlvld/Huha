@@ -5,7 +5,10 @@ import { stringify } from "../utils/stringify";
 
 const DEBUG = process.env.DEBUG;
 
-export const createAdminWithGroup = async (adminWithPerm: AdminInputWithPerm, group: GroupInput) => {
+export const createAdminWithGroup = async (
+    adminWithPerm: AdminInputWithPerm,
+    group: GroupInput,
+) => {
     if (DEBUG) {
         console.log(`admin.createAdminWithGroup\n${stringify(adminWithPerm)}\n${stringify(group)}`);
     }
@@ -15,13 +18,11 @@ export const createAdminWithGroup = async (adminWithPerm: AdminInputWithPerm, gr
 
     // First check if admin exists
     const existingAdmin = await prisma.admin.findUnique({
-        where: { id: admin.id }
+        where: { id: admin.id },
     });
 
     // Create or connect admin based on existence
-    const adminData = existingAdmin 
-        ? { connect: { id: admin.id } }
-        : { create: admin };
+    const adminData = existingAdmin ? { connect: { id: admin.id } } : { create: admin };
 
     return await prisma.adminToGroup.create({
         data: {
@@ -33,7 +34,10 @@ export const createAdminWithGroup = async (adminWithPerm: AdminInputWithPerm, gr
     });
 };
 
-export const updateAdminWithGroup = async (adminWithPerm: AdminInputWithPerm, group: GroupInput) => {
+export const updateAdminWithGroup = async (
+    adminWithPerm: AdminInputWithPerm,
+    group: GroupInput,
+) => {
     if (DEBUG) {
         console.log(`admin.updateAdminWithGroup\n${stringify(adminWithPerm)}\n${stringify(group)}`);
     }
@@ -55,7 +59,11 @@ export const updateAdminWithGroup = async (adminWithPerm: AdminInputWithPerm, gr
 };
 
 // Return type: Promise<Required<Prisma.AdminToGroupUncheckedUpdateInput>>
-export const upsertAdminWithGroup = async (adminWithPerm: AdminInputWithPerm, group: GroupInput, retries = 2) => {
+export const upsertAdminWithGroup = async (
+    adminWithPerm: AdminInputWithPerm,
+    group: GroupInput,
+    retries = 2,
+) => {
     //TODO: fix duplicates in db
     const admin_to_group = await prisma.adminToGroup.findFirst({
         where: {
@@ -117,7 +125,7 @@ export const getManyWithPerm = async (group_id: bigint) => {
                     username: atg.admin.username,
                     status: atg.status,
                     has_moder_perm: atg.has_moder_perm,
-                } as AdminInputWithPerm)
+                }) as AdminInputWithPerm,
         );
     } catch (e) {
         console.error(e);
@@ -126,7 +134,7 @@ export const getManyWithPerm = async (group_id: bigint) => {
 };
 
 export const getAdminGroups = async (
-    admin_id: bigint
+    admin_id: bigint,
 ): Promise<(GroupInput & Pick<AdminInputWithPerm, "status" | "has_moder_perm">)[]> => {
     if (DEBUG) {
         console.log(`admin.getAdminGroups\n${admin_id}`);

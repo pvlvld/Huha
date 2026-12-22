@@ -29,7 +29,9 @@ export async function getAdminGroups(admin_id: bigint) {
     groups = CACHE.admin.chats.get(admin_id);
     if (Object.keys(groups).length > 0) return groups;
 
-    const db_groups = (await DB.getAdminGroups(admin_id)).filter((group) => mayConfigure(admin_id, group));
+    const db_groups = (await DB.getAdminGroups(admin_id)).filter((group) =>
+        mayConfigure(admin_id, group),
+    );
     if (!db_groups.length) {
         return groups;
     }
@@ -45,7 +47,10 @@ export async function hasGroupsWithoutRights(admin_id: bigint): Promise<boolean>
 }
 
 /** Asks Telegram. Returns why the user may not open the settings of the chat, or nothing if they may. */
-export async function verifyGroupAdmin(admin_id: number, group_id: number): Promise<string | undefined> {
+export async function verifyGroupAdmin(
+    admin_id: number,
+    group_id: number,
+): Promise<string | undefined> {
     const admin = await bot.api.getChatMember(group_id, admin_id).catch(() => {});
     if (!admin) return NOT_ADMIN_ANYMORE;
     const isAdmin = ["administrator", "creator"].includes(admin.status);
@@ -60,7 +65,10 @@ export async function verifyGroupAdmin(admin_id: number, group_id: number): Prom
         return NOT_ADMIN_ANYMORE;
     }
 
-    if (admin.status === "administrator" && !(admin.can_delete_messages && admin.can_restrict_members)) {
+    if (
+        admin.status === "administrator" &&
+        !(admin.can_delete_messages && admin.can_restrict_members)
+    ) {
         if (admin_id === Number(DADDY)) return;
         await DB.setModerPerm(BigInt(admin_id), BigInt(group_id), false);
         CACHE.admin.chats.del(BigInt(admin_id));
@@ -69,7 +77,10 @@ export async function verifyGroupAdmin(admin_id: number, group_id: number): Prom
 }
 
 /** The same question answered from the database, for menus and questions that are already open. */
-export async function settingsRefusal(user_id: bigint, group_id: bigint): Promise<string | undefined> {
+export async function settingsRefusal(
+    user_id: bigint,
+    group_id: bigint,
+): Promise<string | undefined> {
     if (await isGroupAdmin(user_id, group_id)) return;
 
     const admins = await DB.getManyWithPerm(group_id);

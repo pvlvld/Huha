@@ -1,6 +1,13 @@
 import type { Message, User } from "@grammyjs/types";
 import type { ChatSettings } from "../../../src/types/settings";
-import { createGroup, createUser, sendMessage, telegram, type IGroup, type IMessageInput } from "../../support/bot";
+import {
+    createGroup,
+    createUser,
+    sendMessage,
+    telegram,
+    type IGroup,
+    type IMessageInput,
+} from "../../support/bot";
 
 /** A word from the Russian dictionary without letters that only Russian has, so only the dictionary finds it. */
 export const RUSSIAN = "сегодня";
@@ -11,7 +18,11 @@ export function chatWith(
     settings: Partial<ChatSettings> = {},
     options: Parameters<typeof createGroup>[0] = {},
 ): Promise<IGroup> {
-    return createGroup({ owner: createUser(), ...options, settings: { cas_check: false, ...settings } });
+    return createGroup({
+        owner: createUser(),
+        ...options,
+        settings: { cas_check: false, ...settings },
+    });
 }
 
 /** The message is gone from the chat. */
@@ -41,11 +52,20 @@ export async function post(
 }
 
 /** The words the bot names as the reason for removing a message. Empty when the message stays. */
-export async function caughtWords(text: string, settings: Partial<ChatSettings> = {}): Promise<string[]> {
-    const { group, message } = await post(text, { reply_msg: ["%REASON%"], moderation_buttons: false, ...settings });
+export async function caughtWords(
+    text: string,
+    settings: Partial<ChatSettings> = {},
+): Promise<string[]> {
+    const { group, message } = await post(text, {
+        reply_msg: ["%REASON%"],
+        moderation_buttons: false,
+        ...settings,
+    });
     const replies = sentTo(group);
     if (isDeleted(message) !== (replies.length === 1)) {
-        throw new Error(`Expected a removal with one reply or neither, got ${replies.length} replies to "${text}"`);
+        throw new Error(
+            `Expected a removal with one reply or neither, got ${replies.length} replies to "${text}"`,
+        );
     }
     return replies.length ? replies[0].text.split("\n\n")[0].split(", ") : [];
 }

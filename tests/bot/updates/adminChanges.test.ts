@@ -46,7 +46,12 @@ describe("admins of a chat change", () => {
         ["gone", left],
     ])("an admin who is %s loses the privileges and the chat in the settings", async (_, after) => {
         const [owner, admin] = [createUser(), createUser()];
-        const group = await createGroup({ title: "Book club", owner, admins: [admin], settings: SETTINGS });
+        const group = await createGroup({
+            title: "Book club",
+            owner,
+            admins: [admin],
+            settings: SETTINGS,
+        });
         expect(await isTreatedAsAdmin(group, admin)).toBe(true);
 
         await changeMember(group, owner, administrator(admin), after(admin));
@@ -65,7 +70,10 @@ describe("admins of a chat change", () => {
         await changeMember(group, owner, administrator(admin), reduced);
 
         expect(await isTreatedAsAdmin(group, admin)).toBe(false);
-        expect(storedLink(group, admin)).toMatchObject({ status: "administrator", has_moder_perm: false });
+        expect(storedLink(group, admin)).toMatchObject({
+            status: "administrator",
+            has_moder_perm: false,
+        });
     });
 
     test("a new owner is stored as the owner", async () => {
@@ -88,7 +96,9 @@ describe("admins of a chat change", () => {
         await isTreatedAsAdmin(group, user); // the bot now knows the admins
         telegram.fail("getChat", { code: 400, description: "Bad Request: chat not found" });
 
-        await expect(changeMember(group, owner, member(user), role(user))).rejects.toThrow("chat not found");
+        await expect(changeMember(group, owner, member(user), role(user))).rejects.toThrow(
+            "chat not found",
+        );
     });
 
     test("an owner who leaves the chat stays its owner", async () => {
@@ -125,7 +135,12 @@ describe("admins of a chat change", () => {
 
     test("a demotion that is the first event after a restart removes the chat from their settings", async () => {
         const [owner, admin] = [createUser(), createUser()];
-        const group = await createGroup({ title: "Book club", owner, admins: [admin], settings: SETTINGS });
+        const group = await createGroup({
+            title: "Book club",
+            owner,
+            admins: [admin],
+            settings: SETTINGS,
+        });
         telegram.removeMember(group.id, admin.id);
 
         await changeMember(group, owner, administrator(admin), member(admin));

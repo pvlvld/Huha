@@ -1,9 +1,17 @@
 import { describe, expect, jest, setSystemTime, test } from "bun:test";
-import { botOwner, createUser, sendMessage, settle, telegram, type IGroup } from "../../support/bot";
+import {
+    botOwner,
+    createUser,
+    sendMessage,
+    settle,
+    telegram,
+    type IGroup,
+} from "../../support/bot";
 import { createChat, sentTo, writeRussian } from "./fixtures";
 
 // Answers to commands go through the same path. "!ban" without an id is the shortest way to get one.
-const sendBan = (chat: IGroup, extra = {}) => sendMessage({ chat, from: botOwner, text: "!ban", ...extra });
+const sendBan = (chat: IGroup, extra = {}) =>
+    sendMessage({ chat, from: botOwner, text: "!ban", ...extra });
 
 const deletedIds = () => telegram.payloads("deleteMessage").map((payload) => payload.message_id);
 
@@ -40,7 +48,11 @@ describe("the answer to a command that cannot be carried out", () => {
 
     test("a rate limit pauses these answers and the warnings about Russian together", async () => {
         const chat = await createChat();
-        telegram.fail("sendMessage", { code: 429, description: "Too Many Requests: retry after 30", retryAfter: 30 });
+        telegram.fail("sendMessage", {
+            code: 429,
+            description: "Too Many Requests: retry after 30",
+            retryAfter: 30,
+        });
         await sendBan(chat);
         telegram.reset();
 
@@ -55,7 +67,10 @@ describe("the answer to a command that cannot be carried out", () => {
 
     test("any other error is reported to the bot owner", async () => {
         const chat = await createChat({ title: "Book club" });
-        telegram.fail("sendMessage", { code: 400, description: "Bad Request: not enough rights to send text" });
+        telegram.fail("sendMessage", {
+            code: 400,
+            description: "Bad Request: not enough rights to send text",
+        });
         await sendBan(chat);
 
         expect(sentTo(botOwner)).toHaveLength(1);
@@ -70,7 +85,9 @@ describe("the answer to a command that cannot be carried out", () => {
 
         await sendBan(chat, { reply_to_message });
 
-        expect(telegram.payloads("banChatMember")).toEqual([{ chat_id: chat.id, user_id: target.id }]);
+        expect(telegram.payloads("banChatMember")).toEqual([
+            { chat_id: chat.id, user_id: target.id },
+        ]);
         expect(sentTo(chat)).toEqual([]);
     });
 });

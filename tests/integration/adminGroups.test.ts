@@ -1,5 +1,12 @@
 import { expect, test } from "bun:test";
-import { botOwner, administrator, createGroup, createUser, sendMessage, storedSettings } from "../support/bot";
+import {
+    botOwner,
+    administrator,
+    createGroup,
+    createUser,
+    sendMessage,
+    storedSettings,
+} from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
 import { getAdminGroups } from "../../src/handlers/privateChatHandler";
 import * as dbAdmin from "../../src/db/admin";
@@ -9,13 +16,25 @@ import redis from "../../src/db/redis";
 describeIntegration("admins and groups in Postgres", () => {
     test("an admin sees only the groups they moderate", async () => {
         const admin = createUser();
-        const mine = await createGroup({ title: "Mine", admins: [admin], settings: { gif: false } });
-        await createGroup({ title: "Someone else's", owner: createUser(), settings: { gif: false } });
+        const mine = await createGroup({
+            title: "Mine",
+            admins: [admin],
+            settings: { gif: false },
+        });
+        await createGroup({
+            title: "Someone else's",
+            owner: createUser(),
+            settings: { gif: false },
+        });
 
         const groups = await dbAdmin.getAdminGroups(BigInt(admin.id));
 
         expect(groups).toHaveLength(1);
-        expect(groups[0]).toMatchObject({ id: BigInt(mine.id), name: "Mine", settings: '{"gif":false}' });
+        expect(groups[0]).toMatchObject({
+            id: BigInt(mine.id),
+            name: "Mine",
+            settings: '{"gif":false}',
+        });
     });
 
     test("lists a chat only for the creator and for admins with both moderator rights", async () => {
@@ -26,8 +45,12 @@ describeIntegration("admins and groups in Postgres", () => {
             settings: { gif: false },
         });
 
-        expect(await dbAdmin.getAdminGroups(BigInt(owner.id))).toMatchObject([{ id: BigInt(group.id) }]);
-        expect(await dbAdmin.getAdminGroups(BigInt(weak.id))).toMatchObject([{ has_moder_perm: false }]);
+        expect(await dbAdmin.getAdminGroups(BigInt(owner.id))).toMatchObject([
+            { id: BigInt(group.id) },
+        ]);
+        expect(await dbAdmin.getAdminGroups(BigInt(weak.id))).toMatchObject([
+            { has_moder_perm: false },
+        ]);
         expect(await getAdminGroups(BigInt(owner.id))).toHaveProperty(String(group.id));
         expect(await getAdminGroups(BigInt(weak.id))).toEqual({});
     });
@@ -35,7 +58,10 @@ describeIntegration("admins and groups in Postgres", () => {
     test("removing a group also removes admins who have no other group", async () => {
         const onlyHere = createUser();
         const elsewhereToo = createUser();
-        const removed = await createGroup({ admins: [onlyHere, elsewhereToo], settings: { gif: false } });
+        const removed = await createGroup({
+            admins: [onlyHere, elsewhereToo],
+            settings: { gif: false },
+        });
         const kept = await createGroup({ admins: [elsewhereToo], settings: { gif: false } });
 
         await dbGroup.remove(BigInt(removed.id));
@@ -61,12 +87,18 @@ describeIntegration("admins and groups in Postgres", () => {
         await sendMessage({ chat: group, from: botOwner, text: `!toggle ${group.id} ru_translit` });
 
         await eventually(async () => {
-            expect(await storedSettings(group)).toMatchObject({ ru_threshold: 3, ru_translit: true });
+            expect(await storedSettings(group)).toMatchObject({
+                ru_threshold: 3,
+                ru_translit: true,
+            });
         });
     });
 
     test("a slow mode limit lasts for the configured number of minutes", async () => {
-        const group = await createGroup({ owner: createUser(), settings: { slow_mode_minutes: 2 } });
+        const group = await createGroup({
+            owner: createUser(),
+            settings: { slow_mode_minutes: 2 },
+        });
         const user = createUser();
         expect(await redis.slow_isUserRestricted(group.id, user.id)).toBe(false);
 

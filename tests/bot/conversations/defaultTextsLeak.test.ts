@@ -11,7 +11,10 @@ test("a text added in a chat with default texts is saved there and appears in no
 
     await reply(owner, question, { text: "Лише для книжкового клубу" });
 
-    expect((await storedSettings(group))?.reply_msg).toEqual([expect.any(String), "Лише для книжкового клубу"]);
+    expect((await storedSettings(group))?.reply_msg).toEqual([
+        expect.any(String),
+        "Лише для книжкового клубу",
+    ]);
     const strangersMenu = await openMenu(stranger, "Chess club", ...PATH);
     expect(buttons(strangersMenu).flat()).not.toContain("Лише для книжкового клубу");
 

@@ -21,17 +21,20 @@ describe("adding a text for warnings", () => {
     test.each([
         { before: ["Перша"], after: ["Перша", "Нова"] },
         { before: ["1", "2", "3", "4"], after: ["1", "2", "3", "4", "Нова"] },
-    ])("to $before.length existing ones saves it last and confirms it", async ({ before, after }) => {
-        const { owner, group, question } = await ask(before);
-        telegram.clearCalls();
+    ])(
+        "to $before.length existing ones saves it last and confirms it",
+        async ({ before, after }) => {
+            const { owner, group, question } = await ask(before);
+            telegram.clearCalls();
 
-        const answer = await reply(owner, question, { text: "Нова" });
+            const answer = await reply(owner, question, { text: "Нова" });
 
-        expect(await storedSettings(group)).toMatchObject({ reply_msg: after });
-        expect(sentTexts()).toEqual(["Додано відповідь: Нова."]);
-        expect(telegram.message(owner.id, question.message_id)).toBeUndefined();
-        expect(telegram.message(owner.id, answer.message_id)).toBeUndefined();
-    });
+            expect(await storedSettings(group)).toMatchObject({ reply_msg: after });
+            expect(sentTexts()).toEqual(["Додано відповідь: Нова."]);
+            expect(telegram.message(owner.id, question.message_id)).toBeUndefined();
+            expect(telegram.message(owner.id, answer.message_id)).toBeUndefined();
+        },
+    );
 
     test("a sixth text is refused", async () => {
         const before = ["1", "2", "3", "4", "5"];
@@ -43,7 +46,9 @@ describe("adding a text for warnings", () => {
         await reply(owner, question, { text: "Нова" });
 
         expect(await storedSettings(group)).toEqual({ reply_msg: before });
-        expect(sentTexts()).toEqual(["Досягнуто максимальної кількості відповідей 5. Видаліть одну з наявних."]);
+        expect(sentTexts()).toEqual([
+            "Досягнуто максимальної кількості відповідей 5. Видаліть одну з наявних.",
+        ]);
     });
 
     test("a text whose HTML Telegram rejects is not saved, and the admin is told why", async () => {
@@ -63,21 +68,29 @@ describe("adding a text for warnings", () => {
     test.each([
         "network",
         { code: 403, description: "Forbidden: bot was blocked by the user" },
-    ] as const)("a confirmation that fails for another reason (%p) does not blame the HTML", async (failure) => {
-        const { owner, group, question } = await ask(["Перша"]);
-        telegram.clearCalls();
-        // Enough to outlast the retries of a lost connection.
-        telegram.fail("sendMessage", failure, failure === "network" ? 2 : 1);
+    ] as const)(
+        "a confirmation that fails for another reason (%p) does not blame the HTML",
+        async (failure) => {
+            const { owner, group, question } = await ask(["Перша"]);
+            telegram.clearCalls();
+            // Enough to outlast the retries of a lost connection.
+            telegram.fail("sendMessage", failure, failure === "network" ? 2 : 1);
 
-        await reply(owner, question, { text: "Нова" });
+            await reply(owner, question, { text: "Нова" });
 
-        expect(await storedSettings(group)).toMatchObject({ reply_msg: ["Перша", "Нова"] });
-        expect(sentTexts().join()).not.toContain("не збережено");
-    });
+            expect(await storedSettings(group)).toMatchObject({ reply_msg: ["Перша", "Нова"] });
+            expect(sentTexts().join()).not.toContain("не збережено");
+        },
+    );
 
     async function twoAdminsAnswerAtOnce(maxAmount: number) {
         const second = createUser();
-        const { owner, group, question } = await askedFor(PATH, "➕", { reply_max_amount: maxAmount }, { admins: [second] });
+        const { owner, group, question } = await askedFor(
+            PATH,
+            "➕",
+            { reply_max_amount: maxAmount },
+            { admins: [second] },
+        );
         await clickButton(await openMenu(second, "Book club", ...PATH), "➕", second);
         const secondQuestion = telegram.lastBotMessage(second.id);
         telegram.clearCalls();
@@ -99,13 +112,17 @@ describe("adding a text for warnings", () => {
         const saved = await twoAdminsAnswerAtOnce(2);
 
         expect(saved).toHaveLength(2);
-        expect(sentTexts()).toContain("Досягнуто максимальної кількості відповідей 2. Видаліть одну з наявних.");
+        expect(sentTexts()).toContain(
+            "Досягнуто максимальної кількості відповідей 2. Видаліть одну з наявних.",
+        );
     });
 
     test("150 characters are accepted, 151 are refused", async () => {
         const accepted = await ask(["Перша"]);
         await reply(accepted.owner, accepted.question, { text: "я".repeat(150) });
-        expect(await storedSettings(accepted.group)).toMatchObject({ reply_msg: ["Перша", "я".repeat(150)] });
+        expect(await storedSettings(accepted.group)).toMatchObject({
+            reply_msg: ["Перша", "я".repeat(150)],
+        });
 
         const refused = await ask(["Перша"]);
         telegram.clearCalls();
@@ -130,7 +147,9 @@ describe("adding a text for warnings", () => {
 
         await reply(owner, question, { text: "%NAME%, українською!" });
 
-        expect(await storedSettings(group)).toMatchObject({ reply_msg: ["Перша", "%NAME%, українською!"] });
+        expect(await storedSettings(group)).toMatchObject({
+            reply_msg: ["Перша", "%NAME%, українською!"],
+        });
         expect(telegram.payloads("sendMessage")).toEqual([
             expect.objectContaining({
                 text: `Додано відповідь: <a href="tg://user?id=${owner.id}">Olena</a>, українською!.`,
@@ -152,11 +171,17 @@ describe("adding a text for warnings", () => {
     });
 
     test("an answer to a message about a foreign chat changes nothing there", async () => {
-        const foreign = await createGroup({ title: "Foreign", owner: createUser(), settings: { reply_msg: ["Чужа"] } });
+        const foreign = await createGroup({
+            title: "Foreign",
+            owner: createUser(),
+            settings: { reply_msg: ["Чужа"] },
+        });
         const { owner, question } = await ask(["Перша"]);
         telegram.clearCalls();
 
-        await reply(owner, { ...question, text: `id: ${foreign.id}` } as typeof question, { text: "Нова" });
+        await reply(owner, { ...question, text: `id: ${foreign.id}` } as typeof question, {
+            text: "Нова",
+        });
 
         expect(await storedSettings(foreign)).toEqual({ reply_msg: ["Чужа"] });
         expect(sentTexts()).toEqual(["Схоже, що ти вже не адмін в цій групі :("]);

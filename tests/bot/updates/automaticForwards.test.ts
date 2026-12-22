@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { createGroup, createUser, editMessage, sendMessage, telegram, type IGroup } from "../../support/bot";
+import {
+    createGroup,
+    createUser,
+    editMessage,
+    sendMessage,
+    telegram,
+    type IGroup,
+} from "../../support/bot";
 import { BLOCKED_STICKER_SET, CHANNEL_SENDER, sticker, wasDeleted } from "./content";
 
 const SETTINGS = { cas_check: false, media_restrict_type: "off" } as const;
@@ -36,7 +43,11 @@ describe("posts forwarded automatically from the linked channel", () => {
     });
 
     test("they stay, because the linked channel counts as an admin", async () => {
-        const group = await createGroup({ owner: createUser(), linkedChannelId: channel.id, settings: SETTINGS });
+        const group = await createGroup({
+            owner: createUser(),
+            linkedChannelId: channel.id,
+            settings: SETTINGS,
+        });
 
         await forwardPost(group);
 

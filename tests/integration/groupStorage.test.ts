@@ -31,7 +31,12 @@ describeIntegration("group rows in Postgres", () => {
         const admin = newAdmin();
         await dbGroup.upsertGroupWithAdminsMany(group, new Set([admin]));
 
-        const renamed = { ...group, name: "Film club", settings: '{"gif":false}', member_count: 25 };
+        const renamed = {
+            ...group,
+            name: "Film club",
+            settings: '{"gif":false}',
+            member_count: 25,
+        };
         await dbGroup.upsertGroupWithAdminsMany(renamed, new Set([newAdmin()]));
 
         expect(await dbGroup.get(group.id)).toEqual(renamed);
@@ -59,7 +64,12 @@ describeIntegration("group rows in Postgres", () => {
         await dbGroup.upsertGroupWithAdminsMany(group, new Set());
         await dbGroup.upsertGroupWithAdminsMany(other, new Set());
 
-        const changed = { ...group, name: "Film club", username: "film_club", settings: '{"gif":false}' };
+        const changed = {
+            ...group,
+            name: "Film club",
+            username: "film_club",
+            settings: '{"gif":false}',
+        };
         await dbGroup.update(changed);
 
         expect(await dbGroup.get(group.id)).toEqual(changed);
@@ -102,7 +112,11 @@ describeIntegration("group rows in Postgres", () => {
     });
 
     test("refreshing member counts keeps the old number for a chat Telegram does not answer for", async () => {
-        const grown = await createGroup({ owner: createUser(), settings: { gif: false }, memberCount: 10 });
+        const grown = await createGroup({
+            owner: createUser(),
+            settings: { gif: false },
+            memberCount: 10,
+        });
         telegram.addChat({ info: grown, members: new Map(), memberCount: 42 });
         const unreachable = newGroup({ member_count: 7 });
         await dbGroup.upsertGroupWithAdminsMany(unreachable, new Set());
