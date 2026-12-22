@@ -54,7 +54,7 @@ describe("adding a text for warnings", () => {
             reply(owner, question, { text: "Перша нова" }),
             reply(second, secondQuestion, { text: "Друга нова" }),
         ]);
-        return (await storedSettings(group)).reply_msg as string[];
+        return (await storedSettings(group))!.reply_msg as string[];
     }
 
     test("two texts added at the same moment are both kept", async () => {
