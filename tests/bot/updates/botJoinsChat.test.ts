@@ -4,16 +4,15 @@ import {
     botOwner,
     buttons,
     createGroup,
-    createMessage,
     createUser,
     privateChat,
     sendMessage,
-    sendUpdate,
     settle,
     storedSettings,
     telegram,
     type IGroup,
 } from "../../support/bot";
+import { collectLog } from "../../support/logs";
 
 /** Messages the bot sent to one chat. */
 const textsTo = (chatId: number): string[] =>
@@ -26,7 +25,7 @@ async function addBot(group: IGroup, from = createUser()) {
     await sendMessage({ chat: group, from, new_chat_members: [BOT_USER] });
 }
 
-async function waitForReport() {
+async function waitForRightsCheck() {
     telegram.clearCalls();
     jest.advanceTimersByTime(10_000);
     await settle();
@@ -71,7 +70,7 @@ describe("the bot is added to a chat", () => {
         expect(telegram.calls("sendMessage")).toEqual([]);
     });
 
-    test("if the greeting cannot be sent, the chat is still stored and the bot owner hears about it", async () => {
+    test("if the greeting cannot be sent, the chat is still stored and the bot owner is sent nothing", async () => {
         jest.useFakeTimers();
         const group = await createGroup({ owner: createUser() });
         telegram.fail(
@@ -82,21 +81,16 @@ describe("the bot is added to a chat", () => {
 
         await addBot(group);
         expect(await storedSettings(group)).toBeDefined();
-        await waitForReport();
+        await waitForRightsCheck();
 
-        expect(textsTo(botOwner.id)).toHaveLength(1);
+        expect(textsTo(botOwner.id)).toEqual([]);
     });
 });
 
 describe("ten seconds after the bot is added", () => {
-    test("the bot owner gets a report about the chat, not earlier", async () => {
+    test("the missing rights are checked, not earlier", async () => {
         jest.useFakeTimers();
-        const owner = createUser({ first_name: "Taras", username: "taras_example" });
-        const group = await createGroup({
-            title: "Book_club",
-            username: "book_club_example",
-            owner,
-        });
+        const group = await createGroup({ owner: createUser(), botRights: false });
         await addBot(group);
         telegram.clearCalls();
 
@@ -106,21 +100,19 @@ describe("ten seconds after the bot is added", () => {
         jest.advanceTimersByTime(1);
         await settle();
 
-        const reports = telegram.payloads("sendMessage");
-        expect(reports).toHaveLength(1);
-        expect(reports[0]).toMatchObject({ chat_id: botOwner.id, parse_mode: "Markdown" });
-        // Underscores are escaped, otherwise Telegram would reject the Markdown.
-        for (const part of [
-            "Book\\_club",
-            "@book\\_club\\_example",
-            String(group.id),
-            `[Taras](tg://user?id=${owner.id})`,
-            "@taras\\_example",
-            "Status: administrator",
-            "Can delMsg: true",
-        ]) {
-            expect(reports[0].text).toContain(part);
-        }
+        expect(textsTo(group.id)).toHaveLength(1);
+    });
+
+    test("one line is logged about joining, and the bot owner is sent nothing", async () => {
+        jest.useFakeTimers();
+        const logged = collectLog("log");
+        const group = await createGroup({ owner: createUser() });
+
+        await addBot(group);
+        await waitForRightsCheck();
+
+        expect(logged()).toContain(`Joined chat ${group.id}`);
+        expect(telegram.calls("sendMessage")).toEqual([]);
     });
 
     test("a chat where the bot is not an admin is asked for admin rights", async () => {
@@ -128,12 +120,12 @@ describe("ten seconds after the bot is added", () => {
         const group = await createGroup({ owner: createUser(), botRights: false });
         await addBot(group);
 
-        await waitForReport();
+        await waitForRightsCheck();
 
         expect(textsTo(group.id)).toEqual([
             expect.stringContaining("боту потрібні права адміністратора"),
         ]);
-        expect(textsTo(botOwner.id)).toEqual([expect.stringContaining("Status: member")]);
+        expect(textsTo(botOwner.id)).toEqual([]);
     });
 
     test("a chat where the bot may not delete messages is asked for that right", async () => {
@@ -144,63 +136,9 @@ describe("ten seconds after the bot is added", () => {
         });
         await addBot(group);
 
-        await waitForReport();
+        await waitForRightsCheck();
 
         expect(textsTo(group.id)).toEqual(["Боту потрібні права на видалення повідомлень."]);
-        expect(textsTo(botOwner.id)).toEqual([expect.stringContaining("Can delMsg: false")]);
-    });
-
-    test.each([
-        ["admin rights", false],
-        ["the right to delete", { can_delete_messages: false }],
-    ] as const)(
-        "the report is sent even if the request for %s cannot be delivered",
-        async (_, botRights) => {
-            jest.useFakeTimers();
-            const group = await createGroup({ owner: createUser(), botRights });
-            await addBot(group);
-            telegram.fail("sendMessage", {
-                code: 403,
-                description: "Forbidden: bot is not a member of the chat",
-            });
-
-            await waitForReport();
-
-            expect(textsTo(group.id)).toHaveLength(1);
-            expect(textsTo(botOwner.id)).toHaveLength(1);
-        },
-    );
-
-    test("a private chat without a visible owner is reported with dashes", async () => {
-        jest.useFakeTimers();
-        const group = await createGroup({ admins: [createUser()] });
-        await addBot(group);
-
-        await waitForReport();
-
-        const [report] = textsTo(botOwner.id);
-        expect(report).not.toContain("undefined");
-        expect(report).toMatch(/Title: .*\n\s*@-\n/);
-        expect(report).toMatch(/Name: -\n\s*Tag: @-\n/);
-    });
-
-    test("a basic group is reported without a username", async () => {
-        jest.useFakeTimers();
-        const group = await createGroup({ title: "Neighbours", owner: createUser() });
-        const message = createMessage({
-            chat: group,
-            from: createUser(),
-            new_chat_members: [BOT_USER],
-        });
-        await sendUpdate({
-            message: {
-                ...message,
-                chat: { id: group.id, type: "group", title: "Neighbours" },
-            } as never,
-        });
-
-        await waitForReport();
-
-        expect(textsTo(botOwner.id)[0]).toMatch(/Title: Neighbours\n\s*@-\n/);
+        expect(textsTo(botOwner.id)).toEqual([]);
     });
 });

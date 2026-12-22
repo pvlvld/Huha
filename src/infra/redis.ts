@@ -2,13 +2,19 @@ import Redis from "ioredis";
 import config from "../config";
 import { logger } from "../core/logger";
 
-const client = new Redis({
-    path: config.PRODUCTION ? "/run/redis/redis.sock" : undefined,
-    db: 1,
+const LIMITS = {
     // Messages wait for these commands, so one that Redis does not answer has to fail soon.
     commandTimeout: 1000,
     maxRetriesPerRequest: 1,
-});
+};
+// Database 1, unless the URL names another: ioredis keeps what it is given first.
+const client = config.REDIS_URL
+    ? new Redis(config.REDIS_URL, { db: 1, ...LIMITS })
+    : new Redis({
+          path: config.PRODUCTION ? "/run/redis/redis.sock" : undefined,
+          db: 1,
+          ...LIMITS,
+      });
 
 // ioredis emits an error on every failed reconnection: one line per outage is enough.
 let down = false;

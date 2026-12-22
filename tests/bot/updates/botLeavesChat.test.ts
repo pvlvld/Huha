@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 import {
     administrator,
     BOT_USER,
-    botOwner,
     createGroup,
     createUser,
     sendMessage,
@@ -12,6 +11,7 @@ import {
 import CACHE from "../../../src/modules/chats/cache";
 import { db } from "../../support/fakePrisma";
 import { BLOCKED_STICKER_SET, changeMember, kicked, sticker, wasDeleted } from "./content";
+import { collectLog } from "../../support/logs";
 
 const SETTINGS = { cas_check: false, media_restrict_type: "off" } as const;
 
@@ -44,35 +44,14 @@ describe("the bot is removed from a chat", () => {
         expect([...db.admins.keys()]).toEqual([BigInt(owner.id)]);
     });
 
-    test("the bot owner gets the chat id and the list of its admins", async () => {
-        const owner = createUser({
-            first_name: "Taras",
-            last_name: "Example",
-            username: "taras_example",
-        });
-        const admin = createUser({ first_name: "Iryna", username: "iryna_example" });
-        const group = await createGroup({ owner, admins: [admin], settings: SETTINGS });
+    test("one line is logged, and nothing is sent", async () => {
+        const logged = collectLog("log");
+        const group = await createGroup({ owner: createUser(), settings: SETTINGS });
 
-        await sendMessage({ chat: group, from: owner, left_chat_member: BOT_USER });
+        await sendMessage({ chat: group, from: createUser(), left_chat_member: BOT_USER });
 
-        const reports = telegram.payloads("sendMessage");
-        expect(reports.map((report) => report.chat_id)).toEqual([botOwner.id]);
-        expect(reports[0].text).toContain(String(group.id));
-        expect(reports[0].text).toContain(`Taras Example\ntaras_example\n${owner.id}`);
-        expect(reports[0].text).toContain(`Iryna\niryna_example\n${admin.id}`);
-    });
-
-    test("the admins are taken from the database when Telegram no longer gives them", async () => {
-        const owner = createUser({ first_name: "Taras", username: "taras_example" });
-        const group = await createGroup({ owner, settings: SETTINGS });
-        forbidGroupRequests();
-
-        await sendMessage({ chat: group, from: owner, left_chat_member: BOT_USER });
-
-        expect(telegram.payloads("sendMessage")[0].text).toContain(
-            `Taras\ntaras_example\n${owner.id}`,
-        );
-        expect(await storedSettings(group)).toEqual(SETTINGS);
+        expect(logged()).toContain(`Left chat ${group.id}`);
+        expect(telegram.calls("sendMessage")).toEqual([]);
     });
 
     test("when the bot comes back, the old settings apply, without former admins", async () => {

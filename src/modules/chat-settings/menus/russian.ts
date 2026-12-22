@@ -146,8 +146,8 @@ export const exceptionsMenu = new Menu<MyContext>("settings-ru-filter-exceptions
             switchRow(view, "Текст в лапках ", "ignore_quoted", help.ignoreQuoted);
             switchRow(view, "Українські літери ", "ignore_ua_letters", help.ignoreUaLetters);
             switchRow(view, 'Білоруська "Ў" ', "ignore_bel_letters", help.ignoreBelLetters);
-            switchRow(view, 'Польські літери" ', "ignore_pol_letters", help.ignorePolLetters);
-            switchRow(view, 'Чеські літери" ', "ignore_cze_letters", help.ignoreCzeLetters);
+            switchRow(view, "Польські літери ", "ignore_pol_letters", help.ignorePolLetters);
+            switchRow(view, "Чеські літери ", "ignore_cze_letters", help.ignoreCzeLetters);
             switchRow(view, "Переслане", "ignore_forward", help.ignoreForward);
             switchRow(
                 view,

@@ -8,6 +8,7 @@ import {
     telegram,
 } from "../../support/bot";
 import { chatWith, isDeleted, post, RUSSIAN, sentTo } from "./helpers";
+import { collectLog, collectReports } from "../../support/logs";
 
 describe("removing a Russian message", () => {
     test("with ru_remove off the bot only replies", async () => {
@@ -31,7 +32,8 @@ describe("removing a Russian message", () => {
         expect(sentTo(group)).toHaveLength(2);
     });
 
-    test("any other error is reported to the bot owner and changes no settings", async () => {
+    test("any other error is logged and changes no settings", async () => {
+        const reports = collectReports();
         const group = await chatWith({ gif: false });
         telegram.fail("deleteMessage", {
             code: 400,
@@ -40,52 +42,58 @@ describe("removing a Russian message", () => {
 
         await sendMessage({ chat: group, from: createUser(), text: RUSSIAN });
 
-        const reports = sentTo(botOwner).map((payload) => payload.text);
-        expect(reports).toContainEqual(expect.stringContaining("message to delete not found"));
+        expect(reports()).toContainEqual(expect.stringContaining("message to delete not found"));
+        expect(sentTo(botOwner)).toEqual([]);
         expect(await storedSettings(group)).not.toHaveProperty("ru_remove");
     });
 });
 
 describe("the log of removed messages", () => {
-    test("the bot owner gets the chat, the author, the text and the words", async () => {
+    test("has the chat, the author, the text and the words, and nothing goes to the bot owner", async () => {
+        const logged = collectLog("log");
         const user = createUser({ first_name: "Olena", last_name: "Koval", username: "olena_ok" });
         const group = await chatWith({}, { title: "Book_club", username: "book_chat" });
 
         await sendMessage({ chat: group, from: user, text: "Добре СЕГОДНЯ" });
 
-        const [log, ...others] = sentTo(botOwner);
-        expect(others).toEqual([]);
-        expect(log.parse_mode).toBe("Markdown");
-        // Underscores are escaped, otherwise Telegram takes them for italics.
+        const log = logged().find((line) => line.includes("Deleted Message"));
         for (const part of [
-            "Book\\_club",
-            "@book\\_chat",
+            "Book_club",
+            "@book_chat",
             String(group.id),
             "Olena Koval",
-            "@olena\\_ok",
+            "@olena_ok",
+            `tg://user?id=${user.id}`,
+            "добре сегодня",
+            "Reason: сегодня",
         ]) {
-            expect(log.text).toContain(part);
+            expect(log).toContain(part);
         }
-        expect(log.text).toContain(`tg://user?id=${user.id}`);
-        expect(log.text).toContain("добре сегодня");
-        expect(log.text).toContain("Reason: сегодня");
-    });
-
-    test("nothing is logged for a message that stays", async () => {
-        await post("Добрий вечір");
         expect(sentTo(botOwner)).toEqual([]);
     });
 
-    test("a log that cannot be sent does not stop the removal", async () => {
-        telegram.fail(
-            "sendMessage",
-            { code: 400, description: "Bad Request: can't parse entities" },
-            1,
-            botOwner.id,
-        );
-        const { group, message } = await post(RUSSIAN);
-        expect(isDeleted(message)).toBe(true);
-        expect(sentTo(group)).toHaveLength(1);
+    test("links a basic group by its whole id", async () => {
+        const logged = collectLog("log");
+        const id = -123456;
+        telegram.addChat({
+            info: { id, type: "group", title: "Basic" },
+            members: new Map(),
+            memberCount: 2,
+        });
+
+        await sendMessage({
+            chat: { id, type: "group", title: "Basic" } as never,
+            from: createUser(),
+            text: RUSSIAN,
+        });
+
+        expect(logged().join()).toContain(`[${id}](t.me/c/${id})`);
+    });
+
+    test("nothing is logged for a message that stays", async () => {
+        const logged = collectLog("log");
+        await post("Добрий вечір");
+        expect(logged().filter((line) => line.includes("Deleted Message"))).toEqual([]);
     });
 
     test("removed messages are counted in the bot statistics", async () => {

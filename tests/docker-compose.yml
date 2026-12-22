@@ -1,15 +1,15 @@
 # Throwaway services for tests/integration. Nothing is persisted, and only local ports are opened.
-name: anime-tests
+name: khukha-tests
 services:
     postgres:
         image: postgres:17-alpine
         environment:
             POSTGRES_PASSWORD: test
-            POSTGRES_DB: anime_test
+            POSTGRES_DB: khukha_test
         ports: ["127.0.0.1:55439:5432"]
         tmpfs: /var/lib/postgresql/data
         healthcheck:
-            test: pg_isready -U postgres -d anime_test
+            test: pg_isready -U postgres -d khukha_test
             interval: 1s
             retries: 30
     redis:

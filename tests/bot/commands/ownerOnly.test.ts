@@ -45,7 +45,6 @@ const OWNER_COMMANDS: IOwnerCommand[] = [
     { name: "!clean_groups", text: () => "!clean_groups", effect: "sendMessage" },
     { name: "!status", text: () => "!status", effect: "sendMessage" },
     { name: "!ping", text: () => "!ping", effect: "sendMessage" },
-    { name: "!hadv", text: () => "!hadv text", effect: "sendMessage" },
     { name: "!t", text: () => "!t a qwertyuiop", effect: "sendMessage" },
     { name: "!r", text: () => "!r 👍", effect: "setMessageReaction" },
     { name: "!e", text: () => "!e hello", effect: "sendMessage" },

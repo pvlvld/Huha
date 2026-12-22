@@ -1,22 +1,14 @@
 import type { ApiError, Chat } from "@grammyjs/types";
-import { type Api, type BotError, GrammyError, HttpError } from "grammy";
-import config from "../config";
+import { type BotError, GrammyError, HttpError } from "grammy";
 import { logger } from "./logger";
 
-/** Logs a failure and tells the bot owner about it. Failures in private chats are only logged. */
-export async function reportError(
-    api: Api,
+/** Logs a failure with the chat it happened in. In private chats only the error itself. */
+export function reportError(
     error: ApiError | Error | string,
     chat?: Chat,
     caller?: string | undefined,
 ) {
-    const errorLogMessage = getErrorLogMessage(error, chat, caller);
-    if (!errorLogMessage) {
-        logger.error(error);
-        return;
-    }
-    logger.error(errorLogMessage);
-    api.sendMessage(config.DADDY, errorLogMessage).catch(() => {});
+    logger.error(getErrorLogMessage(error, chat, caller) || error);
 }
 
 /** For `bot.catch`: what nobody else handled. */

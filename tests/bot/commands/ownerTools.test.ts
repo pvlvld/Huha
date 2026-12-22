@@ -183,8 +183,8 @@ describe("!owner and !admins", () => {
         expect(telegram.payloads("sendMessage")).toEqual([
             {
                 chat_id: group.id,
-                text: `[Taras Test](tg://user?id=${owner.id})\n@taras_test`,
-                parse_mode: "Markdown",
+                text: `<a href="tg://user?id=${owner.id}">Taras Test</a>\n@taras_test`,
+                parse_mode: "HTML",
             },
         ]);
     });
@@ -206,8 +206,8 @@ describe("!owner and !admins", () => {
 
         const [text, ...rest] = textsTo(group);
         expect(rest).toEqual([]);
-        expect(text).toContain(`[Taras](tg://user?id=${owner.id})\n@taras_test`);
-        expect(text).toContain(`[Ivan](tg://user?id=${moderator.id})\n@ivan_test`);
+        expect(text).toContain(`<a href="tg://user?id=${owner.id}">Taras</a>\n@taras_test`);
+        expect(text).toContain(`<a href="tg://user?id=${moderator.id}">Ivan</a>\n@ivan_test`);
         expect(text).not.toContain("Petro");
     });
 
@@ -250,6 +250,20 @@ describe("!leave", () => {
             { chat_id: String(target.id), caption: "В чаті занадто низький рівень русофобії" },
         ]);
         expect(actions()).toEqual(["sendPhoto", "leaveChat"]);
+        expect(telegram.payloads("leaveChat")).toEqual([{ chat_id: String(target.id) }]);
+    });
+
+    test("says it in words when Telegram refuses the photo", async () => {
+        const [group, target] = [await newGroup(), await newGroup()];
+        // A file id works only for the bot that received it.
+        telegram.fail("sendPhoto", {
+            code: 400,
+            description: "Bad Request: wrong file identifier",
+        });
+        await run(group, `!leave ${target.id}`);
+        expect(telegram.payloads("sendMessage")).toMatchObject([
+            { chat_id: String(target.id), text: "В чаті занадто низький рівень русофобії" },
+        ]);
         expect(telegram.payloads("leaveChat")).toEqual([{ chat_id: String(target.id) }]);
     });
 

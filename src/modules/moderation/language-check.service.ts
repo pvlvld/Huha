@@ -1,7 +1,5 @@
-import config from "../../config";
 import type { GroupTextContext } from "../../core/context";
 import { logger } from "../../core/logger";
-import { prepareStringForMarkdown } from "../../core/prepare-string-for-markdown";
 import { createDetector } from "../../detection";
 import { MessageStats } from "../stats";
 import { ruWords } from "./ru-words";
@@ -30,19 +28,19 @@ export function removeRussian(ctx: GroupTextContext, text: string): boolean {
         logger.error("Can`t warn about a removed message", e),
     );
     MessageStats.countDeletedMessage();
-    reportRemoval(ctx, verdict.text, verdict.words);
+    logRemoval(ctx, verdict.text, verdict.words);
     return true;
 }
 
-/** To the log and to the bot owner. */
-function reportRemoval(ctx: GroupTextContext, text: string, words: string[]) {
+/** For checking false positives. */
+function logRemoval(ctx: GroupTextContext, text: string, words: string[]) {
     const report = `
   Deleted Message:
 
   Chat:
     Title: ${ctx.chat.title}
     @${ctx.chat.type !== "group" ? ctx.chat?.username : "-"}
-    ID: [${ctx.chat.id}](t.me/c/${Math.sign(ctx.chat.id) ? ctx.chat.id.toString().slice(4) : ctx.chat.id})
+    ID: [${ctx.chat.id}](t.me/c/${ctx.chat.id.toString().replace(/^-100/, "")})
 
   From:
     Name: [${ctx.from.full_name}](tg://user?id=${ctx.from.id})
@@ -54,9 +52,4 @@ function reportRemoval(ctx: GroupTextContext, text: string, words: string[]) {
   Reason: ${words.join(", ")}`;
 
     logger.info(report);
-    ctx.api
-        .sendMessage(config.DADDY, prepareStringForMarkdown(report), {
-            parse_mode: "Markdown",
-        })
-        .catch(() => logger.error("Can`t send deleted message log"));
 }

@@ -52,6 +52,6 @@ function removeBlocked(ctx: MyGroupContext, reporter: string) {
     restrictMember(ctx, false);
     ctx.api
         .deleteMessage(ctx.chat.id, ctx.msg!.message_id)
-        .catch((err) => reportError(ctx.api, err, ctx.chat, reporter));
+        .catch((err) => reportError(err, ctx.chat, reporter));
     MessageStats.countDeletedMessage();
 }

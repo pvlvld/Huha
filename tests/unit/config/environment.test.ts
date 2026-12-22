@@ -22,16 +22,41 @@ describe("cfg", () => {
         });
     }
 
-    test("takes the values from the environment, also empty ones", async () => {
-        const saved = process.env.DATABASE_URL;
-        process.env.DATABASE_URL = "";
+    test.each([
+        ["BOT_TOKEN", ""],
+        ["DATABASE_URL", "  "],
+        ["DADDY", ""],
+        ["DADDY", "abc"],
+        ["DADDY", "-100"],
+        ["DADDY", "12abc"],
+    ])("refuses to start with %s=%p and says which variable is wrong", async (name, value) => {
+        const saved = process.env[name];
+        process.env[name] = value;
         try {
-            expect(await loadCfg()).toMatchObject({
-                BOT_TOKEN: TEST_ENV.BOT_TOKEN,
-                DATABASE_URL: "",
-            });
+            await expect(loadCfg()).rejects.toThrow(name);
         } finally {
-            process.env.DATABASE_URL = saved;
+            process.env[name] = saved;
+        }
+    });
+
+    test("takes the values from the environment", async () => {
+        expect(await loadCfg()).toMatchObject({
+            BOT_TOKEN: TEST_ENV.BOT_TOKEN,
+            DADDY: Number(TEST_ENV.DADDY),
+        });
+    });
+
+    test("takes an optional Redis URL and does not repeat a bad one", async () => {
+        try {
+            expect(await loadCfg()).toMatchObject({ REDIS_URL: undefined });
+            process.env.REDIS_URL = "redis://:secret@example.org:6379";
+            expect(await loadCfg()).toMatchObject({ REDIS_URL: process.env.REDIS_URL });
+            process.env.REDIS_URL = "example.org:secret";
+            const error = await loadCfg().catch((e: Error) => e);
+            expect(String(error)).toContain("REDIS_URL");
+            expect(String(error)).not.toContain("secret");
+        } finally {
+            delete process.env.REDIS_URL;
         }
     });
 

@@ -66,7 +66,7 @@ async function send(
         return reply;
     } catch (e) {
         const error = e as Error & { error_code?: number };
-        reportError(ctx.api, error, ctx.chat, sendMessage.name);
+        reportError(error, ctx.chat, sendMessage.name);
         if (error.error_code == 429) {
             CACHE.chat.sendMessageLimit.set(chat_id, 120);
         }

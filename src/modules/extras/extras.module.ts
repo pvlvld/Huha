@@ -8,7 +8,7 @@ import {
     sendUkrainianTelegramLink,
     showInterfaceLanguage,
 } from "./extras.handlers";
-import { echo, react, setAdvertisement } from "./owner.handlers";
+import { echo, react } from "./owner.handlers";
 
 /** Fun and private commands: the bot moderates without them. */
 export function createExtrasModule() {
@@ -30,7 +30,6 @@ export function createExtrasModule() {
 
     // The bot owner only: this is the one place that checks it.
     const owner = groups.filter(isOwner);
-    owner.hears(/^!hadv/, setAdvertisement);
     owner.hears(/^!r /, react);
     owner.hears(/^!e /, echo);
 

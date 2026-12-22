@@ -1,1 +1,1 @@
-worker: NODE_ENV=production bun --env-file=.env src/main.ts
+worker: NODE_ENV=production bun src/main.ts

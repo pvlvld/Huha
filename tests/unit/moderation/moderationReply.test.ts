@@ -9,6 +9,7 @@ import {
     type IGroup,
 } from "../../support/bot";
 import { createChat, russianWarning, sentTo, writeRussian } from "../fixtures";
+import { collectReports } from "../../support/logs";
 
 const RATE_LIMIT = { code: 429, description: "Too Many Requests: retry after 30", retryAfter: 30 };
 
@@ -122,7 +123,8 @@ describe("when Telegram refuses the reply", () => {
         expect(sentTo(chat)).toHaveLength(0);
     });
 
-    test("other errors are reported to the bot owner and do not pause the replies", async () => {
+    test("other errors are logged and do not pause the replies", async () => {
+        const reports = collectReports();
         const chat = await createChat({
             title: "Book club",
             settings: { moderation_buttons: false },
@@ -130,7 +132,8 @@ describe("when Telegram refuses the reply", () => {
         failReply({ code: 400, description: "Bad Request: message to be replied not found" });
         await writeRussian(chat);
 
-        const report = sentTo(botOwner).at(-1)!.text;
+        expect(sentTo(botOwner)).toEqual([]);
+        const report = reports().at(-1)!;
         expect(report).toContain("Book club");
         expect(report).toContain("Bad Request: message to be replied not found");
 
@@ -157,7 +160,8 @@ describe("deleting a Russian message", () => {
         expect(sentTo(chat)).toHaveLength(1);
     });
 
-    test("any other error keeps the setting and is reported to the bot owner", async () => {
+    test("any other error keeps the setting and is logged", async () => {
+        const reports = collectReports();
         const chat = await createChat();
         telegram.fail("deleteMessage", {
             code: 400,
@@ -167,9 +171,10 @@ describe("deleting a Russian message", () => {
         await writeRussian(chat);
 
         expect(await storedSettings(chat)).not.toHaveProperty("ru_remove");
-        expect(sentTo(botOwner).map((payload) => payload.text)).toContainEqual(
+        expect(reports()).toContainEqual(
             expect.stringContaining("Bad Request: message to delete not found"),
         );
+        expect(sentTo(botOwner)).toEqual([]);
     });
 });
 

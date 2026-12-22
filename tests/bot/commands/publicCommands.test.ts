@@ -11,6 +11,7 @@ import {
 } from "../../support/bot";
 import { stubHttp } from "../../support/network";
 import { actions, deletedIds, existingMessage, textsTo } from "./helpers";
+import { collectReports } from "../../support/logs";
 
 const newGroup = () => createGroup({ settings: { cas_check: false } });
 
@@ -152,14 +153,16 @@ describe("/uatg", () => {
         expect(await storedSettings(group)).not.toHaveProperty("ru_remove");
     });
 
-    test("any other deletion error goes to the bot owner and changes no settings", async () => {
+    test("any other deletion error is logged and changes no settings", async () => {
+        const reports = collectReports();
         const group = await newGroup();
         telegram.fail("deleteMessage", {
             code: 400,
             description: "Bad Request: message to delete not found",
         });
         await sendMessage({ chat: group, from: createUser(), text: "/uatg" });
-        expect(textsTo(botOwner)).toEqual([expect.stringContaining("message to delete not found")]);
+        expect(reports()).toEqual([expect.stringContaining("message to delete not found")]);
+        expect(textsTo(botOwner)).toEqual([]);
         expect(await storedSettings(group)).not.toHaveProperty("ru_remove");
     });
 });
@@ -233,8 +236,8 @@ describe("/md", () => {
                 chat_id: user.id,
                 parse_mode: "Markdown",
                 text:
-                    `Повідомлення було згенеровано користувачем [Taras\\_1 Test](tg://user?id=${user.id})` +
-                    ` (@taras_test)\n\n *bold* text`,
+                    `Повідомлення було згенеровано користувачем [Taras_1 Test](tg://user?id=${user.id})` +
+                    ` (@taras\\_test)\n\n *bold* text`,
             },
         ]);
     });

@@ -22,7 +22,7 @@ import {
 const chatButtons = (menu: Parameters<typeof buttons>[0]) =>
     buttons(menu)
         .flat()
-        .filter((text) => text !== "Задонатити <3" && text !== "Додати бота в чат");
+        .filter((text) => text !== "Додати бота в чат");
 
 describe("list of chats in /settings", () => {
     test("shows every chat the user administers and no other chat", async () => {
@@ -238,6 +238,22 @@ describe("access to the settings of an opened chat", () => {
 
         expect(buttons(second)[1][0]).toBe("Гіфки 🔴");
         expect(await storedSettings(group)).toMatchObject({ gif: false });
+    });
+
+    // The data of the "Book club" button as sent while the menu also had a donation button. The menu plugin
+    // hashes the whole layout into it.
+    test("a press on a copy of the menu from an older layout redraws it", async () => {
+        const owner = createUser();
+        await createGroup({ title: "Book club", owner, settings: {} });
+        const menu = await openSettings(owner);
+        telegram.clearCalls();
+
+        await pressRaw(menu, "settings-main/0/0//h\uFFFDCw4", owner);
+
+        expect(telegram.calls("editMessageReplyMarkup")).toHaveLength(1);
+        expect(telegram.calls("editMessageText")).toEqual([]);
+        await clickButton(menu, "Book club", owner);
+        expect(telegram.lastBotMessage(owner.id).text).toContain('Налаштування: "Book club"');
     });
 
     test("two open menus change only their own chat", async () => {

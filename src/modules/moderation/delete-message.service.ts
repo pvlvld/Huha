@@ -13,6 +13,6 @@ export async function deleteMessage(
             onRefused?.();
             return;
         }
-        reportError(api, err, undefined, deleteMessage.name);
+        reportError(err, undefined, deleteMessage.name);
     });
 }

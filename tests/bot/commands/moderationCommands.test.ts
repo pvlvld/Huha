@@ -16,6 +16,7 @@ import {
     privileged,
     textsTo,
 } from "./helpers";
+import { collectReports } from "../../support/logs";
 
 const { group } = privileged;
 const NO_RIGHTS = { code: 400, description: "Bad Request: not enough rights" };
@@ -138,7 +139,8 @@ describe("!ban", () => {
         expect(deletedIds().includes(hint.message_id)).toBe(isRemoved);
     });
 
-    test("when Telegram refuses, the chat gets an answer and the bot owner a report", async () => {
+    test("when Telegram refuses, the chat gets an answer and the failure is logged", async () => {
+        const reports = collectReports();
         telegram.fail("banChatMember", NO_RIGHTS);
 
         await sendMessage({ chat: group, from: privileged.moderator, text: "!ban 12345" });
@@ -146,7 +148,8 @@ describe("!ban", () => {
         expect(textsTo(group)).toEqual([
             expect.stringContaining("Не вдалося заблокувати вказаний ID."),
         ]);
-        expect(textsTo(botOwner)).toEqual([expect.stringContaining(NO_RIGHTS.description)]);
+        expect(reports()).toEqual([expect.stringContaining(NO_RIGHTS.description)]);
+        expect(textsTo(botOwner)).toEqual([]);
     });
 
     test("a reply to a channel's message bans the channel, not the shared service account", async () => {
@@ -279,6 +282,9 @@ describe("!mute", () => {
 
         expect(telegram.calls("restrictChatMember")).toEqual([]);
         expect(textsTo(group)).toEqual([expect.stringContaining("!mute 123456")]);
+        expect(telegram.lastBotMessage(group.id).text).toContain(
+            "@Get\\_Channel\\_User\\_Telegram\\_ID\\_Bot",
+        );
     });
 
     test("in any other chat it is ignored, even for the bot owner and the chat owner", async () => {
@@ -322,7 +328,8 @@ describe("!del", () => {
         expect(deletedIds()).toEqual([command.message_id]);
     });
 
-    test("the replied message is deleted even when the command cannot be, and the bot owner gets a report", async () => {
+    test("the replied message is deleted even when the command cannot be, and the failure is logged", async () => {
+        const reports = collectReports();
         telegram.fail("deleteMessage", {
             code: 400,
             description: "Bad Request: message can't be deleted",
@@ -333,11 +340,13 @@ describe("!del", () => {
 
         expect(deletedIds()).toContain(spam.message_id);
         expect(telegram.message(group.id, spam.message_id)).toBeUndefined();
-        expect(textsTo(botOwner)).toEqual([expect.stringContaining("message can't be deleted")]);
+        expect(reports()).toEqual([expect.stringContaining("message can't be deleted")]);
+        expect(textsTo(botOwner)).toEqual([]);
     });
 });
 
-test("!del: only the failure to delete the command is reported, not the one for the replied message", async () => {
+test("!del: only the failure to delete the command is logged, not the one for the replied message", async () => {
+    const reports = collectReports();
     telegram.fail(
         "deleteMessage",
         { code: 400, description: "Bad Request: message can't be deleted" },
@@ -345,7 +354,8 @@ test("!del: only the failure to delete the command is reported, not the one for 
     );
     await sendMessage({ chat: group, from: botOwner, text: "!del", reply_to_message: offence() });
     expect(deletedIds()).toHaveLength(2);
-    expect(textsTo(botOwner)).toHaveLength(1);
+    expect(reports()).toHaveLength(1);
+    expect(textsTo(botOwner)).toEqual([]);
 });
 
 describe("!wipe", () => {

@@ -1,4 +1,6 @@
-FROM oven/bun:1-slim
+# The same version as BUN_VERSION in CI.
+FROM oven/bun:1.5.0-slim
+ENV NODE_ENV=production
 WORKDIR /usr/src/app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile --production

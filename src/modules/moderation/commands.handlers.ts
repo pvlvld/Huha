@@ -24,7 +24,7 @@ export async function banUser(ctx: MyGroupContext) {
             ? ctx.api.banChatSenderChat(chat_id, target_id)
             : ctx.api.banChatMember(chat_id, target_id);
     ban.catch((error) => {
-        reportError(ctx.api, error, ctx.chat, banUser.name);
+        reportError(error, ctx.chat, banUser.name);
         sendMessage(message_id, ctx, BAN_FAILED, reply_remove, reply_ttl);
     });
 }

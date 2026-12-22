@@ -26,7 +26,7 @@ export function wipeUser(ctx: HearsContext<MyGroupContext>) {
 
 /** Deletes the command and the message it replies to. */
 export function deleteMessage(ctx: HearsContext<MyGroupContext>) {
-    ctx.deleteMessage().catch((err) => reportError(ctx.api, err, ctx.chat, deleteMessage.name));
+    ctx.deleteMessage().catch((err) => reportError(err, ctx.chat, deleteMessage.name));
 
     if (!isReply(ctx.msg)) return;
     ctx.api

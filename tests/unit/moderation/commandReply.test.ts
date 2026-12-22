@@ -8,6 +8,7 @@ import {
     type IGroup,
 } from "../../support/bot";
 import { createChat, sentTo, writeRussian } from "../fixtures";
+import { collectReports } from "../../support/logs";
 
 // Answers to commands go through the same path. "!ban" without an id is the shortest way to get one.
 const sendBan = (chat: IGroup, extra = {}) =>
@@ -65,7 +66,8 @@ describe("the answer to a command that cannot be carried out", () => {
         expect(sentTo(chat)).toHaveLength(1);
     });
 
-    test("any other error is reported to the bot owner", async () => {
+    test("any other error is logged", async () => {
+        const reports = collectReports();
         const chat = await createChat({ title: "Book club" });
         telegram.fail("sendMessage", {
             code: 400,
@@ -73,9 +75,10 @@ describe("the answer to a command that cannot be carried out", () => {
         });
         await sendBan(chat);
 
-        expect(sentTo(botOwner)).toHaveLength(1);
-        expect(sentTo(botOwner)[0].text).toContain("Book club");
-        expect(sentTo(botOwner)[0].text).toContain("Bad Request: not enough rights to send text");
+        expect(sentTo(botOwner)).toEqual([]);
+        expect(reports()).toHaveLength(1);
+        expect(reports()[0]).toContain("Book club");
+        expect(reports()[0]).toContain("Bad Request: not enough rights to send text");
     });
 
     test("is not needed when the command replies to somebody, who is then banned", async () => {

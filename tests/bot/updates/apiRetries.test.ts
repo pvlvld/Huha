@@ -1,6 +1,5 @@
 import { describe, expect, jest, test } from "bun:test";
 import {
-    botOwner,
     clickButton,
     createGroup,
     createUser,
@@ -11,6 +10,7 @@ import {
 } from "../../support/bot";
 import { db } from "../../support/fakePrisma";
 import { BLOCKED_STICKER_SET, sticker } from "./content";
+import { collectReports } from "../../support/logs";
 
 const SETTINGS = { cas_check: false, media_restrict_type: "off" } as const;
 const tooManyRequests = (retryAfter: number) => ({
@@ -45,7 +45,8 @@ describe("requests Telegram refuses for the moment", () => {
         expect(telegram.calls("sendMessage")).toEqual([]);
     });
 
-    test("after three repeats the bot gives up and tells its owner", async () => {
+    test("after three repeats the bot gives up and logs it", async () => {
+        const reports = collectReports();
         jest.useFakeTimers();
         telegram.fail("deleteMessage", tooManyRequests(1), 100);
 
@@ -53,12 +54,8 @@ describe("requests Telegram refuses for the moment", () => {
         for (let second = 0; second < 10; second++) await pass(1);
 
         expect(attempts("deleteMessage")).toBe(4);
-        expect(telegram.payloads("sendMessage")).toEqual([
-            expect.objectContaining({
-                chat_id: botOwner.id,
-                text: expect.stringContaining("Too Many Requests"),
-            }),
-        ]);
+        expect(reports()).toEqual([expect.stringContaining("Too Many Requests")]);
+        expect(telegram.calls("sendMessage")).toEqual([]);
     });
 
     test.each([
