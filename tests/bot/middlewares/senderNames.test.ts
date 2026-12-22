@@ -67,9 +67,7 @@ describe("messages written in the name of a channel", () => {
         expect(telegram.calls("banChatMember")).toEqual([]);
     });
 
-    // OPEN QUESTION: Telegram can only ban a channel (banChatSenderChat), not mute it. The request uses the id of the
-    // channel as a user id and is refused.
-    test("a mute of a channel is requested as if it were a user", async () => {
+    test("a mute of a channel is not requested: Telegram cannot mute channels", async () => {
         const group = await createGroup({ owner: createUser(), settings: { cas_check: false } });
 
         await sendMessage({
@@ -79,9 +77,8 @@ describe("messages written in the name of a channel", () => {
             ...sticker(BLOCKED_STICKER_SET),
         });
 
-        expect(telegram.payloads("restrictChatMember")).toEqual([
-            expect.objectContaining({ chat_id: group.id, user_id: channel.id }),
-        ]);
+        expect(telegram.calls("restrictChatMember")).toEqual([]);
+        expect(telegram.calls("deleteMessage")).toHaveLength(1);
     });
 
     // CAS lists users, but it is asked about the id of the channel too.

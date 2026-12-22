@@ -73,10 +73,10 @@ describe("punishment for a Russian message (ru_restrict_type)", () => {
         ]);
     });
 
-    // OPEN QUESTION: Telegram cannot mute a channel, and restrictChatMember does not accept the id of one.
-    test("mute is requested for a channel as if it were a user", async () => {
-        await post({ text: RUSSIAN, sender_chat: channel }, { ru_restrict_type: "mute" });
-        expect(telegram.payloads("restrictChatMember")).toMatchObject([{ user_id: channel.id }]);
+    test("a channel is not muted, only its message is removed", async () => {
+        const { message } = await post({ text: RUSSIAN, sender_chat: channel }, { ru_restrict_type: "mute" });
+        expect(punishments()).toEqual([]);
+        expect(isDeleted(message)).toBe(true);
     });
 
     test.each([

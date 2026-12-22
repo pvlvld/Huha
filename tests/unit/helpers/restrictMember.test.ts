@@ -59,13 +59,13 @@ describe("punishment for Russian text", () => {
         ]);
     });
 
-    // OPEN QUESTION: Telegram has no mute for channels. The request carries the channel id as a user id and can only fail,
-    // so a channel is never punished in "mute" mode.
-    test("mute tries to restrict a channel as if it were a user", async () => {
-        const chat = await createChat({ settings: { ru_restrict_type: "mute" } });
+    test("mute only removes a channel's message: Telegram cannot mute channels", async () => {
+        const chat = await createChat({ settings: { ru_restrict_type: "mute", media_restrict_type: "mute" } });
         await writeRussian(chat, createUser(), { sender_chat: channel });
+        await sendMessage({ chat, from: createUser(), sender_chat: channel, sticker: BANNED_STICKER });
 
-        expect(restrictions()).toMatchObject([{ method: "restrictChatMember", payload: { user_id: channel.id } }]);
+        expect(restrictions()).toEqual([]);
+        expect(telegram.calls("deleteMessage")).toHaveLength(2);
     });
 
     test("the end of the punishment is not rounded to seconds", async () => {

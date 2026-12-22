@@ -21,7 +21,8 @@ const mute_permissions: ChatPermissions = {
 
 const restrictMember = {
     mute: async (ctx: MyGroupContext, isText?: boolean) => {
-        if (await isFromAdmin(ctx)) return false;
+        // Telegram cannot mute a channel: removing its message is all there is.
+        if (ctx.senderChat || (await isFromAdmin(ctx))) return false;
 
         return ctx
             .restrictAuthor(mute_permissions, {
