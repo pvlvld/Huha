@@ -80,14 +80,13 @@ describe("the forbidden NFT collection link", () => {
         expect(wasDeleted(removed)).toBe(true);
     });
 
-    // BUG?: only new messages are checked, so the link can be added by editing.
-    test("the link can be edited into a message", async () => {
+    test("it cannot be edited into a message either", async () => {
         const group = await createGroup({ owner: createUser(), settings: SETTINGS });
         const message = await sendMessage({ chat: group, from: createUser(), text: "ok" });
 
         await editMessage(message, { text: FORBIDDEN, entities: linkIn(FORBIDDEN, FORBIDDEN) });
 
-        expect(telegram.calls("deleteMessage")).toEqual([]);
+        expect(wasDeleted(message)).toBe(true);
     });
 
     test("it is allowed in a private chat with the bot", async () => {

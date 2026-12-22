@@ -341,7 +341,7 @@ gm.on("chat_member", async (ctx) => adminUpdateHandler(ctx.chatMember));
 
 gm.on("message:new_chat_members", async (ctx) => newChatMemberHandler(ctx));
 
-gm.on("::url", async (ctx, next) => {
+gm.on(["::url", "edited_message::url"], async (ctx, next) => {
     if ((ctx.msg?.text || ctx.msg.caption)?.includes("opensea.io/collection/trumpbased/overview")) {
         ctx.deleteMessage().catch((e) => {});
         return;
