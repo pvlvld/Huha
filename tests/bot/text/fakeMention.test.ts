@@ -65,10 +65,9 @@ describe("a link disguised as a @username (del_fake_username)", () => {
         expect(sentTo(group)[0].text).toMatch(/<a href="tg:\/\/user\?id=\d+">Olena<\/a>/);
     });
 
-    // BUG?: Telegram puts the entities of a caption into caption_entities, which is never looked at.
-    test("stays in a photo caption", async () => {
+    test("is found in a photo caption too", async () => {
         const { message } = await post({ caption: FAKE.text, caption_entities: FAKE.entities });
-        expect(isDeleted(message)).toBe(false);
+        expect(isDeleted(message)).toBe(true);
     });
 
     // BUG?: a separate setting, but it works only while the language filter is on.
