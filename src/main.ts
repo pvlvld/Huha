@@ -3,13 +3,12 @@ import process from "node:process";
 import { createApp } from "./app";
 import config from "./config";
 import { logger } from "./core/logger";
+import sleep from "./core/sleep";
 import prisma from "./infra/prisma";
 import { markColdStart } from "./modules/moderation";
 
-process.on("uncaughtException", function (err) {
-    logger.error(err);
-    logger.info("NOT Exiting...");
-});
+/** Less than pm2's kill_timeout of 30 s, so that the bot exits on its own. */
+const SHUTDOWN_LIMIT_MS = 25_000;
 
 const allowed_updates = [
     "message",
@@ -20,38 +19,46 @@ const allowed_updates = [
     "chat_join_request",
 ] as const;
 
-const bot = createApp({ token: config.BOT_TOKEN });
+// Many requests are not awaited: one that fails must not take the bot down.
+process.on("uncaughtException", (error) => logger.error("Uncaught exception:", error));
+process.on("unhandledRejection", (error) => logger.error("Unhandled rejection:", error));
 
-// await bot.api.deleteWebhook({ drop_pending_updates: true }).catch((e) => {});
+const bot = createApp({ token: config.BOT_TOKEN });
 const runner = run(bot, { runner: { fetch: { allowed_updates } } });
 markColdStart("polling started");
-// startStatsCollecting(bot.api);
 logger.info("Bot is started.");
 
-process.on("SIGINT", async () => await shutdown());
-process.on("SIGTERM", async () => await shutdown());
+// The runner gives up only on what it cannot get over, e.g. a revoked token: exit, pm2 restarts the bot.
+runner.task()?.catch((error) => {
+    logger.error("Polling failed:", error);
+    shutdown(1);
+});
 
-let shutdownCounter = 0;
+process.on("SIGINT", () => shutdown());
+process.on("SIGTERM", () => shutdown());
 
-async function shutdown() {
-    if (shutdownCounter) return;
-    shutdownCounter++;
+let isShuttingDown = false;
+
+async function shutdown(exitCode = 0) {
+    if (isShuttingDown) return;
+    isShuttingDown = true;
 
     logger.info("Shutting down.");
-    await bot.api.deleteWebhook().then(() => {
-        logger.info("Webhook removed");
-    });
+    setTimeout(() => {
+        logger.error("Shutdown timed out.");
+        process.exit(1);
+    }, SHUTDOWN_LIMIT_MS).unref();
 
-    await runner.stop();
-
-    await bot.stop().then(() => {
-        logger.info("- Bot stopped.");
-    });
-
-    await prisma.$disconnect().then(() => {
-        logger.info("- Prisma disconnected.");
-    });
-
-    logger.info("Done.");
-    process.exit();
+    try {
+        await runner.stop();
+        // `stop` does not wait for the updates that are being handled.
+        while (runner.size()) await sleep(100);
+        await prisma.$disconnect();
+        logger.info("Done.");
+    } catch (error) {
+        logger.error(error);
+        exitCode = 1;
+    }
+    // Redis and timers would keep the process alive.
+    process.exit(exitCode);
 }
