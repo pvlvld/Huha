@@ -233,6 +233,14 @@ describe("!owner and !admins", () => {
     });
 });
 
+test.each(["!owner", "!admins", "!owner here"])(
+    "%p names no chat and gets no answer",
+    async (text) => {
+        await run(await newGroup(), text);
+        expect(actions()).toEqual([]);
+    },
+);
+
 describe("!leave", () => {
     test("says why and leaves the chat", async () => {
         const [group, target] = [await newGroup(), await newGroup()];
