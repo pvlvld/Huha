@@ -98,17 +98,15 @@ describe("reading settings", () => {
         expect(await getChatSettings(idOf(custom))).toMatchObject({ gif: false, reply_msg: ["Привіт"] });
     });
 
-    test("all chats with default replies share one list, so a change in one appears in the others", async () => {
+    test("chats with default replies do not share the list", async () => {
         const [first, second] = [await createGroup({ settings: { gif: false } }), await createGroup()];
-        const { reply_msg } = await getChatSettings(idOf(first));
+        const before = (await getChatSettings(idOf(first))).reply_msg.length;
 
-        reply_msg.push("Тільки для першого чату");
-        try {
-            // BUG?: the menu that adds a reply does exactly this push, so the reply reaches every chat with defaults.
-            expect((await getChatSettings(idOf(second))).reply_msg).toContain("Тільки для першого чату");
-        } finally {
-            reply_msg.pop();
-        }
+        (await getChatSettings(idOf(first))).reply_msg.push("Тільки для першого чату");
+        (await getChatSettings(idOf(second))).reply_msg.push("Тільки для другого чату");
+
+        expect((await getChatSettings(idOf(first))).reply_msg).toHaveLength(before);
+        expect((await getChatSettings(idOf(second))).reply_msg).toHaveLength(before);
     });
 });
 

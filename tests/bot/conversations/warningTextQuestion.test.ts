@@ -3,7 +3,6 @@ import { createGroup, createUser, storedSettings, telegram } from "../../support
 import { askedFor, reply, sentTexts } from "./conversationHelpers";
 
 const PATH = ["Попередження", "Повідомлення"];
-// Always set reply_msg: a chat without its own texts shares the array with the defaults (see defaultTextsLeak.test.ts).
 const ask = (texts: readonly string[]) => askedFor(PATH, "➕", { reply_msg: [...texts] });
 
 describe("adding a text for warnings", () => {

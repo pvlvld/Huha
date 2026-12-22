@@ -10,9 +10,8 @@ import CACHE from "../utils/cache";
 import { getChatOwner } from "./getChatOwner";
 
 export async function getChatSettings(chat_id: bigint): Promise<Settings.ChatSettings> {
-    const DEFAULT_CHAT_SETTINGS_COPY = {
-        ...(DEFAULT_CHAT_SETTINGS as Settings.ChatSettings),
-    };
+    // Deep copy: callers push to reply_msg.
+    const DEFAULT_CHAT_SETTINGS_COPY = structuredClone(DEFAULT_CHAT_SETTINGS as Settings.ChatSettings);
 
     let settings: Partial<Settings.ChatSettings> | undefined | "default";
 
