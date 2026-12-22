@@ -75,13 +75,13 @@ after the 2026 refactor, in microseconds (median of 3 runs, Ryzen 7 5700X, Bun 1
 
 | Scenario                               | p50 before | p50 now | p99 before | p99 now |
 | -------------------------------------- | ---------: | ------: | ---------: | ------: |
-| Detection, default settings            |        9.6 |     8.9 |       42.3 |    39.4 |
-| Detection, all filters                 |       18.4 |    16.2 |       95.9 |    86.4 |
-| Member's Ukrainian message             |       54.4 |    40.1 |       84.0 |    63.7 |
-| Russian message, until the delete call |      113.5 |    96.2 |      185.2 |   156.3 |
-| Russian message, fully handled         |      128.1 |   109.4 |      205.8 |   177.2 |
-| Ukrainian message, chat with 50 admins |       78.9 |    41.9 |      120.6 |    63.5 |
-| Russian until delete, 50 admins        |      136.5 |    96.3 |      206.2 |   152.9 |
+| Detection, default settings            |        9.6 |     8.4 |       42.3 |    36.7 |
+| Detection, all filters                 |       18.4 |    16.3 |       95.9 |    92.8 |
+| Member's Ukrainian message             |       54.4 |    34.0 |       84.0 |    50.8 |
+| Russian message, until the delete call |      113.5 |    78.0 |      185.2 |   121.4 |
+| Russian message, fully handled         |      128.1 |    90.0 |      205.8 |   141.3 |
+| Ukrainian message, chat with 50 admins |       78.9 |    35.2 |      120.6 |    52.3 |
+| Russian until delete, 50 admins        |      136.5 |    80.6 |      206.2 |   122.8 |
 
 ## Quick start
 
