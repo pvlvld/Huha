@@ -109,11 +109,10 @@ describe("the CAS spammer database (cas_check)", () => {
         expect(sentTo(group)).toEqual([]);
     });
 
-    // BUG?: the name is put into the HTML as is, so Telegram rejects the notice for a name like "<3".
-    test("the notice contains the name without escaping", async () => {
+    test("the name in the notice is escaped", async () => {
         stubCas(() => Response.json(LISTED));
         const group = await chatWith({ cas_check: true, gif: false });
         await say(group, createUser({ first_name: "I <3 spam" }));
-        expect(sentTo(group)[0].text).toContain(">I <3 spam</a>");
+        expect(sentTo(group)[0].text).toContain(">I &lt;3 spam</a>");
     });
 });

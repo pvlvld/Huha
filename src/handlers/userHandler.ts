@@ -5,6 +5,7 @@ import { MyContext, MyGroupContext } from "../types/context";
 import redis from "../db/redis";
 import { isFromAdmin } from "../helpers/isFromAdmin";
 import moment from "moment";
+import Escape from "../utils/escape.js";
 
 const CAS_API = "https://api.cas.chat/check?user_id=";
 
@@ -70,9 +71,9 @@ export async function userHandler(ctx: MyGroupContext) {
             ctx.deleteMessage().catch((err) => {});
             if (!(await ban)) return true;
             ctx.reply(
-                `Користувач <a href="tg://user?id=${ctx.from.id}">${
+                `Користувач <a href="tg://user?id=${ctx.from.id}">${Escape.html(
                     ctx.from.first_name
-                }</a> був заблокований через систему <a href="${`https://t.me/combot/cas?startapp=${ctx.from.id}`}">CAS</a>.`,
+                )}</a> був заблокований через систему <a href="${`https://t.me/combot/cas?startapp=${ctx.from.id}`}">CAS</a>.`,
                 {
                     parse_mode: "HTML",
                     link_preview_options: {
