@@ -1,0 +1,4 @@
+# Also skipped by bun fmt: binaries.
+data/
+bun.lock
+prisma/migrations/
