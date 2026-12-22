@@ -97,13 +97,12 @@ describe("stickers from blocked sets", () => {
         expect(wasDeleted(message)).toBe(true);
     });
 
-    // BUG?: unlike GIFs, stickers are checked even when the chat has turned the sticker filter off.
-    test("a blocked sticker is deleted even with the sticker filter off", async () => {
+    test("a blocked sticker stays when the chat has turned the sticker filter off", async () => {
         const group = await createGroup({ owner: createUser(), settings: { ...NO_CAS, stickers: false } });
 
         const message = await sendMessage({ chat: group, from: createUser(), ...sticker(BLOCKED_STICKER_SET) });
 
-        expect(wasDeleted(message)).toBe(true);
+        expect(wasDeleted(message)).toBe(false);
     });
 
     test("nothing happens to stickers in a private chat with the bot", async () => {
