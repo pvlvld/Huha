@@ -66,9 +66,9 @@ export async function userHandler(ctx: MyGroupContext) {
                     ctx.chat.id
                 }`
             );
-            const ban = ctx.banChatMember(ctx.from.id).catch((err) => {});
+            const ban = ctx.banChatMember(ctx.from.id).catch((err) => false);
             ctx.deleteMessage().catch((err) => {});
-            if (!ban) return true;
+            if (!(await ban)) return true;
             ctx.reply(
                 `Користувач <a href="tg://user?id=${ctx.from.id}">${
                     ctx.from.first_name

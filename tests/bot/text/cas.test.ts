@@ -100,13 +100,13 @@ describe("the CAS spammer database (cas_check)", () => {
         expect(asked).toEqual([user.id]);
     });
 
-    // BUG?: the code looks at the promise instead of the result of the ban, so the chat is told about it anyway.
-    test("the chat is told about a ban that failed", async () => {
+    test("the chat is not told about a ban that failed", async () => {
         stubCas(() => Response.json(LISTED));
         telegram.fail("banChatMember", { code: 400, description: "Bad Request: not enough rights" });
         const group = await chatWith({ cas_check: true, gif: false });
-        await say(group);
-        expect(sentTo(group)[0].text).toContain("був заблокований");
+        const message = await say(group);
+        expect(isDeleted(message)).toBe(true);
+        expect(sentTo(group)).toEqual([]);
     });
 
     // BUG?: the name is put into the HTML as is, so Telegram rejects the notice for a name like "<3".
