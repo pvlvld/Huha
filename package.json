@@ -5,8 +5,7 @@
     "main": "src/index.ts",
     "type": "commonjs",
     "scripts": {
-        "start": "NODE_ENV=production bun --env-file=.env src/index.ts",
-        "start-pm2": "pm2 start src/index.ts --interpreter bun --name huha --kill-timeout 30000 --log-date-format 'MM-DD HH:mm:ss'",
+        "start": "pm2 start ecosystem.config.cjs",
         "docker:start": "docker compose up -d --build",
         "docker:stop": "docker compose down",
         "docker:logs": "docker compose logs -f --tail=100",
