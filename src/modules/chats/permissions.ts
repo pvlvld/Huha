@@ -21,7 +21,11 @@ async function isTrusted(ctx: MyGroupContext, anyAdmin: boolean): Promise<boolea
     );
 }
 
-const isFromThisChat = (ctx: MyGroupContext): boolean => ctx.msg?.sender_chat?.id === ctx.chat.id;
+/** The chat the message was sent as. A join is about who joined, not about the chat that added them. */
+const sentAs = (ctx: MyGroupContext) =>
+    ctx.msg?.new_chat_members ? undefined : ctx.msg?.sender_chat?.id;
+
+const isFromThisChat = (ctx: MyGroupContext): boolean => sentAs(ctx) === ctx.chat.id;
 
 async function isAdmin(ctx: MyGroupContext, anyAdmin: boolean): Promise<boolean> {
     const admins = await getChatAdmins(ctx.api, BigInt(ctx.chat.id));
@@ -36,7 +40,7 @@ async function isAdmin(ctx: MyGroupContext, anyAdmin: boolean): Promise<boolean>
 
 const isFromLinkedChannel = async (ctx: MyGroupContext) => {
     // Only a message sent as a channel can come from it: nothing is looked up for the others.
-    const sender = ctx.msg?.sender_chat?.id;
+    const sender = sentAs(ctx);
     return (
         sender !== undefined && sender === (await getLinkedChannel(ctx.api, BigInt(ctx.chat.id)))
     );

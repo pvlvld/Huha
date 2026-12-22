@@ -79,3 +79,28 @@ describe("people join a chat", () => {
         expect(wasDeleted(firstMessage)).toBe(false);
     });
 });
+
+test.each(["an anonymous admin", "the linked channel"])(
+    "a listed user added by %s is banned all the same",
+    async (adder) => {
+        const linked = { id: -1_002_888_000_077, type: "channel", title: "News" } as const;
+        stubHttp("https://api.cas.chat/", () =>
+            Response.json({ ok: true, result: { reasons: [1] } }),
+        );
+        const group = await createGroup({
+            owner: createUser(),
+            linkedChannelId: linked.id,
+            settings: { cas_check: true },
+        });
+        const spammer = createUser();
+
+        await sendMessage({
+            chat: group,
+            from: createUser({ is_bot: true, first_name: "Group" }),
+            sender_chat: adder === "an anonymous admin" ? group : linked,
+            new_chat_members: [spammer],
+        });
+
+        expect(telegram.payloads("banChatMember")).toMatchObject([{ user_id: spammer.id }]);
+    },
+);
