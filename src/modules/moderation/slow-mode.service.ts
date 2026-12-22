@@ -1,4 +1,5 @@
 import type { MyGroupContext } from "../../core/context";
+import { logger } from "../../core/logger";
 import redis from "../../infra/redis";
 import { getSlowModeRestrictionKey } from "../chat-settings";
 import { slowModeText } from "./moderation.texts";
@@ -15,10 +16,16 @@ export async function enforceSlowMode(ctx: MyGroupContext): Promise<boolean> {
     const chat_id = ctx.chat.id;
     const key = getSlowModeRestrictionKey(chat_id, ctx.from!.id);
     const album = ctx.msg?.media_group_id;
-    // Claimed in one step, so messages that arrive together cannot all get through.
-    const claimed = await redis.set(key, album ?? "1", "EX", slow_mode_minutes * 60, "NX");
-    // The other items of the album that started the delay belong to the same message.
-    if (claimed || (album && (await redis.get(key)) === album)) return false;
+    try {
+        // Claimed in one step, so messages that arrive together cannot all get through.
+        const claimed = await redis.set(key, album ?? "1", "EX", slow_mode_minutes * 60, "NX");
+        // The other items of the album that started the delay belong to the same message.
+        if (claimed || (album && (await redis.get(key)) === album)) return false;
+    } catch (error) {
+        // Nobody is punished for an outage, and the other checks still run.
+        logger.error(error);
+        return false;
+    }
 
     ctx.deleteMessage().catch(() => {});
     if (slow_mode_notification) {

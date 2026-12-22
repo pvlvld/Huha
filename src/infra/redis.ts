@@ -5,6 +5,19 @@ import { logger } from "../core/logger";
 const client = new Redis({
     path: config.PRODUCTION ? "/run/redis/redis.sock" : undefined,
     db: 1,
+    // Messages wait for these commands, so one that Redis does not answer has to fail soon.
+    commandTimeout: 1000,
+    maxRetriesPerRequest: 1,
+});
+
+// ioredis emits an error on every failed reconnection: one line per outage is enough.
+let down = false;
+client.on("error", (error) => {
+    if (!down) logger.error("Redis error:", error);
+    down = true;
+});
+client.on("ready", () => {
+    down = false;
 });
 
 /** SCAN and UNLINK: unlike KEYS and DEL, neither blocks Redis. */
