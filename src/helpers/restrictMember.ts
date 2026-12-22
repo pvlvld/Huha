@@ -1,5 +1,4 @@
 import type { ChatPermissions } from "@grammyjs/types";
-import { matchFilter } from "grammy";
 import { MyGroupContext } from "../types/context";
 import { isFromAdmin } from "./isFromAdmin";
 
@@ -51,7 +50,8 @@ const restrictMember = {
     // Pass `isText` when the offence is not what the message looks like, such as a blocked GIF with a caption.
     settings_based: async (
         ctx: MyGroupContext,
-        isText: boolean = matchFilter(":text")(ctx) || matchFilter(":caption")(ctx)
+        // Not matchFilter(":text"): it does not match edited messages.
+        isText: boolean = !!(ctx.msg?.text || ctx.msg?.caption)
     ): Promise<boolean> => {
         if (await isFromAdmin(ctx)) return false;
 

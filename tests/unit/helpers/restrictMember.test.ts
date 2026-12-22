@@ -1,7 +1,7 @@
 import { describe, expect, setSystemTime, test } from "bun:test";
 import type { User } from "@grammyjs/types";
-import { createUser, sendMessage, telegram, type IGroup } from "../../support/bot";
-import { BANNED_STICKER, createChat, sentTo, writeRussian } from "./fixtures";
+import { createUser, editMessage, sendMessage, telegram, type IGroup } from "../../support/bot";
+import { BANNED_STICKER, createChat, RUSSIAN_TEXT, sentTo, writeRussian } from "./fixtures";
 
 const NOW = new Date("2030-05-01T12:00:00Z");
 const nowSeconds = NOW.getTime() / 1000;
@@ -76,6 +76,34 @@ describe("punishment for Russian text", () => {
 
         expect(restrictions()[0].payload.until_date).toBe(nowSeconds + 600.25);
     });
+
+    for (const field of ["text", "caption"] as const) {
+        test(`an edited ${field} is punished by the text rule, not the media rule`, async () => {
+            setSystemTime(NOW);
+            const author = createUser();
+            const chat = await createChat({ settings: { ru_restrict_type: "ban", ru_restrict_time: 600 } });
+            const message = await sendMessage({ chat, from: author, [field]: "Добрий вечір" });
+
+            await editMessage(message, { [field]: RUSSIAN_TEXT });
+
+            expect(restrictions()).toEqual([
+                {
+                    method: "banChatMember",
+                    payload: { chat_id: chat.id, user_id: author.id, until_date: nowSeconds + 600 },
+                },
+            ]);
+        });
+
+        test(`an edited ${field} punishes nobody by default`, async () => {
+            const chat = await createChat();
+            const message = await sendMessage({ chat, from: createUser(), [field]: "Добрий вечір" });
+
+            await editMessage(message, { [field]: RUSSIAN_TEXT });
+
+            expect(restrictions()).toEqual([]);
+            expect(telegram.calls("deleteMessage")).toHaveLength(1);
+        });
+    }
 
     test("media settings do not apply to text", async () => {
         const chat = await createChat({ settings: { media_restrict_type: "ban", media_restrict_time: 60 } });
