@@ -16,11 +16,8 @@ test("a new member gets the welcome text with the placeholders filled in", async
     const joined = await sendMessage({ chat, from: newcomer, new_chat_members: [newcomer] });
 
     const [welcome] = sentTo(chat);
-    // BUG?: the greeting says "undefined" instead of the name. The full name is added to the sender of the update,
-    // and newChatMemberHandler then replaces the sender with the new member, who has no such field.
-    // BUG?: the name is an HTML link in a message sent as Markdown, so people see the raw <a href=...> tag.
-    expect(welcome).toMatchObject({ parse_mode: "Markdown", reply_to_message_id: joined.message_id });
-    const name = `<a href="tg://user?id=${newcomer.id}">undefined</a>`;
-    expect(welcome.text).toStartWith(`Привіт, ${name}! Ознайомся з [правилами](`);
+    expect(welcome).toMatchObject({ parse_mode: "HTML", reply_to_message_id: joined.message_id });
+    const name = `<a href="tg://user?id=${newcomer.id}">Taras</a>`;
+    expect(welcome.text).toStartWith(`Привіт, ${name}! Ознайомся з <a href="`);
     expect(welcome.text).not.toContain("%");
 });

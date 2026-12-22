@@ -18,10 +18,9 @@ function getValue<Provided>(
 export function insertMessageTemplate(message: string, ctx: MyContext): string {
   let messageWithInsertedTemplate = message;
   for (let template in TEMPLATE_MAP) {
-    messageWithInsertedTemplate = messageWithInsertedTemplate.replaceAll(
-      template,
-      getValue(TEMPLATE_MAP[template], ctx)
-    );
+    const value = getValue(TEMPLATE_MAP[template], ctx);
+    // A function, so that "$&" and the like in a name are not read as replacement patterns.
+    messageWithInsertedTemplate = messageWithInsertedTemplate.replaceAll(template, () => value);
   }
 
   return messageWithInsertedTemplate;

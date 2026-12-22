@@ -166,23 +166,20 @@ describe("placeholders in the reply text", () => {
         expect(text).toStartWith(`${link}, hi ${link}`);
     });
 
-    // BUG?: the name goes into an HTML message unescaped. Telegram rejects broken markup, so a person with "<" in
-    // the name never gets the warning, and one can also put own markup into the bot's message.
-    test("the author's name is inserted without escaping HTML", async () => {
+    test("HTML in the author's name is escaped", async () => {
         const author = createUser({ first_name: "<i>Taras" });
 
         const text = await russianWarning({ reply_msg: ["%NAME%"], moderation_buttons: false }, author);
 
-        expect(text).toStartWith(`<a href="tg://user?id=${author.id}"><i>Taras</a>`);
+        expect(text).toStartWith(`<a href="tg://user?id=${author.id}">&lt;i&gt;Taras</a>`);
     });
 
-    // BUG?: replaceAll() gives "$&" in the replacement a special meaning, so it turns back into the placeholder.
-    test("a name with $& in it brings the placeholder back", async () => {
+    test("a name with $& in it is inserted as it is", async () => {
         const author = createUser({ first_name: "Cash $&" });
 
         const text = await russianWarning({ reply_msg: ["%NAME%"], moderation_buttons: false }, author);
 
-        expect(text).toStartWith(`<a href="tg://user?id=${author.id}">Cash %NAME%</a>`);
+        expect(text).toStartWith(`<a href="tg://user?id=${author.id}">Cash $&amp;</a>`);
     });
 });
 

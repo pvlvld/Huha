@@ -99,22 +99,39 @@ describe("chats with a welcome message", () => {
         expect(greeting).toMatchObject({
             chat_id: group.id,
             reply_to_message_id: message.message_id,
-            parse_mode: "Markdown",
+            parse_mode: "HTML",
         });
-        expect(greeting.text).toMatch(/^Welcome! Read \[.+\]\(https:\/\/t\.me\/.+\)\.$/);
+        expect(greeting.text).toMatch(/^Welcome! Read <a href="https:\/\/t\.me\/.+">.+<\/a>\.$/);
     });
 
-    // BUG?: the full name is filled in for the sender of the message, not for the newcomer, so the greeting
-    // says "undefined". The link is also HTML, while the message is sent as Markdown.
-    test("the greeting does not know the name of the newcomer", async () => {
-        const newcomer = createUser({ first_name: "Taras" });
+    test("the greeting links to the newcomer by name, also when somebody else added them", async () => {
+        const newcomer = createUser({ first_name: "Taras", last_name: "Test" });
+        const group = await createGreetingGroup("Hello, %NAME%!");
+
+        await join(group, [newcomer], createUser({ first_name: "Adder" }));
+
+        expect(telegram.payloads("sendMessage")[0].text).toBe(
+            `Hello, <a href="tg://user?id=${newcomer.id}">Taras Test</a>!`,
+        );
+    });
+
+    test("characters that mean something in HTML are escaped in the name", async () => {
+        const newcomer = createUser({ first_name: "$<3 & co" });
         const group = await createGreetingGroup("Hello, %NAME%!");
 
         await join(group, [newcomer]);
 
-        expect(telegram.payloads("sendMessage")[0].text).toBe(
-            `Hello, <a href="tg://user?id=${newcomer.id}">undefined</a>!`,
-        );
+        expect(telegram.payloads("sendMessage")[0].text).toContain(">$&lt;3 &amp; co</a>!");
+    });
+
+    test("the others are checked even when the greeting cannot be sent", async () => {
+        const listed = createCasListedPerson();
+        const group = await createGreetingGroup("Welcome!", CAS_ON);
+        telegram.fail("sendMessage", { code: 400, description: "Bad Request: not enough rights" });
+
+        await join(group, [createUser(), listed], createUser());
+
+        expect(bannedUsers()).toEqual([listed.id]);
     });
 
     test("the greeting of a banned newcomer is removed again", async () => {
