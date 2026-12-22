@@ -1,0 +1,144 @@
+# Хуха-Моховинка (Khukha-Mokhovynka)
+
+A Telegram bot that keeps Ukrainian-language chats Ukrainian: [@ua_cleaner_bot](https://t.me/ua_cleaner_bot).
+
+The name, roughly "the mossy Khukha", comes from Vasyl Koroliv-Staryi's Ukrainian tale of the same name (collection
+_Nechysta syla_, 1923): a Khukha is a small, kind forest creature, and this one has fur like moss.
+
+## What it does
+
+The bot speaks Ukrainian. In a group where it is an admin with the rights to delete messages and restrict members, it:
+
+- finds messages in Russian (text, captions, polls, checklists, rich messages, edits), replies with a warning and
+  deletes them. It can also mute or ban the author (off by default);
+- removes stickers and GIFs from block lists, links shown as `@name` that lead elsewhere, and known spam links;
+- bans users listed by [Combot Anti-Spam](https://cas.chat) (CAS);
+- enforces a slow mode with any delay up to a week;
+- approves or declines join requests by the applicant's interface language (off by default).
+
+Each chat has its own settings, changed through inline menus in a private chat with the bot: filter strictness,
+exceptions, warning texts, punishments, who is exempt. Admins and forwarded messages are left alone by default.
+Settings can be copied between chats.
+
+Messages removed for Russian are written to the log and sent to the bot's owner, to check false positives. A warning template
+with `%REASON_UK%` sends the found words to Google Translate (or perevod.i.ua).
+
+## How detection works
+
+The text is lowercased and cleaned: links, usernames and, by default, quoted text are dropped. Then words are
+counted as Russian if they:
+
+1. contain a letter Ukrainian does not have (`ы э ё ъ`);
+2. are in the dictionary of about 920,000 Russian word forms (`data/ru_words.txt`);
+3. optionally, are a lone Russian preposition (`и с к`), a form of "хохол", or a dictionary word typed in Latin or
+   Greek letters.
+
+One such word is enough by default; a chat can ask for more words, or for a percentage of the message. It can also
+let through any message that has Ukrainian, Belarusian, Polish or Czech letters.
+
+**Limitation:** this is a word lookup, not language understanding. A Russian sentence made of words that are not in
+the dictionary and have no telltale letters passes: «я не знаю» and «кот спит на столе» are not caught.
+
+## Architecture
+
+TypeScript on [Bun](https://bun.sh), [grammY](https://grammy.dev), PostgreSQL through Prisma, Redis for slow mode.
+Long polling, one process.
+
+An update goes through the middleware in this order (`src/app.ts`). Order is behavior: most group handlers do not
+pass a message on, so commands come first.
+
+```mermaid
+flowchart TD
+    A[skip old messages] --> B[settings questions] --> C[skip linked channel posts]
+    C --> D[chat settings and menus] --> E[warning buttons, counters, context fixes]
+    E --> F["commands: settings, stats, owner, extras, moderation"]
+    F --> G[bot and admin membership] --> H[join requests] --> I[group message checks]
+```
+
+- `src/modules/` holds the features. Each is imported only through its `index.ts`; a test checks `src` for import
+  cycles and for the module order.
+- `src/detection/` takes a text and settings and returns a verdict. It knows nothing about Telegram.
+- `src/core/` and `src/infra/` hold shared helpers and the Telegram, Postgres and Redis clients.
+
+There is no DI container. A module is a factory function that returns grammY middleware and takes what differs as
+plain arguments; `createApp` wires them in a few lines, which also shows the order. Config and the database clients
+are ordinary imports; tests swap the libraries under them for fakes.
+
+## Performance
+
+The bot's own processing time, with Telegram and the database faked, so network time is not included. Before and
+after the 2026 refactor, in microseconds (median of 3 runs, Ryzen 7 5700X, Bun 1.5.0; baseline in `bench/`):
+
+| Scenario                               | p50 before | p50 now | p99 before | p99 now |
+| -------------------------------------- | ---------: | ------: | ---------: | ------: |
+| Detection, default settings            |        9.6 |     8.9 |       42.3 |    39.4 |
+| Detection, all filters                 |       18.4 |    16.2 |       95.9 |    86.4 |
+| Member's Ukrainian message             |       54.4 |    40.1 |       84.0 |    63.7 |
+| Russian message, until the delete call |      113.5 |    96.2 |      185.2 |   156.3 |
+| Russian message, fully handled         |      128.1 |   109.4 |      205.8 |   177.2 |
+| Ukrainian message, chat with 50 admins |       78.9 |    41.9 |      120.6 |    63.5 |
+| Russian until delete, 50 admins        |      136.5 |    96.3 |      206.2 |   152.9 |
+
+## Quick start
+
+You need Bun 1.5 or newer, PostgreSQL, Redis, and a bot token from [@BotFather](https://t.me/BotFather).
+Make the bot an admin in your group, otherwise it cannot moderate.
+
+```sh
+bun install
+cp .env.example .env              # set BOT_TOKEN, DATABASE_URL and DADDY (your user id)
+bun run prisma generate
+bun run prisma migrate deploy
+bun --env-file=.env src/main.ts   # or `bun run dev` to restart on changes
+```
+
+Redis is expected on `localhost:6379`, or on the socket `/run/redis/redis.sock` when `NODE_ENV=production`.
+Database 1 is used.
+
+**Docker** (the bot only; Postgres and Redis run on the host, which the container shares the network with):
+
+```sh
+docker compose build
+docker compose run --rm bot bunx --bun prisma migrate deploy
+bun run docker:start              # docker:logs, docker:stop
+```
+
+**pm2** (installed globally): after the install, generate and migrate steps, `bun run start`. This sets
+`NODE_ENV=production`, so Redis must listen on the socket.
+
+## Commands
+
+| Who             | Command                   | What it does                                                                              |
+| --------------- | ------------------------- | ----------------------------------------------------------------------------------------- |
+| anyone          | `/settings`, `/start`     | Settings menu in private; in a group, a button leading there                              |
+| anyone          | `/uatg` (groups)          | Link that switches Telegram's interface to Ukrainian                                      |
+| anyone          | `!мова`                   | Interface language of the replied user, or your own                                       |
+| anyone          | `kz`, `cerf` (reply)      | Retypes a message written with the English keyboard layout                                |
+| anyone, private | `/md text`                | Sends the text back with Markdown applied                                                 |
+| chat admins     | `/ru_remove`              | Turns removal of Russian messages on or off                                               |
+| chat admins     | buttons under a warning   | Delete the message (if removal is off) or ban the author                                  |
+| special chat    | `!ban`, `!unban`, `!mute` | By id (`!ban` and `!unban` also by reply); admins of the one chat in `PRIVILEGED_CHAT_ID` |
+
+Chat admins need the rights to delete messages and ban members to use the menus and buttons. The bot owner (`DADDY`)
+may use `!ban` and `!unban` in any group, and has maintenance commands
+starting with `!` (`src/modules/owner-tools/`).
+
+## Development
+
+```sh
+bun run test           # unit and whole-bot tests with fake Telegram, database and Redis
+bun run typecheck
+bun run lint
+bun run format:check   # `bun run format` fixes
+bun run bench          # --json <file>, then: bun bench/compare.ts bench/baseline.json <file>
+
+# integration tests against throwaway Postgres and Redis containers
+docker compose -f tests/docker-compose.yml up -d --wait
+bun run test:integration
+```
+
+See [tests/README.md](tests/README.md) before writing a test.
+
+## License
+
+[MIT](LICENSE)
