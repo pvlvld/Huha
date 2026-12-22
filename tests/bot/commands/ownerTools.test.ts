@@ -258,16 +258,12 @@ describe("!setLocaleBotName", () => {
         expect(textsTo(group)).toEqual(["Bad Request: language code is invalid"]);
     });
 
-    // BUG?: the name ends at the first place where the language code occurs, not at the last word.
-    test("a name that contains the language code is cut off", async () => {
-        await run(await newGroup(), "!setLocaleBotName The Garden Helper en");
-        expect(telegram.payloads("setMyName")).toEqual([{ name: "The Gar", language_code: "en" }]);
-    });
-
-    // BUG?: same cause. "et" (Estonian) occurs in "!setLocaleBotName", and an empty name removes the current one.
-    test("a language code that occurs in the command itself resets the name", async () => {
-        await run(await newGroup(), "!setLocaleBotName Helper et");
-        expect(telegram.payloads("setMyName")).toEqual([{ name: "", language_code: "et" }]);
+    test.each([
+        ["The Garden Helper", "en"], // "en" is inside the name
+        ["Helper", "et"], // "et" is inside the command itself
+    ])("keeps the whole name %p when the text %p occurs earlier", async (name, language_code) => {
+        await run(await newGroup(), `!setLocaleBotName ${name} ${language_code}`);
+        expect(telegram.payloads("setMyName")).toEqual([{ name, language_code }]);
     });
 });
 
