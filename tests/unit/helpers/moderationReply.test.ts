@@ -174,13 +174,12 @@ describe("placeholders in the reply text", () => {
         expect(text).toStartWith(`<a href="tg://user?id=${author.id}">&lt;i&gt;Taras</a>`);
     });
 
-    // BUG?: replaceAll() gives "$&" in the replacement a special meaning, so it turns back into the placeholder.
-    test("a name with $& in it brings the placeholder back", async () => {
+    test("a name with $& in it is inserted as written", async () => {
         const author = createUser({ first_name: "Cash $&" });
 
         const text = await russianWarning({ reply_msg: ["%NAME%"], moderation_buttons: false }, author);
 
-        expect(text).toStartWith(`<a href="tg://user?id=${author.id}">Cash %NAME%</a>`);
+        expect(text).toStartWith(`<a href="tg://user?id=${author.id}">Cash $&amp;</a>`);
     });
 });
 
