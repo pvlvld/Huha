@@ -147,7 +147,13 @@ const isModerationChat = (ctx: MyGroupContext) => ctx.chat.id === -1001610224897
 const mayBan = async (ctx: MyGroupContext) => (isModerationChat(ctx) || isOwner(ctx)) && (await isFromAdmin(ctx));
 const mayMute = async (ctx: MyGroupContext) => isModerationChat(ctx) && (await isFromAdmin(ctx));
 
-bot.command(["settings", "start"], async (ctx) => settings_cmd(ctx));
+// Anything written after a command is an ordinary message too, so in groups it goes on to moderation.
+const hasExtraText = (ctx: MyContext) => !/^\/\w+(@\w+)?\s*$/.test(ctx.msg?.text ?? ctx.msg?.caption ?? "");
+
+bot.command(["settings", "start"], async (ctx, next) => {
+    await settings_cmd(ctx);
+    if (ctx.chat.type !== "private" && hasExtraText(ctx)) await next();
+});
 
 bot.chatType(["group", "supergroup"])
     .command("ru_remove")
@@ -228,7 +234,12 @@ gm.hears(getCommandRegExp("admins")).filter(isOwner, async (ctx) => {
 
 gm.hears(getCommandRegExp("chat_info")).filter(isOwner, async (ctx) => logChatInfo(ctx));
 
-gm.command("uatg", async (ctx) => getUkrainianTelegramLang(ctx));
+gm.command("uatg", async (ctx, next) => {
+    const extra = hasExtraText(ctx);
+    // With extra text, whether the message stays is up to moderation.
+    await getUkrainianTelegramLang(ctx, !extra);
+    if (extra) await next();
+});
 
 gm.hears(getCommandRegExp("del")).filter(isOwner, async (ctx) => {
     deleteMessage(ctx);

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { botOwner, createGroup, createUser, privateChat, sendMessage, storedSettings, telegram } from "../../support/bot";
+import { stubHttp } from "../../support/network";
 import { actions, deletedIds, existingMessage, textsTo } from "./helpers";
 
 const newGroup = () => createGroup({ settings: { cas_check: false } });
@@ -33,6 +34,42 @@ describe("/settings and /start", () => {
         expect(actions()).toEqual([]);
         await sendMessage({ chat: group, from: createUser(), text: "/settings@test_cleaner_bot" });
         expect(actions()).toEqual(["sendMessage"]);
+    });
+});
+
+describe("/start, /settings and /uatg with extra text in a group", () => {
+    test.each(["/settings это ты", "/start это ты", "/start@test_cleaner_bot это ты", "/uatg это ты"])(
+        "%p is checked for the language",
+        async (text) => {
+            const group = await newGroup();
+            const message = await sendMessage({ chat: group, from: createUser(), text });
+            expect(deletedIds()).toEqual([message.message_id]);
+            expect(telegram.message(group.id, message.message_id)).toBeUndefined();
+        },
+    );
+
+    test.each(["/settings", "/start", "/uatg"])("%s with extra text counts for slow mode", async (command) => {
+        const group = await createGroup({
+            settings: { cas_check: false, slow_mode: true, slow_mode_minutes: 5, slow_mode_notification: false },
+        });
+        const from = createUser();
+        await sendMessage({ chat: group, from, text: `${command} 1` });
+        const second = await sendMessage({ chat: group, from, text: `${command} 1` });
+        expect(deletedIds()).toEqual([second.message_id]);
+    });
+
+    test.each(["/settings", "/start", "/uatg"])("%s with extra text is checked in CAS", async (command) => {
+        const group = await createGroup({ settings: { cas_check: true } });
+        stubHttp("https://api.cas.chat/", () => Response.json({ ok: true, result: { reasons: [1] } }));
+        const from = createUser();
+        await sendMessage({ chat: group, from, text: `${command} hi` });
+        expect(telegram.payloads("banChatMember")).toEqual([{ chat_id: group.id, user_id: from.id }]);
+    });
+
+    test("a deep-link payload in a private chat still opens the menu", async () => {
+        const user = createUser();
+        await sendMessage({ chat: privateChat(user), from: user, text: "/start settings" });
+        expect(textsTo(user)).toEqual(["🇺🇦 Налаштування чатів."]);
     });
 });
 

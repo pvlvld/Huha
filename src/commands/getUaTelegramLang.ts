@@ -6,7 +6,7 @@ import { Filter } from "grammy";
 
 const text = "Українізувати тг -> t.me/setlanguage/uk";
 
-export async function getUkrainianTelegramLang(ctx: Filter<MyGroupContext, ":text">) {
+export async function getUkrainianTelegramLang(ctx: Filter<MyGroupContext, ":text">, deleteCommand: boolean) {
     if (ctx.msg.reply_to_message) {
         await sendMessage(ctx.msg.reply_to_message.message_id, ctx, text, false, 0).catch(
             (err): any => errorHandler(err, ctx.chat, getUkrainianTelegramLang.name)
@@ -17,5 +17,5 @@ export async function getUkrainianTelegramLang(ctx: Filter<MyGroupContext, ":tex
         );
     }
 
-    deleteMessage(BigInt(ctx.chat.id), ctx.msg.message_id);
+    if (deleteCommand) deleteMessage(BigInt(ctx.chat.id), ctx.msg.message_id);
 }
