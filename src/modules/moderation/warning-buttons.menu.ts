@@ -49,7 +49,7 @@ const warningButtons = new Menu<MyGroupContext>("reply-moderation-menu", {
     autoAnswer: false,
 }).dynamic(async (ctx) => {
     const range = new MenuRange<MyGroupContext>();
-    if (!ctx.msg?.text && !ctx.msg?.caption) return range.text("Щось пішло не так").row();
+    if (ctx.txt === undefined) return range.text("Щось пішло не так").row();
 
     const settings = ctx.chat.settings;
 

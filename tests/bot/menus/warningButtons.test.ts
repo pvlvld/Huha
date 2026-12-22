@@ -79,6 +79,39 @@ describe("buttons under a warning", () => {
     );
 });
 
+describe("under a warning about a message without text or caption", () => {
+    const russian = "это сообщение";
+
+    test.each<[string, Partial<Message>]>([
+        [
+            "poll",
+            {
+                poll: {
+                    id: "1",
+                    question: russian,
+                    options: [],
+                    total_voter_count: 0,
+                    is_closed: false,
+                    is_anonymous: true,
+                    type: "regular",
+                    allows_multiple_answers: false,
+                    allows_revoting: false,
+                    members_only: false,
+                },
+            } as Partial<Message>,
+        ],
+        ["checklist", { checklist: { title: russian, tasks: [] } }],
+        [
+            "rich message",
+            { rich_message: { blocks: [{ type: "paragraph", text: russian }] } } as Partial<Message>,
+        ],
+    ])("about a %s they are the usual ones", async (_, content) => {
+        const { warning } = await warned({}, { text: undefined, ...content });
+
+        expect(buttons(warning).flat()).toEqual(["Видалити", "Бан"]);
+    });
+});
+
 describe("who may press them", () => {
     const REFUSAL = "Лише для адміністраторів з правом видалення повідомлень та бану.";
     const weakRights = { can_restrict_members: false };
