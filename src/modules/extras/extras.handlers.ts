@@ -3,7 +3,7 @@ import config from "../../config";
 import type { MyContext, MyGroupContext } from "../../core/context";
 import { reportError } from "../../core/errors";
 import Escape from "../../core/escape";
-import getUserNameLink from "../../core/user-link";
+import { userLink } from "../../core/user-link";
 import { logger } from "../../core/logger";
 import { getMessageText } from "../../core/message-text";
 import { deleteMessage, sendMessage } from "../moderation";
@@ -24,12 +24,9 @@ export function fixKeyboardLayout(ctx: HearsContext<MyContext>) {
     const text = getMessageText(original);
     if (!text) return;
 
-    const { first_name, username, id } = original.from;
+    const { first_name, id } = original.from;
     return ctx.reply(
-        triedToSay(
-            getUserNameLink.html(first_name, username, id),
-            Escape.html(ukrainianFromEnglishKeyboard(text)),
-        ),
+        triedToSay(userLink.html(first_name, id), Escape.html(ukrainianFromEnglishKeyboard(text))),
         {
             parse_mode: "HTML",
             reply_parameters: { message_id: original.message_id },
@@ -41,9 +38,9 @@ export function fixKeyboardLayout(ctx: HearsContext<MyContext>) {
 
 /** `/md <text>`: the bot sends the text back with Markdown applied. */
 export async function sendAsMarkdown(ctx: MyContext) {
-    const author = getUserNameLink.markdown(
+    const author = userLink.markdown(
         ctx.from?.full_name || UNKNOWN_NAME,
-        ctx.from?.username,
+        // Telegram's own service account, for an update without a sender.
         ctx.from?.id || 777000,
     );
     const text = generatedBy(author, ctx.from?.username || "-") + ctx.txt!.slice("/md".length);

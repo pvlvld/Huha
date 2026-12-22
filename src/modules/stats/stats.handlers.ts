@@ -6,9 +6,9 @@ import MessageStats from "./message-stats";
 export async function replyWithStats(ctx: MyContext) {
     ctx.deleteMessage().catch(() => {});
 
-    const messages = MessageStats.get_msg();
-    const hours = MessageStats.seconds_since_midnight() / 60 / 60;
+    const messages = MessageStats.getMessages();
+    const hours = MessageStats.secondsSinceMidnight() / 60 / 60;
     ctx.reply(
-        `${messages} messages in ${hours.toFixed(2)}h\navg ${(messages / hours).toFixed(2)} per hour\n${MessageStats.get_del_msg()} deleted`,
+        `${messages} messages in ${hours.toFixed(2)}h\navg ${(messages / hours).toFixed(2)} per hour\n${MessageStats.getDeletedMessages()} deleted`,
     ).catch(() => logger.info("cant send stats"));
 }

@@ -12,14 +12,14 @@ function escapeMarkdownV1(str: string): string {
     return str.replace(/([_*`[])/g, "\\$1");
 }
 
-const html_replacements = Object.freeze({
+const HTML_ENTITIES = Object.freeze({
     "<": "&lt;",
     ">": "&gt;",
     "&": "&amp;",
     '"': "&quot;",
 }) as Record<string, string>;
 function escapeHTML(text: string) {
-    return text.replace(/[<>&"]/g, (char) => html_replacements[char]);
+    return text.replace(/[<>&"]/g, (char) => HTML_ENTITIES[char]);
 }
 
 export default Escape;

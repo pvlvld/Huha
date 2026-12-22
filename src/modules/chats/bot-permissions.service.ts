@@ -1,9 +1,9 @@
 import type { Api } from "grammy";
 import type { ChatMember } from "grammy/types";
-import type { GroupAdministratorPermissions } from "./chats.types";
+import type { IGroupAdministratorPermissions } from "./chats.types";
 import CACHE from "./cache";
 
-export function toBotPermissions(member: ChatMember): Partial<GroupAdministratorPermissions> {
+export function toBotPermissions(member: ChatMember): Partial<IGroupAdministratorPermissions> {
     if (member.status !== "administrator") return {};
     const { user, status, ...permissions } = member;
     return permissions;

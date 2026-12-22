@@ -6,9 +6,9 @@ import { stringify } from "../../core/stringify";
 
 const DEBUG = config.DB_DEBUG;
 
-export type StatsInput = Stats;
+export type IStatsInput = Stats;
 
-export const create = async (stats: StatsInput) => {
+export const create = async (stats: IStatsInput) => {
     if (DEBUG) {
         logger.info(`stats.create ${stringify(stats)}`);
     }
@@ -21,7 +21,7 @@ export const create = async (stats: StatsInput) => {
     }
 };
 
-export const update = async (stats: StatsInput) => {
+export const update = async (stats: IStatsInput) => {
     if (DEBUG) {
         logger.info(`stats.update ${stringify(stats)}`);
     }
@@ -52,7 +52,7 @@ export const get = async (date: Date) => {
     }
 };
 
-export const upsert = async (stats: StatsInput) => {
+export const upsert = async (stats: IStatsInput) => {
     if (DEBUG) {
         logger.info(`stats.upsert ${stringify(stats)}`);
     }
@@ -64,10 +64,10 @@ export const upsert = async (stats: StatsInput) => {
         }));
 
         if (isAlreadyExist) {
-            logger.info("Status date exist. Update.");
+            logger.info("Stats for this day exist: updating.");
             return await update(stats);
         }
-        logger.info("Status date not exist. Create.");
+        logger.info("No stats for this day yet: creating.");
         return await create(stats);
     } catch (error) {
         logger.error(error);

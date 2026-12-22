@@ -1,5 +1,5 @@
 export type RestrictType = "off" | "mute" | "ban";
-export type ThresholdType = "number" | "percent";
+type ThresholdType = "number" | "percent";
 
 export const DEFAULT_CHAT_SETTINGS = {
     reply_msg: [

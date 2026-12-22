@@ -1,9 +1,9 @@
 import type { Api } from "grammy";
-import type { GroupInput } from "./chats.types";
+import type { IGroupInput } from "./chats.types";
 
 export interface IChatSettingsHooks {
     /** The chat as it is stored, settings included. */
-    describeChat(api: Api, chat_id: bigint): Promise<GroupInput>;
+    describeChat(api: Api, chat_id: bigint): Promise<IGroupInput>;
     forgetChat(chat_id: number | bigint): void;
 }
 

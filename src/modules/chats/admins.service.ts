@@ -1,6 +1,6 @@
 import type { Api } from "grammy";
 import type { ChatMemberUpdated } from "grammy/types";
-import type { GroupInput, IAdminRecord, IChatAdmins } from "./chats.types";
+import type { IGroupInput, IAdminRecord, IChatAdmins } from "./chats.types";
 import { isAdminMember, toAdminMap, toAdminRecord } from "./admin-record";
 import * as dbAdmin from "./admins.repository";
 import CACHE from "./cache";
@@ -15,7 +15,7 @@ const adminsRefreshThrottle = new LRUCache<string, true>({ max: 5000, ttl: 60 * 
  * The admin list of a chat, from the cache, Telegram or the database. Saving a list needs the chat as it is
  * stored, settings included, and that in turn needs the list: `describeChat` is passed in to break the circle.
  */
-function createChatAdmins(describeChat: (api: Api, chat_id: bigint) => Promise<GroupInput>) {
+function createChatAdmins(describeChat: (api: Api, chat_id: bigint) => Promise<IGroupInput>) {
     async function getChatAdmins(api: Api, chat_id: bigint): Promise<IChatAdmins> {
         if (CACHE.chat.admins.has(chat_id)) return getChatAdminsCache(chat_id);
 
@@ -24,14 +24,13 @@ function createChatAdmins(describeChat: (api: Api, chat_id: bigint) => Promise<G
 
         const admins = await getChatAdminsApi(api, chat_id);
         if (!admins) {
-            // return admins from the DB in case there some problem with Telegram API
+            // Telegram did not give the list: take the stored one.
             const stored = await getChatAdminsDb(chat_id);
             CACHE.chat.adminsFallback.set(chat_id, stored);
             return stored;
         }
 
-        // if no admins in the cache, then this is a new group or the bot restarted
-        // add them to the cache and upsert to the database
+        // Nothing was cached: a new group, or the bot restarted.
         CACHE.chat.admins.set(chat_id, admins);
         // The list is good even if it cannot be saved.
         if (admins.size) await upsertAdminsToDb(api, admins, chat_id).catch((e) => logger.error(e));
@@ -98,7 +97,7 @@ export async function getChatAdminsApi(
     return admins && toAdminMap(admins.filter((admin) => !admin.user.is_bot));
 }
 
-export async function getChatAdminsDb(chat_id: bigint): Promise<IChatAdmins> {
+async function getChatAdminsDb(chat_id: bigint): Promise<IChatAdmins> {
     const admins = await dbAdmin.getManyWithPerm(chat_id);
     return new Map(admins.map((admin) => [Number(admin.id), admin]));
 }

@@ -122,11 +122,11 @@ const warningButtons = new Menu<MyGroupContext>("reply-moderation-menu", {
             await removeKeyboard(ctx);
             await answer(ctx, metadata.uid > 0 ? "Користувача забанено." : "Канал забанено.");
 
-            const chat_id_bint = BigInt(ctx.chat.id);
-            const owner_id = Number((await getChatOwner(ctx.api, chat_id_bint))?.id ?? 0);
+            const chatIdBig = BigInt(ctx.chat.id);
+            const owner_id = Number((await getChatOwner(ctx.api, chatIdBig))?.id ?? 0);
             if (owner_id === 0 || owner_id === ctx.from.id) return;
 
-            const admins = await getChatAdmins(ctx.api, chat_id_bint);
+            const admins = await getChatAdmins(ctx.api, chatIdBig);
             const admin_name = admins.get(ctx.from.id)?.name ?? "Адмін";
 
             const user_link =

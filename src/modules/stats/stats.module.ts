@@ -9,7 +9,7 @@ export function createStatsModule() {
     const counter = new Composer<MyContext>();
     counter.use((ctx, next) => {
         if (ctx.txt !== undefined || ctx.msg?.animation || ctx.msg?.document) {
-            MessageStats.count_msg();
+            MessageStats.countMessage();
         }
         return next();
     });

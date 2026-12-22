@@ -2,7 +2,7 @@ import type { Api } from "grammy";
 import { logger } from "../../core/logger";
 import {
     dbGroup,
-    type GroupInputWithoutSettings,
+    type IGroupInputWithoutSettings,
     getChatAdmins,
     getChatMemberCount,
 } from "../chats";
@@ -43,7 +43,7 @@ export function withoutDefaults(settings: Partial<ChatSettings>): Partial<ChatSe
 /** Writes the settings of a chat, adding the chat and its admins if it is not stored yet. */
 export async function saveGroup(
     api: Api,
-    chat: GroupInputWithoutSettings,
+    chat: IGroupInputWithoutSettings,
     settings: Partial<ChatSettings>,
 ) {
     // If the lookup fails, upsert: that writes the same settings whether or not the row exists.

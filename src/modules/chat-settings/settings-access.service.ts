@@ -1,9 +1,9 @@
 import type { Api, Context } from "grammy";
 import config from "../../config";
-import { adminChatsCache, dbAdmin as DB, type IAdminGroups } from "../chats";
+import { adminChatsCache, dbAdmin, type IAdminGroups } from "../chats";
 import { NO_SETTINGS_RIGHTS, NOT_ADMIN_ANYMORE } from "./chat-settings.texts";
 
-type StoredGroups = Awaited<ReturnType<typeof DB.getAdminGroups>>;
+type StoredGroups = Awaited<ReturnType<typeof dbAdmin.getAdminGroups>>;
 
 // The bot owner may configure every chat they are an admin of, whatever their rights are.
 const mayConfigure = (admin_id: bigint, { status, has_moder_perm }: StoredGroups[number]) =>
@@ -13,7 +13,7 @@ export async function getAdminGroups(admin_id: bigint) {
     let groups = adminChatsCache.get(admin_id);
     if (Object.keys(groups).length > 0) return groups;
 
-    const db_groups = (await DB.getAdminGroups(admin_id)).filter((group) =>
+    const db_groups = (await dbAdmin.getAdminGroups(admin_id)).filter((group) =>
         mayConfigure(admin_id, group),
     );
     if (!db_groups.length) {
@@ -27,7 +27,7 @@ export async function getAdminGroups(admin_id: bigint) {
 
 /** Chats left out of the list because the user is an admin there without the needed rights. */
 export async function hasGroupsWithoutRights(admin_id: bigint): Promise<boolean> {
-    return (await DB.getAdminGroups(admin_id)).some((group) => !mayConfigure(admin_id, group));
+    return (await dbAdmin.getAdminGroups(admin_id)).some((group) => !mayConfigure(admin_id, group));
 }
 
 /** Asks Telegram. Returns why the user may not open the settings of the chat, or nothing if they may. */
@@ -41,7 +41,7 @@ export async function verifyGroupAdmin(
     const isAdmin = ["administrator", "creator"].includes(admin.status);
 
     if (!isAdmin) {
-        await DB.remove(BigInt(admin_id), BigInt(group_id)).catch(() => {});
+        await dbAdmin.remove(BigInt(admin_id), BigInt(group_id)).catch(() => {});
         const cached = adminChatsCache.get(BigInt(admin_id));
         if (cached[group_id]) {
             const { [group_id]: _, ...others } = cached;
@@ -55,7 +55,7 @@ export async function verifyGroupAdmin(
         !(admin.can_delete_messages && admin.can_restrict_members)
     ) {
         if (admin_id === config.DADDY) return;
-        await DB.setModerPerm(BigInt(admin_id), BigInt(group_id), false);
+        await dbAdmin.setModerPerm(BigInt(admin_id), BigInt(group_id), false);
         adminChatsCache.del(BigInt(admin_id));
         return NO_SETTINGS_RIGHTS;
     }
@@ -68,7 +68,7 @@ export async function settingsRefusal(
 ): Promise<string | undefined> {
     if (await isGroupAdmin(user_id, group_id)) return;
 
-    const admins = await DB.getManyWithPerm(group_id);
+    const admins = await dbAdmin.getManyWithPerm(group_id);
     return admins.some((admin) => admin.id === user_id) ? NO_SETTINGS_RIGHTS : NOT_ADMIN_ANYMORE;
 }
 
@@ -79,7 +79,7 @@ export async function refuseSettings(ctx: Context, group_id: bigint): Promise<bo
     return refusal !== undefined;
 }
 
-export async function isGroupAdmin(user_id: bigint, group_id: bigint): Promise<boolean> {
+async function isGroupAdmin(user_id: bigint, group_id: bigint): Promise<boolean> {
     const groups = await getAdminGroups(user_id);
 
     if (!Object.keys(groups).length) return false;

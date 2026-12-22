@@ -1,12 +1,9 @@
 import Escape from "./escape";
 
-const getUserNameLink = {
-    markdown: (name: string, username: string | undefined | null, user_id: number | string) => {
-        return `[${Escape.markdownV1(name)}](tg://user?id=${user_id})`;
-    },
-    html: (name: string, username: string | undefined | null, user_id: number | string) => {
-        return `<a href="tg://user?id=${user_id}">${Escape.html(name)}</a>`;
-    },
+/** A mention that works whether or not the user has a username. */
+export const userLink = {
+    markdown: (name: string, user_id: number | string) =>
+        `[${Escape.markdownV1(name)}](tg://user?id=${user_id})`,
+    html: (name: string, user_id: number | string) =>
+        `<a href="tg://user?id=${user_id}">${Escape.html(name)}</a>`,
 };
-
-export default getUserNameLink;

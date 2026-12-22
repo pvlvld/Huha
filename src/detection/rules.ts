@@ -9,11 +9,10 @@ export function isPreposition(words: string[], index: number) {
     // A letter that is the whole message is left alone.
     if (words.length === 1 || word.length !== 1) return false;
 
-    // false if previous or next word 1 letter length
+    // Not next to another single letter: that is a word spelled out letter by letter.
     if (words[index + 1]?.length === 1 || words[index - 1]?.length === 1) return false;
 
-    //The exception for the case is when each letter in the word is
-    //written through space or it is the letter "K" for thousand / letter "C" for seconds
+    // Nor "к" for thousands and "с" for seconds after a number.
     if ((word === "к" || word === "с") && !isNaN(parseInt(words[index - 1] ?? ""))) return false;
 
     return PREPOSITIONS.has(word);

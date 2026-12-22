@@ -8,9 +8,9 @@ export async function reportError(
     api: Api,
     error: ApiError | Error | string,
     chat?: Chat,
-    callerFn_name?: string | undefined,
+    caller?: string | undefined,
 ) {
-    const errorLogMessage = getErrorLogMessage(error, chat, callerFn_name);
+    const errorLogMessage = getErrorLogMessage(error, chat, caller);
     if (!errorLogMessage) {
         logger.error(error);
         return;
@@ -35,13 +35,13 @@ export function handleBotError(err: BotError) {
 function getErrorLogMessage(
     error: ApiError | Error | string,
     chat?: Chat,
-    callerFn_name?: string | undefined,
+    caller?: string | undefined,
 ) {
     if (chat?.type === "private") return;
     let errorLogMessage = "";
 
-    if (callerFn_name) {
-        errorLogMessage += `Function: ${callerFn_name}`;
+    if (caller) {
+        errorLogMessage += `Function: ${caller}`;
     }
 
     if (chat) {

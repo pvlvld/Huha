@@ -1,8 +1,8 @@
-import type { GroupAdministratorPermissions, IChatAdmins } from "./chats.types";
+import type { IGroupAdministratorPermissions, IChatAdmins } from "./chats.types";
 import { TtlCache } from "../../core/cache";
 import { chatSettings } from "./chat-settings-hooks";
 
-/**chat_id: chat_title*/
+/** Chat titles by chat id. */
 export type IAdminGroups = Readonly<Record<number, string>>;
 
 const admins = new TtlCache<IChatAdmins>(6 * 60 * 60);
@@ -10,7 +10,7 @@ const adminsFallback = new TtlCache<IChatAdmins>(60);
 const memberCount = new TtlCache<number>();
 const linkedChannel = new TtlCache<number>();
 const adminChats = new TtlCache<IAdminGroups>(120);
-const botPermissions = new TtlCache<Readonly<Partial<GroupAdministratorPermissions>>>(180);
+const botPermissions = new TtlCache<Readonly<Partial<IGroupAdministratorPermissions>>>(180);
 
 const NO_ADMINS: IChatAdmins = new Map();
 const NO_GROUPS: IAdminGroups = Object.freeze({});
@@ -55,7 +55,7 @@ const admin = {
 
 const bot = {
     permissions: {
-        set: (chat_id: number | bigint, permissions: Partial<GroupAdministratorPermissions>) =>
+        set: (chat_id: number | bigint, permissions: Partial<IGroupAdministratorPermissions>) =>
             botPermissions.set(chat_id, Object.freeze(permissions)),
         get: (chat_id: number | bigint) => botPermissions.get(chat_id),
     },

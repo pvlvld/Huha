@@ -8,7 +8,7 @@ export { adminChatsCache, type IAdminGroups } from "./cache";
 export * as dbAdmin from "./admins.repository";
 export * as dbGroup from "./chats.repository";
 export type {
-    GroupAdministratorPermissions,
-    GroupInput,
-    GroupInputWithoutSettings,
+    IGroupAdministratorPermissions,
+    IGroupInput,
+    IGroupInputWithoutSettings,
 } from "./chats.types";

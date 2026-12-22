@@ -1,8 +1,8 @@
 import { nextId } from "../support/telegram";
-import type { IAdminRecord, GroupInput } from "../../src/modules/chats/chats.types";
+import type { IAdminRecord, IGroupInput } from "../../src/modules/chats/chats.types";
 
 /** Rows in the shape src/db expects, with ids that no other test uses. */
-export function newGroup(overrides: Partial<GroupInput> = {}): GroupInput {
+export function newGroup(overrides: Partial<IGroupInput> = {}): IGroupInput {
     const id = BigInt(-1_001_000_000_000 - nextId());
     return {
         id,

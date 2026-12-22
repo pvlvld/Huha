@@ -6,21 +6,21 @@ function createMessageStats() {
     let today_midnight = getTodayMidnightUnixTime();
 
     return {
-        count_msg: () => {
+        countMessage: () => {
             messages++;
         },
-        count_del_msg: () => {
+        countDeletedMessage: () => {
             deleted_messages++;
         },
-        add_msg: (amount: number) => {
+        addMessages: (amount: number) => {
             messages += amount;
         },
-        add_del_msg: (amount: number) => {
+        addDeletedMessages: (amount: number) => {
             deleted_messages += amount;
         },
-        get_msg: () => messages,
-        get_del_msg: () => deleted_messages,
-        seconds_since_midnight: () => {
+        getMessages: () => messages,
+        getDeletedMessages: () => deleted_messages,
+        secondsSinceMidnight: () => {
             return (Date.now() - today_midnight) / 1000 || 0;
         },
         reset: () => {

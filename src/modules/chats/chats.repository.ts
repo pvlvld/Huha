@@ -1,7 +1,7 @@
 import { logger } from "../../core/logger";
 import type { Group } from "@prisma/client";
 import prisma from "../../infra/prisma";
-import type { GroupInput, IAdminRecord } from "./chats.types";
+import type { IGroupInput, IAdminRecord } from "./chats.types";
 import { removeAdminsWithoutGroups, splitRecord } from "./admins.repository";
 import { stringify } from "../../core/stringify";
 import config from "../../config";
@@ -9,7 +9,7 @@ import config from "../../config";
 const DEBUG = config.DB_DEBUG;
 
 export const upsertGroupWithAdminsMany = async (
-    group: GroupInput,
+    group: IGroupInput,
     admins: Iterable<IAdminRecord>,
 ): Promise<Group | null> => {
     if (DEBUG) {
@@ -45,7 +45,7 @@ export const upsertGroupWithAdminsMany = async (
         });
 };
 
-export const update = async (group: GroupInput) => {
+export const update = async (group: IGroupInput) => {
     if (DEBUG) {
         logger.info(`group.update ${stringify(group)}`);
     }

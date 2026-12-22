@@ -10,7 +10,7 @@ import type { BooleanSettingKey, ChatSettings } from "../chat-settings.types";
 
 export type Click = (ctx: Filter<MyContext, "callback_query:data"> & MenuFlavor) => unknown;
 
-export interface IChatView {
+interface IChatView {
     range: MenuRange<MyContext>;
     chatId: bigint;
     settings: ChatSettings;

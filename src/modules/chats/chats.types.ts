@@ -1,13 +1,13 @@
 import type { Admin, Group } from "@prisma/client";
 import type { ChatMemberAdministrator, ChatMemberOwner } from "grammy/types";
 
-export type GroupInput = Group;
+export type IGroupInput = Group;
 
-export type GroupInputWithoutSettings = Omit<Group, "settings">;
+export type IGroupInputWithoutSettings = Omit<Group, "settings">;
 
 export type ChatAdmin = ChatMemberOwner | ChatMemberAdministrator;
 
-export type GroupAdministratorPermissions = Omit<
+export type IGroupAdministratorPermissions = Omit<
     ChatMemberAdministrator,
     "status" | "user" | "custom_title"
 >;

@@ -1,4 +1,5 @@
-const mapping: { [key: string]: string } = {
+/** What each key of the English layout types in the Ukrainian one. */
+const mapping: Record<string, string> = {
     q: "й",
     w: "ц",
     e: "у",
@@ -68,14 +69,10 @@ const mapping: { [key: string]: string } = {
     "&": "?",
 };
 
-function ukrainianFromEnglishKeyboard(englishText: string): string {
+export function ukrainianFromEnglishKeyboard(englishText: string): string {
     let ukrainianText = "";
     for (const char of englishText) {
         ukrainianText += mapping[char] || char;
     }
     return ukrainianText;
 }
-
-// console.log(ukrainianFromEnglishKeyboard("cerf ,kznm"));
-
-export { ukrainianFromEnglishKeyboard };

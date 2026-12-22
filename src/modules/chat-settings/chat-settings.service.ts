@@ -3,8 +3,8 @@ import type { Api } from "grammy";
 import { logger } from "../../core/logger";
 import {
     dbGroup,
-    type GroupInput,
-    type GroupInputWithoutSettings,
+    type IGroupInput,
+    type IGroupInputWithoutSettings,
     getChatMemberCount,
 } from "../chats";
 import { settingsCache } from "./cache";
@@ -46,11 +46,9 @@ export async function getChatSettings(
     chat_id: bigint,
     defaultsIfDbFails = false,
 ): Promise<ChatSettings> {
-    //Cache
     const cached = settingsCache.get(chat_id);
     if (cached) return cached;
 
-    //BD
     let row;
     try {
         row = await dbGroup.get(chat_id);
@@ -99,7 +97,7 @@ export async function getChatSettingsParam<K extends keyof ChatSettings>(
 
 export function setChatSettings(
     api: Api,
-    chat: GroupInputWithoutSettings,
+    chat: IGroupInputWithoutSettings,
     settings: Partial<ChatSettings>,
     admin_id?: bigint,
 ) {
@@ -108,7 +106,7 @@ export function setChatSettings(
 
 async function saveChatSettings(
     api: Api,
-    chat: GroupInputWithoutSettings,
+    chat: IGroupInputWithoutSettings,
     settings: Partial<ChatSettings>,
     admin_id?: bigint,
 ) {
@@ -172,7 +170,7 @@ export async function toggleSetting(
 export async function formatChat(
     api: Api,
     chat: ChatFullInfo | Chat,
-): Promise<GroupInputWithoutSettings> {
+): Promise<IGroupInputWithoutSettings> {
     return {
         id: BigInt(chat.id),
         name: `${"title" in chat ? chat.title : "-"}`,
@@ -181,10 +179,10 @@ export async function formatChat(
     };
 }
 
-export async function formatChatWithUniqueSettings(
+async function formatChatWithUniqueSettings(
     api: Api,
     chat: ChatFullInfo | Chat,
-): Promise<GroupInput> {
+): Promise<IGroupInput> {
     return {
         id: BigInt(chat.id),
         name: `${"title" in chat ? chat.title : "-"}`,

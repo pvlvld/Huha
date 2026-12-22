@@ -10,7 +10,7 @@ function optional<T>(
     if (!value) return;
     const parsed = parse(value);
     if (parsed === undefined)
-        throw new Error(`Bruh, fix your .env! ${name} must be ${format}, got: ${value}`);
+        throw new Error(`Invalid .env: ${name} must be ${format}, got: ${value}`);
     return parsed;
 }
 
@@ -29,7 +29,7 @@ function parseUserIds(value: string) {
 
 function parseConfig() {
     for (const name of requiredEnv) {
-        if (!(name in process.env)) throw new Error(`Bruh, fix your .env! Where's the ${name}?`);
+        if (!(name in process.env)) throw new Error(`Invalid .env: ${name} is missing`);
     }
 
     return Object.freeze({
@@ -60,7 +60,5 @@ function parseConfig() {
 }
 
 const config = parseConfig();
-
-export type IConfig = typeof config;
 
 export default config;

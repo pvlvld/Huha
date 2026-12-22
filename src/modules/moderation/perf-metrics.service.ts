@@ -1,5 +1,5 @@
 // Owner-only runtime metrics: memory, cold start, ru-detection latency.
-// Exposed only via the DADDY-gated !status command.
+// Shown only to the bot owner, by !status.
 import { performance } from "node:perf_hooks";
 
 const SAMPLE_SIZE = 10_000;

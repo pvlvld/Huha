@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import Escape from "../../../src/core/escape";
-import getUserNameLink from "../../../src/core/user-link";
+import { userLink } from "../../../src/core/user-link";
 
 describe("Escape", () => {
     test("html turns markup into plain text", () => {
@@ -27,24 +27,14 @@ describe("Escape", () => {
     });
 });
 
-describe("getUserNameLink", () => {
-    test("links the escaped name of a user with a username by id", () => {
-        expect(getUserNameLink.html("<Taras>", "someone", 42)).toBe(
-            `<a href="tg://user?id=42">&lt;Taras&gt;</a>`,
-        );
-        expect(getUserNameLink.markdown("Taras_K", "someone", 42)).toBe(
-            "[Taras\\_K](tg://user?id=42)",
-        );
+describe("userLink", () => {
+    test("links the escaped name of a user by id", () => {
+        expect(userLink.html("<Taras>", 42)).toBe(`<a href="tg://user?id=42">&lt;Taras&gt;</a>`);
+        expect(userLink.markdown("Taras_K", 42)).toBe("[Taras\\_K](tg://user?id=42)");
     });
 
-    test("links a user without a username by id too", () => {
-        expect(getUserNameLink.html("Taras", undefined, 42)).toBe(
-            `<a href="tg://user?id=42">Taras</a>`,
-        );
-        expect(getUserNameLink.markdown("Taras", null, 42)).toBe("[Taras](tg://user?id=42)");
-        // A missing username may be stored in the database as the text "null".
-        expect(getUserNameLink.html("Taras", "null", 42)).toBe(
-            `<a href="tg://user?id=42">Taras</a>`,
-        );
+    test("leaves a plain name as it is", () => {
+        expect(userLink.html("Taras", 42)).toBe(`<a href="tg://user?id=42">Taras</a>`);
+        expect(userLink.markdown("Taras", 42)).toBe("[Taras](tg://user?id=42)");
     });
 });

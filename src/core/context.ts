@@ -16,7 +16,7 @@ export function asBotContext(ctx: Context, next: NextFunction) {
     return next();
 }
 
-export type MyUser = User & {
+type IUserWithFullName = User & {
     full_name: string;
 };
 
@@ -33,10 +33,10 @@ type MySupergroupChat = Chat.SupergroupChat & {
     settings: IChatSettings;
 };
 
-export type MyChat = Chat.PrivateChat | Chat.ChannelChat | MyGroupChat | MySupergroupChat;
+type MyChat = Chat.PrivateChat | Chat.ChannelChat | MyGroupChat | MySupergroupChat;
 
 export type MyContext = ConversationFlavor<BotContext> & {
-    get from(): MyUser | undefined;
+    get from(): IUserWithFullName | undefined;
     get chat(): MyChat | undefined;
 };
 

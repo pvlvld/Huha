@@ -1,5 +1,5 @@
 import type { GroupTextContext } from "../../core/context";
-import getUserNameLink from "../../core/user-link";
+import { userLink } from "../../core/user-link";
 import { fakeUsernameText } from "./moderation.texts";
 
 /** A link shown as "@name" that leads somewhere else, in a chat that removes those. */
@@ -11,8 +11,8 @@ export function hasFakeUsername(ctx: GroupTextContext) {
 }
 
 export function removeFakeUsername(ctx: GroupTextContext) {
-    const { full_name, username, id } = ctx.from;
-    ctx.reply(fakeUsernameText(getUserNameLink.html(full_name, username, id)), {
+    const { full_name, id } = ctx.from;
+    ctx.reply(fakeUsernameText(userLink.html(full_name, id)), {
         parse_mode: "HTML",
         link_preview_options: { is_disabled: true },
     }).catch(() => {});

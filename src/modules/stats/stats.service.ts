@@ -39,11 +39,11 @@ async function startNewStatsDay(api: Api) {
     await updateGroupsMemberCount(api);
 }
 
-async function getStats(): Promise<dbStats.StatsInput> {
+async function getStats(): Promise<dbStats.IStatsInput> {
     return {
         day: new Date(),
-        total_messages: MessageStats.get_msg(),
-        deleted_messages: MessageStats.get_del_msg(),
+        total_messages: MessageStats.getMessages(),
+        deleted_messages: MessageStats.getDeletedMessages(),
         groups: (await dbGroup.getGroupsCount()) ?? 0,
         users: await dbGroup.getTotalMembersCount(),
     };
@@ -51,19 +51,19 @@ async function getStats(): Promise<dbStats.StatsInput> {
 
 /** A stored count above the live one is from before a restart: it is added to the live one. */
 function mergeLiveAndDbStats(
-    live: dbStats.StatsInput,
-    stored: dbStats.StatsInput,
-): dbStats.StatsInput {
+    live: dbStats.IStatsInput,
+    stored: dbStats.IStatsInput,
+): dbStats.IStatsInput {
     let { total_messages, deleted_messages } = live;
 
     if (stored.total_messages > total_messages) {
         total_messages += stored.total_messages;
-        MessageStats.add_msg(stored.total_messages);
+        MessageStats.addMessages(stored.total_messages);
     }
 
     if (stored.deleted_messages > deleted_messages) {
         deleted_messages += stored.deleted_messages;
-        MessageStats.add_del_msg(stored.deleted_messages);
+        MessageStats.addDeletedMessages(stored.deleted_messages);
     }
 
     return { ...live, day: stored.day, total_messages, deleted_messages };

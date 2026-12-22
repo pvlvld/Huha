@@ -39,8 +39,8 @@ function storeDay(day: string, total_messages: number, deleted_messages = 0): vo
 test("the first run of a day stores what was counted so far", async () => {
     await createGroup({ owner: createUser(), settings: { gif: false }, memberCount: 30 });
     await createGroup({ owner: createUser(), settings: { gif: false }, memberCount: 12 });
-    MessageStats.add_msg(7);
-    MessageStats.add_del_msg(2);
+    MessageStats.addMessages(7);
+    MessageStats.addDeletedMessages(2);
 
     await runAt("2030-01-15T10:00:00Z");
 
@@ -53,10 +53,10 @@ test("the first run of a day stores what was counted so far", async () => {
 });
 
 test("nothing is stored between full hours, and every full hour updates the day", async () => {
-    MessageStats.add_msg(7);
+    MessageStats.addMessages(7);
     await runAt("2030-01-15T10:00:00Z");
 
-    MessageStats.add_msg(3);
+    MessageStats.addMessages(3);
     await tick(HOUR - 10_000);
     expect(db.stats.get("2030-01-15")).toMatchObject({ total_messages: 7 });
 
@@ -67,8 +67,8 @@ test("nothing is stored between full hours, and every full hour updates the day"
 
 test("after a restart, new messages are added to those stored earlier that day, only once", async () => {
     storeDay("2030-01-15", 100, 20);
-    MessageStats.add_msg(5);
-    MessageStats.add_del_msg(1);
+    MessageStats.addMessages(5);
+    MessageStats.addDeletedMessages(1);
 
     await runAt("2030-01-15T10:00:00Z");
     expect(db.stats.get("2030-01-15")).toMatchObject({ total_messages: 105, deleted_messages: 21 });
@@ -79,7 +79,7 @@ test("after a restart, new messages are added to those stored earlier that day, 
 
 test("after a restart, stored messages are lost when more new ones came before the first run", async () => {
     storeDay("2030-01-15", 100);
-    MessageStats.add_msg(150);
+    MessageStats.addMessages(150);
 
     await runAt("2030-01-15T10:00:00Z");
 
@@ -94,20 +94,20 @@ test("at midnight in Kyiv the counters restart and member counts are refreshed",
         memberCount: 10,
     });
     telegram.addChat({ info: group, members: new Map(), memberCount: 42 });
-    MessageStats.add_msg(100);
+    MessageStats.addMessages(100);
 
     await runAt("2030-01-14T22:00:00Z"); // 00:00 on January 15 in Kyiv
 
-    expect(MessageStats.get_msg()).toBe(0);
+    expect(MessageStats.getMessages()).toBe(0);
     expect(db.groups.get(BigInt(group.id))?.member_count).toBe(42);
 });
 
 test("messages of one Kyiv day are counted again in the next one", async () => {
     storeDay("2030-01-14", 100);
-    MessageStats.add_msg(100);
+    MessageStats.addMessages(100);
 
     await runAt("2030-01-14T22:00:00Z"); // 00:00 on January 15 in Kyiv
-    MessageStats.add_msg(5);
+    MessageStats.addMessages(5);
     // One hour at a time, so that every run finishes before the next one.
     await tick(HOUR);
     await tick(HOUR);

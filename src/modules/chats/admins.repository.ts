@@ -1,6 +1,6 @@
 import { logger } from "../../core/logger";
 import { Prisma } from "@prisma/client";
-import type { GroupInput, IAdminRecord } from "./chats.types";
+import type { IGroupInput, IAdminRecord } from "./chats.types";
 import prisma from "../../infra/prisma";
 import config from "../../config";
 import { stringify } from "../../core/stringify";
@@ -12,7 +12,7 @@ export function splitRecord({ status, has_moder_perm, ...admin }: IAdminRecord) 
     return { admin, role: { status, has_moder_perm } };
 }
 
-const createAdminWithGroup = async (adminWithPerm: IAdminRecord, group: GroupInput) => {
+const createAdminWithGroup = async (adminWithPerm: IAdminRecord, group: IGroupInput) => {
     if (DEBUG) {
         logger.info(`admin.createAdminWithGroup\n${stringify(adminWithPerm)}\n${stringify(group)}`);
     }
@@ -36,7 +36,7 @@ const createAdminWithGroup = async (adminWithPerm: IAdminRecord, group: GroupInp
     });
 };
 
-const updateAdminWithGroup = async (adminWithPerm: IAdminRecord, group: GroupInput) => {
+const updateAdminWithGroup = async (adminWithPerm: IAdminRecord, group: IGroupInput) => {
     if (DEBUG) {
         logger.info(`admin.updateAdminWithGroup\n${stringify(adminWithPerm)}\n${stringify(group)}`);
     }
@@ -57,7 +57,7 @@ const updateAdminWithGroup = async (adminWithPerm: IAdminRecord, group: GroupInp
 
 export const upsertAdminWithGroup = async (
     adminWithPerm: IAdminRecord,
-    group: GroupInput,
+    group: IGroupInput,
     retries = 2,
 ) => {
     const admin_to_group = await prisma.adminToGroup.findFirst({
@@ -130,7 +130,7 @@ export const getManyWithPerm = async (group_id: bigint) => {
 
 export const getAdminGroups = async (
     admin_id: bigint,
-): Promise<(GroupInput & Pick<IAdminRecord, "status" | "has_moder_perm">)[]> => {
+): Promise<(IGroupInput & Pick<IAdminRecord, "status" | "has_moder_perm">)[]> => {
     if (DEBUG) {
         logger.info(`admin.getAdminGroups\n${admin_id}`);
     }
@@ -174,7 +174,7 @@ export const remove = async (admin_id: bigint, chat_id: bigint) => {
         })
         .catch((e) => {
             if (e instanceof Prisma.PrismaClientKnownRequestError) {
-                // Dont throw an error in case when admin to del is not found
+                // Nothing to delete is not an error.
                 if (e.code === "P2025") return;
             }
             logger.error(e);

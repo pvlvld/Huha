@@ -29,7 +29,7 @@ export function removeRussian(ctx: GroupTextContext, text: string): boolean {
     warnAndDelete(ctx, verdict.words).catch((e) =>
         logger.error("Can`t warn about a removed message", e),
     );
-    MessageStats.count_del_msg();
+    MessageStats.countDeletedMessage();
     reportRemoval(ctx, verdict.text, verdict.words);
     return true;
 }
