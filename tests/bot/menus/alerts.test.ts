@@ -9,7 +9,7 @@ import {
     telegram,
 } from "../../support/bot";
 import { bot } from "../../support/bot";
-import { updateChatSettingsParam } from "../../../src/modules/chat-settings/chatSettings";
+import { updateChatSettingsParam } from "../../../src/modules/chat-settings";
 import { alerts, clickHelp, label, openMenu, ownerInMenu, pressRaw } from "./menuHelpers";
 
 describe("warnings", () => {

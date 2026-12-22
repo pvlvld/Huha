@@ -1,6 +1,6 @@
 import type { ChatPermissions } from "@grammyjs/types";
 import type { MyGroupContext } from "../../core/context";
-import { isFromAdmin } from "../../core/permissions";
+import { isFromAdmin } from "../chats";
 import { logger } from "../../core/logger";
 
 const mute_permissions: ChatPermissions = {

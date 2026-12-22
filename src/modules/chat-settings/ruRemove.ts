@@ -1,7 +1,7 @@
 import { STATUS_UK } from "./menus/utils";
 import config from "../../config";
 import { toggleSetting } from "./chatSettings";
-import { isFromAdmin } from "../../core/permissions";
+import { isFromAdmin } from "../chats";
 import { MyGroupContext } from "../../core/context";
 
 async function ruRemove(ctx: MyGroupContext) {

@@ -23,3 +23,8 @@ export type ChatSettingsKeys = keyof ChatSettings;
 export type ChatSettingsValues = PossiblyValues<ChatSettings>;
 export type ChatSettingsOnlyBooleanKeys = keyof ExcludeNonBooleanProperties<ChatSettings>;
 export type ChatSettingsOnlyNumberKeys = keyof ExcludeNonNumberProperties<ChatSettings>;
+
+declare module "../../core/context" {
+    // Gives `ctx.chat.settings` every setting.
+    interface IChatSettings extends ChatSettings {}
+}

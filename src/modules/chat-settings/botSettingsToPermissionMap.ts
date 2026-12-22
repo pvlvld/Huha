@@ -1,4 +1,4 @@
-import type { GroupAdministratorPermissions } from "../chats/chatAdmin.types";
+import type { GroupAdministratorPermissions } from "../chats";
 
 export type AvailableSettingKeysToPerm =
     | "ru_remove"

@@ -1,6 +1,6 @@
 import { logger } from "../../core/logger";
 import config from "../../config";
-import { deleteMessage } from "../moderation/deleteMessage";
+import { deleteMessage } from "../moderation";
 import { MyGroupContext } from "../../core/context";
 
 export async function logChatInfo(ctx: MyGroupContext) {

@@ -3,7 +3,7 @@ import { MyContext } from "../../../core/context";
 import { getChatSettings, getChatSettingsParam, toggleSetting } from "../chatSettings";
 import moment from "moment";
 import redis from "../../../infra/redis";
-import { getSlowModeRestrictionKeyBase } from "../../moderation/slowMode";
+import { getSlowModeRestrictionKeyBase } from "../slowModeKeys";
 
 const settings_slow_mode = new Menu<MyContext>("settings-slow-mode")
     .dynamic(async (ctx) => {

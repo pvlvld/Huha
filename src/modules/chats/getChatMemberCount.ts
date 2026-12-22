@@ -1,5 +1,5 @@
 import { type Api, GrammyError } from "grammy";
-import CACHE from "../../core/cache";
+import CACHE from "./cache";
 import { logger } from "../../core/logger";
 
 async function getChatMemberCount(api: Api, chat_id: number | bigint): Promise<number> {

@@ -1,6 +1,6 @@
 import config from "../../config";
 import type { MyContext } from "../../core/context";
-import { getStatusText, resetMetrics } from "../moderation/perfMetrics";
+import { getStatusText, resetMetrics } from "../moderation";
 
 // Owner only. `!status` replies in the same chat; `!status reset` clears the detection samples.
 export async function status(ctx: MyContext) {

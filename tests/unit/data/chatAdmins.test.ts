@@ -13,7 +13,7 @@ import {
 import { db } from "../../support/fakePrisma";
 import * as dbAdmin from "../../../src/modules/chats/admin";
 import { bot } from "../../support/bot";
-import { getChatAdmins } from "../../../src/modules/chat-settings/chatSettings";
+import { getChatAdmins } from "../../../src/modules/chats";
 import { refreshChatAdmins } from "../../../src/modules/chats/getChatAdmins";
 
 const MINUTE = 60_000;

@@ -12,7 +12,7 @@ export const TEST_ENV = {
     TZ: "UTC",
     BOT_TOKEN: "100000001:TEST-TOKEN",
     DADDY: String(OWNER_ID),
-    // Any non-empty value turns on logging in src/db.
+    // Any non-empty value turns on logging in the repositories.
     DEBUG: "",
     PRIVILEGED_CHAT_ID: String(PRIVILEGED_CHAT_ID),
     HEART_REACTION_USER_IDS: String(HEART_USER_ID),

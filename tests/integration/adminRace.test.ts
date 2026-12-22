@@ -6,7 +6,7 @@ import { newAdmin, newGroup } from "./records";
 import * as dbAdmin from "../../src/modules/chats/admin";
 import * as dbGroup from "../../src/modules/chats/group";
 import { getChatAdminsCache } from "../../src/modules/chats/getChatAdmins";
-import { getChatSettings } from "../../src/modules/chat-settings/chatSettings";
+import { getChatSettings } from "../../src/modules/chat-settings";
 
 /**
  * Forces the race instead of hoping for it. Another connection inserts a row without committing, so queries

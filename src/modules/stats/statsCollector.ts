@@ -1,7 +1,6 @@
 import { logger } from "../../core/logger";
-import type { StatsInput } from "../chats/db.types";
+import { dbGroup as DBGroups, type StatsInput } from "../chats";
 import * as DBStats from "./stats";
-import * as DBGroups from "../chats/group";
 import MessageStats from "./messageStats";
 import * as cron from "node-cron";
 import type { Api } from "grammy";

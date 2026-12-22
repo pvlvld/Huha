@@ -1,6 +1,6 @@
 import type { Api } from "grammy";
 import { GroupAdministratorPermissions } from "./chatAdmin.types";
-import CACHE from "../../core/cache";
+import CACHE from "./cache";
 import chatMemberToAdminPermissions from "./chatMemberToAdminPermissions";
 
 async function getBotPermissions(api: Api, bot_id: number, chat_id: number | bigint) {

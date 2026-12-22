@@ -1,4 +1,4 @@
-import type { GroupAdministratorPermissions } from "../chats/chatAdmin.types";
+import type { GroupAdministratorPermissions } from "../chats";
 
 const botPermissionsToErrorMap = new Map<keyof GroupAdministratorPermissions | undefined, string>();
 

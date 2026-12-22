@@ -24,7 +24,7 @@ import settings_alert from "./settings-alert";
 import settings_alert_ttl from "./settings-alert-ttl";
 import settings_alert_messages from "./settings-alert-messages";
 import settings_copy from "./settings-copy";
-import getBotPermissions from "../../chats/getBotPermissions";
+import { getBotPermissions } from "../../chats";
 import settings_slow_mode from "./settings-slow-mode";
 import settings_cas from "./settings-cas";
 import config from "../../../config";

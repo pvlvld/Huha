@@ -2,7 +2,8 @@ import type { Api } from "grammy";
 import type { AdminInput, GroupInput, IChatAdmins } from "./db.types";
 import { formatAdminMany } from "./formatAdmins";
 import * as dbAdmin from "./admin";
-import CACHE from "../../core/cache";
+import CACHE from "./cache";
+import { chatSettings } from "./chatSettingsHooks";
 import { logger } from "../../core/logger";
 import { LRUCache } from "lru-cache";
 
@@ -13,7 +14,7 @@ const adminsRefreshThrottle = new LRUCache<string, true>({ max: 5000, ttl: 60 * 
  * The admin list of a chat, from the cache, Telegram or the database. Saving a list needs the chat as it is
  * stored, settings included, and that in turn needs the list: `describeChat` is passed in to break the circle.
  */
-export function createChatAdmins(describeChat: (api: Api, chat_id: bigint) => Promise<GroupInput>) {
+function createChatAdmins(describeChat: (api: Api, chat_id: bigint) => Promise<GroupInput>) {
     async function getChatAdmins(api: Api, chat_id: bigint): Promise<IChatAdmins> {
         if (CACHE.chat.admins.has(chat_id)) return getChatAdminsCache(chat_id);
 
@@ -65,6 +66,10 @@ export function createChatAdmins(describeChat: (api: Api, chat_id: bigint) => Pr
 
     return { getChatAdmins, getChatOwner };
 }
+
+export const { getChatAdmins, getChatOwner } = createChatAdmins((api, chat_id) =>
+    chatSettings.describeChat(api, chat_id),
+);
 
 /** Re-fetch admins from the API, at most once per minute per chat. Returns false if throttled or failed. */
 export async function refreshChatAdmins(api: Api, chat_id: bigint): Promise<boolean> {

@@ -1,11 +1,8 @@
 import { logger } from "../../core/logger";
 import { Menu, MenuRange } from "@grammyjs/menu";
 import { MyGroupContext } from "../../core/context";
-import { isFromAdmin } from "../../core/permissions";
+import { getChatAdmins, getChatOwner, isFromAdmin, refreshChatAdmins } from "../chats";
 import { extractMetadata } from "./metadata";
-import { getChatOwner } from "../chat-settings/chatSettings";
-import { getChatAdmins } from "../chat-settings/chatSettings";
-import { refreshChatAdmins } from "../chats/getChatAdmins";
 import Escape from "../../core/escape";
 
 function answer(ctx: MyGroupContext, text: string, show_alert = false) {

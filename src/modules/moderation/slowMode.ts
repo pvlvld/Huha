@@ -1,14 +1,6 @@
 import type { Api } from "grammy";
 import redis from "../../infra/redis";
-import { getChatSettings } from "../chat-settings/chatSettings";
-
-export function getSlowModeRestrictionKeyBase(chat_id: number) {
-    return `chat:${chat_id}:user_slow_mode:`;
-}
-
-export function getSlowModeRestrictionKey(chat_id: number, user_id: number) {
-    return `chat:${chat_id}:user_slow_mode:${user_id}`;
-}
+import { getChatSettings, getSlowModeRestrictionKey } from "../chat-settings";
 
 export async function isUserSlowModeRestricted(chat_id: number, user_id: number): Promise<boolean> {
     const ttl = await redis.ttl(getSlowModeRestrictionKey(chat_id, user_id));

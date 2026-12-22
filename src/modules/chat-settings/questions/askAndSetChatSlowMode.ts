@@ -5,7 +5,7 @@ import { refuseSettings } from "../settingsAccess";
 import { updateChatSettingsParam } from "../chatSettings";
 import { type MyContext, type MyConversation } from "../../../core/context";
 import redis from "../../../infra/redis";
-import { getSlowModeRestrictionKeyBase } from "../../moderation/slowMode";
+import { getSlowModeRestrictionKeyBase } from "../slowModeKeys";
 
 const weekInMinutes = 7 * 24 * 60;
 function askAndSetChatSlowMode(api: Api) {

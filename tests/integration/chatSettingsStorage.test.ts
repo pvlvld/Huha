@@ -7,7 +7,7 @@ import {
     toggleSetting,
     updateChatSettingsParam,
 } from "../../src/modules/chat-settings/chatSettings";
-import CACHE from "../../src/core/cache";
+import { forgetChat } from "../../src/modules/chats/cache";
 
 describeIntegration("chat settings in Postgres", () => {
     test("changed settings are read back after the bot forgets everything it had in memory", async () => {
@@ -19,7 +19,7 @@ describeIntegration("chat settings in Postgres", () => {
         await eventually(async () =>
             expect(await storedSettings(group)).toMatchObject({ ru_threshold: 7 }),
         );
-        CACHE.chat.del_chat(id);
+        forgetChat(id);
 
         expect(await getChatSettings(bot.api, id)).toMatchObject({
             gif: false,

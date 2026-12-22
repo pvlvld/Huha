@@ -40,7 +40,7 @@ without `test` in the name, and Redis on port 6379.
 | -------------- | --------------------------------------------------- | ------------------------------------------- |
 | `unit/`        | Pure functions                                      | In-memory fakes                             |
 | `bot/`         | Updates sent through the real bot from `src/app.ts` | In-memory fakes                             |
-| `integration/` | `src/db`, SQL, Redis commands                       | Real, with a Postgres schema for every file |
+| `integration/` | Repositories, SQL, Redis commands                   | Real, with a Postgres schema for every file |
 | `support/`     | The harness                                         |                                             |
 
 The folder decides the layer: a file under `tests/integration/` gets the real clients, any other file gets the fakes.
@@ -167,7 +167,7 @@ Direct access to the fakes, for `unit/` and `bot/`: `db` and `breakDatabase()` f
 import { expect, test } from "bun:test";
 import { createGroup, storedSettings } from "../support/bot"; // first, see "Import order"
 import { describeIntegration, eventually } from "../support/integration";
-import * as dbGroup from "../../src/db/group";
+import * as dbGroup from "../../src/modules/chats/group";
 
 describeIntegration("groups in Postgres", () => {
     test("a removed group is gone", async () => {
@@ -194,9 +194,9 @@ Never change `src` to make a test pass. Pin what happens now and say why it look
 
 ## Traps
 
-- **Import order.** The source has circular imports. Importing a menu, a conversation or some handlers directly fails with
-  `Cannot access '...' before initialization`. Import `../support/bot` before anything from `src` that reaches
-  `src/app.ts`. Modules without such imports (most of `src/utils`, text helpers) can be imported alone, which is faster.
+- **Module boundaries.** Import a module through its `index.ts`; a file inside it only to test that unit on its own.
+  `unit/core/imports.test.ts` checks `src` for cycles and for the order of the modules. Importing `chats` alone does
+  not connect the chat settings it needs to save admin lists: import `chat-settings` or `../support/bot` too.
 - **Caches live as long as the file.** Settings, admins, linked channels, bot rights and CAS results are cached in memory by
   chat or user id. Create new chats and users in every test, never in `beforeAll` or with a fixed id. Changing the database or
   the member list after the bot has seen the chat may have no effect.

@@ -86,3 +86,31 @@ test("a module is imported from outside only through its index.ts", () => {
 
     expect(reaching).toEqual([]);
 });
+
+/** Which modules each module may import: the order is chats, chat-settings, moderation, then the rest. */
+const MAY_USE: Record<string, string[]> = {
+    chats: [],
+    stats: ["chats"],
+    "chat-settings": ["chats"],
+    moderation: ["chats", "chat-settings", "stats"],
+    "owner-tools": ["chats", "chat-settings", "moderation"],
+    extras: ["chats", "chat-settings", "moderation"],
+    "join-requests": ["chats", "chat-settings", "moderation"],
+};
+const SHARED = ["core/", "infra/", "config/", "detection/"];
+
+test("imports only go towards the core", () => {
+    const moduleOf = (file: string) => name(file).match(/^modules\/([^/]+)\//)?.[1];
+    const wrong = files.flatMap((file) => {
+        const from = moduleOf(file);
+        const shared = SHARED.some((dir) => name(file).startsWith(dir));
+        return allImports(file)
+            .filter((target) => {
+                const to = moduleOf(target);
+                return to && to !== from && (shared || (from && !MAY_USE[from]?.includes(to)));
+            })
+            .map((target) => `${name(file)} > ${name(target)}`);
+    });
+
+    expect(wrong).toEqual([]);
+});

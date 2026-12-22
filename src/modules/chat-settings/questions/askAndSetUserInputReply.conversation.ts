@@ -4,7 +4,7 @@ import { GrammyError } from "grammy";
 import { type MyContext, type MyConversation } from "../../../core/context";
 import { refuseSettings } from "../settingsAccess";
 import { getChatSettings, updateChatSettingsParam } from "../chatSettings";
-import { insertMessageTemplate } from "../../moderation/insertMessageTemplates";
+import { insertMessageTemplate } from "../insertMessageTemplates";
 
 export function askAndSetUserInputReply(api: Api) {
     // The bot's own API, not `ctx.api`: the plugin would record and replay the calls of the latter.

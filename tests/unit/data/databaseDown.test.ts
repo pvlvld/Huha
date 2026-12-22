@@ -5,8 +5,8 @@ import { OWNER_ID } from "../../support/env";
 import * as dbAdmin from "../../../src/modules/chats/admin";
 import * as dbGroup from "../../../src/modules/chats/group";
 import * as dbStats from "../../../src/modules/stats/stats";
-import { getChatAdmins } from "../../../src/modules/chat-settings/chatSettings";
-import { getChatSettings } from "../../../src/modules/chat-settings/chatSettings";
+import { getChatAdmins } from "../../../src/modules/chats";
+import { getChatSettings } from "../../../src/modules/chat-settings";
 
 const GROUP = { id: -1001n, name: "Book club", username: null, settings: "{}", member_count: 1 };
 const ADMIN = { id: 1n, name: "Olena", username: null, status: "administrator", has_moder_perm: true } as const;

@@ -8,7 +8,7 @@ import { describeIntegration, eventually } from "../support/integration";
 import {
     getSlowModeRestrictionKey,
     getSlowModeRestrictionKeyBase,
-} from "../../src/modules/moderation/slowMode";
+} from "../../src/modules/chat-settings/slowModeKeys";
 import redis from "../../src/infra/redis";
 
 const ONE_WEEK_IN_MINUTES = 7 * 24 * 60;

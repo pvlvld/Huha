@@ -1,6 +1,6 @@
 import type { Message } from "@grammyjs/types";
 import { reportError } from "../../core/errors";
-import CACHE from "../../core/cache";
+import CACHE from "./cache";
 import { logger } from "../../core/logger";
 import reply_moderation_menu from "./reply-moderation";
 import type { MyGroupContext } from "../../core/context";

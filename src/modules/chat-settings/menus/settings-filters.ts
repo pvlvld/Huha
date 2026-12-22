@@ -1,8 +1,7 @@
 import { Menu } from "@grammyjs/menu";
+import { getChatAdmins, getChatOwner } from "../../chats";
 import { MyContext } from "../../../core/context";
 import resetChatSettings from "../resetChatSettings";
-import { getChatOwner } from "../chatSettings";
-import { getChatAdmins } from "../chatSettings";
 import Escape from "../../../core/escape";
 
 const settings_filters = new Menu<MyContext>("settings-filters")

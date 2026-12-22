@@ -1,7 +1,7 @@
 import type { ChatSettingsKeys } from "./settings.types";
 import botPermissionsToErrorMap from "./botPermissionsToErrorMap";
 import botSettingsToPermissionMap from "./botSettingsToPermissionMap";
-import getBotPermissions from "../chats/getBotPermissions";
+import { getBotPermissions } from "../chats";
 import type { Api } from "grammy";
 
 async function getBotPermissionForSettingInfo(

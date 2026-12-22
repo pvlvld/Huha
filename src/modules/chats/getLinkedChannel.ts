@@ -1,6 +1,6 @@
 import type { Api } from "grammy";
 import { reportError } from "../../core/errors";
-import CACHE from "../../core/cache";
+import CACHE from "./cache";
 
 // TODO: Test how work, if sossible - avoid
 export async function getLinkedChannel(api: Api, chat_id: bigint): Promise<number | undefined> {

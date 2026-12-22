@@ -1,9 +1,8 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
+import { getChatAdmins, getChatOwner } from "../../chats";
 import type { MyContext } from "../../../core/context";
 import { formatChat, getChatSettings, setChatSettings } from "../chatSettings";
 import { getAdminGroups } from "../settingsAccess";
-import { getChatOwner } from "../chatSettings";
-import { getChatAdmins } from "../chatSettings";
 import Escape from "../../../core/escape";
 
 const settings_copy = new Menu<MyContext>("settings-copy", {

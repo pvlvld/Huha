@@ -1,6 +1,6 @@
 import config from "../../config";
 import { parseCmdArgs } from "../../core/parseCmdArgs";
-import { ruWords } from "../moderation/dictionary";
+import { ruWords } from "../moderation";
 import { Context } from "grammy";
 
 export function trieCommand(ctx: Context) {

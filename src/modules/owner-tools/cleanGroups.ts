@@ -2,7 +2,7 @@ import { GrammyError } from "grammy";
 import { logger } from "../../core/logger";
 import prisma from "../../infra/prisma";
 import sleep from "../../core/sleep";
-import { removeAdminsWithoutGroups } from "../chats/admin";
+import { dbAdmin } from "../chats";
 import config from "../../config";
 import { MyGroupContext } from "../../core/context";
 import { autoRetry } from "@grammyjs/auto-retry";
@@ -29,7 +29,7 @@ export async function cleanGroups(ctx: MyGroupContext) {
     logger.info(resultMsg);
     ctx.api.sendMessage(config.DADDY, resultMsg);
 
-    removeAdminsWithoutGroups();
+    dbAdmin.removeAdminsWithoutGroups();
 }
 
 async function isBotLeft(ctx: MyGroupContext, chat_id: number): Promise<boolean> {

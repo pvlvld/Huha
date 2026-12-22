@@ -1,6 +1,6 @@
 import type { MyGroupContext } from "../../core/context";
 import { logger } from "../../core/logger";
-import { parseTargetId } from "../moderation/banUser";
+import { parseTargetId } from "../moderation";
 import config from "../../config";
 
 export async function wipeUser(ctx: MyGroupContext) {

@@ -1,10 +1,10 @@
 import type { MyGroupContext } from "../../core/context";
 import type { Message } from "@grammyjs/types";
 import { reportError } from "../../core/errors";
-import { isFromAdmin } from "../../core/permissions";
+import { isFromAdmin } from "../chats";
 import { isReply } from "../../core/isReply";
 import { sendMessage } from "./sendMessage";
-import { getChatSettings } from "../chat-settings/chatSettings";
+import { getChatSettings } from "../chat-settings";
 
 // TODO:
 // - possibility to temporary ban user

@@ -1,7 +1,6 @@
 import type { Api, Context } from "grammy";
-import * as DB from "../chats/admin";
 import config from "../../config";
-import CACHE, { type IAdminGroups } from "../../core/cache";
+import { adminChatsCache, dbAdmin as DB, type IAdminGroups } from "../chats";
 
 export const NOT_ADMIN_ANYMORE = "Схоже, що ти вже не адмін в цій групі :(";
 export const NO_SETTINGS_RIGHTS =
@@ -14,7 +13,7 @@ const mayConfigure = (admin_id: bigint, { status, has_moder_perm }: StoredGroups
     admin_id === BigInt(config.DADDY) || status === "creator" || has_moder_perm;
 
 export async function getAdminGroups(admin_id: bigint) {
-    let groups = CACHE.admin.chats.get(admin_id);
+    let groups = adminChatsCache.get(admin_id);
     if (Object.keys(groups).length > 0) return groups;
 
     const db_groups = (await DB.getAdminGroups(admin_id)).filter((group) =>
@@ -46,10 +45,10 @@ export async function verifyGroupAdmin(
 
     if (!isAdmin) {
         await DB.remove(BigInt(admin_id), BigInt(group_id)).catch(() => {});
-        const cached = CACHE.admin.chats.get(BigInt(admin_id));
+        const cached = adminChatsCache.get(BigInt(admin_id));
         if (cached[group_id]) {
             const { [group_id]: _, ...others } = cached;
-            CACHE.admin.chats.set(BigInt(admin_id), others);
+            adminChatsCache.set(BigInt(admin_id), others);
         }
         return NOT_ADMIN_ANYMORE;
     }
@@ -60,7 +59,7 @@ export async function verifyGroupAdmin(
     ) {
         if (admin_id === config.DADDY) return;
         await DB.setModerPerm(BigInt(admin_id), BigInt(group_id), false);
-        CACHE.admin.chats.del(BigInt(admin_id));
+        adminChatsCache.del(BigInt(admin_id));
         return NO_SETTINGS_RIGHTS;
     }
 }

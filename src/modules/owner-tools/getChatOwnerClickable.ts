@@ -1,5 +1,5 @@
 import { type MyContext } from "../../core/context";
-import { getChatAdmins } from "../chat-settings/chatSettings";
+import { getChatAdmins } from "../chats";
 import { parseCmdArgs } from "../../core/parseCmdArgs";
 import config from "../../config";
 

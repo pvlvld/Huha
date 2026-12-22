@@ -3,10 +3,10 @@ import type { MyGroupContext } from "../../core/context";
 import { reportError } from "../../core/errors";
 import { logger } from "../../core/logger";
 import { RU_STICKERS } from "./restricted.stickers";
-import { isFromAdmin } from "../../core/permissions";
+import { isFromAdmin } from "../chats";
 import { Filter } from "grammy";
 import restrictMember from "./restrictMember";
-import MessageStats from "../stats/messageStats";
+import { MessageStats } from "../stats";
 
 export async function stickerHandler(ctx: Filter<MyGroupContext, ":sticker">): Promise<boolean> {
     if (!ctx.msg?.sticker?.set_name) return false;

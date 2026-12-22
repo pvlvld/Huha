@@ -9,7 +9,7 @@ import {
 } from "../../support/bot";
 import { openMenu } from "../menus/menuHelpers";
 import { askedFor, reply, sentTexts } from "./conversationHelpers";
-import { updateChatSettingsParam } from "../../../src/modules/chat-settings/chatSettings";
+import { updateChatSettingsParam } from "../../../src/modules/chat-settings";
 
 const PATH = ["Попередження", "Повідомлення"];
 const ask = (texts: readonly string[]) => askedFor(PATH, "➕", { reply_msg: [...texts] });

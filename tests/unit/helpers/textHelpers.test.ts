@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { getCommandRegExp } from "../../../src/core/commands";
+import { bangCommands, getCommandRegExp } from "../../../src/core/commands";
 import { parseCmdArgs } from "../../../src/core/parseCmdArgs";
 import { prepareStringForMarkdown } from "../../../src/core/prepareStringForMarkdown";
 
@@ -53,5 +53,35 @@ describe("prepareStringForMarkdown", () => {
         expect(prepareStringForMarkdown(`${link} [a[b](t.me/c/1)`)).toBe(
             `${link} \\[a[b](t.me/c/1)`,
         );
+    });
+});
+
+describe("bangCommands", () => {
+    const runs = async (text: string, allowed = true) => {
+        let ran = false;
+        let passed = false;
+        const command = bangCommands(() => allowed, { setLocaleBotName: () => void (ran = true) });
+        await command({ message: { text } } as never, async () => void (passed = true));
+        expect(passed).toBe(!ran);
+        return ran;
+    };
+
+    test.each([
+        "!setLocaleBotName",
+        "!SETLOCALEBOTNAME uk",
+        "!setLocaleBotName\nuk",
+        "!setLocaleBotName\u00a0uk",
+        "!setLocaleBotNames",
+        "!setLocaleBotName,",
+        " !setLocaleBotName",
+        "setLocaleBotName",
+        "!",
+        "",
+    ])("matches %j as getCommandRegExp does", async (text) => {
+        expect(await runs(text)).toBe(getCommandRegExp("setLocaleBotName").test(text));
+    });
+
+    test("passes on whoever may not use the command", async () => {
+        expect(await runs("!setLocaleBotName", false)).toBe(false);
     });
 });

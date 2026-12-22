@@ -3,10 +3,10 @@ import type { MyGroupContext } from "../../core/context";
 import { reportError } from "../../core/errors";
 import { logger } from "../../core/logger";
 import { RU_GIFS } from "./restricted.gifs";
-import { isFromAdmin } from "../../core/permissions";
+import { isFromAdmin } from "../chats";
 import { Filter } from "grammy";
 import restrictMember from "./restrictMember";
-import MessageStats from "../stats/messageStats";
+import { MessageStats } from "../stats";
 
 export async function gifHandler(ctx: Filter<MyGroupContext, ":animation">): Promise<boolean> {
     const file_unique_id = ctx.msg?.document?.file_unique_id;

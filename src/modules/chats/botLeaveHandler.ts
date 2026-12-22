@@ -1,8 +1,8 @@
 import type { Api } from "grammy";
 import config from "../../config";
 import * as dbGroup from "./group";
-import { getChatAdmins } from "../chat-settings/chatSettings";
-import CACHE from "../../core/cache";
+import { getChatAdmins } from "./getChatAdmins";
+import { forgetChat } from "./cache";
 
 export async function botLeaveHandler(api: Api, chat_id: bigint) {
     await api
@@ -13,7 +13,7 @@ export async function botLeaveHandler(api: Api, chat_id: bigint) {
         .catch(() => {});
 
     dbGroup.remove(chat_id);
-    CACHE.chat.del_chat(chat_id);
+    forgetChat(chat_id);
 }
 
 async function getAdminsString(api: Api, chat_id: bigint) {

@@ -1,6 +1,6 @@
 import { Filter } from "grammy";
 import { MyContext } from "../../core/context";
-import { getChatSettings } from "../chat-settings/chatSettings";
+import { getChatSettings } from "../chat-settings";
 
 async function joinRequestHandler(ctx: Filter<MyContext, "chat_join_request">) {
     const chat_settings = await getChatSettings(ctx.api, BigInt(ctx.chat.id), true);

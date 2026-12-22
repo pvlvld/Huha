@@ -1,7 +1,6 @@
 import type { User, Chat } from "@grammyjs/types";
 import { Context, type ChatTypeContext, type Filter, type NextFunction } from "grammy";
 import type { Conversation, ConversationFlavor } from "@grammyjs/conversations";
-import type { ChatSettings } from "../modules/chat-settings/settings.types";
 import { getMessageText } from "./messageText";
 
 export class BotContext extends Context {
@@ -21,12 +20,17 @@ export type MyUser = User & {
     full_name: string;
 };
 
+/** The settings of a group. Only what `chats` reads is named here, chat-settings declares the rest. */
+export interface IChatSettings {
+    readonly ignore_roles: boolean;
+}
+
 type MyGroupChat = Chat.GroupChat & {
-    settings: ChatSettings;
+    settings: IChatSettings;
 };
 
 type MySupergroupChat = Chat.SupergroupChat & {
-    settings: ChatSettings;
+    settings: IChatSettings;
 };
 
 export type MyChat = Chat.PrivateChat | Chat.ChannelChat | MyGroupChat | MySupergroupChat;

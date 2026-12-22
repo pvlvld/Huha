@@ -1,20 +1,25 @@
-import type { GroupInput, GroupInputWithoutSettings } from "../chats/db.types";
+import type { GroupInput, GroupInputWithoutSettings } from "../chats";
 import type { Chat, ChatFullInfo } from "@grammyjs/types";
 import type { Api } from "grammy";
 import { DEFAULT_CHAT_SETTINGS } from "./defaultChatSettings";
-import { createChatAdmins } from "../chats/getChatAdmins";
-import * as group from "../chats/group";
+import {
+    connectChatSettings,
+    dbGroup as group,
+    getChatAdmins,
+    getChatMemberCount,
+    getChatOwner,
+} from "../chats";
 import * as Settings from "./settings.types";
 import type { Writeable } from "../../core/util.types";
-import getChatMemberCount from "../chats/getChatMemberCount";
-import CACHE from "../../core/cache";
+import { settingsCache } from "./cache";
 import { logger } from "../../core/logger";
 import Escape from "../../core/escape";
 
-/** Admin lists live here because they and the chat settings need each other. */
-export const { getChatAdmins, getChatOwner } = createChatAdmins(async (api, chat_id) =>
-    formatChatWithUniqueSettings(api, await api.getChat(Number(chat_id))),
-);
+connectChatSettings({
+    describeChat: async (api, chat_id) =>
+        formatChatWithUniqueSettings(api, await api.getChat(Number(chat_id))),
+    forgetChat: (chat_id) => settingsCache.delete(chat_id),
+});
 
 /** What a chat without settings of its own has. Also marks, in the cache, a chat that is not in the database. */
 const DEFAULTS = DEFAULT_CHAT_SETTINGS as Settings.ChatSettings;
@@ -47,7 +52,7 @@ export async function getChatSettings(
     defaultsIfDbFails = false,
 ): Promise<Settings.ChatSettings> {
     //Cache
-    const cached = CACHE.chat.settings.get(chat_id);
+    const cached = settingsCache.get(chat_id);
     if (cached) return cached;
 
     //BD
@@ -61,21 +66,21 @@ export async function getChatSettings(
     }
 
     // A change made while the database was being read is newer than what was read.
-    if (CACHE.chat.settings.get(chat_id)) return getChatSettings(api, chat_id);
+    if (settingsCache.get(chat_id)) return getChatSettings(api, chat_id);
 
     // Only a missing row makes a chat new: whatever an existing one holds must not be overwritten here.
     if (row) {
         const settings = resolveSettings(jsonParseSettings(row.settings));
-        CACHE.chat.settings.set(chat_id, settings);
+        settingsCache.set(chat_id, settings);
         return settings;
     }
 
-    CACHE.chat.settings.set(chat_id, DEFAULTS);
+    settingsCache.set(chat_id, DEFAULTS);
     try {
         const chat = await formatChat(api, await api.getChat(Number(chat_id)));
         // Not awaited: this may run inside a turn of the same chat. Saves what the chat has by then.
         inTurn(chat_id, () => {
-            const current = CACHE.chat.settings.get(chat_id) ?? DEFAULTS;
+            const current = settingsCache.get(chat_id) ?? DEFAULTS;
             const own = removeDefaultChatSettingsKeys(current);
             // The default list is not a choice of this chat.
             if (own.reply_msg === DEFAULTS.reply_msg) delete own.reply_msg;
@@ -84,8 +89,7 @@ export async function getChatSettings(
     } catch (e) {
         logger.error(e);
         // Forgotten in a minute, so that the chat is registered later without a request for every message.
-        if (CACHE.chat.settings.get(chat_id) === DEFAULTS)
-            CACHE.chat.settings.set(chat_id, DEFAULTS, 60);
+        if (settingsCache.get(chat_id) === DEFAULTS) settingsCache.set(chat_id, DEFAULTS, 60);
     }
     return DEFAULTS;
 }
@@ -128,7 +132,7 @@ async function saveChatSettings(
         }
     }
 
-    CACHE.chat.settings.set(chat.id, resolveSettings(nonDefaultSettings));
+    settingsCache.set(chat.id, resolveSettings(nonDefaultSettings));
     // Awaited, so that the writes of one chat reach the database in order.
     await dbUpsertGroup(api, chat, nonDefaultSettings).catch((e) => logger.error(e));
 

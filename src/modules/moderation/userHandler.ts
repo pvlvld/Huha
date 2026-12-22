@@ -1,10 +1,9 @@
-import CACHE from "../../core/cache";
+import CACHE from "./cache";
 import { logger } from "../../core/logger";
-import { getChatSettings } from "../chat-settings/chatSettings";
+import { getChatSettings, getSlowModeRestrictionKey } from "../chat-settings";
 import type { MyGroupContext } from "../../core/context";
 import redis from "../../infra/redis";
-import { getSlowModeRestrictionKey } from "./slowMode";
-import { isFromAdmin } from "../../core/permissions";
+import { isFromAdmin } from "../chats";
 import moment from "moment";
 import Escape from "../../core/escape";
 

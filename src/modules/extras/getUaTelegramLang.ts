@@ -1,6 +1,5 @@
 import { reportError } from "../../core/errors";
-import { deleteMessage } from "../moderation/deleteMessage";
-import { sendMessage } from "../moderation/sendMessage";
+import { deleteMessage, sendMessage } from "../moderation";
 import { MyGroupContext } from "../../core/context";
 import { Filter } from "grammy";
 

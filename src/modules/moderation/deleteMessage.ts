@@ -1,7 +1,7 @@
 import type { Api } from "grammy";
 import { reportError } from "../../core/errors";
 import { logger } from "../../core/logger";
-import { updateChatSettingsParam } from "../chat-settings/chatSettings";
+import { updateChatSettingsParam } from "../chat-settings";
 
 export async function deleteMessage(api: Api, chat_id: bigint, message_id: number) {
     api.deleteMessage(Number(chat_id), message_id).catch((err) => {

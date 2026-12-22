@@ -1,6 +1,6 @@
 import type { ChatMemberUpdated } from "@grammyjs/types";
 import type { Api } from "grammy";
-import CACHE from "../../core/cache";
+import CACHE from "./cache";
 import chatMemberToAdminPermissions from "./chatMemberToAdminPermissions";
 import { getChatAdminsApi } from "./getChatAdmins";
 import { updateAdmins } from "./adminUpdateHandler";

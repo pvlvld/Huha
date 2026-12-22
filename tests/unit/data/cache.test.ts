@@ -1,8 +1,29 @@
 import { beforeEach, describe, expect, jest, test } from "bun:test";
 import type { AdminInputWithPerm } from "../../../src/modules/chats/db.types";
-import CACHE from "../../../src/core/cache";
+import chatsCache, { clearChatsCache, forgetChat } from "../../../src/modules/chats/cache";
+import moderationCache, { clearModerationCache } from "../../../src/modules/moderation/cache";
+import { settingsCache } from "../../../src/modules/chat-settings/cache";
+// Forgetting a chat clears its settings too: chat-settings connects that when it loads.
+import "../../../src/modules/chat-settings";
 import { DEFAULT_CHAT_SETTINGS } from "../../../src/modules/chat-settings/defaultChatSettings";
 import type { ChatSettings } from "../../../src/modules/chat-settings/settings.types";
+
+/** The caches of all modules as one, so that they are tested by the same rules. */
+const CACHE = {
+    chat: {
+        ...chatsCache.chat,
+        ...moderationCache.chat,
+        settings: settingsCache,
+        del_chat: forgetChat,
+    },
+    admin: chatsCache.admin,
+    bot: chatsCache.bot,
+    clear() {
+        clearChatsCache();
+        clearModerationCache();
+        settingsCache.clear();
+    },
+};
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;

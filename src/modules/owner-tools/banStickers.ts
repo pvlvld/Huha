@@ -1,6 +1,6 @@
 import config from "../../config";
 import { parseCmdArgs } from "../../core/parseCmdArgs";
-import { RU_STICKERS } from "../moderation/restricted.stickers";
+import { RU_STICKERS } from "../moderation";
 import type { CommandContext, HearsContext } from "grammy";
 import type { MyContext } from "../../core/context";
 

@@ -1,7 +1,7 @@
 import { logger } from "../../core/logger";
 import prisma from "../../infra/prisma";
 import config from "../../config";
-import type * as DB from "../chats/db.types";
+import type * as DB from "../chats";
 import { stringify } from "../../core/stringify";
 
 const DEBUG = config.DB_DEBUG;

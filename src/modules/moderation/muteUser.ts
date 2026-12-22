@@ -1,7 +1,7 @@
 import type { MyGroupContext } from "../../core/context";
-import { isFromAdmin } from "../../core/permissions";
+import { isFromAdmin } from "../chats";
 import { sendMessage } from "./sendMessage";
-import { getChatSettings } from "../chat-settings/chatSettings";
+import { getChatSettings } from "../chat-settings";
 
 // TODO:
 // - possibility to temporary mute user

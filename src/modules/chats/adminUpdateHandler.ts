@@ -3,8 +3,9 @@ import type { ChatMemberUpdated } from "@grammyjs/types";
 import type { Api } from "grammy";
 import { formatAdmin } from "./formatAdmins";
 import * as dbAdmin from "./admin";
-import { formatChatWithUniqueSettings, getChatAdmins } from "../chat-settings/chatSettings";
-import CACHE from "../../core/cache";
+import { getChatAdmins } from "./getChatAdmins";
+import { chatSettings } from "./chatSettingsHooks";
+import CACHE from "./cache";
 import config from "../../config";
 
 export async function adminUpdateHandler(api: Api, chatMember: ChatMemberUpdated): Promise<void> {
@@ -82,7 +83,7 @@ async function upsertAdmin(
     admins.delete(Number(new_admin.id));
     admins.set(Number(new_admin.id), new_admin);
     CACHE.chat.admins.set(chat_id, admins);
-    const group = await formatChatWithUniqueSettings(api, await api.getChat(Number(chat_id)));
+    const group = await chatSettings.describeChat(api, chat_id);
     await dbAdmin.upsertAdminWithGroup(new_admin, group);
 }
 
