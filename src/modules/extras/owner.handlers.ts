@@ -3,14 +3,6 @@ import type { HearsContext } from "grammy";
 import type { MyGroupContext } from "../../core/context";
 import { logger } from "../../core/logger";
 
-/** The advertisement set with !hadv. No message shows it at the moment. */
-export let advText: string | undefined;
-
-export function setAdvertisement(ctx: HearsContext<MyGroupContext>) {
-    advText = ctx.txt!.split(" ").slice(1).join(" ");
-    ctx.reply("☑️").catch((e) => logger.error(e));
-}
-
 /** `!r <emoji>`: the bot reacts to the replied message. */
 export async function react(ctx: HearsContext<MyGroupContext>) {
     ctx.deleteMessage().catch(() => {});

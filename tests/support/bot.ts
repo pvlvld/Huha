@@ -40,7 +40,7 @@ export function createUser(overrides: Partial<User> = {}): User {
     return user;
 }
 
-/** The person who runs the bot (`DADDY`): may use owner-only commands and receives service messages. */
+/** The person who runs the bot (`DADDY`): may use owner-only commands. */
 export const botOwner = createUser({ id: OWNER_ID, first_name: "Bot Owner" });
 
 export function privateChat(user: User): Chat.PrivateChat {

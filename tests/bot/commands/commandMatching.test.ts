@@ -74,7 +74,6 @@ const RESTRICTED = [
     "!status",
     "!toggle",
     "!ping",
-    "!hadv",
     "!t",
     "!r",
     "!e",
