@@ -55,9 +55,7 @@ describe("the bot owner is told about failed requests", () => {
         expect(reports()).toHaveLength(1);
     });
 
-    // BUG?: "the channel is unknown" then equals "the message is not from a channel", so the sender passes as
-    // an admin. The failure is remembered, and the next message is checked again.
-    test("a failed lookup of the linked channel is reported, and one message gets through unchecked", async () => {
+    test("a failed lookup of the linked channel is reported, and the message is still checked", async () => {
         const owner = createUser();
         const group = await createGroup({ owner, settings: SETTINGS });
         // The first message makes the bot load the admins, so that the next request for the chat is the lookup.
@@ -70,7 +68,7 @@ describe("the bot owner is told about failed requests", () => {
 
         expect(reports()).toHaveLength(1);
         expect(reports()[0].text).toContain("Error: Bad Request: chat is unavailable");
-        expect([first, second].map(wasDeleted)).toEqual([false, true]);
+        expect([first, second].map(wasDeleted)).toEqual([true, true]);
     });
 
     // BUG?: only API errors have a code and a description. When the connection itself fails, the report

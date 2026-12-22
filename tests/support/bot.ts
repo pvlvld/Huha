@@ -55,10 +55,7 @@ interface IGroupOptions {
     /** Rights the bot has in the chat, or `false` when it is not an admin. */
     botRights?: Partial<ChatAdministratorRights> | false;
     memberCount?: number;
-    /**
-     * Every group has a linked channel by default. Pass `null` for a group without one, but note that the bot
-     * then takes the first message of any member for an admin's (pinned in tests/bot/toggleSetting.test.ts).
-     */
+    /** Every group has a linked channel by default. Pass `null` for a group without one. */
     linkedChannelId?: number | null;
     /**
      * Non-default settings. When given, the group and its admins are already in the database, as for a chat

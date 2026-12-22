@@ -71,16 +71,14 @@ describe("whose messages are checked", () => {
         expect(isDeleted(await writeAs(-1_002_555_000_002))).toBe(true);
     });
 
-    // BUG?: without a linked channel, isFromAdmin compares two undefined ids and takes the sender for the
-    // channel. The lookup is cached as -1 afterwards, so only the first message after a restart gets through.
-    test("in a chat without a linked channel, the first Russian message of a member stays", async () => {
+    test("in a chat without a linked channel, every Russian message of a member is removed", async () => {
         const member = createUser();
         const group = await chatWith({}, { linkedChannelId: null });
 
         const first = await sendMessage({ chat: group, from: member, text: RUSSIAN });
         const second = await sendMessage({ chat: group, from: member, text: RUSSIAN });
 
-        expect([isDeleted(first), isDeleted(second)]).toEqual([false, true]);
+        expect([isDeleted(first), isDeleted(second)]).toEqual([true, true]);
     });
 
     test("when Telegram does not return the admins, the stored ones are exempt", async () => {

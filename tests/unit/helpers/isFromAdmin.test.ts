@@ -46,6 +46,12 @@ describe("who counts as an admin", () => {
         expect(await isModerated(chat, admin)).toBe(true);
     });
 
+    test("in a chat without a linked channel, a member is not an admin even the first time", async () => {
+        const chat = await createChat({ linkedChannelId: null });
+
+        expect(await isModerated(chat, createUser())).toBe(true);
+    });
+
     test("the bot owner counts in every chat", async () => {
         expect(await isModerated(await createChat(), botOwner)).toBe(false);
     });
@@ -94,13 +100,11 @@ describe("messages sent on behalf of a chat", () => {
             expect(await isModerated(chat, createUser(), forwardFrom(chat))).toBe(true);
         });
 
-        // BUG?: the origin is compared with the sender of the message, not with this chat, so any group that
-        // forwards its own message counts as an admin here.
-        test("a foreign group that forwards its own message counts as an admin", async () => {
+        test("a foreign group that forwards its own message is not an admin", async () => {
             const chat = await createChat({ settings: { ignore_forward: false } });
             const foreign = { id: -1_003_000_000_005, type: "supergroup", title: "Foreign" } as const;
 
-            expect(await isModerated(chat, groupBot(), { sender_chat: foreign, ...forwardFrom(foreign) })).toBe(false);
+            expect(await isModerated(chat, groupBot(), { sender_chat: foreign, ...forwardFrom(foreign) })).toBe(true);
             expect(await isModerated(chat, groupBot(), { sender_chat: foreign })).toBe(true);
         });
     });

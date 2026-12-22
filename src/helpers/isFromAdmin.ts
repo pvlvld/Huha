@@ -1,23 +1,18 @@
 import { getChatAdmins } from "./getChatAdmins";
 import { getLinkedChannel } from "./getLinkedChannel";
-import { MyContext, MyGroupContext } from "../types/context";
+import { MyGroupContext } from "../types/context";
 import { DADDY } from "../consts/const";
 
 export async function isFromAdmin(ctx: MyGroupContext): Promise<boolean> {
   return (
     ctx.from?.id === DADDY ||
     isFromThisChat(ctx) ||
-    isForwardFromThisChat(ctx) ||
     (await isAdmin(ctx)) ||
     (await isFromLinkedChannel(ctx))
   );
 }
 
 const isFromThisChat = (ctx: MyGroupContext): boolean => ctx.msg?.sender_chat?.id === ctx.chat.id;
-
-const isForwardFromThisChat = (ctx: MyContext): boolean =>
-  ctx.msg?.forward_origin?.type === "chat" &&
-  ctx.msg.forward_origin.sender_chat.id === ctx.msg?.sender_chat?.id;
 
 async function isAdmin(ctx: MyGroupContext): Promise<boolean> {
   const admins = await getChatAdmins(BigInt(ctx.chat.id));
@@ -49,5 +44,8 @@ async function isFromChatCreator(ctx: MyGroupContext): Promise<boolean> {
 }
 
 // TODO: Test how work, if sossible - avoid
-const isFromLinkedChannel = async (ctx: MyGroupContext) =>
-  ctx.msg?.sender_chat?.id === (await getLinkedChannel(BigInt(ctx.chat.id)));
+const isFromLinkedChannel = async (ctx: MyGroupContext) => {
+  const linkedChannel = await getLinkedChannel(BigInt(ctx.chat.id));
+  // Both are undefined for an ordinary member of a chat without a linked channel.
+  return linkedChannel !== undefined && ctx.msg?.sender_chat?.id === linkedChannel;
+};

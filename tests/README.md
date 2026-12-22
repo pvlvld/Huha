@@ -171,8 +171,6 @@ Never change `src` to make a test pass. Pin what happens now and say why it look
   the source has a few calls without `.catch`.
 - **CAS.** `cas_check` is on by default, so a message from a non-admin asks api.cas.chat. Set `cas_check: false` or stub it.
   Stubs last for one test.
-- **Linked channel.** In a group without one, the bot takes the first message of any member for an admin's. `createGroup`
-  therefore adds a linked channel. Pass `linkedChannelId: null` to get the other case.
 - **Empty settings.** `settings: {}` counts as "no settings" in the source, so the bot looks the chat up again and rewrites
   the row. Pass at least one setting.
 - **Stored settings leave out defaults,** except arrays such as `reply_msg`, which are always written. Prefer
