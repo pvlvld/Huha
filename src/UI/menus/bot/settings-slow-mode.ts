@@ -1,20 +1,13 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
-import { MyContext } from "../../../types/context";
+import { MyContext } from "../../../core/context";
 import {
     getChatSettings,
     getChatSettingsParam,
     toggleSetting,
 } from "../../../helpers/chatSettings";
 import moment from "moment";
-import redis from "../../../db/redis";
-
-export function getSlowModeRestrictionKeyBase(chat_id: number) {
-    return `chat:${chat_id}:user_slow_mode:`;
-}
-
-export function getSlowModeRestrictionKey(chat_id: number, user_id: number) {
-    return `chat:${chat_id}:user_slow_mode:${user_id}`;
-}
+import redis from "../../../infra/redis";
+import { getSlowModeRestrictionKeyBase } from "../../../helpers/slowMode";
 
 const settings_slow_mode = new Menu<MyContext>("settings-slow-mode")
     .dynamic(async (ctx) => {
@@ -22,7 +15,7 @@ const settings_slow_mode = new Menu<MyContext>("settings-slow-mode")
         if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
 
         const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
-        const settings = await getChatSettings(chat_id);
+        const settings = await getChatSettings(ctx.api, chat_id);
         const currentTimeout = settings.slow_mode_minutes;
         moment.locale("uk");
         range
@@ -30,6 +23,7 @@ const settings_slow_mode = new Menu<MyContext>("settings-slow-mode")
                 `Повільний режим: ${settings.slow_mode ? "Увімкнено" : "Вимкнено"}`,
                 async (ctx) => {
                     const status = await toggleSetting(
+                        ctx.api,
                         chat_id,
                         "slow_mode",
                         BigInt(ctx.from?.id || -1),
@@ -49,6 +43,7 @@ const settings_slow_mode = new Menu<MyContext>("settings-slow-mode")
                 `Сповіщення про ⏳ режим: ${settings.slow_mode_notification ? "Увімкнено" : "Вимкнено"}`,
                 async (ctx) => {
                     await toggleSetting(
+                        ctx.api,
                         chat_id,
                         "slow_mode_notification",
                         BigInt(ctx.from?.id || -1),

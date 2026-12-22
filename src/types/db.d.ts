@@ -1,5 +1,4 @@
 import { type Admin, type Group, type Stats } from "@prisma/client";
-import DateMDYString from "./date";
 
 export type GroupInput = Group;
 
@@ -13,3 +12,5 @@ export type AdminInputWithPerm = Omit<Admin, "status"> & {
 };
 
 export type StatsInput = Stats;
+/** The human admins of a chat by user id. */
+export type IChatAdmins = ReadonlyMap<number, Readonly<AdminInputWithPerm>>;

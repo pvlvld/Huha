@@ -1,13 +1,16 @@
-import { bot } from "../bot";
-import { errorHandler } from "../handlers/errorHandler";
+import type { Api } from "grammy";
+import { reportError } from "../core/errors";
+import { logger } from "../core/logger";
 import { updateChatSettingsParam } from "./chatSettings";
 
-export async function deleteMessage(chat_id: bigint, message_id: number) {
-    bot.api.deleteMessage(Number(chat_id), message_id).catch((err) => {
+export async function deleteMessage(api: Api, chat_id: bigint, message_id: number) {
+    api.deleteMessage(Number(chat_id), message_id).catch((err) => {
         if (err.description === "Bad Request: message can't be deleted") {
-            updateChatSettingsParam(chat_id, { ru_remove: false }).catch((e) => console.error(e));
+            updateChatSettingsParam(api, chat_id, { ru_remove: false }).catch((e) =>
+                logger.error(e),
+            );
             return;
         }
-        errorHandler(err, undefined, deleteMessage.name);
+        reportError(api, err, undefined, deleteMessage.name);
     });
 }

@@ -1,6 +1,7 @@
 import type { ChatPermissions } from "@grammyjs/types";
-import { MyGroupContext } from "../types/context";
-import { isFromAdmin } from "./isFromAdmin";
+import type { MyGroupContext } from "../core/context";
+import { isFromAdmin } from "../core/permissions";
+import { logger } from "../core/logger";
 
 const mute_permissions: ChatPermissions = {
     can_send_messages: false,
@@ -29,7 +30,7 @@ const restrictMember = {
                 until_date: getUntilDate(ctx, isText),
             })
             .catch((e) => {
-                console.error(e);
+                logger.error(e);
                 return false;
             });
     },
@@ -38,12 +39,12 @@ const restrictMember = {
         if (await isFromAdmin(ctx)) return false;
         if (ctx.senderChat) {
             return ctx.banChatSenderChat(ctx.senderChat.id).catch((e) => {
-                console.error(e);
+                logger.error(e);
                 return false;
             });
         }
         return ctx.banAuthor({ until_date: getUntilDate(ctx, isText) }).catch((e) => {
-            console.error(e);
+            logger.error(e);
             return false;
         });
     },
@@ -52,7 +53,7 @@ const restrictMember = {
     settings_based: async (
         ctx: MyGroupContext,
         // Not matchFilter(":text"): it does not match edited messages.
-        isText: boolean = !!(ctx.msg?.text || ctx.msg?.caption),
+        isText: boolean = ctx.txt !== undefined,
     ): Promise<boolean> => {
         if (await isFromAdmin(ctx)) return false;
 

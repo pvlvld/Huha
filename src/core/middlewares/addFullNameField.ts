@@ -1,5 +1,5 @@
 import type { NextFunction } from "grammy";
-import type { MyContext } from "../types/context";
+import type { MyContext } from "../context";
 
 export async function addFullNameField(ctx: MyContext, next: NextFunction) {
     if (ctx.from) {

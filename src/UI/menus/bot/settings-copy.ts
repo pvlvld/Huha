@@ -1,10 +1,9 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
-import type { MyContext } from "../../../types/context";
+import type { MyContext } from "../../../core/context";
 import { formatChat, getChatSettings, setChatSettings } from "../../../helpers/chatSettings";
-import { getAdminGroups } from "../../../handlers/privateChatHandler";
-import { bot } from "../../../bot";
-import { getChatOwner } from "../../../helpers/getChatOwner";
-import { getChatAdmins } from "../../../helpers/getChatAdmins";
+import { getAdminGroups } from "../../../helpers/settingsAccess";
+import { getChatOwner } from "../../../helpers/chatSettings";
+import { getChatAdmins } from "../../../helpers/chatSettings";
 import Escape from "../../../utils/escape";
 
 const settings_copy = new Menu<MyContext>("settings-copy", {
@@ -28,21 +27,22 @@ const settings_copy = new Menu<MyContext>("settings-copy", {
     for (const id in chats) {
         range
             .text(chats[id], async (ctx) => {
-                const settings = await getChatSettings(BigInt(id));
+                const settings = await getChatSettings(ctx.api, BigInt(id));
                 await setChatSettings(
-                    await formatChat(await bot.api.getChat(Number(chat_id))),
+                    ctx.api,
+                    await formatChat(ctx.api, await ctx.api.getChat(Number(chat_id))),
                     settings,
                 );
                 ctx.answerCallbackQuery(`Успішно застосовано налаштування ${chats[id]}`);
 
                 // - inform chat owner - //
 
-                const owner_id = Number((await getChatOwner(chat_id))?.id ?? 0);
+                const owner_id = Number((await getChatOwner(ctx.api, chat_id))?.id ?? 0);
                 if (owner_id == 0 || owner_id === ctx.from.id) {
                     return;
                 }
                 let admin_name = "Адмін";
-                for (let admin of (await getChatAdmins(chat_id)).values()) {
+                for (let admin of (await getChatAdmins(ctx.api, chat_id)).values()) {
                     if (Number(admin.id) === ctx.from.id) {
                         admin_name = admin.name;
                         break;

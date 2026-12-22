@@ -1,13 +1,13 @@
-import { DADDY } from "../consts/const";
-import { MyGroupContext } from "../types/context";
+import config from "../config";
+import { MyGroupContext } from "../core/context";
 
 async function echo(ctx: MyGroupContext) {
-    if (ctx.from?.id !== DADDY) {
+    if (ctx.from?.id !== config.DADDY) {
         return;
     }
 
     ctx.deleteMessage().catch((e) => {});
-    const text_parts = (ctx.msg?.text ?? ctx.msg?.caption)!.split(" ");
+    const text_parts = ctx.txt!.split(" ");
     text_parts.shift();
     await ctx
         .reply(text_parts.join(" "), {

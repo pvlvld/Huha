@@ -1,5 +1,5 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
-import { MyContext } from "../../../types/context";
+import { MyContext } from "../../../core/context";
 import { getChatSettings, toggleSetting } from "../../../helpers/chatSettings";
 import { getSettingsStatus } from "./utils";
 
@@ -11,13 +11,13 @@ const settings_media = new Menu<MyContext>("settings-media", {
         if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
 
         const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
-        const group_settings = await getChatSettings(chat_id);
+        const group_settings = await getChatSettings(ctx.api, chat_id);
 
         range
             .text(
                 `Стікерпаки ${getSettingsStatus.emoji(group_settings, "stickers")}`,
                 async (ctx) => {
-                    await toggleSetting(chat_id, "stickers", BigInt(ctx.from.id));
+                    await toggleSetting(ctx.api, chat_id, "stickers", BigInt(ctx.from.id));
                     ctx.menu.update();
                 },
             )
@@ -30,7 +30,7 @@ const settings_media = new Menu<MyContext>("settings-media", {
             .row()
 
             .text(`Гіфки ${getSettingsStatus.emoji(group_settings, "gif")}`, async (ctx) => {
-                await toggleSetting(chat_id, "gif", BigInt(ctx.from.id));
+                await toggleSetting(ctx.api, chat_id, "gif", BigInt(ctx.from.id));
                 ctx.menu.update();
             })
             .text("?", (ctx) =>

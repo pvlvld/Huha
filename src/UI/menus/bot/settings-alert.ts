@@ -1,5 +1,5 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
-import { MyContext } from "../../../types/context";
+import { MyContext } from "../../../core/context";
 import {
     getChatSettings,
     toggleSetting,
@@ -16,7 +16,7 @@ const settings_alert = new Menu<MyContext>("settings-alert", {
         if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
 
         const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
-        const group_settings = await getChatSettings(chat_id);
+        const group_settings = await getChatSettings(ctx.api, chat_id);
 
         range
             .text(
@@ -25,6 +25,7 @@ const settings_alert = new Menu<MyContext>("settings-alert", {
                     if (group_settings.reply_send) {
                         // Set to default if turned off
                         await updateChatSettingsParam(
+                            ctx.api,
                             chat_id,
                             {
                                 reply_send: !group_settings.reply_send,
@@ -35,7 +36,7 @@ const settings_alert = new Menu<MyContext>("settings-alert", {
                         );
                         ctx.menu.update();
                     } else {
-                        await toggleSetting(chat_id, "reply_send", BigInt(ctx.from.id));
+                        await toggleSetting(ctx.api, chat_id, "reply_send", BigInt(ctx.from.id));
                         ctx.menu.update();
                     }
                 },
@@ -56,6 +57,7 @@ const settings_alert = new Menu<MyContext>("settings-alert", {
                         if (group_settings.reply_send) {
                             // Set to default reply_ttl if turn off
                             await updateChatSettingsParam(
+                                ctx.api,
                                 chat_id,
                                 {
                                     reply_remove: !group_settings.reply_remove,
@@ -65,7 +67,12 @@ const settings_alert = new Menu<MyContext>("settings-alert", {
                             );
                             ctx.menu.update();
                         } else {
-                            await toggleSetting(chat_id, "reply_remove", BigInt(ctx.from.id));
+                            await toggleSetting(
+                                ctx.api,
+                                chat_id,
+                                "reply_remove",
+                                BigInt(ctx.from.id),
+                            );
                             ctx.menu.update();
                         }
                     },
@@ -83,7 +90,12 @@ const settings_alert = new Menu<MyContext>("settings-alert", {
                         "moderation_buttons",
                     )}`,
                     async (ctx) => {
-                        await toggleSetting(chat_id, "moderation_buttons", BigInt(ctx.from.id));
+                        await toggleSetting(
+                            ctx.api,
+                            chat_id,
+                            "moderation_buttons",
+                            BigInt(ctx.from.id),
+                        );
                         ctx.menu.update();
                     },
                 )

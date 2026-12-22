@@ -1,5 +1,5 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
-import { MyContext } from "../../../types/context";
+import { MyContext } from "../../../core/context";
 import { getChatSettingsParam } from "../../../helpers/chatSettings";
 
 const settings_ru_restriction_time = new Menu<MyContext>("settings-ru-restriction-time")
@@ -10,7 +10,9 @@ const settings_ru_restriction_time = new Menu<MyContext>("settings-ru-restrictio
         const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
 
         range
-            .text(`Термін: ${await getChatSettingsParam(chat_id, "ru_restrict_time")} секунд`)
+            .text(
+                `Термін: ${await getChatSettingsParam(ctx.api, chat_id, "ru_restrict_time")} секунд`,
+            )
             .row()
             .text("Змінити", async (ctx) => {
                 await ctx.reply(

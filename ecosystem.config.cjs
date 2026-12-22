@@ -3,7 +3,7 @@ module.exports = {
     apps: [
         {
             name: "huha",
-            script: "src/index.ts",
+            script: "src/main.ts",
             interpreter: "bun",
             interpreter_args: "--env-file=.env",
             env: { NODE_ENV: "production" },

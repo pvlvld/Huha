@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import type { PrismaClient } from "@prisma/client";
 import "../support/bot"; // first, see "Import order" in tests/README.md
-import prisma from "../../src/db/prisma";
+import prisma from "../../src/infra/prisma";
 import { createFakePrisma, resetFakeDb } from "../support/fakePrisma";
 import { FakeRedis, redisStore } from "../support/fakeRedis";
 import { describeIntegration } from "../support/integration";
 import { nextId } from "../support/telegram";
-import redis from "../../src/db/redis";
+import redis from "../../src/infra/redis";
 
 /**
  * Unit and bot tests trust the in-memory fakes. Here the query shapes used in src run against a fake and the real

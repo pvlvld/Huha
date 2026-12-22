@@ -1,5 +1,5 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
-import { MyContext } from "../../../types/context";
+import { MyContext } from "../../../core/context";
 import { getChatSettings, toggleSetting } from "../../../helpers/chatSettings";
 
 const settings_cas = new Menu<MyContext>("settings-cas", {
@@ -10,11 +10,11 @@ const settings_cas = new Menu<MyContext>("settings-cas", {
         if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
 
         const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
-        const group_settings = await getChatSettings(chat_id);
+        const group_settings = await getChatSettings(ctx.api, chat_id);
 
         range
             .text(`CAS:  ${group_settings.cas_check ? "✅" : "❌"}`, async (ctx) => {
-                await toggleSetting(chat_id, "cas_check", BigInt(ctx.from.id));
+                await toggleSetting(ctx.api, chat_id, "cas_check", BigInt(ctx.from.id));
                 ctx.menu.update();
             })
             .text("?", (ctx) => {

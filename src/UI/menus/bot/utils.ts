@@ -1,7 +1,7 @@
 import { AvailableSettingKeysToPerm } from "../../../consts/botSettingsToPermissionMap";
 import { getChatSettings, updateChatSettingsParam } from "../../../helpers/chatSettings";
 import getBotPermissionForSettingInfo from "../../../helpers/getBotPermissionForSettingInfo";
-import { MyContext } from "../../../types/context";
+import { MyContext } from "../../../core/context";
 import * as Settings from "../../../types/settings";
 
 export const STATUS_EMOJI = ["🔴", "🟢"];
@@ -29,7 +29,7 @@ export async function sendUserErrorIfBotHasNoPermForSetting(
     chat_id: number | bigint,
     setting: AvailableSettingKeysToPerm,
 ) {
-    const permInfo = await getBotPermissionForSettingInfo(chat_id, setting);
+    const permInfo = await getBotPermissionForSettingInfo(ctx.api, ctx.me.id, chat_id, setting);
 
     if (!permInfo.hasPermission) {
         ctx.answerCallbackQuery({

@@ -1,10 +1,10 @@
-import { bot } from "../bot";
-import CACHE from "../utils/cache";
+import CACHE from "../core/cache";
+import { logger } from "../core/logger";
 import { getChatSettings } from "../helpers/chatSettings";
-import { MyContext, MyGroupContext } from "../types/context";
-import redis from "../db/redis";
-import { getSlowModeRestrictionKey } from "../UI/menus/bot/settings-slow-mode";
-import { isFromAdmin } from "../helpers/isFromAdmin";
+import type { MyGroupContext } from "../core/context";
+import redis from "../infra/redis";
+import { getSlowModeRestrictionKey } from "../helpers/slowMode";
+import { isFromAdmin } from "../core/permissions";
 import moment from "moment";
 import Escape from "../utils/escape.js";
 
@@ -34,7 +34,7 @@ export async function userHandler(ctx: MyGroupContext) {
     const chat = ctx.chat?.id;
     if (!ctx.from || !ctx.chat) return;
 
-    const settings = await getChatSettings(BigInt(ctx.chat.id), true);
+    const settings = await getChatSettings(ctx.api, BigInt(ctx.chat.id), true);
     const isAdmin = await isFromAdmin(ctx);
     // Joining and editing are not sending a message.
     const isNewMessage = !ctx.editedMessage && !ctx.msg?.new_chat_members;
@@ -73,7 +73,7 @@ export async function userHandler(ctx: MyGroupContext) {
     if (settings.cas_check && !isAdmin) {
         const is_cas_restricted = await checkCAS(ctx.from.id);
         if (is_cas_restricted) {
-            console.log(
+            logger.info(
                 `CAS restricted user ${ctx.from.id} (${ctx.from.first_name} ${ctx.from.last_name || ""}) in chat ${
                     ctx.chat.id
                 }`,
@@ -123,7 +123,7 @@ async function fetchCAS(user_id: number): Promise<ICASResponse | undefined> {
         )) as ICASResponse;
         return typeof res?.ok === "boolean" ? res : undefined;
     } catch (error) {
-        console.error("CAS fetch error:", error);
+        logger.error("CAS fetch error:", error);
     }
 }
 

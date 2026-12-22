@@ -1,17 +1,12 @@
 import Redis from "ioredis";
-import {
-    getSlowModeRestrictionKey,
-    getSlowModeRestrictionKeyBase,
-} from "../UI/menus/bot/settings-slow-mode";
-import { getChatSettings } from "../helpers/chatSettings";
+import config from "../config";
+import { logger } from "../core/logger";
 
 const redis = new Redis({
-    path: process.env.NODE_ENV === "production" ? "/run/redis/redis.sock" : undefined,
+    path: config.PRODUCTION ? "/run/redis/redis.sock" : undefined,
     db: 1,
 }) as Redis & {
     deleteKeysByPattern: (pattern: string) => Promise<void>;
-    slow_isUserRestricted: (chat_id: number, user_id: number) => Promise<boolean>;
-    slow_restrictUser: (chat_id: number, user_id: number) => Promise<void>;
 };
 
 redis["deleteKeysByPattern"] = async function deleteKeysByPattern(pattern: string): Promise<void> {
@@ -38,7 +33,7 @@ redis["deleteKeysByPattern"] = async function deleteKeysByPattern(pattern: strin
             // Execute the pipeline to delete all the collected keys at once
             try {
                 await pipeline.exec();
-                console.log(`Deleted ${keys_found} keys matching pattern: ${pattern}`);
+                logger.info(`Deleted ${keys_found} keys matching pattern: ${pattern}`);
                 resolve();
             } catch (err) {
                 reject(err);
@@ -49,26 +44,6 @@ redis["deleteKeysByPattern"] = async function deleteKeysByPattern(pattern: strin
             reject(err);
         });
     });
-};
-
-redis["slow_isUserRestricted"] = async function slow_isUserRestricted(
-    chat_id: number,
-    user_id: number,
-): Promise<boolean> {
-    const key = getSlowModeRestrictionKey(chat_id, user_id);
-    const ttl = await redis.ttl(key);
-    return ttl > 0;
-};
-
-redis["slow_restrictUser"] = async function slow_restrictUser(
-    chat_id: number,
-    user_id: number,
-): Promise<void> {
-    const key = getSlowModeRestrictionKey(chat_id, user_id);
-    const settings = getChatSettings(BigInt(chat_id));
-    const slow_mode_minutes = (await settings).slow_mode_minutes as number;
-    const expireTime = slow_mode_minutes * 60;
-    await redis.set(key, "1", "EX", expireTime);
 };
 
 export default redis;

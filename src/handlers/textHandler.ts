@@ -1,10 +1,8 @@
-import type { Message } from "@grammyjs/types";
-import { bot } from "../bot";
-import cfg from "../cfg";
-import { DADDY } from "../consts/const";
+import config from "../config";
+import { logger } from "../core/logger";
 import { deleteMessage } from "../helpers/deleteMessage";
 import { insertMessageTemplate } from "../helpers/insertMessageTemplates";
-import { isFromAdmin } from "../helpers/isFromAdmin";
+import { isFromAdmin } from "../core/permissions";
 import { getMetadataDot } from "../helpers/metadata";
 import { prepareStringForMarkdown } from "../helpers/prepareStringForMarkdown";
 import restrictMember from "../helpers/restrictMember";
@@ -12,11 +10,10 @@ import { sendReason } from "../helpers/sendMessage";
 import translate from "../helpers/translate";
 import { createDetector } from "../detection";
 import { ruWords } from "../dictionary";
-import type { GroupTextContext } from "../types/context";
+import type { GroupTextContext } from "../core/context";
 import { getRandomInRange } from "../utils/getRandomInRange";
 import { markColdStart, startTimer } from "../utils/perfMetrics";
 import MessageStats from "../utils/messageStats";
-import redis from "../db/redis";
 import moment from "moment";
 import getUserNameLink from "../utils/getUsernameLink";
 
@@ -26,16 +23,11 @@ const ADV_TEXT: string[] = [`<a href="https://t.me/DecolonizationUkraine/23911">
 
 const detect = createDetector({ words: ruWords });
 
-// Helpers
-function getMessageText(message: Message) {
-    return (message.text ?? message.caption)?.toLowerCase() ?? "";
-}
-
 // Logic
 export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
     const chatSettings = ctx.chat.settings;
 
-    let messageText: string = getMessageText(ctx.msg);
+    const messageText = ctx.txt?.toLowerCase() ?? "";
 
     // MEMES
     if (messageText.match(/^смерть р(у|о)сні(!|.)?$/i)) {
@@ -53,9 +45,9 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
         return false;
     }
 
-    if (cfg.HEART_REACTION_USER_IDS.includes(ctx.msg.from.id)) ctx.react("❤").catch((e) => {});
+    if (config.HEART_REACTION_USER_IDS.includes(ctx.msg.from.id)) ctx.react("❤").catch((e) => {});
 
-    const author = cfg.AUTHOR_USERNAME?.toLowerCase();
+    const author = config.AUTHOR_USERNAME?.toLowerCase();
     if (author) {
         if (messageText === `@${author}`) void ctx.react("❤").catch((e) => {});
         if (messageText.includes(author)) ctx.react("👀").catch((e) => {});
@@ -64,7 +56,7 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
     // Not part of the language filter, so checked before its settings. Admins are exempt the same way.
     if (
         chatSettings?.del_fake_username &&
-        isFakeUsername(ctx.msg) &&
+        isFakeUsername(ctx) &&
         !(chatSettings.ignore_admins && (await isFromAdmin(ctx)))
     ) {
         ctx.reply(
@@ -99,7 +91,7 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
         restrictMember.settings_based(ctx);
 
         delAndReply(ctx, await getDeleteReasonMessage(ctx, verdict.words)).catch(() =>
-            console.log("Can`t delete msg or sent reply"),
+            logger.error("Can`t delete msg or sent reply"),
         );
 
         MessageStats.count_del_msg();
@@ -108,7 +100,7 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
         return true;
     }
 
-    if (getMessageText(ctx.msg).includes("weep.world")) {
+    if (messageText.includes("weep.world")) {
         ctx.deleteMessage().catch((e) => {});
         return true;
     }
@@ -116,31 +108,20 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
 }
 
 async function delAndReply(ctx: GroupTextContext, reply: string) {
-    if (ctx.chat.settings?.reply_send) {
-        if (ctx.chat.settings.moderation_buttons) {
-            await sendReason(
-                ctx.msg.message_id,
-                ctx,
-                reply,
-                ctx.chat.settings.reply_remove,
-                ctx.chat.settings.reply_ttl,
-                true,
-            );
-        } else {
-            await sendReason(
-                ctx.msg.message_id,
-                ctx,
-                reply,
-                ctx.chat.settings.reply_remove,
-                ctx.chat.settings.reply_ttl,
-                false,
-            );
-        }
+    const { reply_send, ru_remove, reply_remove, reply_ttl, moderation_buttons } =
+        ctx.chat.settings;
+    if (reply_send) {
+        await sendReason(
+            ctx.msg.message_id,
+            ctx,
+            reply,
+            reply_remove,
+            reply_ttl,
+            moderation_buttons,
+        );
     }
 
-    if (ctx.chat.settings?.ru_remove) {
-        deleteMessage(BigInt(ctx.chat.id), ctx.msg.message_id);
-    }
+    if (ru_remove) deleteMessage(ctx.api, BigInt(ctx.chat.id), ctx.msg.message_id);
 }
 
 async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE: string[]) {
@@ -172,10 +153,6 @@ async function getDeleteReasonMessage(ctx: GroupTextContext, RU_WORDS_IN_MESSAGE
             reply = reply.replace(/%REASON_UK%/g, getReasonGoogleTranslateLink(reason));
         }
     }
-
-    // if (cfg.ADV_TEXT.get !== undefined) {
-    //     reply += `\n\n${cfg.ADV_TEXT}`;
-    // }
 
     if (ADV_TEXT.length > 0) {
         reply += "\n\n";
@@ -216,23 +193,15 @@ function log(ctx: GroupTextContext, messageText: string, RU_WORDS_IN_MESSAGE: st
     ${messageText}
   Reason: ${[...RU_WORDS_IN_MESSAGE].join(", ")}`;
 
-    console.log(log_message);
-    bot.api
-        .sendMessage(DADDY, prepareStringForMarkdown(log_message), {
+    logger.info(log_message);
+    ctx.api
+        .sendMessage(config.DADDY, prepareStringForMarkdown(log_message), {
             parse_mode: "Markdown",
         })
-        .catch(() => console.log("Can`t send deleted message log"));
+        .catch(() => logger.error("Can`t send deleted message log"));
 }
 
-function isFakeUsername(msg: Message) {
-    const entities = msg.entities ?? msg.caption_entities;
-    if (!entities) return false;
-    for (const entity of entities) {
-        if (entity.type === "text_link") {
-            const text = (msg.text ?? msg.caption)?.slice(entity.offset, entity.offset + 1);
-            if (text === "@") return true;
-        }
-    }
-
-    return false;
+/** A link shown as "@name" that leads somewhere else. */
+function isFakeUsername(ctx: GroupTextContext) {
+    return ctx.entities("text_link").some((entity) => entity.text.startsWith("@"));
 }

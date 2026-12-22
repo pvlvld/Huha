@@ -1,5 +1,5 @@
 import type { NextFunction } from "grammy";
-import type { MyContext } from "../types/context";
+import type { MyContext } from "../context";
 
 /**
  * Menus with `autoAnswer: false` show their own pop-ups, but not every button of theirs has one, and `back` and

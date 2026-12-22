@@ -1,9 +1,9 @@
 import { Filter } from "grammy";
-import { MyContext } from "../types/context";
+import { MyContext } from "../core/context";
 import { getChatSettings } from "../helpers/chatSettings";
 
 async function joinRequestHandler(ctx: Filter<MyContext, "chat_join_request">) {
-    const chat_settings = await getChatSettings(BigInt(ctx.chat.id), true);
+    const chat_settings = await getChatSettings(ctx.api, BigInt(ctx.chat.id), true);
 
     // An IETF tag: "ru-RU" is Russian too.
     switch (ctx.from.language_code?.split("-")[0]) {

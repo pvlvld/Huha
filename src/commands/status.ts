@@ -1,10 +1,10 @@
-import { DADDY } from "../consts/const";
-import type { MyContext } from "../types/context";
+import config from "../config";
+import type { MyContext } from "../core/context";
 import { getStatusText, resetMetrics } from "../utils/perfMetrics";
 
 // Owner only. `!status` replies in the same chat; `!status reset` clears the detection samples.
 export async function status(ctx: MyContext) {
-    if (ctx.from?.id !== DADDY) return;
+    if (ctx.from?.id !== config.DADDY) return;
 
     const arg = ctx.message?.text?.trim().split(/\s+/)[1]?.toLowerCase();
     if (arg === "reset") {

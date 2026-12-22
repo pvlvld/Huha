@@ -1,5 +1,5 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
-import { MyContext } from "../../../types/context";
+import { MyContext } from "../../../core/context";
 import { getChatSettings, updateChatSettingsParam } from "../../../helpers/chatSettings";
 import { isSettingStatusEqual, sendUserErrorIfBotHasNoPermForSetting } from "./utils";
 
@@ -11,7 +11,7 @@ const settings_ru_restriction = new Menu<MyContext>("settings-ru-restriction", {
         if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
 
         const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
-        const group_settings = await getChatSettings(chat_id);
+        const group_settings = await getChatSettings(ctx.api, chat_id);
 
         range
             .text(
@@ -19,6 +19,7 @@ const settings_ru_restriction = new Menu<MyContext>("settings-ru-restriction", {
                 async (ctx) => {
                     if (group_settings.ru_restrict_type !== "off") {
                         await updateChatSettingsParam(
+                            ctx.api,
                             chat_id,
                             {
                                 ru_restrict_type: "off",
@@ -44,6 +45,7 @@ const settings_ru_restriction = new Menu<MyContext>("settings-ru-restriction", {
                     ) {
                         if (["ban", "mute"].includes(group_settings.ru_restrict_type)) {
                             await updateChatSettingsParam(
+                                ctx.api,
                                 chat_id,
                                 {
                                     ru_restrict_type: "off",
@@ -54,6 +56,7 @@ const settings_ru_restriction = new Menu<MyContext>("settings-ru-restriction", {
                         }
                     } else {
                         await updateChatSettingsParam(
+                            ctx.api,
                             chat_id,
                             {
                                 ru_restrict_type: "mute",
@@ -77,6 +80,7 @@ const settings_ru_restriction = new Menu<MyContext>("settings-ru-restriction", {
                     ) {
                         if (["ban", "mute"].includes(group_settings.ru_restrict_type)) {
                             await updateChatSettingsParam(
+                                ctx.api,
                                 chat_id,
                                 {
                                     ru_restrict_type: "off",
@@ -87,6 +91,7 @@ const settings_ru_restriction = new Menu<MyContext>("settings-ru-restriction", {
                         }
                     } else {
                         await updateChatSettingsParam(
+                            ctx.api,
                             chat_id,
                             {
                                 ru_restrict_type: "ban",

@@ -61,3 +61,7 @@ export const DEFAULT_CHAT_SETTINGS = {
 
     cas_check: true,
 };
+
+// Handed out as the settings of every chat that has none of its own.
+Object.freeze(DEFAULT_CHAT_SETTINGS.reply_msg);
+Object.freeze(DEFAULT_CHAT_SETTINGS);

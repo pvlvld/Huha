@@ -4,8 +4,8 @@ import {
     hasGroupsWithoutRights,
     NO_SETTINGS_RIGHTS,
     verifyGroupAdmin,
-} from "../../../handlers/privateChatHandler";
-import { type MyContext } from "../../../types/context";
+} from "../../../helpers/settingsAccess";
+import { type MyContext } from "../../../core/context";
 import settings_filters from "./settings-filters";
 import settings_joinRequests from "./settings-joinRequests";
 import settings_ru from "./settings-ru";
@@ -27,7 +27,7 @@ import settings_copy from "./settings-copy";
 import getBotPermissions from "../../../helpers/getBotPermissions";
 import settings_slow_mode from "./settings-slow-mode";
 import settings_cas from "./settings-cas";
-import cfg from "../../../cfg";
+import config from "../../../config";
 
 export const menu_settings = new Menu<MyContext>("settings-main", {
     autoAnswer: false,
@@ -54,8 +54,8 @@ export const menu_settings = new Menu<MyContext>("settings-main", {
                         show_alert: true,
                         text:
                             "Якщо ви додали бота в чат, впевніться, що він має права адміністратора, а у вас є права на видалення повідомлень, обмеження учасників та вимкнена анонімність." +
-                            (cfg.AUTHOR_USERNAME
-                                ? `\n\nЯкщо не працює, звертайтеся до @${cfg.AUTHOR_USERNAME}`
+                            (config.AUTHOR_USERNAME
+                                ? `\n\nЯкщо не працює, звертайтеся до @${config.AUTHOR_USERNAME}`
                                 : ""),
                     }),
                 )
@@ -66,7 +66,11 @@ export const menu_settings = new Menu<MyContext>("settings-main", {
         for (const key in groups) {
             range
                 .text(groups[key], async (ctx) => {
-                    const refusal = await verifyGroupAdmin(Number(ctx.from?.id || -1), Number(key));
+                    const refusal = await verifyGroupAdmin(
+                        ctx.api,
+                        Number(ctx.from?.id || -1),
+                        Number(key),
+                    );
                     if (refusal) {
                         ctx.answerCallbackQuery({
                             text: refusal,
@@ -75,7 +79,9 @@ export const menu_settings = new Menu<MyContext>("settings-main", {
                         ctx.menu.update();
                         return;
                     }
-                    if ((await getBotPermissions(BigInt(key))).can_manage_chat) {
+                    if (
+                        (await getBotPermissions(ctx.api, ctx.me.id, BigInt(key))).can_manage_chat
+                    ) {
                         await ctx.editMessageText(`Налаштування: "${groups[key]}"\nid: ${key}`);
                         ctx.menu.nav("settings-filters");
                     } else {

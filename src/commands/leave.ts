@@ -1,17 +1,16 @@
-import type { MyContext } from "../types/context";
-import { bot } from "../bot";
-import { DADDY } from "../consts/const";
+import type { MyContext } from "../core/context";
+import config from "../config";
 import { parseCmdArgs } from "../helpers/parseCmdArgs";
 
 export async function leave(ctx: MyContext) {
-    if (ctx.from?.id !== DADDY) return;
+    if (ctx.from?.id !== config.DADDY) return;
     if (!ctx.msg?.text) return;
 
     const args = parseCmdArgs(ctx.msg.text);
     if (args.length < 1 || isNaN(parseInt(args[0]))) return;
 
     if (args[1] !== "q") {
-        await bot.api
+        await ctx.api
             .sendPhoto(
                 args[0],
                 "AgACAgIAAxkBAAIEM2TNvLEnY0ug9kSzWkfdblyBJ8qSAAJcyzEbcdVxSjL1AkiIh9rXAQADAgADeAADLwQ",

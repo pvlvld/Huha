@@ -1,5 +1,5 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
-import { MyContext } from "../../../types/context";
+import { MyContext } from "../../../core/context";
 import { getChatSettings, updateChatSettingsParam } from "../../../helpers/chatSettings";
 import { STATUS_EMOJI } from "./utils";
 
@@ -9,7 +9,7 @@ const settings_ru_filter_threshold = new Menu<MyContext>("settings-ru-filter-thr
         if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
 
         const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
-        const chat_Settings = await getChatSettings(chat_id);
+        const chat_Settings = await getChatSettings(ctx.api, chat_id);
         const ru_threshold_type = chat_Settings.ru_threshold_type;
         const ru_threshold = chat_Settings.ru_threshold;
 
@@ -22,6 +22,7 @@ const settings_ru_filter_threshold = new Menu<MyContext>("settings-ru-filter-thr
                 }`,
                 async (ctx) => {
                     await updateChatSettingsParam(
+                        ctx.api,
                         chat_id,
                         {
                             ru_threshold_type:
@@ -42,6 +43,7 @@ const settings_ru_filter_threshold = new Menu<MyContext>("settings-ru-filter-thr
                 range
                     .text(`1${getStatusEmojiIfEqual(1)}`, async (ctx) => {
                         await updateChatSettingsParam(
+                            ctx.api,
                             chat_id,
                             { ru_threshold: 1 },
                             BigInt(ctx.from.id),
@@ -50,6 +52,7 @@ const settings_ru_filter_threshold = new Menu<MyContext>("settings-ru-filter-thr
                     })
                     .text(`2${getStatusEmojiIfEqual(2)}`, async (ctx) => {
                         await updateChatSettingsParam(
+                            ctx.api,
                             chat_id,
                             { ru_threshold: 2 },
                             BigInt(ctx.from.id),
@@ -58,6 +61,7 @@ const settings_ru_filter_threshold = new Menu<MyContext>("settings-ru-filter-thr
                     })
                     .text(`3${getStatusEmojiIfEqual(3)}`, async (ctx) => {
                         await updateChatSettingsParam(
+                            ctx.api,
                             chat_id,
                             { ru_threshold: 3 },
                             BigInt(ctx.from.id),
@@ -66,6 +70,7 @@ const settings_ru_filter_threshold = new Menu<MyContext>("settings-ru-filter-thr
                     })
                     .text(`4${getStatusEmojiIfEqual(4)}`, async (ctx) => {
                         await updateChatSettingsParam(
+                            ctx.api,
                             chat_id,
                             { ru_threshold: 4 },
                             BigInt(ctx.from.id),
@@ -74,6 +79,7 @@ const settings_ru_filter_threshold = new Menu<MyContext>("settings-ru-filter-thr
                     })
                     .text(`5${getStatusEmojiIfEqual(5)}`, async (ctx) => {
                         await updateChatSettingsParam(
+                            ctx.api,
                             chat_id,
                             { ru_threshold: 5 },
                             BigInt(ctx.from.id),

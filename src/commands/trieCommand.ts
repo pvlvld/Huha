@@ -1,10 +1,10 @@
-import { DADDY } from "../consts/const";
+import config from "../config";
 import { parseCmdArgs } from "../helpers/parseCmdArgs";
 import { ruWords } from "../dictionary";
 import { Context } from "grammy";
 
 export function trieCommand(ctx: Context) {
-    if (ctx.from?.id !== DADDY) return;
+    if (ctx.from?.id !== config.DADDY) return;
     if (!ctx.msg?.text) return;
     const args = parseCmdArgs(ctx.msg.text);
     if (args.length !== 2) return;

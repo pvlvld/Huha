@@ -1,13 +1,13 @@
-import { bot } from "../bot";
-import { DADDY } from "../consts/const";
+import { logger } from "../core/logger";
+import config from "../config";
 import { deleteMessage } from "../helpers/deleteMessage";
-import { MyGroupContext } from "../types/context";
+import { MyGroupContext } from "../core/context";
 
 export async function logChatInfo(ctx: MyGroupContext) {
-    if (!ctx.msg || ctx.from?.id !== DADDY) return;
+    if (!ctx.msg || ctx.from?.id !== config.DADDY) return;
 
-    deleteMessage(BigInt(ctx.chat.id), ctx.msg.message_id);
-    console.log(ctx.chat);
-    console.log("");
-    console.log(await ctx.getChatMember(bot.botInfo.id));
+    deleteMessage(ctx.api, BigInt(ctx.chat.id), ctx.msg.message_id);
+    logger.info(ctx.chat);
+    logger.info("");
+    logger.info(await ctx.getChatMember(ctx.me.id));
 }

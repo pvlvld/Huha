@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { getCommandRegExp } from "../../../src/helpers/getCommandRegExp";
+import { getCommandRegExp } from "../../../src/core/commands";
 import { parseCmdArgs } from "../../../src/helpers/parseCmdArgs";
 import { prepareStringForMarkdown } from "../../../src/helpers/prepareStringForMarkdown";
 

@@ -34,7 +34,7 @@ describe("getPublicIP", () => {
 });
 
 describe("cfg", () => {
-    const loadCfg = async () => (await load("../../../src/cfg")).default;
+    const loadCfg = async () => (await load("../../../src/config/index.ts")).default;
 
     for (const name of ["BOT_TOKEN", "DATABASE_URL", "DADDY"]) {
         test(`refuses to start without ${name} and says which variable is missing`, async () => {
@@ -61,13 +61,10 @@ describe("cfg", () => {
         }
     });
 
-    test("cannot be changed later, except for the advertisement text", async () => {
+    test("cannot be changed later", async () => {
         const cfg = await loadCfg();
 
-        expect(() => void (cfg.BOT_TOKEN = "other")).toThrow(TypeError);
-        expect(cfg.ADV_TEXT.get()).toBeUndefined();
-        cfg.ADV_TEXT.set("Read more books");
-        expect(cfg.ADV_TEXT.get()).toBe("Read more books");
+        expect(() => Object.assign(cfg, { BOT_TOKEN: "other" })).toThrow(TypeError);
     });
 });
 
@@ -77,7 +74,7 @@ describe("optional cfg variables", () => {
         "HEART_REACTION_USER_IDS",
         "AUTHOR_USERNAME",
     ] as const;
-    const loadCfg = async () => (await load("../../../src/cfg")).default;
+    const loadCfg = async () => (await load("../../../src/config/index.ts")).default;
 
     test.each([undefined, ""])("%p turns every feature off", async (value) => {
         for (const name of NAMES) {

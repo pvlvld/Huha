@@ -1,14 +1,15 @@
-import { Filter } from "grammy";
-import { MyContext } from "../types/context";
-import { DADDY } from "../consts/const";
-import cfg from "../cfg";
+import type { Filter } from "grammy";
+import type { MyContext } from "../core/context";
+import config from "../config";
+import { logger } from "../core/logger";
+
+/** The advertisement set with !hadv. No message shows it at the moment. */
+export let advText: string | undefined;
 
 async function adv_set_command(ctx: Filter<MyContext, ":text" | ":caption">) {
-    if (ctx.from?.id !== DADDY) return;
-    const text = (ctx.msg.text ?? ctx.msg.caption).split(" ").slice(1).join(" ");
-    if (!text) cfg.ADV_TEXT.set(undefined!);
-    cfg.ADV_TEXT.set(text);
-    ctx.reply("☑️").catch((e) => console.error(e));
+    if (ctx.from?.id !== config.DADDY) return;
+    advText = ctx.txt!.split(" ").slice(1).join(" ");
+    ctx.reply("☑️").catch((e) => logger.error(e));
 }
 
 export { adv_set_command };

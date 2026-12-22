@@ -8,7 +8,7 @@ import {
     storedSettings,
     telegram,
 } from "../../support/bot";
-import { bot } from "../../../src/bot";
+import { bot } from "../../support/bot";
 import { updateChatSettingsParam } from "../../../src/helpers/chatSettings";
 import { alerts, clickHelp, label, openMenu, ownerInMenu, pressRaw } from "./menuHelpers";
 
@@ -170,7 +170,9 @@ describe("texts of warnings", () => {
         });
         const seen = structuredClone(telegram.message(owner.id, menu.message_id)!);
         const data = binData(menu, 0);
-        await updateChatSettingsParam(BigInt(group.id), { reply_msg: ["Нова", "Перша", "Третя"] });
+        await updateChatSettingsParam(bot.api, BigInt(group.id), {
+            reply_msg: ["Нова", "Перша", "Третя"],
+        });
 
         await pressRaw(seen, data, owner);
 
@@ -183,7 +185,9 @@ describe("texts of warnings", () => {
         });
         const seen = structuredClone(telegram.message(owner.id, menu.message_id)!);
         const data = binData(menu, 1);
-        await updateChatSettingsParam(BigInt(group.id), { reply_msg: ["Перша", "Третя", "Нова"] });
+        await updateChatSettingsParam(bot.api, BigInt(group.id), {
+            reply_msg: ["Перша", "Третя", "Нова"],
+        });
 
         await pressRaw(seen, data, owner);
 
@@ -201,7 +205,7 @@ describe("texts of warnings", () => {
         bot.api.config.use(async (prev, method, payload, signal) => {
             if (method === "getChat" && !added) {
                 added = true;
-                await updateChatSettingsParam(BigInt(group.id), ({ reply_msg }) => ({
+                await updateChatSettingsParam(bot.api, BigInt(group.id), ({ reply_msg }) => ({
                     reply_msg: [...reply_msg, "Нова"],
                 }));
             }

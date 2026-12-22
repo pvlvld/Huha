@@ -1,5 +1,5 @@
 import type { Filter } from "grammy";
-import type { MyContext, MyGroupContext } from "../types/context";
+import type { MyContext, MyGroupContext } from "../core/context";
 import { userHandler } from "./userHandler";
 
 export async function newChatMemberHandler(ctx: Filter<MyContext, "message:new_chat_members">) {

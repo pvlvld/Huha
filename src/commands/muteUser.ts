@@ -1,6 +1,5 @@
-import type { MyGroupContext } from "../types/context";
-import { bot } from "../bot";
-import { isFromAdmin } from "../helpers/isFromAdmin";
+import type { MyGroupContext } from "../core/context";
+import { isFromAdmin } from "../core/permissions";
 import { sendMessage } from "../helpers/sendMessage";
 import { getChatSettings } from "../helpers/chatSettings";
 
@@ -15,7 +14,7 @@ export async function muteUser(ctx: MyGroupContext) {
     const chat_id = ctx.chat.id;
     const command = ctx.msg.text;
     const target_id = parseTargetId(command);
-    const chat_settings = await getChatSettings(BigInt(chat_id), true);
+    const chat_settings = await getChatSettings(ctx.api, BigInt(chat_id), true);
 
     if (!target_id) {
         await sendMessage(
@@ -28,7 +27,7 @@ export async function muteUser(ctx: MyGroupContext) {
         return;
     }
 
-    bot.api.restrictChatMember(chat_id, target_id, { can_send_messages: false }).catch(() => {});
+    ctx.api.restrictChatMember(chat_id, target_id, { can_send_messages: false }).catch(() => {});
 }
 
 function parseTargetId(command: string): number | undefined {

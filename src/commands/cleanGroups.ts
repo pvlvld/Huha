@@ -1,10 +1,10 @@
 import { GrammyError } from "grammy";
-import { bot } from "../bot";
-import prisma from "../db/prisma";
+import { logger } from "../core/logger";
+import prisma from "../infra/prisma";
 import sleep from "../utils/sleep";
 import { removeAdminsWithoutGroups } from "../db/admin";
-import { DADDY } from "../consts/const";
-import { MyGroupContext } from "../types/context";
+import config from "../config";
+import { MyGroupContext } from "../core/context";
 import { autoRetry } from "@grammyjs/auto-retry";
 
 export async function cleanGroups(ctx: MyGroupContext) {
@@ -12,13 +12,13 @@ export async function cleanGroups(ctx: MyGroupContext) {
 
     const groups = await prisma.group.findMany({ select: { id: true } });
 
-    console.log(`Found ${groups.length} groups. Start cleaning!`);
+    logger.info(`Found ${groups.length} groups. Start cleaning!`);
     ctx.api.config.use(autoRetry());
     for (let i = 0; i < groups.length; i++) {
         if (await isBotLeft(ctx, Number(groups[i].id))) {
             delGroupsCounter++;
             await prisma.group.delete({ where: { id: groups[i].id } }).catch(() => {});
-            console.log(`Deleted group ${groups[i].id}`);
+            logger.info(`Deleted group ${groups[i].id}`);
         }
     }
 
@@ -26,8 +26,8 @@ export async function cleanGroups(ctx: MyGroupContext) {
         groups.length - delGroupsCounter
     }\nDeleted:${delGroupsCounter}`;
 
-    console.log(resultMsg);
-    bot.api.sendMessage(DADDY, resultMsg);
+    logger.info(resultMsg);
+    ctx.api.sendMessage(config.DADDY, resultMsg);
 
     removeAdminsWithoutGroups();
 }
@@ -37,7 +37,7 @@ async function isBotLeft(ctx: MyGroupContext, chat_id: number): Promise<boolean>
         return !(await ctx.api.getChat(chat_id));
     } catch (error) {
         if (!(error instanceof GrammyError)) {
-            console.error(error);
+            logger.error(error);
             return false;
         }
 

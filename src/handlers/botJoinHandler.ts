@@ -1,10 +1,10 @@
 import type { GroupChat } from "../types/groupChat";
-import { bot } from "../bot";
-import { getChatAdmins } from "../helpers/getChatAdmins";
-import CACHE from "../utils/cache";
+import type { Api } from "grammy";
+import { getChatAdmins } from "../helpers/chatSettings";
+import CACHE from "../core/cache";
 
-export async function botJoinHandler(chat: GroupChat) {
-    const admins = await getChatAdmins(BigInt(chat.id));
+export async function botJoinHandler(api: Api, chat: GroupChat) {
+    const admins = await getChatAdmins(api, BigInt(chat.id));
 
     admins.forEach((admin) => CACHE.admin.chats.del(admin.id));
 }

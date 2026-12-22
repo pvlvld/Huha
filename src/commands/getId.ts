@@ -1,4 +1,4 @@
-import { GroupTextContext } from "../types/context";
+import { GroupTextContext } from "../core/context";
 
 async function getId_cmd(ctx: GroupTextContext) {
     const chat_id = ctx.chat.id;

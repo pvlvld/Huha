@@ -9,13 +9,14 @@ import type {
     Update,
     User,
 } from "@grammyjs/types";
-import { bot } from "../../src/bot";
-import prisma from "../../src/db/prisma";
+import { createApp } from "../../src/app";
+import prisma from "../../src/infra/prisma";
 import type { ChatSettings } from "../../src/types/settings";
-import { OWNER_ID } from "./env";
+import { OWNER_ID, TEST_ENV } from "./env";
 import { administrator, BOT_USER, creator, member, nextId, telegram } from "./telegram";
 
-export { bot, telegram };
+export const bot = createApp({ token: TEST_ENV.BOT_TOKEN });
+export { telegram };
 export { administrator, BOT_USER, creator, member } from "./telegram";
 
 export type IGroup = Chat.SupergroupChat;

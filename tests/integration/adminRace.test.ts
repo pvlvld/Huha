@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { createGroup, createUser } from "../support/bot";
+import { bot, createGroup, createUser } from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
 import { services } from "../support/mode";
 import { newAdmin, newGroup } from "./records";
@@ -90,7 +90,7 @@ describeIntegration("admins stored at the same time", () => {
         const group = await createGroup({ owner: admins[0], admins: admins.slice(1) });
         const id = BigInt(group.id);
 
-        await getChatSettings(id);
+        await getChatSettings(bot.api, id);
 
         await eventually(async () => {
             expect(getChatAdminsCache(id).size).toBe(6);

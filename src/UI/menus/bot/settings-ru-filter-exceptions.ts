@@ -1,5 +1,5 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
-import { MyContext } from "../../../types/context";
+import { MyContext } from "../../../core/context";
 import { getChatSettings, toggleSetting } from "../../../helpers/chatSettings";
 import { getSettingsStatus } from "./utils";
 
@@ -11,13 +11,13 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
         if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
 
         const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
-        const group_settings = await getChatSettings(chat_id);
+        const group_settings = await getChatSettings(ctx.api, chat_id);
 
         range
             .text(
                 `Текст в лапках  ${getSettingsStatus.emoji(group_settings, "ignore_quoted")}`,
                 async (ctx) => {
-                    await toggleSetting(chat_id, "ignore_quoted", BigInt(ctx.from.id));
+                    await toggleSetting(ctx.api, chat_id, "ignore_quoted", BigInt(ctx.from.id));
                     ctx.menu.update();
                 },
             )
@@ -34,7 +34,7 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
                     "ignore_ua_letters",
                 )}`,
                 async (ctx) => {
-                    await toggleSetting(chat_id, "ignore_ua_letters", BigInt(ctx.from.id));
+                    await toggleSetting(ctx.api, chat_id, "ignore_ua_letters", BigInt(ctx.from.id));
                     ctx.menu.update();
                 },
             )
@@ -48,7 +48,12 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
             .text(
                 `Білоруська "Ў"  ${getSettingsStatus.emoji(group_settings, "ignore_bel_letters")}`,
                 async (ctx) => {
-                    await toggleSetting(chat_id, "ignore_bel_letters", BigInt(ctx.from.id));
+                    await toggleSetting(
+                        ctx.api,
+                        chat_id,
+                        "ignore_bel_letters",
+                        BigInt(ctx.from.id),
+                    );
                     ctx.menu.update();
                 },
             )
@@ -65,7 +70,12 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
                     "ignore_pol_letters",
                 )}`,
                 async (ctx) => {
-                    await toggleSetting(chat_id, "ignore_pol_letters", BigInt(ctx.from.id));
+                    await toggleSetting(
+                        ctx.api,
+                        chat_id,
+                        "ignore_pol_letters",
+                        BigInt(ctx.from.id),
+                    );
                     ctx.menu.update();
                 },
             )
@@ -79,7 +89,12 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
             .text(
                 `Чеські літери"  ${getSettingsStatus.emoji(group_settings, "ignore_cze_letters")}`,
                 async (ctx) => {
-                    await toggleSetting(chat_id, "ignore_cze_letters", BigInt(ctx.from.id));
+                    await toggleSetting(
+                        ctx.api,
+                        chat_id,
+                        "ignore_cze_letters",
+                        BigInt(ctx.from.id),
+                    );
                     ctx.menu.update();
                 },
             )
@@ -93,7 +108,7 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
             .text(
                 `Переслане ${getSettingsStatus.emoji(group_settings, "ignore_forward")}`,
                 async (ctx) => {
-                    await toggleSetting(chat_id, "ignore_forward", BigInt(ctx.from.id));
+                    await toggleSetting(ctx.api, chat_id, "ignore_forward", BigInt(ctx.from.id));
                     ctx.menu.update();
                 },
             )
@@ -111,6 +126,7 @@ const settings_ru_filter_exceptions = new Menu<MyContext>("settings-ru-filter-ex
                 )}`,
                 async (ctx) => {
                     await toggleSetting(
+                        ctx.api,
                         chat_id,
                         "ignore_preposition_if_ua_letters",
                         BigInt(ctx.from.id),

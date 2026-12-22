@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { clickButton, createGroup, createUser, storedSettings, telegram } from "../../support/bot";
+import {
+    bot,
+    clickButton,
+    createGroup,
+    createUser,
+    storedSettings,
+    telegram,
+} from "../../support/bot";
 import { openMenu } from "../menus/menuHelpers";
 import { askedFor, reply, sentTexts } from "./conversationHelpers";
 import { updateChatSettingsParam } from "../../../src/helpers/chatSettings";
@@ -40,7 +47,7 @@ describe("adding a text for warnings", () => {
         const before = ["1", "2", "3", "4", "5"];
         const { owner, group, question } = await ask(before.slice(0, 4));
         // Filled up after the question: at the maximum the menu has no button to ask it.
-        await updateChatSettingsParam(BigInt(group.id), { reply_msg: before });
+        await updateChatSettingsParam(bot.api, BigInt(group.id), { reply_msg: before });
         telegram.clearCalls();
 
         await reply(owner, question, { text: "Нова" });

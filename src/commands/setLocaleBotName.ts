@@ -1,11 +1,11 @@
 import { Filter, GrammyError } from "grammy";
-import { bot } from "../bot";
-import { MyContext } from "../types/context";
-import { DADDY } from "../consts/const";
+import { logger } from "../core/logger";
+import { MyContext } from "../core/context";
+import config from "../config";
 import { LanguageCode } from "@grammyjs/types";
 
 async function setLocaleBotName(ctx: Filter<MyContext, ":text">) {
-    if (ctx.from?.id !== DADDY) return;
+    if (ctx.from?.id !== config.DADDY) return;
 
     const cmd_text = ctx.msg.text;
     const cmd_arr = cmd_text.split(" ");
@@ -19,7 +19,7 @@ async function setLocaleBotName(ctx: Filter<MyContext, ":text">) {
     const new_name = cmd_arr.slice(1, -1).join(" ");
 
     try {
-        const status = await bot.api.setMyName(new_name, {
+        const status = await ctx.api.setMyName(new_name, {
             language_code: lang_code as LanguageCode,
         });
 
@@ -29,7 +29,7 @@ async function setLocaleBotName(ctx: Filter<MyContext, ":text">) {
             ctx.reply(e.description);
         }
 
-        console.error(e);
+        logger.error(e);
     }
 }
 

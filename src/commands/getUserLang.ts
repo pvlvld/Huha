@@ -1,5 +1,5 @@
 import { HearsContext } from "grammy";
-import { MyGroupContext } from "../types/context";
+import { MyGroupContext } from "../core/context";
 
 async function getUserLang_cmd(ctx: HearsContext<MyGroupContext>) {
     if (ctx.msg.reply_to_message?.from?.first_name) {

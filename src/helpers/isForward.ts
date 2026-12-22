@@ -1,5 +1,5 @@
 import { matchFilter } from "grammy";
-import { MyContext } from "../types/context";
+import { MyContext } from "../core/context";
 
 export function isForward(ctx: MyContext) {
     return matchFilter(":forward_origin")(ctx);

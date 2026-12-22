@@ -1,25 +1,27 @@
-import prisma from "./prisma";
+import { logger } from "../core/logger";
+import prisma from "../infra/prisma";
+import config from "../config";
 import type * as DB from "../types/db";
 import { stringify } from "../utils/stringify";
 
-const DEBUG = process.env.DEBUG;
+const DEBUG = config.DB_DEBUG;
 
 export const create = async (stats: DB.StatsInput) => {
     if (DEBUG) {
-        console.log(`stats.create ${stringify(stats)}`);
+        logger.info(`stats.create ${stringify(stats)}`);
     }
 
     try {
         return await prisma.stats.create({ data: stats });
     } catch (error) {
-        console.log(error);
+        logger.info(error);
         return null;
     }
 };
 
 export const update = async (stats: DB.StatsInput) => {
     if (DEBUG) {
-        console.log(`stats.update ${stringify(stats)}`);
+        logger.info(`stats.update ${stringify(stats)}`);
     }
 
     try {
@@ -28,14 +30,14 @@ export const update = async (stats: DB.StatsInput) => {
             data: stats,
         });
     } catch (error) {
-        console.error(error);
+        logger.error(error);
         return null;
     }
 };
 
 export const get = async (date: Date) => {
     if (DEBUG) {
-        console.log(`stats.get ${stringify(date)}`);
+        logger.info(`stats.get ${stringify(date)}`);
     }
 
     try {
@@ -43,14 +45,14 @@ export const get = async (date: Date) => {
             where: { day: date },
         });
     } catch (error) {
-        console.error(error);
+        logger.error(error);
         return null;
     }
 };
 
 export const upsert = async (stats: DB.StatsInput) => {
     if (DEBUG) {
-        console.log(`stats.upsert ${stringify(stats)}`);
+        logger.info(`stats.upsert ${stringify(stats)}`);
     }
 
     try {
@@ -61,15 +63,15 @@ export const upsert = async (stats: DB.StatsInput) => {
 
         switch (isAlreadyExist) {
             case true:
-                console.log("Status date exist. Update.");
+                logger.info("Status date exist. Update.");
                 return await update(stats);
 
             case false:
-                console.log("Status date not exist. Create.");
+                logger.info("Status date not exist. Create.");
                 return await create(stats);
         }
     } catch (error) {
-        console.error(error);
+        logger.error(error);
         return null;
     }
 };

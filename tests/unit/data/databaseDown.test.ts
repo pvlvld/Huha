@@ -1,11 +1,11 @@
 import { beforeEach, expect, test } from "bun:test";
-import { botOwner, createGroup, createUser, sendMessage, telegram } from "../../support/bot";
+import { bot, botOwner, createGroup, createUser, sendMessage, telegram } from "../../support/bot";
 import { breakDatabase } from "../../support/fakePrisma";
 import { OWNER_ID } from "../../support/env";
 import * as dbAdmin from "../../../src/db/admin";
 import * as dbGroup from "../../../src/db/group";
 import * as dbStats from "../../../src/db/stats";
-import { getChatAdmins } from "../../../src/helpers/getChatAdmins";
+import { getChatAdmins } from "../../../src/helpers/chatSettings";
 import { getChatSettings } from "../../../src/helpers/chatSettings";
 
 const GROUP = { id: -1001n, name: "Book club", username: null, settings: "{}", member_count: 1 };
@@ -45,7 +45,7 @@ test("reading a group and storing one admin do throw", async () => {
 });
 
 test("the bot owner is told when member counts cannot be refreshed", async () => {
-    expect(await dbGroup.updateGroupsMemberCount()).toBe(false);
+    expect(await dbGroup.updateGroupsMemberCount(bot.api)).toBe(false);
 
     expect(telegram.payloads("sendMessage")).toEqual([
         { chat_id: OWNER_ID, text: expect.stringContaining("Test database is down") },
@@ -56,8 +56,8 @@ test("a chat still works with default settings and admins from Telegram", async 
     const owner = createUser();
     const group = await createGroup({ owner });
 
-    expect(await getChatSettings(BigInt(group.id), true)).toMatchObject({ ru_remove: true, ru_threshold: 1 });
-    expect(await getChatAdmins(BigInt(group.id))).toMatchObject(new Set([{ id: BigInt(owner.id) }]));
+    expect(await getChatSettings(bot.api, BigInt(group.id), true)).toMatchObject({ ru_remove: true, ru_threshold: 1 });
+    expect(await getChatAdmins(bot.api, BigInt(group.id))).toMatchObject(new Set([{ id: BigInt(owner.id) }]));
 });
 
 test("!ban still works", async () => {

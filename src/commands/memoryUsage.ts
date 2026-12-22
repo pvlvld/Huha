@@ -1,4 +1,4 @@
-import type { MyContext } from "../types/context";
+import type { MyContext } from "../core/context";
 
 const byteToMb = (byte: number) => Math.round(byte / 1024 / 1024);
 

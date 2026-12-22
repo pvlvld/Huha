@@ -1,10 +1,10 @@
 import { beforeEach, expect, test } from "bun:test";
-import { createGroup, createUser, telegram } from "../support/bot";
+import { bot, createGroup, createUser, telegram } from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
 import { newAdmin, newGroup } from "./records";
 import * as dbAdmin from "../../src/db/admin";
 import * as dbGroup from "../../src/db/group";
-import prisma from "../../src/db/prisma";
+import prisma from "../../src/infra/prisma";
 
 describeIntegration("group rows in Postgres", () => {
     // Totals cover the whole table, so every test starts without rows from the previous ones.
@@ -121,7 +121,7 @@ describeIntegration("group rows in Postgres", () => {
         const unreachable = newGroup({ member_count: 7 });
         await dbGroup.upsertGroupWithAdminsMany(unreachable, new Set());
 
-        expect(await dbGroup.updateGroupsMemberCount()).toBe(true);
+        expect(await dbGroup.updateGroupsMemberCount(bot.api)).toBe(true);
 
         expect((await dbGroup.get(BigInt(grown.id)))?.member_count).toBe(42);
         expect((await dbGroup.get(unreachable.id))?.member_count).toBe(7);

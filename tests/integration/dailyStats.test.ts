@@ -1,6 +1,6 @@
 import { beforeEach, expect, test } from "bun:test";
 import { describeIntegration } from "../support/integration";
-import prisma from "../../src/db/prisma";
+import prisma from "../../src/infra/prisma";
 import * as dbStats from "../../src/db/stats";
 
 const NUMBERS = { total_messages: 100, deleted_messages: 5, groups: 2, users: 50 };

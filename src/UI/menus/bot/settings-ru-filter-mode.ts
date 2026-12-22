@@ -4,7 +4,7 @@ import {
     toggleSetting,
     updateChatSettingsParam,
 } from "../../../helpers/chatSettings";
-import { MyContext } from "../../../types/context";
+import { MyContext } from "../../../core/context";
 import { getSettingsStatus } from "./utils";
 
 const settings_ru_filter_mode = new Menu<MyContext>("settings-ru-filter-mode", {
@@ -15,7 +15,7 @@ const settings_ru_filter_mode = new Menu<MyContext>("settings-ru-filter-mode", {
         if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
 
         const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
-        const group_settings = await getChatSettings(chat_id);
+        const group_settings = await getChatSettings(ctx.api, chat_id);
 
         range
             .text(
@@ -23,6 +23,7 @@ const settings_ru_filter_mode = new Menu<MyContext>("settings-ru-filter-mode", {
                 async (ctx) => {
                     if (group_settings.ru_letters) {
                         await updateChatSettingsParam(
+                            ctx.api,
                             chat_id,
                             {
                                 ru_vocabulary: false,
@@ -33,7 +34,7 @@ const settings_ru_filter_mode = new Menu<MyContext>("settings-ru-filter-mode", {
                         );
                         ctx.menu.update();
                     } else {
-                        await toggleSetting(chat_id, "ru_letters", BigInt(ctx.from.id));
+                        await toggleSetting(ctx.api, chat_id, "ru_letters", BigInt(ctx.from.id));
                         ctx.menu.update();
                     }
                 },
@@ -51,6 +52,7 @@ const settings_ru_filter_mode = new Menu<MyContext>("settings-ru-filter-mode", {
                 async (ctx) => {
                     if (!group_settings.ru_vocabulary) {
                         await updateChatSettingsParam(
+                            ctx.api,
                             chat_id,
                             {
                                 ru_letters: true,
@@ -61,6 +63,7 @@ const settings_ru_filter_mode = new Menu<MyContext>("settings-ru-filter-mode", {
                         ctx.menu.update();
                     } else {
                         await updateChatSettingsParam(
+                            ctx.api,
                             chat_id,
                             {
                                 ru_vocabulary: false,

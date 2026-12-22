@@ -1,4 +1,4 @@
-import { MyContext } from "../types/context";
+import { MyContext } from "../core/context";
 
 export function getClickableName(ctx: MyContext): string {
     if (!ctx.from) return "";

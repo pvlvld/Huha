@@ -1,4 +1,4 @@
-import type { MyContext } from "../types/context";
+import type { MyContext } from "../core/context";
 import { TEMPLATE_MAP } from "../consts/templateMap";
 
 // Not an optimal solution (bad at all). Can work a lot faster with a long string.

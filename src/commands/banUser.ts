@@ -1,8 +1,7 @@
-import type { MyGroupContext } from "../types/context";
+import type { MyGroupContext } from "../core/context";
 import type { Message } from "@grammyjs/types";
-import { bot } from "../bot";
-import { errorHandler } from "../handlers/errorHandler";
-import { isFromAdmin } from "../helpers/isFromAdmin";
+import { reportError } from "../core/errors";
+import { isFromAdmin } from "../core/permissions";
 import { isReply } from "../helpers/isReply";
 import { sendMessage } from "../helpers/sendMessage";
 import { getChatSettings } from "../helpers/chatSettings";
@@ -18,7 +17,7 @@ export async function banUser(ctx: MyGroupContext) {
     const chat_id = ctx.chat.id;
     const command = ctx.msg.text;
     const target_id = parseTargetId(command, ctx.msg);
-    const chat_settings = await getChatSettings(BigInt(chat_id), true);
+    const chat_settings = await getChatSettings(ctx.api, BigInt(chat_id), true);
 
     if (!target_id) {
         await sendMessage(
@@ -32,10 +31,10 @@ export async function banUser(ctx: MyGroupContext) {
     }
     const ban =
         target_id < 0
-            ? bot.api.banChatSenderChat(chat_id, target_id)
-            : bot.api.banChatMember(chat_id, target_id);
+            ? ctx.api.banChatSenderChat(chat_id, target_id)
+            : ctx.api.banChatMember(chat_id, target_id);
     ban.catch((error) => {
-        errorHandler(error, ctx.chat, banUser.name);
+        reportError(ctx.api, error, ctx.chat, banUser.name);
         sendMessage(
             //@ts-expect-error
             ctx.msg.message_id,

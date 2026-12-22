@@ -1,19 +1,20 @@
+import { logger } from "../core/logger";
 import { type Group, Prisma } from "@prisma/client";
-import prisma from "./prisma";
+import prisma from "../infra/prisma";
 import type * as DB from "../types/db";
 import { removeAdminsWithoutGroups } from "./admin";
 import { stringify } from "../utils/stringify";
-import { bot } from "../bot";
-import { DADDY } from "../consts/const";
+import type { Api } from "grammy";
+import config from "../config";
 
-const DEBUG = process.env.DEBUG;
+const DEBUG = config.DB_DEBUG;
 
 export const upsertGroupWithAdminsMany = async (
     group: DB.GroupInput,
-    admins: Set<DB.AdminInputWithPerm>,
+    admins: Iterable<DB.AdminInputWithPerm>,
 ): Promise<Group | null> => {
     if (DEBUG) {
-        console.log(`group.upsertGroupWithAdminsMany\n${stringify(group)}\n`);
+        logger.info(`group.upsertGroupWithAdminsMany\n${stringify(group)}\n`);
     }
 
     return await prisma.group
@@ -44,14 +45,14 @@ export const upsertGroupWithAdminsMany = async (
             where: { id: group.id },
         })
         .catch((e) => {
-            console.error(e);
+            logger.error(e);
             return null;
         });
 };
 
 export const update = async (group: DB.GroupInput) => {
     if (DEBUG) {
-        console.log(`group.update ${stringify(group)}`);
+        logger.info(`group.update ${stringify(group)}`);
     }
 
     const { id, username, name, settings, member_count } = group;
@@ -67,14 +68,14 @@ export const update = async (group: DB.GroupInput) => {
             },
         })
         .catch((e) => {
-            console.error(e);
+            logger.error(e);
             return null;
         });
 };
 
 export const get = async (id: bigint) => {
     if (DEBUG) {
-        console.log(`group.get ${id}`);
+        logger.info(`group.get ${id}`);
     }
 
     // Errors are not caught here: a failed read must not look like a missing group.
@@ -83,7 +84,7 @@ export const get = async (id: bigint) => {
 
 export const remove = async (id: bigint) => {
     if (DEBUG) {
-        console.log(`group.remove ${id}`);
+        logger.info(`group.remove ${id}`);
     }
 
     await prisma.group.delete({ where: { id } }).catch((e) => {
@@ -91,7 +92,7 @@ export const remove = async (id: bigint) => {
             // Dont throw an error in case when admin to del is not found
             // if (e.code === 'P2025') return;
         }
-        console.error(e);
+        logger.error(e);
         return null;
     });
 
@@ -101,21 +102,21 @@ export const remove = async (id: bigint) => {
 
 export const getGroupsCount = async () => {
     if (DEBUG) {
-        console.log(`group.getGroupsCount`);
+        logger.info(`group.getGroupsCount`);
     }
 
     return await prisma.group.count().catch((e) => {
-        console.error(e);
+        logger.error(e);
         return null;
     });
 };
 
-export const updateGroupsMemberCount = async () => {
+export const updateGroupsMemberCount = async (api: Api) => {
     try {
         const groups_id = await prisma.group.findMany({ select: { id: true } });
 
         for (let group of groups_id) {
-            const group_members_count = await bot.api
+            const group_members_count = await api
                 .getChatMemberCount(Number(group.id))
                 .catch(() => 0);
 
@@ -131,8 +132,8 @@ export const updateGroupsMemberCount = async () => {
 
         return true;
     } catch (e) {
-        bot.api.sendMessage(DADDY, `updateGroupsMemberCount error:\n${e}`).catch(() => {});
-        console.error(e);
+        api.sendMessage(config.DADDY, `updateGroupsMemberCount error:\n${e}`).catch(() => {});
+        logger.error(e);
 
         return false;
     }
@@ -141,7 +142,7 @@ export const updateGroupsMemberCount = async () => {
 type MemberCountSum = [{ sum: BigInt }];
 export const getTotalMembersCount = async () => {
     if (DEBUG) {
-        console.log(`group.getTotalMembersCount`);
+        logger.info(`group.getTotalMembersCount`);
     }
 
     try {
@@ -149,7 +150,7 @@ export const getTotalMembersCount = async () => {
             (await prisma.$queryRaw`SELECT SUM("member_count") FROM "Group"`) as MemberCountSum;
         return Number(member_count[0].sum);
     } catch (e) {
-        console.error(e);
+        logger.error(e);
         return 0;
     }
 };

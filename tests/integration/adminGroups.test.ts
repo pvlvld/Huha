@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
+import { restrictUserInSlowMode, isUserSlowModeRestricted } from "../../src/helpers/slowMode";
 import {
+    bot,
     botOwner,
     administrator,
     createGroup,
@@ -8,10 +10,10 @@ import {
     storedSettings,
 } from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
-import { getAdminGroups } from "../../src/handlers/privateChatHandler";
+import { getAdminGroups } from "../../src/helpers/settingsAccess";
 import * as dbAdmin from "../../src/db/admin";
 import * as dbGroup from "../../src/db/group";
-import redis from "../../src/db/redis";
+import redis from "../../src/infra/redis";
 
 describeIntegration("admins and groups in Postgres", () => {
     test("an admin sees only the groups they moderate", async () => {
@@ -100,11 +102,11 @@ describeIntegration("admins and groups in Postgres", () => {
             settings: { slow_mode_minutes: 2 },
         });
         const user = createUser();
-        expect(await redis.slow_isUserRestricted(group.id, user.id)).toBe(false);
+        expect(await isUserSlowModeRestricted(group.id, user.id)).toBe(false);
 
-        await redis.slow_restrictUser(group.id, user.id);
+        await restrictUserInSlowMode(bot.api, group.id, user.id);
 
-        expect(await redis.slow_isUserRestricted(group.id, user.id)).toBe(true);
+        expect(await isUserSlowModeRestricted(group.id, user.id)).toBe(true);
         const [key] = await redis.keys(`*${group.id}*${user.id}*`);
         expect(await redis.ttl(key)).toBeWithin(115, 121);
     });

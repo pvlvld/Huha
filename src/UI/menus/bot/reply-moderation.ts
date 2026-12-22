@@ -1,9 +1,11 @@
+import { logger } from "../../../core/logger";
 import { Menu, MenuRange } from "@grammyjs/menu";
-import { MyGroupContext } from "../../../types/context";
-import { isFromAdmin } from "../../../helpers/isFromAdmin";
+import { MyGroupContext } from "../../../core/context";
+import { isFromAdmin } from "../../../core/permissions";
 import { extractMetadata } from "../../../helpers/metadata";
-import { getChatOwner } from "../../../helpers/getChatOwner";
-import { getChatAdmins, refreshChatAdmins } from "../../../helpers/getChatAdmins";
+import { getChatOwner } from "../../../helpers/chatSettings";
+import { getChatAdmins } from "../../../helpers/chatSettings";
+import { refreshChatAdmins } from "../../../helpers/getChatAdmins";
 import Escape from "../../../utils/escape";
 
 function answer(ctx: MyGroupContext, text: string, show_alert = false) {
@@ -13,7 +15,7 @@ function answer(ctx: MyGroupContext, text: string, show_alert = false) {
 // Admin cache may be stale (rights changed, missed update), so retry once with fresh admins
 async function isModerator(ctx: MyGroupContext) {
     if (await isFromAdmin(ctx)) return true;
-    return (await refreshChatAdmins(BigInt(ctx.chat.id))) && (await isFromAdmin(ctx));
+    return (await refreshChatAdmins(ctx.api, BigInt(ctx.chat.id))) && (await isFromAdmin(ctx));
 }
 
 async function checkAccessAndGetMetadata(ctx: MyGroupContext) {
@@ -65,7 +67,7 @@ const reply_moderation_menu = new Menu<MyGroupContext>("reply-moderation-menu", 
                         return false;
                     }
 
-                    console.error(e);
+                    logger.error(e);
                     await answer(ctx, "Щось пішло не так. Не вдалось видалити.", true);
                     return false;
                 });
@@ -101,7 +103,7 @@ const reply_moderation_menu = new Menu<MyGroupContext>("reply-moderation-menu", 
                         return false;
                     }
 
-                    console.error(e);
+                    logger.error(e);
                     await answer(ctx, "Щось пішло не так. Не вдалось забанити.", true);
                     return false;
                 });
@@ -115,11 +117,11 @@ const reply_moderation_menu = new Menu<MyGroupContext>("reply-moderation-menu", 
             await answer(ctx, metadata.uid > 0 ? "Користувача забанено." : "Канал забанено.");
 
             const chat_id_bint = BigInt(ctx.chat.id);
-            const owner_id = Number((await getChatOwner(chat_id_bint))?.id ?? 0);
+            const owner_id = Number((await getChatOwner(ctx.api, chat_id_bint))?.id ?? 0);
             if (owner_id === 0 || owner_id === ctx.from.id) return;
 
             let admin_name = "Адмін";
-            for (const admin of (await getChatAdmins(chat_id_bint)).values()) {
+            for (const admin of (await getChatAdmins(ctx.api, chat_id_bint)).values()) {
                 if (Number(admin.id) === ctx.from.id) {
                     admin_name = admin.name;
                     break;

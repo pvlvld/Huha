@@ -1,5 +1,5 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
-import { MyContext } from "../../../types/context";
+import { MyContext } from "../../../core/context";
 import { getChatSettingsParam } from "../../../helpers/chatSettings";
 
 const settings_alert_ttl = new Menu<MyContext>("settings-alert-ttl")
@@ -10,7 +10,7 @@ const settings_alert_ttl = new Menu<MyContext>("settings-alert-ttl")
         const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
 
         range
-            .text(`Затримка: ${await getChatSettingsParam(chat_id, "reply_ttl")} секунд`)
+            .text(`Затримка: ${await getChatSettingsParam(ctx.api, chat_id, "reply_ttl")} секунд`)
             .row()
             .text("Змінити", async (ctx) => {
                 await ctx.reply(

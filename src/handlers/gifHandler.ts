@@ -1,9 +1,9 @@
-import type { MyGroupContext } from "../types/context";
-import { bot } from "../bot";
-import { errorHandler } from "./errorHandler";
-import { IS_DEBUG } from "../consts/const";
+import config from "../config";
+import type { MyGroupContext } from "../core/context";
+import { reportError } from "../core/errors";
+import { logger } from "../core/logger";
 import { RU_GIFS } from "../consts/restricted.gifs";
-import { isFromAdmin } from "../helpers/isFromAdmin";
+import { isFromAdmin } from "../core/permissions";
 import { Filter } from "grammy";
 import restrictMember from "../helpers/restrictMember";
 import MessageStats from "../utils/messageStats";
@@ -18,8 +18,8 @@ export async function gifHandler(ctx: Filter<MyGroupContext, ":animation">): Pro
         if (await isFromAdmin(ctx)) return false;
     }
 
-    if (IS_DEBUG()) {
-        console.debug(
+    if (config.DEBUG) {
+        logger.debug(
             `\nGIF ID: ${file_unique_id}\nFromID: ${ctx.from.id} username: ${
                 ctx.from?.username
             }\nRestricted: ${isRestricted(file_unique_id)}`,
@@ -30,13 +30,13 @@ export async function gifHandler(ctx: Filter<MyGroupContext, ":animation">): Pro
         //TODO: ignore admins
         restrictMember.settings_based(ctx, false);
 
-        bot.api
+        ctx.api
             .deleteMessage(ctx.chat.id, ctx.msg.message_id || -1)
-            .catch((err: any) => errorHandler(err, ctx.chat, gifHandler.name));
+            .catch((err: any) => reportError(ctx.api, err, ctx.chat, gifHandler.name));
 
         MessageStats.count_del_msg();
 
-        console.log(`Restricted GIF\nFrom: ${JSON.stringify(ctx.from)}`);
+        logger.info(`Restricted GIF\nFrom: ${JSON.stringify(ctx.from)}`);
         return true;
     }
     return false;

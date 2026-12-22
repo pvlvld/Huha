@@ -1,6 +1,7 @@
+import type { Api } from "grammy";
 import { createHash } from "node:crypto";
 import { Menu, MenuRange } from "@grammyjs/menu";
-import { MyContext } from "../../../types/context";
+import { MyContext } from "../../../core/context";
 import { getChatSettings, updateChatSettingsParam } from "../../../helpers/chatSettings";
 
 export const settings_alert_messages = new Menu<MyContext>("settings-alert-messages", {
@@ -15,7 +16,7 @@ export const settings_alert_messages = new Menu<MyContext>("settings-alert-messa
     } catch (e) {}
     if (!chat_id) return;
 
-    const group_settings = await getChatSettings(chat_id);
+    const group_settings = await getChatSettings(ctx.api, chat_id);
 
     const prompt = `Надішліть нову відповідь.
           Максимальна довжина: ${group_settings.reply_max_length}.
@@ -53,7 +54,7 @@ export const settings_alert_messages = new Menu<MyContext>("settings-alert-messa
                 })
                 .text({ text: "🗑", payload: textId(msg) }, async (ctx) => {
                     //@ts-expect-error
-                    await removeReply(chat_id, String(ctx.match), BigInt(ctx.chat.id));
+                    await removeReply(ctx.api, chat_id, String(ctx.match), BigInt(ctx.chat.id));
                     ctx.menu.update();
                 })
                 .row();
@@ -82,8 +83,9 @@ function textId(text: string) {
     return createHash("sha1").update(text).digest("hex").slice(0, 12);
 }
 
-async function removeReply(chat_id: bigint, id: string, admin_id: bigint) {
+async function removeReply(api: Api, chat_id: bigint, id: string, admin_id: bigint) {
     await updateChatSettingsParam(
+        api,
         chat_id,
         ({ reply_msg }) => {
             const index = reply_msg.findIndex((msg) => textId(msg) === id);

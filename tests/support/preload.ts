@@ -20,7 +20,7 @@ const require = createRequire(import.meta.url);
 let resetFakes = () => {};
 
 if (services) {
-    // src/db/redis.ts hardcodes localhost:6379, so the client itself is redirected.
+    // src/infra/redis.ts hardcodes localhost:6379, so the client itself is redirected.
     const RealRedis = require("ioredis").Redis;
     const { hostname, port, username, password } = services.redis;
     class TestRedis extends RealRedis {

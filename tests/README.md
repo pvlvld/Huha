@@ -39,7 +39,7 @@ without `test` in the name, and Redis on port 6379.
 | Folder         | For                                                 | Prisma, Redis                               |
 | -------------- | --------------------------------------------------- | ------------------------------------------- |
 | `unit/`        | Pure functions                                      | In-memory fakes                             |
-| `bot/`         | Updates sent through the real bot from `src/bot.ts` | In-memory fakes                             |
+| `bot/`         | Updates sent through the real bot from `src/app.ts` | In-memory fakes                             |
 | `integration/` | `src/db`, SQL, Redis commands                       | Real, with a Postgres schema for every file |
 | `support/`     | The harness                                         |                                             |
 
@@ -196,7 +196,7 @@ Never change `src` to make a test pass. Pin what happens now and say why it look
 
 - **Import order.** The source has circular imports. Importing a menu, a conversation or some handlers directly fails with
   `Cannot access '...' before initialization`. Import `../support/bot` before anything from `src` that reaches
-  `src/bot.ts`. Modules without such imports (most of `src/utils`, text helpers) can be imported alone, which is faster.
+  `src/app.ts`. Modules without such imports (most of `src/utils`, text helpers) can be imported alone, which is faster.
 - **Caches live as long as the file.** Settings, admins, linked channels, bot rights and CAS results are cached in memory by
   chat or user id. Create new chats and users in every test, never in `beforeAll` or with a fixed id. Changing the database or
   the member list after the bot has seen the chat may have no effect.

@@ -1,5 +1,5 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
-import { MyContext } from "../../../types/context";
+import { MyContext } from "../../../core/context";
 import { getChatSettings, toggleSetting } from "../../../helpers/chatSettings";
 import { getSettingsStatus } from "./utils";
 
@@ -23,13 +23,13 @@ const settings_ru_filter = new Menu<MyContext>("settings-ru-filter", {
         if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
 
         const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
-        const group_settings = await getChatSettings(chat_id);
+        const group_settings = await getChatSettings(ctx.api, chat_id);
 
         range
             .text(
                 `Прийменники ${getSettingsStatus.emoji(group_settings, "ru_preposition")}`,
                 async (ctx) => {
-                    await toggleSetting(chat_id, "ru_preposition", BigInt(ctx.from.id));
+                    await toggleSetting(ctx.api, chat_id, "ru_preposition", BigInt(ctx.from.id));
                     ctx.menu.update();
                 },
             )
@@ -44,7 +44,7 @@ const settings_ru_filter = new Menu<MyContext>("settings-ru-filter", {
             .text(
                 `"Хохол" ${getSettingsStatus.emoji(group_settings, "restrict_hohol")}`,
                 async (ctx) => {
-                    await toggleSetting(chat_id, "restrict_hohol", BigInt(ctx.from.id));
+                    await toggleSetting(ctx.api, chat_id, "restrict_hohol", BigInt(ctx.from.id));
                     ctx.menu.update();
                 },
             )
@@ -66,7 +66,7 @@ const settings_ru_filter = new Menu<MyContext>("settings-ru-filter", {
                         });
                         return;
                     }
-                    await toggleSetting(chat_id, "ru_translit", BigInt(ctx.from.id));
+                    await toggleSetting(ctx.api, chat_id, "ru_translit", BigInt(ctx.from.id));
                     ctx.menu.update();
                 },
             )

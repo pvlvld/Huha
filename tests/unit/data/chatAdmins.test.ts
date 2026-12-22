@@ -12,14 +12,15 @@ import {
 } from "../../support/bot";
 import { db } from "../../support/fakePrisma";
 import * as dbAdmin from "../../../src/db/admin";
-import { bot } from "../../../src/bot";
-import { getChatAdmins, refreshChatAdmins } from "../../../src/helpers/getChatAdmins";
+import { bot } from "../../support/bot";
+import { getChatAdmins } from "../../../src/helpers/chatSettings";
+import { refreshChatAdmins } from "../../../src/helpers/getChatAdmins";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const REFUSED = { code: 400, description: "Bad Request: member list is inaccessible" };
 
-const adminIds = async (group: IGroup) => [...(await getChatAdmins(BigInt(group.id)))].map((admin) => Number(admin.id));
+const adminIds = async (group: IGroup) => [...(await getChatAdmins(bot.api, BigInt(group.id))).values()].map((admin) => Number(admin.id));
 const storedAdminIds = (group: IGroup) =>
     [...db.links.values()].filter((link) => link.groupId === BigInt(group.id)).map((link) => Number(link.adminId));
 
@@ -58,7 +59,7 @@ describe("admins of a chat", () => {
             expect.objectContaining({ id: BigInt(cannotDelete.id), has_moder_perm: false }),
             expect.objectContaining({ id: BigInt(cannotRestrict.id), has_moder_perm: false }),
         ];
-        expect([...(await getChatAdmins(BigInt(group.id)))]).toEqual(expected as never);
+        expect([...(await getChatAdmins(bot.api, BigInt(group.id))).values()]).toEqual(expected as never);
         await settle();
         expect(storedAdminIds(group)).toEqual([owner, moderator, cannotDelete, cannotRestrict].map((user) => user.id));
     });
@@ -187,17 +188,17 @@ describe("a forced refresh of admins", () => {
                 memberCount: 10,
             });
         promote();
-        expect(await refreshChatAdmins(id)).toBe(true);
+        expect(await refreshChatAdmins(bot.api, id)).toBe(true);
         expect(await adminIds(group)).toEqual([owner.id, promoted.id]);
 
         telegram.removeMember(group.id, promoted.id);
         jest.advanceTimersByTime(MINUTE - 1000);
-        expect(await refreshChatAdmins(id)).toBe(false);
+        expect(await refreshChatAdmins(bot.api, id)).toBe(false);
         expect(await adminIds(group)).toEqual([owner.id, promoted.id]);
-        expect(await refreshChatAdmins(BigInt(otherGroup.id))).toBe(true);
+        expect(await refreshChatAdmins(bot.api, BigInt(otherGroup.id))).toBe(true);
 
         jest.advanceTimersByTime(2000);
-        expect(await refreshChatAdmins(id)).toBe(true);
+        expect(await refreshChatAdmins(bot.api, id)).toBe(true);
         expect(await adminIds(group)).toEqual([owner.id]);
         jest.advanceTimersByTime(1); // the same timer again, for the next test
     });
@@ -208,9 +209,9 @@ describe("a forced refresh of admins", () => {
         await adminIds(group);
         telegram.fail("getChatAdministrators", REFUSED);
 
-        expect(await refreshChatAdmins(BigInt(group.id))).toBe(false);
+        expect(await refreshChatAdmins(bot.api, BigInt(group.id))).toBe(false);
         expect(await adminIds(group)).toEqual([owner.id]);
-        expect(await refreshChatAdmins(BigInt(group.id))).toBe(false);
+        expect(await refreshChatAdmins(bot.api, BigInt(group.id))).toBe(false);
     });
 });
 

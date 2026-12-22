@@ -1,14 +1,16 @@
+import { logger } from "../core/logger";
 import type { StatsInput } from "../types/db";
 import * as DBStats from "../db/stats";
 import * as DBGroups from "../db/group";
 import MessageStats from "./messageStats";
 import * as cron from "node-cron";
+import type { Api } from "grammy";
 
 let scheduler: cron.ScheduledTask;
 
-export async function startStatsCollecting() {
+export async function startStatsCollecting(api: Api) {
     if (scheduler) {
-        console.log("Stats already collecting.");
+        logger.info("Stats already collecting.");
         return scheduler;
     }
 
@@ -17,7 +19,7 @@ export async function startStatsCollecting() {
         async ({ dateLocalIso }) => {
             // The time in the timezone below, such as 2030-01-15T00:00:00.000+02:00.
             if (dateLocalIso.slice(11, 13) === "00") {
-                await startNewStatsDay();
+                await startNewStatsDay(api);
                 await DBStats.create(await getStats());
             } else {
                 const todayFromDb = await DBStats.get(new Date());
@@ -34,9 +36,9 @@ export async function startStatsCollecting() {
     );
 }
 
-async function startNewStatsDay() {
+async function startNewStatsDay(api: Api) {
     MessageStats.reset();
-    await DBGroups.updateGroupsMemberCount();
+    await DBGroups.updateGroupsMemberCount(api);
 }
 
 async function getStats(): Promise<StatsInput> {

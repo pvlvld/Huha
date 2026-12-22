@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, jest, test } from "bun:test";
-import { createGroup, createUser, settle, telegram } from "../../support/bot";
+import { bot, createGroup, createUser, settle, telegram } from "../../support/bot";
 import { db } from "../../support/fakePrisma";
 import MessageStats from "../../../src/utils/messageStats";
 import { startStatsCollecting } from "../../../src/utils/statsCollector";
@@ -12,8 +12,8 @@ afterEach(() => stopCollecting());
 /** Starts the hourly job a moment before the given time (UTC) and lets it run at that time. */
 async function runAt(time: string): Promise<void> {
     jest.useFakeTimers({ now: new Date(time).getTime() - 2000 });
-    await startStatsCollecting(); // creates the job once per file, later calls return it
-    const job = (await startStatsCollecting())!;
+    await startStatsCollecting(bot.api); // creates the job once per file, later calls return it
+    const job = (await startStatsCollecting(bot.api))!;
     stopCollecting = () => job.stop();
     job.start(); // with the timers of this test
     await tick(3000);

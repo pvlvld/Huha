@@ -1,5 +1,5 @@
 import { Message } from "@grammyjs/types";
-import { GroupTextContext, MyContext } from "../types/context";
+import { GroupTextContext, MyContext } from "../core/context";
 
 const chopMetadataPart = "http://t.me/meta?";
 

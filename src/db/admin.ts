@@ -1,16 +1,18 @@
+import { logger } from "../core/logger";
 import { Prisma } from "@prisma/client";
 import type { AdminInputWithPerm, GroupInput } from "../types/db";
-import prisma from "./prisma";
+import prisma from "../infra/prisma";
+import config from "../config";
 import { stringify } from "../utils/stringify";
 
-const DEBUG = process.env.DEBUG;
+const DEBUG = config.DB_DEBUG;
 
 export const createAdminWithGroup = async (
     adminWithPerm: AdminInputWithPerm,
     group: GroupInput,
 ) => {
     if (DEBUG) {
-        console.log(`admin.createAdminWithGroup\n${stringify(adminWithPerm)}\n${stringify(group)}`);
+        logger.info(`admin.createAdminWithGroup\n${stringify(adminWithPerm)}\n${stringify(group)}`);
     }
 
     const { has_moder_perm, status } = adminWithPerm;
@@ -39,7 +41,7 @@ export const updateAdminWithGroup = async (
     group: GroupInput,
 ) => {
     if (DEBUG) {
-        console.log(`admin.updateAdminWithGroup\n${stringify(adminWithPerm)}\n${stringify(group)}`);
+        logger.info(`admin.updateAdminWithGroup\n${stringify(adminWithPerm)}\n${stringify(group)}`);
     }
 
     const { has_moder_perm, status } = adminWithPerm;
@@ -90,25 +92,25 @@ export const upsertAdminWithGroup = async (
         if (retries && e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
             await upsertAdminWithGroup(adminWithPerm, group, retries - 1);
         } else {
-            console.error(e);
+            logger.error(e);
         }
     }
 };
 
 export const get = async (admin_id: bigint) => {
     if (DEBUG) {
-        console.log(`admin.get\n${admin_id}`);
+        logger.info(`admin.get\n${admin_id}`);
     }
 
     return await prisma.admin.findUnique({ where: { id: admin_id } }).catch((e) => {
-        console.error(e);
+        logger.error(e);
         return null;
     });
 };
 
 export const getManyWithPerm = async (group_id: bigint) => {
     if (DEBUG) {
-        console.log(`admin.getManyWithPerm\n${group_id}`);
+        logger.info(`admin.getManyWithPerm\n${group_id}`);
     }
 
     try {
@@ -128,7 +130,7 @@ export const getManyWithPerm = async (group_id: bigint) => {
                 }) as AdminInputWithPerm,
         );
     } catch (e) {
-        console.error(e);
+        logger.error(e);
         return [] as AdminInputWithPerm[];
     }
 };
@@ -137,7 +139,7 @@ export const getAdminGroups = async (
     admin_id: bigint,
 ): Promise<(GroupInput & Pick<AdminInputWithPerm, "status" | "has_moder_perm">)[]> => {
     if (DEBUG) {
-        console.log(`admin.getAdminGroups\n${admin_id}`);
+        logger.info(`admin.getAdminGroups\n${admin_id}`);
     }
 
     try {
@@ -157,7 +159,7 @@ export const getAdminGroups = async (
       "AdminToGroup"."adminId" = ${admin_id}
   `;
     } catch (e) {
-        console.error(e);
+        logger.error(e);
         return [];
     }
 };
@@ -165,12 +167,12 @@ export const getAdminGroups = async (
 export const setModerPerm = async (admin_id: bigint, group_id: bigint, has_moder_perm: boolean) => {
     await prisma.adminToGroup
         .updateMany({ where: { adminId: admin_id, groupId: group_id }, data: { has_moder_perm } })
-        .catch((e) => console.error(e));
+        .catch((e) => logger.error(e));
 };
 
 export const remove = async (admin_id: bigint, chat_id: bigint) => {
     if (DEBUG) {
-        console.log(`admin.remove\n${admin_id}`);
+        logger.info(`admin.remove\n${admin_id}`);
     }
 
     await prisma.adminToGroup
@@ -182,14 +184,14 @@ export const remove = async (admin_id: bigint, chat_id: bigint) => {
                 // Dont throw an error in case when admin to del is not found
                 if (e.code === "P2025") return;
             }
-            console.error(e);
+            logger.error(e);
             return null;
         });
 };
 
 export const removeAdminsWithoutGroups = async (): Promise<boolean> => {
     if (DEBUG) {
-        console.log(`admin.removeAdminsWithoutGroups`);
+        logger.info(`admin.removeAdminsWithoutGroups`);
     }
 
     // One statement, so that nobody can get a group between the check and the delete.
@@ -197,7 +199,7 @@ export const removeAdminsWithoutGroups = async (): Promise<boolean> => {
         .deleteMany({ where: { groups: { none: {} } } })
         .then(() => true)
         .catch((e) => {
-            console.error(e);
+            logger.error(e);
             return false;
         });
 };

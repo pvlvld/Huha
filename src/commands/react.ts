@@ -1,8 +1,9 @@
-import { DADDY } from "../consts/const";
-import { GroupTextContext } from "../types/context";
+import config from "../config";
+import { logger } from "../core/logger";
+import { GroupTextContext } from "../core/context";
 
 async function react(ctx: GroupTextContext) {
-    if (ctx.from.id !== DADDY) {
+    if (ctx.from.id !== config.DADDY) {
         return;
     }
 
@@ -20,7 +21,7 @@ async function react(ctx: GroupTextContext) {
             { type: "emoji", emoji: reaction as any },
         ])
         .catch((e) => {
-            console.error(e);
+            logger.error(e);
         });
 }
 

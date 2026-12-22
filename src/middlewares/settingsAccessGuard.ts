@@ -1,6 +1,6 @@
 import type { NextFunction } from "grammy";
-import type { MyContext } from "../types/context";
-import { settingsRefusal } from "../handlers/privateChatHandler";
+import type { MyContext } from "../core/context";
+import { settingsRefusal } from "../helpers/settingsAccess";
 import { menu_settings } from "../UI/menus/bot/settings";
 
 // Menus that are not bound to a specific chat

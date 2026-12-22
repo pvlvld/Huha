@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { createGroup, createUser, storedSettings } from "../support/bot";
+import { bot, createGroup, createUser, storedSettings } from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
 import * as dbGroup from "../../src/db/group";
 import {
@@ -7,7 +7,7 @@ import {
     toggleSetting,
     updateChatSettingsParam,
 } from "../../src/helpers/chatSettings";
-import CACHE from "../../src/utils/cache";
+import CACHE from "../../src/core/cache";
 
 describeIntegration("chat settings in Postgres", () => {
     test("changed settings are read back after the bot forgets everything it had in memory", async () => {
@@ -15,13 +15,13 @@ describeIntegration("chat settings in Postgres", () => {
         const id = BigInt(group.id);
         const replies = ["Перша відповідь", 'Друга, з "лапками" та 🇺🇦'];
 
-        await updateChatSettingsParam(id, { reply_msg: replies, ru_threshold: 7 });
+        await updateChatSettingsParam(bot.api, id, { reply_msg: replies, ru_threshold: 7 });
         await eventually(async () =>
             expect(await storedSettings(group)).toMatchObject({ ru_threshold: 7 }),
         );
         CACHE.chat.del_chat(id);
 
-        expect(await getChatSettings(id)).toMatchObject({
+        expect(await getChatSettings(bot.api, id)).toMatchObject({
             gif: false,
             reply_msg: replies,
             ru_threshold: 7,
@@ -39,7 +39,7 @@ describeIntegration("chat settings in Postgres", () => {
         const old = (await dbGroup.get(id))!;
         await dbGroup.update({ ...old, name: "Old title", username: "old_name", member_count: 1 });
 
-        await toggleSetting(id, "stickers");
+        await toggleSetting(bot.api, id, "stickers");
 
         await eventually(async () => {
             expect(await dbGroup.get(id)).toMatchObject({

@@ -1,9 +1,10 @@
-import { DADDY } from "../consts/const";
-import { MyContext } from "../types/context";
+import { logger } from "../core/logger";
+import config from "../config";
+import { MyContext } from "../core/context";
 import MessageStats from "../utils/messageStats";
 
 export async function getUpdatesStats(ctx: MyContext) {
-    if (ctx.from?.id !== DADDY) return;
+    if (ctx.from?.id !== config.DADDY) return;
 
     ctx.deleteMessage().catch(() => {});
 
@@ -16,5 +17,5 @@ export async function getUpdatesStats(ctx: MyContext) {
             MessageStats.get_msg() /
             (MessageStats.seconds_since_midnight() / 60 / 60)
         ).toFixed(2)} per hour\n${MessageStats.get_del_msg()} deleted`,
-    ).catch((e) => console.log("cant send stats"));
+    ).catch((e) => logger.info("cant send stats"));
 }

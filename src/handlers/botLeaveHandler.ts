@@ -1,14 +1,14 @@
-import { bot } from "../bot";
-import { DADDY } from "../consts/const";
+import type { Api } from "grammy";
+import config from "../config";
 import * as dbGroup from "../db/group";
-import { getChatAdmins } from "../helpers/getChatAdmins";
-import CACHE from "../utils/cache";
+import { getChatAdmins } from "../helpers/chatSettings";
+import CACHE from "../core/cache";
 
-export async function botLeaveHandler(chat_id: bigint) {
-    await bot.api
+export async function botLeaveHandler(api: Api, chat_id: bigint) {
+    await api
         .sendMessage(
-            DADDY,
-            `Leave group id: ${chat_id}\n\nAdmins:\n${await getAdminsString(chat_id)}`,
+            config.DADDY,
+            `Leave group id: ${chat_id}\n\nAdmins:\n${await getAdminsString(api, chat_id)}`,
         )
         .catch(() => {});
 
@@ -16,8 +16,8 @@ export async function botLeaveHandler(chat_id: bigint) {
     CACHE.chat.del_chat(chat_id);
 }
 
-async function getAdminsString(chat_id: bigint) {
-    const admins = await getChatAdmins(chat_id);
+async function getAdminsString(api: Api, chat_id: bigint) {
+    const admins = await getChatAdmins(api, chat_id);
     let adminsString = "";
 
     admins.forEach(

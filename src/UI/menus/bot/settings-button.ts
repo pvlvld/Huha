@@ -1,5 +1,5 @@
 import { Menu } from "@grammyjs/menu";
-import { MyContext } from "../../../types/context";
+import { MyContext } from "../../../core/context";
 
 const settings_button = new Menu<MyContext>("settings-button").url(
     "Налаштування",

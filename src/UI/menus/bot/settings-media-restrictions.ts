@@ -1,5 +1,5 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
-import { MyContext } from "../../../types/context";
+import { MyContext } from "../../../core/context";
 import { getChatSettings, updateChatSettingsParam } from "../../../helpers/chatSettings";
 import { isSettingStatusEqual, sendUserErrorIfBotHasNoPermForSetting } from "./utils";
 
@@ -9,7 +9,7 @@ const settings_media_restrictions = new Menu<MyContext>("settings-media-restrict
         if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
 
         const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
-        const group_settings = await getChatSettings(chat_id);
+        const group_settings = await getChatSettings(ctx.api, chat_id);
 
         range
             .text(
@@ -17,6 +17,7 @@ const settings_media_restrictions = new Menu<MyContext>("settings-media-restrict
                 async (ctx) => {
                     if (group_settings.media_restrict_type !== "off") {
                         await updateChatSettingsParam(
+                            ctx.api,
                             chat_id,
                             {
                                 media_restrict_type: "off",
@@ -42,6 +43,7 @@ const settings_media_restrictions = new Menu<MyContext>("settings-media-restrict
                     ) {
                         if (["ban", "mute"].includes(group_settings.media_restrict_type)) {
                             await updateChatSettingsParam(
+                                ctx.api,
                                 chat_id,
                                 {
                                     media_restrict_type: "off",
@@ -52,6 +54,7 @@ const settings_media_restrictions = new Menu<MyContext>("settings-media-restrict
                         }
                     } else {
                         await updateChatSettingsParam(
+                            ctx.api,
                             chat_id,
                             {
                                 media_restrict_type: "mute",
@@ -75,6 +78,7 @@ const settings_media_restrictions = new Menu<MyContext>("settings-media-restrict
                     ) {
                         if (["ban", "mute"].includes(group_settings.media_restrict_type)) {
                             await updateChatSettingsParam(
+                                ctx.api,
                                 chat_id,
                                 {
                                     media_restrict_type: "off",
@@ -85,6 +89,7 @@ const settings_media_restrictions = new Menu<MyContext>("settings-media-restrict
                         }
                     } else {
                         await updateChatSettingsParam(
+                            ctx.api,
                             chat_id,
                             {
                                 media_restrict_type: "ban",

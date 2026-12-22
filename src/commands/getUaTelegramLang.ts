@@ -1,7 +1,7 @@
-import { errorHandler } from "../handlers/errorHandler";
+import { reportError } from "../core/errors";
 import { deleteMessage } from "../helpers/deleteMessage";
 import { sendMessage } from "../helpers/sendMessage";
-import { MyGroupContext } from "../types/context";
+import { MyGroupContext } from "../core/context";
 import { Filter } from "grammy";
 
 const text = "Українізувати тг -> t.me/setlanguage/uk";
@@ -12,13 +12,13 @@ export async function getUkrainianTelegramLang(
 ) {
     if (ctx.msg.reply_to_message) {
         await sendMessage(ctx.msg.reply_to_message.message_id, ctx, text, false, 0).catch(
-            (err): any => errorHandler(err, ctx.chat, getUkrainianTelegramLang.name),
+            (err): any => reportError(ctx.api, err, ctx.chat, getUkrainianTelegramLang.name),
         );
     } else {
         await sendMessage(ctx.msg.message_id, ctx, text, false, 0).catch((err): any =>
-            errorHandler(err, ctx.chat, getUkrainianTelegramLang.name),
+            reportError(ctx.api, err, ctx.chat, getUkrainianTelegramLang.name),
         );
     }
 
-    if (deleteCommand) deleteMessage(BigInt(ctx.chat.id), ctx.msg.message_id);
+    if (deleteCommand) deleteMessage(ctx.api, BigInt(ctx.chat.id), ctx.msg.message_id);
 }

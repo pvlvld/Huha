@@ -1,9 +1,9 @@
 import type { Message } from "@grammyjs/types";
-import { bot } from "../bot";
-import { errorHandler } from "../handlers/errorHandler";
-import CACHE from "../utils/cache";
+import { reportError } from "../core/errors";
+import CACHE from "../core/cache";
+import { logger } from "../core/logger";
 import reply_moderation_menu from "../UI/menus/bot/reply-moderation";
-import { MyGroupContext } from "../types/context";
+import type { MyGroupContext } from "../core/context";
 
 export async function sendMessage(
     message_id: number,
@@ -30,7 +30,7 @@ export async function sendMessage(
                 .catch((e) => {
                     // A flood error goes on to the outer catch, which pauses the replies
                     if (e.error_code == 429) throw e;
-                    console.error("Cannot send message. Error:", e);
+                    logger.error("Cannot send message. Error:", e);
                 })) as any;
         } else {
             reply = await ctx.api.sendMessage(chat_id, text, {
@@ -42,8 +42,8 @@ export async function sendMessage(
 
         if (selfDestruct && reply) {
             setTimeout(() => {
-                bot.api.deleteMessage(chat_id, reply.message_id).catch((error) => {
-                    console.error("Cannot self destruct the message. Error:", error);
+                ctx.api.deleteMessage(chat_id, reply.message_id).catch((error) => {
+                    logger.error("Cannot self destruct the message. Error:", error);
                 });
                 //@ts-expect-error
                 reply = null;
@@ -51,7 +51,7 @@ export async function sendMessage(
         }
         return reply;
     } catch (error: any) {
-        errorHandler(error, ctx.chat, sendMessage.name);
+        reportError(ctx.api, error, ctx.chat, sendMessage.name);
         if (error.error_code == 429) {
             CACHE.chat.sendMessageLimit.set(BigInt(chat_id), 120);
         }
@@ -83,7 +83,7 @@ export async function sendReason(
                 .catch((e) => {
                     // A flood error goes on to the outer catch, which pauses the replies
                     if (e.error_code == 429) throw e;
-                    console.error("Cannot send message. Error:", e);
+                    logger.error("Cannot send message. Error:", e);
                 })) as any;
         } else {
             reply = await ctx.api.sendMessage(chat_id, text, {
@@ -95,8 +95,8 @@ export async function sendReason(
 
         if (selfDestruct && reply) {
             setTimeout(() => {
-                bot.api.deleteMessage(chat_id, reply.message_id).catch((error) => {
-                    console.error("Cannot self destruct the message. Error:", error);
+                ctx.api.deleteMessage(chat_id, reply.message_id).catch((error) => {
+                    logger.error("Cannot self destruct the message. Error:", error);
                 });
                 //@ts-expect-error
                 reply = null;
@@ -104,7 +104,7 @@ export async function sendReason(
         }
         return reply;
     } catch (error: any) {
-        errorHandler(error, ctx.chat, sendMessage.name);
+        reportError(ctx.api, error, ctx.chat, sendMessage.name);
         if (error.error_code == 429) {
             CACHE.chat.sendMessageLimit.set(BigInt(chat_id), 120);
         }

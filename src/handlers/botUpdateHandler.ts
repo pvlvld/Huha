@@ -1,13 +1,14 @@
-import { ChatMemberUpdated } from "@grammyjs/types";
-import CACHE from "../utils/cache";
+import type { ChatMemberUpdated } from "@grammyjs/types";
+import type { Api } from "grammy";
+import CACHE from "../core/cache";
 import chatMemberToAdminPermissions from "../utils/chatMemberToAdminPermissions";
-import { getChatAdmins, getChatAdminsApi } from "../helpers/getChatAdmins";
+import { getChatAdminsApi } from "../helpers/getChatAdmins";
 import { updateAdmins } from "./adminUpdateHandler";
 
-async function botUpdateHandler(chatMember: ChatMemberUpdated) {
-    const admins = await getChatAdminsApi(BigInt(chatMember.chat.id));
+async function botUpdateHandler(api: Api, chatMember: ChatMemberUpdated) {
+    const admins = await getChatAdminsApi(api, BigInt(chatMember.chat.id));
     if (!admins) return;
-    await updateAdmins(admins, BigInt(chatMember.chat.id), chatMember);
+    await updateAdmins(api, admins, BigInt(chatMember.chat.id), chatMember);
 
     return CACHE.bot.permissions.set(
         BigInt(chatMember.chat.id),

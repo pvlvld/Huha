@@ -1,11 +1,12 @@
 import { expect, test } from "bun:test";
-import { createGroup, createUser, sendMessage, telegram } from "../support/bot";
+import { restrictUserInSlowMode, isUserSlowModeRestricted } from "../../src/helpers/slowMode";
+import { bot, createGroup, createUser, sendMessage, telegram } from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
 import {
     getSlowModeRestrictionKey,
     getSlowModeRestrictionKeyBase,
-} from "../../src/UI/menus/bot/settings-slow-mode";
-import redis from "../../src/db/redis";
+} from "../../src/helpers/slowMode";
+import redis from "../../src/infra/redis";
 
 const ONE_WEEK_IN_MINUTES = 7 * 24 * 60;
 
@@ -18,18 +19,18 @@ describeIntegration("slow mode in Redis", () => {
         ];
         const [user, otherUser] = [createUser(), createUser()];
 
-        await redis.slow_restrictUser(chat.id, user.id);
+        await restrictUserInSlowMode(bot.api, chat.id, user.id);
 
-        expect(await redis.slow_isUserRestricted(chat.id, user.id)).toBe(true);
-        expect(await redis.slow_isUserRestricted(chat.id, otherUser.id)).toBe(false);
-        expect(await redis.slow_isUserRestricted(otherChat.id, user.id)).toBe(false);
+        expect(await isUserSlowModeRestricted(chat.id, user.id)).toBe(true);
+        expect(await isUserSlowModeRestricted(chat.id, otherUser.id)).toBe(false);
+        expect(await isUserSlowModeRestricted(otherChat.id, user.id)).toBe(false);
     });
 
     test("the longest delay the menu accepts, one week, is stored in full", async () => {
         const chat = await createGroup({ settings: { slow_mode_minutes: ONE_WEEK_IN_MINUTES } });
         const user = createUser();
 
-        await redis.slow_restrictUser(chat.id, user.id);
+        await restrictUserInSlowMode(bot.api, chat.id, user.id);
 
         const seconds = await redis.ttl(getSlowModeRestrictionKey(chat.id, user.id));
         expect(seconds).toBeWithin(ONE_WEEK_IN_MINUTES * 60 - 5, ONE_WEEK_IN_MINUTES * 60 + 1);
@@ -39,15 +40,15 @@ describeIntegration("slow mode in Redis", () => {
         const chat = await createGroup({ settings: { slow_mode_minutes: 5 } });
         const user = createUser();
         const key = getSlowModeRestrictionKey(chat.id, user.id);
-        await redis.slow_restrictUser(chat.id, user.id);
+        await restrictUserInSlowMode(bot.api, chat.id, user.id);
         await redis.expire(key, 100);
 
-        await redis.slow_restrictUser(chat.id, user.id);
+        await restrictUserInSlowMode(bot.api, chat.id, user.id);
         expect(await redis.ttl(key)).toBeWithin(295, 301);
 
         await redis.pexpire(key, 1);
         await Bun.sleep(20);
-        expect(await redis.slow_isUserRestricted(chat.id, user.id)).toBe(false);
+        expect(await isUserSlowModeRestricted(chat.id, user.id)).toBe(false);
     });
 
     test("a zero delay cannot be stored and restricts nobody", async () => {
@@ -55,10 +56,10 @@ describeIntegration("slow mode in Redis", () => {
         const user = createUser();
 
         // Callers have to check the delay first, as userHandler does.
-        await expect(redis.slow_restrictUser(chat.id, user.id)).rejects.toThrow(
+        await expect(restrictUserInSlowMode(bot.api, chat.id, user.id)).rejects.toThrow(
             "invalid expire time",
         );
-        expect(await redis.slow_isUserRestricted(chat.id, user.id)).toBe(false);
+        expect(await isUserSlowModeRestricted(chat.id, user.id)).toBe(false);
     });
 
     test("of messages that arrive together one gets through, or one whole album", async () => {

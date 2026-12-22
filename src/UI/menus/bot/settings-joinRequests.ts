@@ -1,5 +1,5 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
-import { MyContext } from "../../../types/context";
+import { MyContext } from "../../../core/context";
 import { getChatSettings, toggleSetting } from "../../../helpers/chatSettings";
 import { getSettingsStatus, sendUserErrorIfBotHasNoPermForSetting } from "./utils";
 
@@ -10,7 +10,7 @@ const settings_joinRequests = new Menu<MyContext>("settings-joinRequests", {
     if (!ctx.msg?.text) return range.text("Щось пішло не так").row();
 
     const chat_id = BigInt(ctx.msg.text.substring(ctx.msg.text.lastIndexOf("-")));
-    const group_settings = await getChatSettings(chat_id);
+    const group_settings = await getChatSettings(ctx.api, chat_id);
 
     range
         .text(
@@ -18,11 +18,11 @@ const settings_joinRequests = new Menu<MyContext>("settings-joinRequests", {
             async (ctx) => {
                 if (await sendUserErrorIfBotHasNoPermForSetting(ctx, chat_id, "join_allow_uk")) {
                     if (group_settings.join_allow_uk) {
-                        await toggleSetting(chat_id, "join_allow_uk", BigInt(ctx.from.id));
+                        await toggleSetting(ctx.api, chat_id, "join_allow_uk", BigInt(ctx.from.id));
                         ctx.menu.update();
                     }
                 } else {
-                    await toggleSetting(chat_id, "join_allow_uk", BigInt(ctx.from.id));
+                    await toggleSetting(ctx.api, chat_id, "join_allow_uk", BigInt(ctx.from.id));
                     ctx.menu.update();
                 }
             },
@@ -33,11 +33,16 @@ const settings_joinRequests = new Menu<MyContext>("settings-joinRequests", {
             async (ctx) => {
                 if (await sendUserErrorIfBotHasNoPermForSetting(ctx, chat_id, "join_decline_ru")) {
                     if (group_settings.join_decline_ru) {
-                        await toggleSetting(chat_id, "join_decline_ru", BigInt(ctx.from.id));
+                        await toggleSetting(
+                            ctx.api,
+                            chat_id,
+                            "join_decline_ru",
+                            BigInt(ctx.from.id),
+                        );
                         ctx.menu.update();
                     }
                 } else {
-                    await toggleSetting(chat_id, "join_decline_ru", BigInt(ctx.from.id));
+                    await toggleSetting(ctx.api, chat_id, "join_decline_ru", BigInt(ctx.from.id));
                     ctx.menu.update();
                 }
             },
@@ -48,11 +53,16 @@ const settings_joinRequests = new Menu<MyContext>("settings-joinRequests", {
             async (ctx) => {
                 if (await sendUserErrorIfBotHasNoPermForSetting(ctx, chat_id, "join_allow_other")) {
                     if (group_settings.join_allow_other) {
-                        await toggleSetting(chat_id, "join_allow_other", BigInt(ctx.from.id));
+                        await toggleSetting(
+                            ctx.api,
+                            chat_id,
+                            "join_allow_other",
+                            BigInt(ctx.from.id),
+                        );
                         ctx.menu.update();
                     }
                 } else {
-                    await toggleSetting(chat_id, "join_allow_other", BigInt(ctx.from.id));
+                    await toggleSetting(ctx.api, chat_id, "join_allow_other", BigInt(ctx.from.id));
                     ctx.menu.update();
                 }
             },

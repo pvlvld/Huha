@@ -1,17 +1,17 @@
-import { type MyContext } from "../types/context";
-import { getChatAdmins } from "../helpers/getChatAdmins";
+import { type MyContext } from "../core/context";
+import { getChatAdmins } from "../helpers/chatSettings";
 import { parseCmdArgs } from "../helpers/parseCmdArgs";
-import { DADDY } from "../consts/const";
+import config from "../config";
 
 async function getChatOwnerClickable(ctx: MyContext) {
-    if (ctx.from?.id !== DADDY) return;
+    if (ctx.from?.id !== config.DADDY) return;
     if (!ctx.msg?.text) return;
 
     if (!ctx.msg?.text) return;
 
     const chat_id = BigInt(parseCmdArgs(ctx.msg.text)[0]);
 
-    const chat_owner = [...(await getChatAdmins(chat_id))].filter(
+    const chat_owner = [...(await getChatAdmins(ctx.api, chat_id)).values()].filter(
         (admin) => admin.status === "creator",
     );
 

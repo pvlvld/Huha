@@ -4,7 +4,7 @@ import { describeIntegration } from "../support/integration";
 import { newAdmin, newGroup } from "./records";
 import * as dbAdmin from "../../src/db/admin";
 import * as dbGroup from "../../src/db/group";
-import prisma from "../../src/db/prisma";
+import prisma from "../../src/infra/prisma";
 
 describeIntegration("admin rows in Postgres", () => {
     test("storing an admin of an unknown group also stores the group", async () => {

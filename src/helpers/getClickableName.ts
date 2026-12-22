@@ -1,4 +1,4 @@
-import { MyContext } from "../types/context";
+import { MyContext } from "../core/context";
 import Escape from "../utils/escape";
 
 export function getClickableName(ctx: MyContext): string {
