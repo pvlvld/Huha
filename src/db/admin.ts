@@ -133,7 +133,9 @@ export const getManyWithPerm = async (group_id: bigint) => {
     }
 };
 
-export const getAdminGroups = async (admin_id: bigint): Promise<GroupInput[]> => {
+export const getAdminGroups = async (
+    admin_id: bigint
+): Promise<(GroupInput & Pick<AdminInputWithPerm, "status" | "has_moder_perm">)[]> => {
     if (DEBUG) {
         console.log(`admin.getAdminGroups\n${admin_id}`);
     }
@@ -144,7 +146,9 @@ export const getAdminGroups = async (admin_id: bigint): Promise<GroupInput[]> =>
       "Group".id,
       "Group".name,
       "Group".username,
-      "Group".settings
+      "Group".settings,
+      "AdminToGroup".status,
+      "AdminToGroup".has_moder_perm
     FROM
       "Group"
     JOIN
@@ -154,8 +158,14 @@ export const getAdminGroups = async (admin_id: bigint): Promise<GroupInput[]> =>
   `;
     } catch (e) {
         console.error(e);
-        return [] as GroupInput[];
+        return [];
     }
+};
+
+export const setModerPerm = async (admin_id: bigint, group_id: bigint, has_moder_perm: boolean) => {
+    await prisma.adminToGroup
+        .updateMany({ where: { adminId: admin_id, groupId: group_id }, data: { has_moder_perm } })
+        .catch((e) => console.error(e));
 };
 
 export const remove = async (admin_id: bigint, chat_id: bigint) => {

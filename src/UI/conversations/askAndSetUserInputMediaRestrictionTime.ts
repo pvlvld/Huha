@@ -1,4 +1,4 @@
-import { isGroupAdmin } from "../../handlers/privateChatHandler";
+import { refuseSettings } from "../../handlers/privateChatHandler";
 import { updateChatSettingsParam } from "../../helpers/chatSettings";
 import { type MyContext, type MyConversation } from "../../types/context";
 
@@ -27,7 +27,7 @@ async function askAndSetUserInputMediaRestrictionTime(
 
   const chat_id = BigInt(chatIdMatch[0]);
 
-  if (!(await isGroupAdmin(BigInt(ctx.chat.id), chat_id))) return;
+  if (await refuseSettings(ctx, chat_id)) return;
 
   await updateChatSettingsParam(
     chat_id,

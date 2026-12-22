@@ -196,6 +196,12 @@ const models: Record<string, Record<string, (args: IArgs) => unknown>> = {
             if (admin) relate(admin, db.admins, insertAdmin);
             return { ...Object.assign(link, defined(columns)) };
         },
+        updateMany: ({ where, data }) => {
+            const { has_moder_perm } = pick(data, ["has_moder_perm"], "adminToGroup.updateMany");
+            const link = db.links.get(linkKey(where.adminId, where.groupId));
+            if (link) link.has_moder_perm = has_moder_perm as boolean;
+            return { count: link ? 1 : 0 };
+        },
         delete: ({ where }) => {
             const key = linkKey(where.adminId_groupId.adminId, where.adminId_groupId.groupId);
             const link = existing(db.links, key);
@@ -224,7 +230,10 @@ function queryRaw(sql: string, values: unknown[]): unknown {
         return [...db.links.values()]
             .filter((link) => link.adminId === values[0])
             .map((link) =>
-                project(db.groups.get(link.groupId)!, { id: true, name: true, username: true, settings: true }),
+                Object.assign(
+                    project(db.groups.get(link.groupId)!, { id: true, name: true, username: true, settings: true }),
+                    { status: link.status, has_moder_perm: link.has_moder_perm },
+                ),
             );
     }
     throw fault(`fakePrisma: unknown raw query: ${sql}`);

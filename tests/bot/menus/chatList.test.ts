@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import {
-    administrator,
     buttons,
     clickButton,
     createGroup,
@@ -27,24 +26,6 @@ describe("list of chats in /settings", () => {
 
         expect(menu.text).toBe("🇺🇦 Налаштування чатів.");
         expect(chatButtons(menu).sort()).toEqual(["Book club", "Chess club"]);
-    });
-
-    test("also shows chats where the admin has no moderator rights", async () => {
-        // OPEN QUESTION: the help text demands the rights to delete messages and restrict members, but the list and all
-        // settings are open to every admin, whatever their rights are.
-        const weakAdmin = createUser();
-        const rights = { can_delete_messages: false, can_restrict_members: false };
-        const group = await createGroup({
-            title: "Book club",
-            owner: createUser(),
-            admins: [administrator(weakAdmin, rights)],
-            settings: { stickers: false },
-        });
-
-        const menu = await openMenu(weakAdmin, "Book club", "Медіа");
-        await clickButton(menu, "Гіфки", weakAdmin);
-
-        expect(await storedSettings(group)).toMatchObject({ gif: false });
     });
 
     test("a user without chats gets a hint how to make a chat appear", async () => {

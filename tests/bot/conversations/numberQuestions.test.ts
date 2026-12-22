@@ -186,7 +186,7 @@ describe.each(QUESTIONS)("question about $setting", (example) => {
         await reply(admin, question, { text: "55" });
 
         expect(await storedSettings(group)).toEqual(before);
-        expect(sentTexts()).toEqual([]);
+        expect(sentTexts()).toEqual(["Схоже, що ти вже не адмін в цій групі :("]);
     });
 
     test("an answer to a message about a foreign chat changes nothing there", async () => {
@@ -198,7 +198,7 @@ describe.each(QUESTIONS)("question about $setting", (example) => {
 
         expect(await storedSettings(foreign)).toEqual(before);
         expect(await storedSettings(group)).toEqual(before);
-        expect(sentTexts()).toEqual([]);
+        expect(sentTexts()).toEqual(["Схоже, що ти вже не адмін в цій групі :("]);
     });
 });
 

@@ -130,6 +130,6 @@ describe("adding a text for warnings", () => {
         await reply(owner, { ...question, text: `id: ${foreign.id}` } as typeof question, { text: "Нова" });
 
         expect(await storedSettings(foreign)).toEqual({ reply_msg: ["Чужа"] });
-        expect(sentTexts()).toEqual([]);
+        expect(sentTexts()).toEqual(["Схоже, що ти вже не адмін в цій групі :("]);
     });
 });

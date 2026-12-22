@@ -1,6 +1,6 @@
 import { type MyContext, type MyConversation } from "../../types/context";
 import { addFullNameField } from "../../middlewares/addFullNameField";
-import { isGroupAdmin } from "../../handlers/privateChatHandler";
+import { refuseSettings } from "../../handlers/privateChatHandler";
 import { getChatSettings, updateChatSettingsParam } from "../../helpers/chatSettings";
 import { insertMessageTemplate } from "../../helpers/insertMessageTemplates";
 
@@ -23,7 +23,7 @@ export async function askAndSetUserInputReply(conversation: MyConversation, ctx:
 
   const chat_id = BigInt(chatIdMatch[0]);
 
-  if (!(await isGroupAdmin(BigInt(ctx.chat.id), chat_id))) return;
+  if (await refuseSettings(ctx, chat_id)) return;
 
   const chat_settings = await getChatSettings(chat_id);
 

@@ -1,6 +1,6 @@
 import type { NextFunction } from "grammy";
 import type { MyContext } from "../types/context";
-import { isGroupAdmin } from "../handlers/privateChatHandler";
+import { settingsRefusal } from "../handlers/privateChatHandler";
 import { menu_settings } from "../UI/menus/bot/settings";
 
 // Menus that are not bound to a specific chat
@@ -25,11 +25,12 @@ export async function settingsAccessGuard(ctx: MyContext, next: NextFunction) {
         return next();
     }
 
-    if (await isGroupAdmin(BigInt(ctx.from!.id), chat_id)) return next();
+    const refusal = await settingsRefusal(BigInt(ctx.from!.id), chat_id);
+    if (!refusal) return next();
 
     await ctx
         .answerCallbackQuery({
-            text: "Схоже, що ти вже не адмін в цій групі :(",
+            text: refusal,
             show_alert: true,
         })
         .catch(() => {});
