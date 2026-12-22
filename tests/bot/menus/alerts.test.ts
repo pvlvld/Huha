@@ -99,6 +99,17 @@ describe("texts of warnings", () => {
         expect(telegram.calls("answerCallbackQuery")).toHaveLength(1);
     });
 
+    test("a text in row ten or later is shown as it is", async () => {
+        const texts = Array.from({ length: 12 }, (_, i) => `Текст ${i + 1}`);
+        const { owner, menu } = await ownerInMenu(PATH, { reply_msg: texts, reply_max_amount: 12 });
+
+        await clickButton(menu, "Текст 11", owner);
+
+        expect(telegram.payloads("sendMessage")).toEqual([
+            { chat_id: owner.id, text: "Текст 11", parse_mode: "HTML" },
+        ]);
+    });
+
     test("the bin deletes the text next to it, until one is left", async () => {
         const { owner, group, menu } = await ownerInMenu(PATH, { reply_msg: ["Перша", "Друга", "Третя"] });
         const bin = async (row: number) => {

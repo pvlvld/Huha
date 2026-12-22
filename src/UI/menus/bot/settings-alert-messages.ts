@@ -48,12 +48,7 @@ export const settings_alert_messages = new Menu<MyContext>("settings-alert-messa
         group_settings.reply_msg.forEach((msg) => {
             range
                 .text(msg, (ctx) => {
-                    ctx.reply(
-                        group_settings.reply_msg[
-                            Number(ctx.callbackQuery?.data?.charAt(ctx.callbackQuery?.data?.indexOf("/") + 1))
-                        ],
-                        { parse_mode: "HTML" }
-                    );
+                    ctx.reply(msg, { parse_mode: "HTML" });
                     ctx.answerCallbackQuery();
                 })
                 .text({ text: "🗑", payload: textId(msg) }, async (ctx) => {
