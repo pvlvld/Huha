@@ -355,13 +355,17 @@ export function createApp({ token }: IAppDeps) {
         await next();
     });
 
-    gm.on([":text", "edited_message:text", ":caption", "edited_message:caption"], async (ctx) => {
-        // A captioned GIF never reaches the ":animation" handler below.
-        if (ctx.msg?.animation && (await gifHandler(ctx as Filter<typeof ctx, ":animation">)))
-            return;
-        if (await textHandler(ctx as GroupTextContext)) return;
-        userHandler(ctx);
-    });
+    // Text, caption, poll, checklist or rich message: whatever has words in it is moderated.
+    gm.on(["message", "edited_message"]).filter(
+        (ctx) => ctx.txt !== undefined,
+        async (ctx) => {
+            // A captioned GIF never reaches the ":animation" handler below.
+            if (ctx.msg.animation && (await gifHandler(ctx as Filter<typeof ctx, ":animation">)))
+                return;
+            if (await textHandler(ctx as GroupTextContext)) return;
+            userHandler(ctx);
+        },
+    );
 
     gm.on(":sticker", async (ctx) => {
         if (await stickerHandler(ctx)) return;
