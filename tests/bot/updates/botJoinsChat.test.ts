@@ -152,8 +152,7 @@ describe("ten seconds after the bot is added", () => {
         expect(textsTo(botOwner.id)).toHaveLength(1);
     });
 
-    // BUG?: missing data is written out as "undefined", because only basic groups get a "-" for the username.
-    test("a private chat without a visible owner is reported with undefined fields", async () => {
+    test("a private chat without a visible owner is reported with dashes", async () => {
         jest.useFakeTimers();
         const group = await createGroup({ admins: [createUser()] });
         await addBot(group);
@@ -161,9 +160,9 @@ describe("ten seconds after the bot is added", () => {
         await waitForReport();
 
         const [report] = textsTo(botOwner.id);
-        expect(report).toContain("@undefined");
-        expect(report).toContain("[undefined](tg://user?id=undefined)");
-        expect(report).toContain("Tag: @-");
+        expect(report).not.toContain("undefined");
+        expect(report).toMatch(/Title: .*\n\s*@-\n/);
+        expect(report).toMatch(/Name: -\n\s*Tag: @-\n/);
     });
 
     test("a basic group is reported without a username", async () => {

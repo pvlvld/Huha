@@ -319,12 +319,12 @@ gm.on(":new_chat_members:me", async (ctx) => {
         New Chat:
 
         Title: ${ctx.chat.title}
-        @${ctx.chat.type !== "group" ? ctx.chat.username : "-"}
+        @${(ctx.chat.type !== "group" && ctx.chat.username) || "-"}
         ID: ${ctx.chat.id}
 
 
         Owner:
-        Name: [${CHAT_OWNER?.name}](tg://user?id=${CHAT_OWNER?.id})
+        Name: ${CHAT_OWNER ? `[${CHAT_OWNER.name}](tg://user?id=${CHAT_OWNER.id})` : "-"}
         Tag: @${CHAT_OWNER?.username || "-"}
       
       Status: ${BOT_INFO.status || "-"}
