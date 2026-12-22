@@ -1,11 +1,14 @@
 import type { Chat, ChatAdministratorRights, ChatMember, Message, User } from "@grammyjs/types";
 import { fault } from "./faults";
+import { parseFormatted } from "./formatting";
 import { services } from "./mode";
 import { serveTelegram } from "./network";
 
 /**
  * A small fake Telegram server. It answers the HTTP requests grammY makes, so everything above the wire
  * (plugins, API transformers, auto-retry, error classes) is the real code.
+ *
+ * Formatted and over-long texts are refused as Telegram would refuse them.
  *
  * It is not a full simulation: banning or restricting a user is recorded as a call but does not change
  * the member list, and message text is kept as sent, with its Markdown or HTML markup.
@@ -110,9 +113,28 @@ function chatById(id: unknown): ITestChat {
     return chat;
 }
 
+/** Refuses what Telegram would refuse: broken markup, and texts over the limit once parsed. */
+function checkText({ text, caption, parse_mode }: IPayload) {
+    for (const [source, limit] of [
+        [text, 4096],
+        [caption, 1024],
+    ]) {
+        if (source === undefined) continue;
+        let parsed;
+        try {
+            parsed = parseFormatted(String(source), parse_mode);
+        } catch (error) {
+            throw new ApiFailure({ code: 400, description: (error as Error).message });
+        }
+        if (parsed.text.length > limit)
+            throw new ApiFailure({ code: 400, description: "Bad Request: message is too long" });
+    }
+}
+
 function sendMessage(payload: IPayload): Message {
     const chat = chatById(payload.chat_id);
     const { text, caption, reply_markup } = payload;
+    checkText(payload);
     const message = {
         message_id: nextId(),
         date: Math.floor(Date.now() / 1000),
@@ -131,6 +153,7 @@ function editMessage(payload: IPayload): Message {
     if (!message)
         throw new ApiFailure({ code: 400, description: "Bad Request: message to edit not found" });
     const { text, caption, reply_markup } = payload;
+    checkText(payload);
     // Like Telegram, an edit without reply_markup removes the keyboard.
     const edited = {
         ...message,
