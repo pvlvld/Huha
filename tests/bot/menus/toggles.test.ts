@@ -152,11 +152,10 @@ describe("filter mode", () => {
             after: { ru_letters: true, ru_vocabulary: false, ru_translit: false },
         },
         {
-            // BUG?: the dictionary button drops transliteration, which cannot work without it, but this one does not.
-            name: "switching letters off leaves transliteration on",
+            name: "switching letters off switches the dictionary and transliteration off",
             before: { ru_letters: true, ru_vocabulary: true, ru_translit: true },
             button: "Літери",
-            after: { ru_letters: false, ru_vocabulary: false, ru_translit: true },
+            after: { ru_letters: false, ru_vocabulary: false, ru_translit: false },
         },
     ];
 
