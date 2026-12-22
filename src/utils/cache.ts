@@ -12,7 +12,6 @@ type AdminGroups = {
 const MyCache = new NodeCache({
     stdTTL: 300,
     checkperiod: 10,
-    maxKeys: 15000,
 });
 
 const chat = {

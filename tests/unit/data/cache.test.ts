@@ -114,13 +114,13 @@ test("forgetting a chat clears its data and the chat lists of its admins, but no
     expect(CACHE.admin.chats.get(2n)).toEqual({ [other]: "Film club" });
 });
 
-test("a full cache throws on every write, even for a chat it already has", () => {
+test("a bot in thousands of chats can still write to the cache", () => {
     CACHE.chat.settings.set(CHAT, { gif: false });
     for (let user = 1; user < 15_000; user++) CACHE.admin.chats.set(user, {});
 
-    // BUG?: settings and linked channels never expire, so a bot in thousands of chats gets here in time. Reading
-    // settings of a new chat then fails, and with it the handling of every message there.
-    expect(() => CACHE.chat.settings.set(-1005678, "default")).toThrow("max keys");
-    expect(() => CACHE.chat.settings.set(CHAT, { gif: true })).toThrow("max keys");
-    expect(CACHE.chat.settings.get(CHAT)).toEqual({ gif: false });
+    CACHE.chat.settings.set(-1005678, "default");
+    CACHE.chat.settings.set(CHAT, { gif: true });
+
+    expect(CACHE.chat.settings.get(-1005678)).toBe("default");
+    expect(CACHE.chat.settings.get(CHAT)).toEqual({ gif: true });
 });
