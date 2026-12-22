@@ -50,8 +50,7 @@ describe("resetting the settings", () => {
         expect(await storedSettings(group)).not.toHaveProperty("gif");
     });
 
-    test("names in the report are not escaped", async () => {
-        // BUG?: the report is HTML, so Telegram rejects it for a name or title with "<", and the error is swallowed.
+    test("names in the report are escaped for HTML", async () => {
         const owner = createUser();
         const admin = createUser({ first_name: "<Taras" });
         await createGroup({ title: "Books & <3", owner, admins: [admin], settings: { gif: false } });
@@ -61,7 +60,20 @@ describe("resetting the settings", () => {
 
         const [report] = telegram.payloads("sendMessage");
         expect(report.parse_mode).toBe("HTML");
-        expect(report.text).toBe("Books & <3\n<Taras скинув налаштування чату.");
+        expect(report.text).toBe("Books &amp; &lt;3\n&lt;Taras скинув налаштування чату.");
+    });
+
+    test("names in the report about copied settings are escaped for HTML", async () => {
+        const owner = createUser();
+        const admin = createUser({ first_name: "<Taras" });
+        await createGroup({ title: "Books & <3", owner, admins: [admin], settings: { gif: false } });
+        await createGroup({ title: "<Chess>", owner: admin, settings: { stickers: false } });
+        const menu = await openMenu(admin, "Books & <3", "Копіювати налаштування");
+
+        await clickButton(menu, "<Chess>", admin);
+
+        const [report] = telegram.payloads("sendMessage");
+        expect(report.text).toBe("Books &amp; &lt;3\n&lt;Taras встановив налаштування з чату &lt;Chess&gt;");
     });
 });
 

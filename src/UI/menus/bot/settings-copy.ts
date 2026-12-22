@@ -5,6 +5,7 @@ import { getAdminGroups } from "../../../handlers/privateChatHandler";
 import { bot } from "../../../bot";
 import { getChatOwner } from "../../../helpers/getChatOwner";
 import { getChatAdmins } from "../../../helpers/getChatAdmins";
+import Escape from "../../../utils/escape";
 
 const settings_copy = new Menu<MyContext>("settings-copy", {
     autoAnswer: false,
@@ -48,9 +49,9 @@ const settings_copy = new Menu<MyContext>("settings-copy", {
                 ctx.api
                     .sendMessage(
                         owner_id,
-                        `${chats[Number(chat_id)]}\n${admin_name} встановив налаштування з чату ${
-                            chats[id]
-                        }`,
+                        `${Escape.html(chats[Number(chat_id)] || String(chat_id))}\n${Escape.html(
+                            admin_name
+                        )} встановив налаштування з чату ${Escape.html(chats[id])}`,
                         {
                             disable_notification: true,
                             link_preview_options: { is_disabled: true },

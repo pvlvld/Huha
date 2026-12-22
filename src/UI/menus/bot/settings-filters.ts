@@ -3,6 +3,7 @@ import { MyContext } from "../../../types/context";
 import resetChatSettings from "../../../helpers/resetChatSettings";
 import { getChatOwner } from "../../../helpers/getChatOwner";
 import { getChatAdmins } from "../../../helpers/getChatAdmins";
+import Escape from "../../../utils/escape";
 
 const settings_filters = new Menu<MyContext>("settings-filters")
     .submenu("російська", "settings-ru")
@@ -42,10 +43,12 @@ const settings_filters = new Menu<MyContext>("settings-filters")
             }
         }
 
+        const title = (await ctx.api.getChat(Number(chat_id))).title || String(chat_id);
+
         ctx.api
             .sendMessage(
                 owner_id,
-                `${(await ctx.api.getChat(Number(chat_id))).title || chat_id}\n${admin_name} скинув налаштування чату.`,
+                `${Escape.html(title)}\n${Escape.html(admin_name)} скинув налаштування чату.`,
                 {
                     disable_notification: true,
                     link_preview_options: { is_disabled: true },
