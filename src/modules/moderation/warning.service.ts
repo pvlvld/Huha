@@ -58,7 +58,6 @@ async function composeWarning(ctx: GroupTextContext, words: string[]) {
 
     // Metadata must be the last entity.
     if (moderation_buttons) {
-        if (warning.endsWith(".")) warning = warning.slice(0, -1);
         warning += getMetadataDot(ctx);
     }
 

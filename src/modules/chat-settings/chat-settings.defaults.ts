@@ -52,8 +52,6 @@ export const DEFAULT_CHAT_SETTINGS = {
     // in seconds
     media_restrict_time: 60,
 
-    service_commands: false,
-
     moderation_buttons: true,
 
     del_fake_username: true,
