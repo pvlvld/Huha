@@ -46,13 +46,11 @@ export function createChatSettingsModule({ api }: { api: Api }) {
     commands
         .chatType(["group", "supergroup"])
         .command("ru_remove")
-        .filter(isFromAdmin, (ctx) => void switchRuRemove(ctx));
+        .filter(isFromAdmin, switchRuRemove);
 
     commands
         .chatType(["group", "supergroup"])
-        .use(
-            bangCommands<MyGroupContext>(isOwner, { toggle: (ctx) => void toggleAnySetting(ctx) }),
-        );
+        .use(bangCommands<MyGroupContext>(isOwner, { toggle: toggleAnySetting }));
 
     return { questions, menus, commands, forChats: chatSettingsForChats };
 }

@@ -8,15 +8,15 @@ export async function onJoinRequest(ctx: Filter<MyContext, "chat_join_request">)
     // An IETF tag: "ru-RU" is Russian too.
     switch (ctx.from.language_code?.split("-")[0]) {
         case "uk":
-            if (settings.join_allow_uk) ctx.approveChatJoinRequest(ctx.from.id);
+            if (settings.join_allow_uk) await ctx.approveChatJoinRequest(ctx.from.id);
             break;
 
         case "ru":
-            if (settings.join_decline_ru) ctx.declineChatJoinRequest(ctx.from.id);
+            if (settings.join_decline_ru) await ctx.declineChatJoinRequest(ctx.from.id);
             break;
 
         default:
-            if (settings.join_allow_other) ctx.approveChatJoinRequest(ctx.from.id);
+            if (settings.join_allow_other) await ctx.approveChatJoinRequest(ctx.from.id);
             break;
     }
 }

@@ -31,11 +31,12 @@ export async function restrictMember(
 ): Promise<void> {
     const { settings } = ctx.chat;
     const type = isText ? settings.ru_restrict_type : settings.media_restrict_type;
-    if (type === "off" || (await isSenderAdmin(ctx))) return;
+    if (type === "off") return;
 
     const seconds = isText ? settings.ru_restrict_time : settings.media_restrict_time;
     const until_date = Date.now() / 1000 + seconds;
     try {
+        if (await isSenderAdmin(ctx)) return;
         if (type === "mute") {
             // Telegram cannot mute a channel: removing its message is all there is.
             if (!ctx.senderChat) await ctx.restrictAuthor(MUTED, { until_date });

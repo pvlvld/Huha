@@ -1,5 +1,6 @@
 import { Menu } from "@grammyjs/menu";
 import type { MyContext } from "../../../core/context";
+import { logger } from "../../../core/logger";
 import { formatChat, getChatSettings, setChatSettings } from "../chat-settings.service";
 import { help, ownerNotice } from "../chat-settings.texts";
 import { notifyOwner } from "../notifyOwner";
@@ -17,7 +18,9 @@ export const copyMenu = new Menu<MyContext>("settings-copy", { autoAnswer: false
                     const settings = await getChatSettings(ctx.api, BigInt(id));
                     const target = await ctx.api.getChat(Number(chatId));
                     await setChatSettings(ctx.api, await formatChat(ctx.api, target), settings);
-                    ctx.answerCallbackQuery(`Успішно застосовано налаштування ${chats[id]}`);
+                    ctx.answerCallbackQuery(`Успішно застосовано налаштування ${chats[id]}`).catch(
+                        (e) => logger.error(e),
+                    );
 
                     await notifyOwner(ctx.api, chatId, ctx.from.id, (admin_name) =>
                         ownerNotice.copied(

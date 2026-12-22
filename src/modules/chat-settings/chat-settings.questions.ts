@@ -92,13 +92,15 @@ export function createQuestions(api: Api) {
                 const settings = await getChatSettings(api, chat_id);
 
                 if (reply.length > settings.reply_max_length) {
-                    ctx.reply(answered.replyTooLong(reply.length, settings.reply_max_length));
+                    ctx.reply(answered.replyTooLong(reply.length, settings.reply_max_length)).catch(
+                        (e) => logger.error(e),
+                    );
                     return;
                 }
 
                 const limitReached = answered.replyLimit(settings.reply_max_amount);
                 if (settings.reply_msg.length >= settings.reply_max_amount) {
-                    ctx.reply(limitReached);
+                    ctx.reply(limitReached).catch((e) => logger.error(e));
                     return;
                 }
 
@@ -138,7 +140,7 @@ export function createQuestions(api: Api) {
                             .deleteMessage(preview.chat.id, preview.message_id)
                             .catch(() => {});
                     }
-                    ctx.reply(limitReached);
+                    ctx.reply(limitReached).catch((e) => logger.error(e));
                 }
             },
         ),

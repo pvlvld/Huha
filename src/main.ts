@@ -19,7 +19,7 @@ const allowed_updates = [
     "chat_join_request",
 ] as const;
 
-// Many requests are not awaited: one that fails must not take the bot down.
+// A safety net: a failure that nobody catches must not take the bot down.
 process.on("uncaughtException", (error) => logger.error("Uncaught exception:", error));
 process.on("unhandledRejection", (error) => logger.error("Unhandled rejection:", error));
 

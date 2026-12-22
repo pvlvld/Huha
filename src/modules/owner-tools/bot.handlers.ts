@@ -20,7 +20,7 @@ export async function showStatus(ctx: HearsContext<MyGroupContext>) {
 export async function ping(ctx: HearsContext<MyGroupContext>) {
     const start = Date.now();
     await ctx.reply(PONG);
-    ctx.reply(pingTime(Date.now() - start));
+    await ctx.reply(pingTime(Date.now() - start));
 }
 
 /** `!setLocaleBotName <name> <language code>` */
@@ -28,18 +28,18 @@ export async function setLocaleBotName(ctx: HearsContext<MyContext>) {
     if (!ctx.msg.text) return;
     const words = ctx.msg.text.split(" ");
     if (words.length < 3) {
-        ctx.reply(BOT_NAME_FORMAT);
-        return;
+        return ctx.reply(BOT_NAME_FORMAT);
     }
 
     const name = words.slice(1, -1).join(" ");
     try {
         // Telegram rejects an unknown code, and the owner is shown its answer.
         const language_code = words.at(-1) as LanguageCode;
-        if (await ctx.api.setMyName(name, { language_code })) ctx.reply(botNameUpdated(name));
+        if (await ctx.api.setMyName(name, { language_code }))
+            return ctx.reply(botNameUpdated(name));
     } catch (error) {
-        if (error instanceof GrammyError) ctx.reply(error.description);
         logger.error(error);
+        if (error instanceof GrammyError) await ctx.reply(error.description);
     }
 }
 

@@ -25,7 +25,7 @@ export function fixKeyboardLayout(ctx: HearsContext<MyContext>) {
     if (!text) return;
 
     const { first_name, username, id } = original.from;
-    ctx.reply(
+    return ctx.reply(
         triedToSay(
             getUserNameLink.html(first_name, username, id),
             Escape.html(ukrainianFromEnglishKeyboard(text)),
@@ -70,5 +70,5 @@ export async function sendUkrainianTelegramLink(
 export function showInterfaceLanguage(ctx: HearsContext<MyGroupContext>) {
     const replied = ctx.msg.reply_to_message?.from;
     const user = replied?.first_name ? replied : ctx.from;
-    ctx.reply(interfaceLanguage(user.first_name, user.language_code));
+    return ctx.reply(interfaceLanguage(user.first_name, user.language_code));
 }

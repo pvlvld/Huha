@@ -8,9 +8,8 @@ export const casMenu = new Menu<MyContext>("settings-cas", { autoAnswer: false }
         forSettings(({ range, chatId, settings }) => {
             range
                 .text(`CAS:  ${settings.cas_check ? "✅" : "❌"}`, toggle(chatId, "cas_check"))
-                .text("?", (ctx) => {
-                    ctx.answerCallbackQuery();
-                    ctx.reply(help.cas);
+                .text("?", async (ctx) => {
+                    await Promise.all([ctx.answerCallbackQuery(), ctx.reply(help.cas)]);
                 })
                 .row();
         }),

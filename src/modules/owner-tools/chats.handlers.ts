@@ -90,9 +90,8 @@ export async function cleanGroups(ctx: HearsContext<MyGroupContext>) {
     }\nDeleted:${deleted}`;
 
     logger.info(result);
-    ctx.api.sendMessage(config.DADDY, result);
-
-    dbAdmin.removeAdminsWithoutGroups();
+    await dbAdmin.removeAdminsWithoutGroups();
+    await ctx.api.sendMessage(config.DADDY, result);
 }
 
 /** True only when Telegram says so: any other failure keeps the group. */

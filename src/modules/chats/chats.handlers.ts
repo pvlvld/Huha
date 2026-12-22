@@ -2,6 +2,8 @@ import type { Api, ChatTypeContext, Filter } from "grammy";
 import type { ChatMemberUpdated } from "grammy/types";
 import config from "../../config";
 import type { MyContext } from "../../core/context";
+import { reportError } from "../../core/errors";
+import { logger } from "../../core/logger";
 import { prepareStringForMarkdown } from "../../core/prepareStringForMarkdown";
 import { isAdminMember } from "./adminRecord";
 import { getChatAdmins, getChatAdminsApi, getChatOwner, updateAdmins } from "./admins.service";
@@ -26,19 +28,24 @@ export async function onBotAdded(ctx: Filter<IGroupContext, ":new_chat_members:m
     // The bot may not be allowed to write here; the chat still has to be registered and reported.
     await ctx.reply(GREETING).catch(() => {});
     await ctx.reply(settingsHint(ctx.me.username), { parse_mode: "Markdown" }).catch(() => {});
-    registerChat(ctx.api, BigInt(chat.id));
+    registerChat(ctx.api, BigInt(chat.id)).catch((e) => logger.error(e));
 
     // Gives whoever added the bot time to set its rights.
-    setTimeout(async () => {
-        const botMember = await checkBotRights(ctx.api, chat.id, ctx.me.id);
-        const owner = await getChatOwner(ctx.api, BigInt(chat.id));
-
-        ctx.api.sendMessage(
-            config.DADDY,
-            prepareStringForMarkdown(newChatReport(chat, owner, botMember)),
-            { parse_mode: "Markdown" },
+    setTimeout(() => {
+        reportNewChat(ctx.api, chat, ctx.me.id).catch((e) =>
+            reportError(ctx.api, e, chat, reportNewChat.name),
         );
     }, 10000);
+}
+
+async function reportNewChat(api: Api, chat: IGroupContext["chat"], bot_id: number) {
+    const botMember = await checkBotRights(api, chat.id, bot_id);
+    const owner = await getChatOwner(api, BigInt(chat.id));
+    await api.sendMessage(
+        config.DADDY,
+        prepareStringForMarkdown(newChatReport(chat, owner, botMember)),
+        { parse_mode: "Markdown" },
+    );
 }
 
 /** Loading the admin list is what stores a new chat. */
@@ -78,7 +85,6 @@ export async function onBotRightsChanged(api: Api, update: ChatMemberUpdated) {
     const admins = await getChatAdminsApi(api, chat_id);
     if (!admins) return;
     await updateAdmins(api, admins, chat_id, update);
-
     CACHE.bot.permissions.set(chat_id, toBotPermissions(update.new_chat_member));
 }
 

@@ -36,7 +36,7 @@ export const mainMenu = new Menu<MyContext>("settings-main", { autoAnswer: false
                             await ctx.editMessageText(`Налаштування: "${groups[key]}"\nid: ${key}`);
                             ctx.menu.nav("settings-filters");
                         } else {
-                            explain(BOT_MUST_BE_ADMIN)(ctx);
+                            await explain(BOT_MUST_BE_ADMIN)(ctx);
                         }
                     })
                     .row();

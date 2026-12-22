@@ -80,9 +80,8 @@ export const warningTextsMenu = new Menu<MyContext>("settings-alert-messages", {
     );
     const prompt = question.reply(reply_max_length, reply_max_amount, chatId);
     const preview = (range: MenuRange<MyContext>, text: string) =>
-        range.text(text, (ctx) => {
-            ctx.reply(text, { parse_mode: "HTML" });
-            ctx.answerCallbackQuery();
+        range.text(text, async (ctx) => {
+            await Promise.all([ctx.reply(text, { parse_mode: "HTML" }), ctx.answerCallbackQuery()]);
         });
 
     if (reply_msg.length === 1) {

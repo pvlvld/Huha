@@ -1,6 +1,7 @@
 import { Composer } from "grammy";
 import { bangCommands } from "../../core/commands";
 import type { MyContext, MyGroupContext } from "../../core/context";
+import { logger } from "../../core/logger";
 import { isOwner } from "../../core/permissions";
 import { forwardToChat, ping, setLocaleBotName, showStatus } from "./bot.handlers";
 import {
@@ -15,7 +16,7 @@ import { banStickerPack, deleteMessage, editRuWords, wipeUser } from "./moderati
 
 /**
  * The bot owner's "!" commands. Only `bangCommands` checks who is asking: the handlers must not be
- * reachable any other way. `void` marks those the update does not wait for.
+ * reachable any other way.
  */
 export function createOwnerToolsModule() {
     const composer = new Composer<MyContext>();
@@ -24,18 +25,19 @@ export function createOwnerToolsModule() {
     composer.use(
         bangCommands(isOwner, {
             id: showIds,
-            leave: (ctx) => void leaveChat(ctx),
+            leave: leaveChat,
             rs: banStickerPack,
-            setLocaleBotName: (ctx) => void setLocaleBotName(ctx),
+            setLocaleBotName,
         }),
     );
 
     composer.chatType(["group", "supergroup"]).use(
         bangCommands<MyGroupContext>(isOwner, {
-            owner: (ctx) => void showOwner(ctx),
-            admins: (ctx) => void showModerators(ctx),
+            owner: showOwner,
+            admins: showModerators,
             chat_info: logChatInfo,
-            clean_groups: (ctx) => void cleanGroups(ctx),
+            // Takes minutes, so the update does not wait: that would hold up a shutdown.
+            clean_groups: (ctx) => void cleanGroups(ctx).catch((e) => logger.error(e)),
             wipe: wipeUser,
             del: deleteMessage,
             t: editRuWords,

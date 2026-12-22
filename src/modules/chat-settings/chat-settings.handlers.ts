@@ -42,5 +42,5 @@ export async function toggleAnySetting(ctx: MyGroupContext) {
     if (!setting || !isBooleanKey(setting)) return;
 
     const status = await toggleSetting(ctx.api, BigInt(chat_id), setting);
-    ctx.reply(`Toggled ${setting} to ${status}`);
+    await ctx.reply(`Toggled ${setting} to ${status}`);
 }

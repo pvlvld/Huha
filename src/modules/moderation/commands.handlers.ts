@@ -38,7 +38,7 @@ export function unbanUser(ctx: MyGroupContext) {
             ? ctx.unbanChatSenderChat(targetId)
             : ctx.unbanChatMember(targetId, { only_if_banned: true });
     unban.catch(() => {});
-    ctx.deleteMessage();
+    return ctx.deleteMessage();
 }
 
 export async function muteUser(ctx: MyGroupContext) {

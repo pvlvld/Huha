@@ -40,7 +40,7 @@ export function banStickerPack(ctx: HearsContext<MyContext>) {
     if (!pack) return;
 
     RU_STICKERS.add(pack.slice(pack.lastIndexOf("/") + 1).toLocaleLowerCase());
-    ctx.reply(DONE);
+    return ctx.reply(DONE);
 }
 
 /** `!t a <word>` adds a Russian word, `!t r <word>` removes one, until the restart. */
@@ -52,5 +52,5 @@ export function editRuWords(ctx: HearsContext<MyGroupContext>) {
     const word = args[1].toLowerCase();
     if (args[0] === "a") ruWords.add(word);
     if (args[0] === "r") ruWords.delete(word);
-    ctx.reply(DONE);
+    return ctx.reply(DONE);
 }
