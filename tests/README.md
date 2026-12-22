@@ -213,7 +213,7 @@ Never change `src` to make a test pass. Pin what happens now and say why it look
 - **Stored settings leave out defaults,** except arrays such as `reply_msg`, which are always written. Prefer
   `toMatchObject` over `toEqual`.
 - **Old messages.** Messages older than 60 seconds are ignored, so do not hardcode `date`.
-- **Fake timers and caches.** Both `lru-cache` and `node-cache` entries expire when the fake clock moves.
+- **Fake timers and caches.** Both `lru-cache` and `TtlCache` entries expire when the fake clock moves.
 - **The fake Telegram is simple.** `banChatMember` and similar calls are recorded but do not change the member list
   (`telegram.removeMember` does). Text keeps its Markdown or HTML markup.
 - **The fake Prisma runs each query atomically.** Races between queries can only be seen in the integration layer.

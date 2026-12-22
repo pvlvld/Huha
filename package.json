@@ -31,19 +31,16 @@
         "@prisma/adapter-pg": "7.10.1",
         "@prisma/client": "7.10.1",
         "@vitalets/google-translate-api": "^9.2.1",
-        "big.js": "^7.0.1",
         "cyrillic-to-translit-js": "^3.2.1",
         "grammy": "^1.48.0",
         "ioredis": "^6.2.0",
         "lru-cache": "^11.6.6",
         "moment": "^2.31.0",
-        "node-cache": "^5.1.2",
         "node-cron": "^4.6.0",
         "prisma": "7.10.1"
     },
     "devDependencies": {
         "@grammyjs/types": "^5.2.0",
-        "@types/big.js": "^7.0.0",
         "@types/bun": "^1.5.0"
     }
 }
