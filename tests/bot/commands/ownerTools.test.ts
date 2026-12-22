@@ -134,10 +134,10 @@ describe("!id", () => {
         expect(reply.trim()).toBe(`chat id: ${chat.id}\nuser id: ${botOwner.id}\nreply to user id: ${author.id}`);
     });
 
-    // BUG?: src/bot.ts registers it after the group handlers, and the text handler for groups never passes a message on.
-    test("in a group it never runs, although it is meant to show the id of the group", async () => {
-        await run(await newGroup(), "!id");
-        expect(actions()).toEqual([]);
+    test("in a group it shows the id of the group", async () => {
+        const group = await newGroup();
+        await run(group, "!id");
+        expect(textsTo(group).map((text) => text.trim())).toEqual([`chat id: ${group.id}\nuser id: ${botOwner.id}`]);
     });
 
     test("other people get no answer", async () => {

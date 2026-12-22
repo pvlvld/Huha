@@ -192,6 +192,14 @@ bot.command("broadcast_admins").filter(isOwner, async (ctx) => {
     if (matchFilter(":text")(ctx)) broadcast_admins(ctx);
 });
 
+// SERVICE COMMANDS
+// Registered before `pm` and `gm`: the group handlers below do not pass a message on.
+bot.filter((ctx) => ctx.from?.id == DADDY).hears(
+    getCommandRegExp("id"),
+    //@ts-expect-error
+    async (ctx) => await getId_cmd(ctx),
+);
+
 const pm = bot.chatType("private");
 const gm = bot.chatType(["group", "supergroup"]);
 
@@ -244,13 +252,6 @@ gm.hears(getCommandRegExp("mute")).filter(mayMute, async (ctx) => {
 });
 
 gm.hears(/^!мова/i, async (ctx) => await getUserLang_cmd(ctx));
-
-// SERVICE COMMANDS
-bot.filter((ctx) => ctx.from?.id == DADDY).hears(
-    getCommandRegExp("id"),
-    //@ts-expect-error
-    async (ctx) => await getId_cmd(ctx),
-);
 
 gm.hears(getCommandRegExp("status")).filter(isOwner, async (ctx) => status(ctx));
 
