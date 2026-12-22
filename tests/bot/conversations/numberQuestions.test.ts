@@ -260,6 +260,15 @@ describe("leaving a question unanswered", () => {
     });
 });
 
+test.each(["0", "-5"])("a slow mode delay of %p is answered with slow mode being off", async (text) => {
+    const { owner, question } = await askedFor(["Повільний режим"], "Змінити", { slow_mode_minutes: 40 });
+    telegram.clearCalls();
+
+    await reply(owner, question, { text });
+
+    expect(sentTexts()).toEqual(["Затримка 0: повільний режим вимкнено."]);
+});
+
 test("a new slow mode delay frees the waiting members of that chat only", async () => {
     const { owner, group, question } = await askedFor(["Повільний режим"], "Змінити", { slow_mode_minutes: 40 });
     redisStore.set(`chat:${group.id}:user_slow_mode:1`, "1", 300);

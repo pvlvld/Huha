@@ -37,7 +37,10 @@ async function askAndSetChatSlowMode(conversation: MyConversation, ctx: MyContex
         BigInt(ctx.chat.id)
     );
     moment.locale("uk");
-    ctx.reply(`Встановлено час затримки ${moment.duration(newRestrictionTime, "minutes").humanize()}.`, {
+    const answer = newRestrictionTime
+        ? `Встановлено час затримки ${moment.duration(newRestrictionTime, "minutes").humanize()}.`
+        : "Затримка 0: повільний режим вимкнено.";
+    ctx.reply(answer, {
         parse_mode: "Markdown",
     }).catch((e) => {
         console.error(e);
