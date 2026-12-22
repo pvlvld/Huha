@@ -6,6 +6,8 @@ import type { MyContext } from "../../core/context";
 export function createTextReactions() {
     const composer = new Composer<MyContext>();
 
+    const author = config.AUTHOR_USERNAME?.toLowerCase();
+
     composer.use((ctx, next) => {
         const text = ctx.txt!;
         const react = (emoji: "🔥" | "❤" | "👀") => void ctx.react(emoji).catch(() => {});
@@ -13,7 +15,6 @@ export function createTextReactions() {
         if (/^смерть р(у|о)сні(!|.)?$/i.test(text)) react("🔥");
         if (config.HEART_REACTION_USER_IDS.includes(ctx.msg!.from!.id)) react("❤");
 
-        const author = config.AUTHOR_USERNAME?.toLowerCase();
         if (author) {
             const lower = text.toLowerCase();
             if (lower === `@${author}`) react("❤");

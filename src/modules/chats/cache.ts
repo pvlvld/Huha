@@ -25,6 +25,8 @@ const chat = {
         set: (chat_id: number | bigint, list: IChatAdmins) =>
             admins.set(chat_id, freezeAdmins(list)),
         get: (chat_id: number | bigint) => admins.get(chat_id) ?? NO_ADMINS,
+        /** `undefined` when the list is not known, in one read. */
+        find: (chat_id: number | bigint) => admins.get(chat_id),
         /** An empty list is a real answer from Telegram, so `get` alone cannot tell whether the list is known. */
         has: (chat_id: number | bigint) => admins.get(chat_id) !== undefined,
         del: (chat_id: number | bigint) => {

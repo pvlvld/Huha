@@ -17,7 +17,8 @@ const adminsRefreshThrottle = new LRUCache<string, true>({ max: 5000, ttl: 60 * 
  */
 function createChatAdmins(describeChat: (api: Api, chat_id: bigint) => Promise<IGroupInput>) {
     async function getChatAdmins(api: Api, chat_id: bigint): Promise<IChatAdmins> {
-        if (CACHE.chat.admins.has(chat_id)) return getChatAdminsCache(chat_id);
+        const cached = CACHE.chat.admins.find(chat_id);
+        if (cached) return cached;
 
         const fallback = CACHE.chat.adminsFallback.get(chat_id);
         if (fallback) return fallback;
