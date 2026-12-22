@@ -1,31 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { bangCommands, getCommandRegExp } from "../../../src/core/commands";
+import { bangCommands } from "../../../src/core/commands";
 import { parseCmdArgs } from "../../../src/core/parseCmdArgs";
 import { prepareStringForMarkdown } from "../../../src/core/prepareStringForMarkdown";
-
-describe("getCommandRegExp", () => {
-    test("matches a !command at the start of the text, in any letter case", () => {
-        const ban = getCommandRegExp("ban");
-
-        expect(ban.test("!ban 123")).toBe(true);
-        expect(ban.test("!BAN")).toBe(true);
-        expect(ban.test("ban 123")).toBe(false);
-        expect(ban.test("/ban 123")).toBe(false);
-        expect(ban.test("please !ban 123")).toBe(false);
-        expect(ban.test("hello\n!ban 123")).toBe(false);
-    });
-
-    test("matches the whole command name only, in any alphabet", () => {
-        const del = getCommandRegExp("del");
-
-        for (const text of ["!delicious", "!delay", "!del_all", "!del2", "!delі", "!del."]) {
-            expect(del.test(text)).toBe(false);
-        }
-        for (const text of ["!del", "!del 5", "!del\nnow", "!DEL\tx"])
-            expect(del.test(text)).toBe(true);
-        expect(getCommandRegExp("t").test("!toggle")).toBe(false);
-    });
-});
 
 describe("parseCmdArgs", () => {
     test("returns the words after the command, whatever whitespace is between them", () => {
@@ -57,31 +33,54 @@ describe("prepareStringForMarkdown", () => {
 });
 
 describe("bangCommands", () => {
-    const runs = async (text: string, allowed = true) => {
+    const runs = async (name: string, text: string, allowed = true) => {
         let ran = false;
         let passed = false;
-        const command = bangCommands(() => allowed, { setLocaleBotName: () => void (ran = true) });
+        const command = bangCommands(() => allowed, { [name]: () => void (ran = true) });
         await command({ message: { text } } as never, async () => void (passed = true));
         expect(passed).toBe(!ran);
         return ran;
     };
 
     test.each([
-        "!setLocaleBotName",
-        "!SETLOCALEBOTNAME uk",
-        "!setLocaleBotName\nuk",
-        "!setLocaleBotName\u00a0uk",
-        "!setLocaleBotNames",
-        "!setLocaleBotName,",
-        " !setLocaleBotName",
-        "setLocaleBotName",
-        "!",
-        "",
-    ])("matches %j as getCommandRegExp does", async (text) => {
-        expect(await runs(text)).toBe(getCommandRegExp("setLocaleBotName").test(text));
+        ["ban", "!ban 123"],
+        ["ban", "!BAN"],
+        ["del", "!del"],
+        ["del", "!del 5"],
+        ["del", "!del\nnow"],
+        ["del", "!DEL\tx"],
+        ["setLocaleBotName", "!setLocaleBotName"],
+        ["setLocaleBotName", "!SETLOCALEBOTNAME uk"],
+        ["setLocaleBotName", "!setLocaleBotName\nuk"],
+        ["setLocaleBotName", "!setLocaleBotName\u00a0uk"],
+    ])("!%s runs on %j", async (name, text) => {
+        expect(await runs(name, text)).toBe(true);
+    });
+
+    // A !command at the start of the text, and the whole name only, in any alphabet.
+    test.each([
+        ["ban", "ban 123"],
+        ["ban", "/ban 123"],
+        ["ban", "please !ban 123"],
+        ["ban", "hello\n!ban 123"],
+        ["del", "!delicious"],
+        ["del", "!delay"],
+        ["del", "!del_all"],
+        ["del", "!del2"],
+        ["del", "!delі"],
+        ["del", "!del."],
+        ["t", "!toggle"],
+        ["setLocaleBotName", "!setLocaleBotNames"],
+        ["setLocaleBotName", "!setLocaleBotName,"],
+        ["setLocaleBotName", " !setLocaleBotName"],
+        ["setLocaleBotName", "setLocaleBotName"],
+        ["setLocaleBotName", "!"],
+        ["setLocaleBotName", ""],
+    ])("!%s does not run on %j", async (name, text) => {
+        expect(await runs(name, text)).toBe(false);
     });
 
     test("passes on whoever may not use the command", async () => {
-        expect(await runs("!setLocaleBotName", false)).toBe(false);
+        expect(await runs("ban", "!ban", false)).toBe(false);
     });
 });

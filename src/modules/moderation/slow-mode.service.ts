@@ -1,20 +1,8 @@
-import type { Api } from "grammy";
 import type { MyGroupContext } from "../../core/context";
 import redis from "../../infra/redis";
-import { getChatSettings, getSlowModeRestrictionKey } from "../chat-settings";
+import { getSlowModeRestrictionKey } from "../chat-settings";
 import { slowModeText } from "./moderation.texts";
 import { isSenderAdmin } from "./permissions";
-
-export async function isUserSlowModeRestricted(chat_id: number, user_id: number): Promise<boolean> {
-    const ttl = await redis.ttl(getSlowModeRestrictionKey(chat_id, user_id));
-    return ttl > 0;
-}
-
-export async function restrictUserInSlowMode(api: Api, chat_id: number, user_id: number) {
-    const key = getSlowModeRestrictionKey(chat_id, user_id);
-    const { slow_mode_minutes } = await getChatSettings(api, BigInt(chat_id));
-    await redis.set(key, "1", "EX", slow_mode_minutes * 60);
-}
 
 /** Removes a message sent before the sender's delay is over, and starts the delay otherwise. */
 export async function enforceSlowMode(ctx: MyGroupContext): Promise<boolean> {

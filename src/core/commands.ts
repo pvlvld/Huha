@@ -2,16 +2,11 @@ import type { HearsContext, MiddlewareFn } from "grammy";
 import type { MyContext } from "./context";
 
 /** The prefix of the bot's own commands, as in "!ban". */
-export const ALIAS = "!";
-
-export function getCommandRegExp(command: string): RegExp {
-    // Not \b: it knows ASCII only, so "!delі" would still run "!del".
-    return new RegExp(`^(${ALIAS}${command})(?!\\S)`, "i");
-}
+const ALIAS = "!";
 
 /**
- * `!name` commands that one permission guards, found by the first word of the message. It matches what
- * `hears(getCommandRegExp(name))` does, without a RegExp per command. A sender who may not use it passes on.
+ * `!name` commands that one permission guards, found by the first word of the message, in any letter case.
+ * A sender who may not use it passes on.
  */
 export function bangCommands<C extends MyContext>(
     may: (ctx: C) => boolean | Promise<boolean>,

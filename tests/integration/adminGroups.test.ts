@@ -1,8 +1,5 @@
 import { expect, test } from "bun:test";
-import {
-    restrictUserInSlowMode,
-    isUserSlowModeRestricted,
-} from "../../src/modules/moderation/slow-mode.service";
+import { getSlowModeRestrictionKey } from "../../src/modules/chat-settings/slowModeKeys";
 import {
     bot,
     botOwner,
@@ -102,15 +99,14 @@ describeIntegration("admins and groups in Postgres", () => {
     test("a slow mode limit lasts for the configured number of minutes", async () => {
         const group = await createGroup({
             owner: createUser(),
-            settings: { slow_mode_minutes: 2 },
+            settings: { slow_mode: true, slow_mode_minutes: 2, cas_check: false },
         });
         const user = createUser();
-        expect(await isUserSlowModeRestricted(group.id, user.id)).toBe(false);
+        const key = getSlowModeRestrictionKey(group.id, user.id);
+        expect(await redis.ttl(key)).toBe(-2);
 
-        await restrictUserInSlowMode(bot.api, group.id, user.id);
+        await sendMessage({ chat: group, from: user, text: "Добрий день" });
 
-        expect(await isUserSlowModeRestricted(group.id, user.id)).toBe(true);
-        const [key] = await redis.keys(`*${group.id}*${user.id}*`);
-        expect(await redis.ttl(key)).toBeWithin(115, 121);
+        await eventually(async () => expect(await redis.ttl(key)).toBeWithin(115, 121));
     });
 });

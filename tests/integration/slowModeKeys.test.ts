@@ -1,9 +1,5 @@
 import { expect, test } from "bun:test";
-import {
-    restrictUserInSlowMode,
-    isUserSlowModeRestricted,
-} from "../../src/modules/moderation/slow-mode.service";
-import { bot, createGroup, createUser, sendMessage, telegram } from "../support/bot";
+import { createGroup, createUser, type IGroup, sendMessage, telegram } from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
 import {
     getSlowModeRestrictionKey,
@@ -14,55 +10,67 @@ import redis from "../../src/infra/redis";
 const ONE_WEEK_IN_MINUTES = 7 * 24 * 60;
 
 describeIntegration("slow mode in Redis", () => {
+    /** A chat in slow mode, and a way to tell whether a message of a user in it is removed. */
+    async function slowChat(slow_mode_minutes: number) {
+        const settings = {
+            slow_mode: true,
+            slow_mode_minutes,
+            slow_mode_notification: false,
+            cas_check: false,
+        };
+        return createGroup({ settings });
+    }
+    async function isRemoved(chat: IGroup, from: ReturnType<typeof createUser>) {
+        telegram.clearCalls();
+        await sendMessage({ chat, from, text: "Добрий день" });
+        return telegram.calls("deleteMessage").length > 0;
+    }
+
     test("a limit applies to one person in one chat", async () => {
-        const settings = { slow_mode_minutes: 5 };
-        const [chat, otherChat] = [
-            await createGroup({ settings }),
-            await createGroup({ settings }),
-        ];
+        const [chat, otherChat] = [await slowChat(5), await slowChat(5)];
         const [user, otherUser] = [createUser(), createUser()];
 
-        await restrictUserInSlowMode(bot.api, chat.id, user.id);
+        expect(await isRemoved(chat, user)).toBe(false);
 
-        expect(await isUserSlowModeRestricted(chat.id, user.id)).toBe(true);
-        expect(await isUserSlowModeRestricted(chat.id, otherUser.id)).toBe(false);
-        expect(await isUserSlowModeRestricted(otherChat.id, user.id)).toBe(false);
+        expect(await isRemoved(chat, user)).toBe(true);
+        expect(await isRemoved(chat, otherUser)).toBe(false);
+        expect(await isRemoved(otherChat, user)).toBe(false);
     });
 
     test("the longest delay the menu accepts, one week, is stored in full", async () => {
-        const chat = await createGroup({ settings: { slow_mode_minutes: ONE_WEEK_IN_MINUTES } });
+        const chat = await slowChat(ONE_WEEK_IN_MINUTES);
         const user = createUser();
 
-        await restrictUserInSlowMode(bot.api, chat.id, user.id);
+        await isRemoved(chat, user);
 
         const seconds = await redis.ttl(getSlowModeRestrictionKey(chat.id, user.id));
         expect(seconds).toBeWithin(ONE_WEEK_IN_MINUTES * 60 - 5, ONE_WEEK_IN_MINUTES * 60 + 1);
     });
 
     test("a limit ends by itself, and a new one starts from the full time", async () => {
-        const chat = await createGroup({ settings: { slow_mode_minutes: 5 } });
+        const chat = await slowChat(5);
         const user = createUser();
         const key = getSlowModeRestrictionKey(chat.id, user.id);
-        await restrictUserInSlowMode(bot.api, chat.id, user.id);
-        await redis.expire(key, 100);
+        await isRemoved(chat, user);
 
-        await restrictUserInSlowMode(bot.api, chat.id, user.id);
-        expect(await redis.ttl(key)).toBeWithin(295, 301);
+        // A removed message does not start the delay over.
+        await redis.expire(key, 100);
+        expect(await isRemoved(chat, user)).toBe(true);
+        expect(await redis.ttl(key)).toBeWithin(95, 101);
 
         await redis.pexpire(key, 1);
         await Bun.sleep(20);
-        expect(await isUserSlowModeRestricted(chat.id, user.id)).toBe(false);
+        expect(await isRemoved(chat, user)).toBe(false);
+        expect(await redis.ttl(key)).toBeWithin(295, 301);
     });
 
-    test("a zero delay cannot be stored and restricts nobody", async () => {
-        const chat = await createGroup({ settings: { slow_mode: true, slow_mode_minutes: 0 } });
+    test("a zero delay stores nothing and restricts nobody", async () => {
+        const chat = await slowChat(0);
         const user = createUser();
 
-        // Callers have to check the delay first, as userHandler does.
-        await expect(restrictUserInSlowMode(bot.api, chat.id, user.id)).rejects.toThrow(
-            "invalid expire time",
-        );
-        expect(await isUserSlowModeRestricted(chat.id, user.id)).toBe(false);
+        expect(await isRemoved(chat, user)).toBe(false);
+        expect(await isRemoved(chat, user)).toBe(false);
+        expect(await redis.exists(getSlowModeRestrictionKey(chat.id, user.id))).toBe(0);
     });
 
     test("of messages that arrive together one gets through, or one whole album", async () => {
