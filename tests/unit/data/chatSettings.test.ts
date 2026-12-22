@@ -52,19 +52,30 @@ describe("reading settings", () => {
     });
 
     test.each([
-        ["broken JSON", '{"gif":false'],
-        ["an unknown setting", '{"gif":false,"removed_setting":true}'],
-        ["a value of the wrong type", '{"gif":false,"ru_threshold":"5"}'],
-    ])("a row with %s loses all its settings", async (_problem, settings) => {
+        ["broken JSON", '{"gif":false', true],
+        ["an unknown setting", '{"gif":false,"removed_setting":true}', false],
+        ["a value of the wrong type", '{"gif":false,"ru_threshold":"5"}', false],
+        ["a list replaced by something else", '{"gif":false,"reply_msg":null}', false],
+    ])("a row with %s keeps its valid settings and is not overwritten", async (_problem, settings, gif) => {
         const group = await createGroup({ owner: createUser() });
         storeRawSettings(group, settings);
 
-        expect(await getChatSettings(idOf(group))).toMatchObject({ gif: true });
+        const read = await getChatSettings(idOf(group));
+        expect(read).toMatchObject({ gif, ru_threshold: 1 });
+        expect(read).not.toHaveProperty("removed_setting");
+        expect(Array.isArray(read.reply_msg)).toBe(true);
         await settle();
 
-        // BUG?: the valid `gif` is dropped as well, and the row is overwritten. Removing or renaming a setting in the
-        // code would therefore reset every chat that uses it.
-        expect(storedRow(group)?.settings).toBe("{}");
+        expect(storedRow(group)?.settings).toBe(settings);
+    });
+
+    test("a stored chat without any changed settings is not treated as new", async () => {
+        const group = await createGroup({ owner: createUser(), settings: {} });
+
+        await getChatSettings(idOf(group));
+        await settle();
+
+        expect(telegram.payloads("getChat")).toEqual([]);
     });
 
     test("a failed database query leaves the saved settings alone", async () => {

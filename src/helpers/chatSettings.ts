@@ -26,23 +26,24 @@ export async function getChatSettings(chat_id: bigint, defaultsIfDbFails = false
     }
 
     //BD
-    if (!settings) {
-        try {
-            settings = jsonParseSettings((await group.get(chat_id))?.settings);
-        } catch (e) {
-            if (!defaultsIfDbFails) throw e;
-            console.error(e);
-            return DEFAULT_CHAT_SETTINGS_COPY;
-        }
+    let row;
+    try {
+        row = await group.get(chat_id);
+    } catch (e) {
+        if (!defaultsIfDbFails) throw e;
+        console.error(e);
+        return DEFAULT_CHAT_SETTINGS_COPY;
     }
-    if (settings) {
+
+    // Only a missing row makes a chat new: whatever an existing one holds must not be overwritten here.
+    if (row) {
+        settings = jsonParseSettings(row.settings);
         CACHE.chat.settings.set(chat_id, settings);
         return Object.assign(DEFAULT_CHAT_SETTINGS_COPY, settings);
     }
-    if (!settings) {
-        CACHE.chat.settings.set(chat_id, "default");
-        dbUpsertGroup(await formatChat(await bot.api.getChat(Number(chat_id))), {});
-    }
+
+    CACHE.chat.settings.set(chat_id, "default");
+    dbUpsertGroup(await formatChat(await bot.api.getChat(Number(chat_id))), {});
     return DEFAULT_CHAT_SETTINGS_COPY;
 }
 
@@ -154,36 +155,22 @@ export async function toggleSetting(
     return settings[param];
 }
 
-function validateGroupSettings(input: Partial<Settings.ChatSettingsUnknownValue>): boolean {
-    const allowedKeys = Object.keys(DEFAULT_CHAT_SETTINGS) as Settings.ChatSettingsKeys[];
-
-    if (Object.keys(input).length === 0) {
-        return false;
-    }
-
-    for (const key in input) {
-        if (!allowedKeys.includes(key as Settings.ChatSettingsKeys)) {
-            return false;
-        }
-
-        const valueType = typeof input[key as keyof Settings.ChatSettings];
-        const expectedType = typeof DEFAULT_CHAT_SETTINGS[key as keyof Settings.ChatSettings];
-
-        if (valueType !== expectedType) {
-            return false;
-        }
-    }
-
-    return true;
-}
-
-function jsonParseSettings(json_string: string | undefined): Partial<Settings.ChatSettings> | undefined {
-    if (!json_string) return undefined;
+/** Keeps the known settings of the right type, so that one bad key does not cost the chat all the others. */
+function jsonParseSettings(json_string: string | null): Partial<Settings.ChatSettings> {
+    const settings: Record<string, unknown> = {};
     try {
-        const json = JSON.parse(json_string);
-        if (validateGroupSettings(json)) return json;
-    } catch (e) {}
-    return undefined;
+        for (const [key, value] of Object.entries(JSON.parse(json_string ?? "{}") ?? {})) {
+            if (!Object.hasOwn(DEFAULT_CHAT_SETTINGS, key)) continue;
+
+            const expected = DEFAULT_CHAT_SETTINGS[key as Settings.ChatSettingsKeys];
+            if (typeof value === typeof expected && Array.isArray(value) === Array.isArray(expected)) {
+                settings[key] = value;
+            }
+        }
+    } catch (e) {
+        console.error(e);
+    }
+    return settings;
 }
 
 export async function formatChat(chat: ChatFullInfo | Chat): Promise<GroupInputWithoutSettings> {
