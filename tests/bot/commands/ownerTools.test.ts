@@ -152,11 +152,10 @@ describe("!id", () => {
         expect(textsTo(chat)).toEqual([expect.stringContaining("gif uid: gif-7")]);
     });
 
-    // BUG?: the whole PhotoSize object is put into the text instead of its file_id.
-    test("does not show the id of a replied photo", async () => {
+    test("shows the file id of a replied photo", async () => {
         const photo = [{ file_id: "photo-7", file_unique_id: "7", width: 1, height: 1 }];
         await ask({ reply_to_message: existingMessage({ chat, from: botOwner, photo }) });
-        expect(textsTo(chat)).toEqual([expect.stringContaining("photo id: [object Object]")]);
+        expect(textsTo(chat)).toEqual([expect.stringContaining("photo id: photo-7")]);
     });
 });
 
