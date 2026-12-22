@@ -188,26 +188,19 @@ describe("!mute", () => {
 });
 
 describe("!del", () => {
-    test("a moderator of the privileged chat deletes the replied message together with the command", async () => {
+    test("the bot owner deletes the replied message together with the command", async () => {
         const spam = offence();
-        const command = await sendMessage({
-            chat: group,
-            from: privileged.moderator,
-            text: "!del",
-            reply_to_message: spam,
-        });
+        const command = await sendMessage({ chat: group, from: botOwner, text: "!del", reply_to_message: spam });
         expect(deletedIds().sort()).toEqual([spam.message_id, command.message_id].sort());
     });
 
-    test("for an ordinary member of the privileged chat only the command disappears", async () => {
-        const command = await sendMessage({
-            chat: group,
-            from: privileged.member,
-            text: "!del",
-            reply_to_message: offence(),
-        });
-        expect(deletedIds()).toEqual([command.message_id]);
-    });
+    test.each(["owner", "moderator", "member"] as const)(
+        "the %s of the privileged chat cannot use it",
+        async (role) => {
+            await sendMessage({ chat: group, from: privileged[role], text: "!del", reply_to_message: offence() });
+            expect(deletedIds()).toEqual([]);
+        },
+    );
 
     test("without a reply only the command is deleted", async () => {
         const command = await sendMessage({ chat: group, from: botOwner, text: "!del" });

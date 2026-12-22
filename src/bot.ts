@@ -199,7 +199,7 @@ gm.hears(getCommandRegExp("chat_info"), async (ctx) => logChatInfo(ctx));
 gm.command("uatg", async (ctx) => getUkrainianTelegramLang(ctx));
 
 gm.hears(getCommandRegExp("del"), async (ctx) => {
-    if (ctx.from.id === DADDY || ctx.chat?.id === -1001610224897) deleteMessage(ctx);
+    deleteMessage(ctx);
 });
 
 gm.hears(getCommandRegExp("clean_groups"), async (ctx) => {

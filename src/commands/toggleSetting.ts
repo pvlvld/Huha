@@ -1,12 +1,11 @@
 import { DADDY } from "../consts/const";
 import * as chatSettings from "../helpers/chatSettings";
-import { isFromAdmin } from "../helpers/isFromAdmin";
 import { parseCmdArgs } from "../helpers/parseCmdArgs";
 import { MyGroupContext } from "../types/context";
 import { ChatSettingsOnlyBooleanKeys } from "../types/settings";
 
 export async function toggleSetting_cmd(ctx: MyGroupContext) {
-    if (ctx.from?.id !== DADDY && !(await isFromAdmin(ctx))) return;
+    if (ctx.from?.id !== DADDY) return;
     if (!ctx.msg?.text) return;
 
     const args = parseCmdArgs(ctx.msg.text);

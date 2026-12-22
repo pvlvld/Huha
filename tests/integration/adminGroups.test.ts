@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { createGroup, createUser, sendMessage, storedSettings } from "../support/bot";
+import { botOwner, createGroup, createUser, sendMessage, storedSettings } from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
 import * as dbAdmin from "../../src/db/admin";
 import * as dbGroup from "../../src/db/group";
@@ -43,7 +43,7 @@ describeIntegration("admins and groups in Postgres", () => {
         const owner = createUser();
         const group = await createGroup({ owner, settings: { ru_threshold: 3 } });
 
-        await sendMessage({ chat: group, from: owner, text: `!toggle ${group.id} ru_translit` });
+        await sendMessage({ chat: group, from: botOwner, text: `!toggle ${group.id} ru_translit` });
 
         await eventually(async () => {
             expect(await storedSettings(group)).toMatchObject({ ru_threshold: 3, ru_translit: true });

@@ -47,13 +47,12 @@ the source swallows the error. Extend the fake in that case.
 
 ```ts
 import { expect, test } from "bun:test";
-import { createGroup, createUser, sendMessage, storedSettings, telegram } from "../support/bot";
+import { botOwner, createGroup, sendMessage, storedSettings, telegram } from "../support/bot";
 
-test("a chat admin turns a setting on, and it is saved", async () => {
-    const admin = createUser();
-    const group = await createGroup({ admins: [admin], settings: { ru_threshold: 3 } });
+test("the bot owner turns a setting on, and it is saved", async () => {
+    const group = await createGroup({ settings: { ru_threshold: 3 } });
 
-    await sendMessage({ chat: group, from: admin, text: `!toggle ${group.id} ru_translit` });
+    await sendMessage({ chat: group, from: botOwner, text: `!toggle ${group.id} ru_translit` });
 
     expect(telegram.payloads("sendMessage")).toEqual([{ chat_id: group.id, text: "Toggled ru_translit to true" }]);
     expect(await storedSettings(group)).toMatchObject({ ru_translit: true });

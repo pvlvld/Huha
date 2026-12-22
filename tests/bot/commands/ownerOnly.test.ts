@@ -26,6 +26,7 @@ const OWNER_COMMANDS: IOwnerCommand[] = [
     { name: "!ban", text: () => "!ban", effect: "banChatMember" },
     { name: "!unban", text: () => "!unban", effect: "unbanChatMember" },
     { name: "!del", text: () => "!del", effect: "deleteMessage" },
+    { name: "!toggle", text: (target) => `!toggle ${target} gif`, effect: "sendMessage" },
     { name: "!owner", text: (target) => `!owner ${target}`, effect: "sendMessage" },
     { name: "!admins", text: (target) => `!admins ${target}`, effect: "sendMessage" },
     { name: "!chat_info", text: () => "!chat_info", effect: "deleteMessage" },
