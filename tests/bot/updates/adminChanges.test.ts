@@ -111,17 +111,15 @@ describe("admins of a chat change", () => {
         expect(telegram.calls()).toEqual([]);
     });
 
-    // BUG?: until the bot has loaded the admins of a chat (after every restart), a demotion makes it load the
-    // new list, where the person is already missing, so their database record is never removed.
-    test("a demotion that is the first event after a restart leaves the chat in the settings", async () => {
+    test("a demotion that is the first event after a restart removes the chat from their settings", async () => {
         const [owner, admin] = [createUser(), createUser()];
         const group = await createGroup({ title: "Book club", owner, admins: [admin], settings: SETTINGS });
         telegram.removeMember(group.id, admin.id);
 
         await changeMember(group, owner, administrator(admin), member(admin));
 
-        expect(storedLink(group, admin)).toBeDefined();
-        expect(await chatsInSettings(admin)).toContain("Book club");
+        expect(storedLink(group, admin)).toBeUndefined();
+        expect(await chatsInSettings(admin)).not.toContain("Book club");
         expect(await isTreatedAsAdmin(group, admin)).toBe(false);
     });
 

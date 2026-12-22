@@ -68,8 +68,8 @@ describe("the rights of the bot change", () => {
     });
 
     // BUG?: bots are left out of the admin list everywhere else, but a promotion stores the bot itself as an
-    // admin of the chat, and a later demotion does not remove it.
-    test("a promoted bot is stored among the admins of the chat and stays there after a demotion", async () => {
+    // admin of the chat.
+    test("a promoted bot is stored among the admins of the chat until it is demoted", async () => {
         const owner = createUser();
         const group = await createGroup({ owner, botRights: false, settings: { gif: false } });
         const storedAdmins = () => [...db.links.values()].map((link) => link.adminId);
@@ -79,6 +79,6 @@ describe("the rights of the bot change", () => {
         expect(storedAdmins()).toEqual([BigInt(owner.id), BigInt(BOT_USER.id)]);
 
         await changeMember(group, owner, administrator(BOT_USER), member(BOT_USER), "my_chat_member");
-        expect(storedAdmins()).toContain(BigInt(BOT_USER.id));
+        expect(storedAdmins()).toEqual([BigInt(owner.id)]);
     });
 });

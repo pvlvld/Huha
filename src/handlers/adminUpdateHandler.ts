@@ -16,7 +16,8 @@ export async function adminUpdateHandler(chatMember: ChatMemberUpdated): Promise
     if (chatMember.new_chat_member.user.is_bot) return;
 
     const admins = await getChatAdmins(BigInt(chatMember.chat.id));
-    if (!admins.size) return;
+    // A promotion must not leave one person cached as the whole list. A demotion still has to reach the database.
+    if (!admins.size && ["administrator", "creator"].includes(chatMember.new_chat_member.status)) return;
     await updateAdmins(admins, BigInt(chatMember.chat.id), chatMember);
 }
 
@@ -53,12 +54,7 @@ export async function updateAdmins(
     }
 
     // Remove permissions if no longer admin
-    for (const admin of admins) {
-        if (admin.id === BigInt(oldAdmin.user.id)) {
-            await removeAdmin(admin, admins, chat_id);
-            break;
-        }
-    }
+    await removeAdmin(BigInt(oldAdmin.user.id), admins, chat_id);
 
     return admins;
 }
@@ -76,10 +72,14 @@ async function upsertAdmin(new_admin: AdminInputWithPerm, admins: Set<AdminInput
     await dbAdmin.upsertAdminWithGroup(new_admin, group);
 }
 
-async function removeAdmin(old_admin: AdminInputWithPerm, admins: Set<AdminInputWithPerm>, chat_id: bigint) {
-    admins.delete(old_admin);
-    CACHE.chat.admins.set(chat_id, admins);
-    await dbAdmin.remove(old_admin.id, chat_id);
+// The database is cleared even if the list lacks the admin: a list loaded after the demotion never has them.
+async function removeAdmin(admin_id: bigint, admins: Set<AdminInputWithPerm>, chat_id: bigint) {
+    const old_admin = findAdminInSet(admin_id, admins);
+    if (old_admin) {
+        admins.delete(old_admin);
+        CACHE.chat.admins.set(chat_id, admins);
+    }
+    await dbAdmin.remove(admin_id, chat_id);
 }
 
 function findAdminInSet(admin_id: bigint, admins: Set<AdminInputWithPerm>) {

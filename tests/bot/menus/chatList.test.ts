@@ -168,9 +168,7 @@ describe("access to the settings of an opened chat", () => {
         expect(label(menu, "Гіфки")).toBe("Гіфки 🟢");
     });
 
-    test("a demoted admin keeps access through an open menu when the bot had not loaded the admins yet", async () => {
-        // BUG?: adminUpdateHandler looks the former admin up in the admin list. When that list is not cached (after a
-        // restart), it is fetched after the demotion, does not contain the user, and the database row stays.
+    test("a demoted admin loses access to an open menu even when the bot had not loaded the admins yet", async () => {
         const formerAdmin = createUser();
         const group = await createGroup({
             title: "Book club",
@@ -183,7 +181,8 @@ describe("access to the settings of an opened chat", () => {
 
         await clickButton(menu, "Гіфки", formerAdmin);
 
-        expect(await storedSettings(group)).toMatchObject({ gif: false });
+        expect(alerts()).toEqual([NOT_ADMIN_ANYMORE]);
+        expect(await storedSettings(group)).toEqual({ stickers: false });
     });
 
     test("an admin of one chat cannot use the menu with the id of another chat", async () => {
