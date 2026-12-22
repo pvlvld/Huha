@@ -4,7 +4,7 @@ import { reportError } from "../../core/errors";
 import { isReply } from "../../core/is-reply";
 import { logger } from "../../core/logger";
 import { parseCmdArgs } from "../../core/parse-cmd-args";
-import { parseTargetId, RU_STICKERS, ruWords } from "../moderation";
+import { addRuWord, banStickerSet, parseTargetId, removeRuWord } from "../moderation";
 import { DONE } from "./owner-tools.texts";
 
 /** Bans the target and deletes everything they wrote. */
@@ -39,7 +39,7 @@ export function banStickerPack(ctx: HearsContext<MyContext>) {
     const [pack] = parseCmdArgs(ctx.txt!);
     if (!pack) return;
 
-    RU_STICKERS.add(pack.slice(pack.lastIndexOf("/") + 1).toLocaleLowerCase());
+    banStickerSet(pack.slice(pack.lastIndexOf("/") + 1).toLocaleLowerCase());
     return ctx.reply(DONE);
 }
 
@@ -50,7 +50,7 @@ export function editRuWords(ctx: HearsContext<MyGroupContext>) {
 
     // Messages are lowercased before the lookup.
     const word = args[1].toLowerCase();
-    if (args[0] === "a") ruWords.add(word);
-    if (args[0] === "r") ruWords.delete(word);
+    if (args[0] === "a") addRuWord(word);
+    if (args[0] === "r") removeRuWord(word);
     return ctx.reply(DONE);
 }
