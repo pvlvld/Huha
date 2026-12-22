@@ -89,6 +89,13 @@ bot.use(
 
 // Install the conversations plugin.
 bot.use(conversations());
+// A command or a button press abandons an unanswered question, otherwise the waiting conversation swallows it.
+bot.chatType("private").use(async (ctx, next) => {
+    const entity = ctx.message?.entities?.[0];
+    const isCommand = entity?.type === "bot_command" && entity.offset === 0;
+    if (isCommand || ctx.callbackQuery) await ctx.conversation.exit();
+    await next();
+});
 bot.use(createConversation(askAndSetUserInputReply));
 bot.use(createConversation(askAndSetUserInputTtl));
 bot.use(createConversation(askAndSetUserInputThreshold));

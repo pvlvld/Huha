@@ -218,27 +218,34 @@ describe("leaving a question unanswered", () => {
         expect(telegram.calls()).toEqual([]);
     });
 
-    test("a command ends it but is not carried out itself", async () => {
-        // BUG?: the first /settings after an unanswered question gets no reaction. It has to be sent twice.
-        const { owner } = await ask();
+    test("a command ends it and is carried out", async () => {
+        const { owner, group, question } = await ask();
         telegram.clearCalls();
 
         await sendMessage({ chat: privateChat(owner), from: owner, text: "/settings" });
-        expect(sentTexts()).toEqual([]);
-
-        await sendMessage({ chat: privateChat(owner), from: owner, text: "/settings" });
         expect(sentTexts()).toEqual(["🇺🇦 Налаштування чатів."]);
+
+        await reply(owner, question, { text: "55" });
+        expect(await storedSettings(group)).toEqual({ reply_ttl: 40 });
     });
 
-    test("a menu button ends it but does nothing on the first press", async () => {
-        // BUG?: the press is lost, and Telegram gets no answer to it, so the button keeps its loading animation.
+    // Telegram clients keep the forced reply open, so a command often arrives as the reply.
+    test("a command sent as the reply is carried out too", async () => {
+        const { owner, group, question } = await ask();
+        telegram.clearCalls();
+
+        await reply(owner, question, { text: "/settings" });
+
+        expect(sentTexts()).toEqual(["🇺🇦 Налаштування чатів."]);
+        expect(await storedSettings(group)).toEqual({ reply_ttl: 40 });
+    });
+
+    test("a menu button ends it and works on the first press", async () => {
         const { owner, menu } = await ask();
         telegram.clearCalls();
 
         await clickButton(menu, "🔙 Назад", owner);
-        expect(telegram.calls()).toEqual([]);
 
-        await clickButton(menu, "🔙 Назад", owner);
         expect(buttons(menu)[0]).toEqual(["Надсилати 🟢", "?"]);
     });
 
