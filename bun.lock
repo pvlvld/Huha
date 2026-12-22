@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "my_bot",
+      "name": "khukha-mokhovynka",
       "dependencies": {
         "@grammyjs/auto-retry": "^2.0.2",
         "@grammyjs/conversations": "^2.1.1",
