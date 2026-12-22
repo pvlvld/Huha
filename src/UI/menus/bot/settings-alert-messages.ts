@@ -49,7 +49,8 @@ export const settings_alert_messages = new Menu<MyContext>("settings-alert-messa
                     ctx.reply(
                         group_settings.reply_msg[
                             Number(ctx.callbackQuery?.data?.charAt(ctx.callbackQuery?.data?.indexOf("/") + 1))
-                        ]
+                        ],
+                        { parse_mode: "HTML" }
                     );
                 })
                 .text("🗑", async (ctx) => {
