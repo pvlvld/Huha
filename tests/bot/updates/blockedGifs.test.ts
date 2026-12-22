@@ -50,14 +50,22 @@ describe("blocked GIFs", () => {
         expect(telegram.calls("restrictChatMember")).toEqual([]);
     });
 
-    // BUG?: a message with a caption is taken by the text check, which never hands it over to the GIF check.
-    test("a blocked GIF with a harmless caption gets through", async () => {
+    test("a harmless caption does not let a blocked GIF through", async () => {
+        const member = createUser();
         const group = await createGroup({ owner: createUser(), settings: NO_CAS });
 
-        await sendMessage({ chat: group, from: createUser(), caption: "ok", ...gif(BLOCKED_GIF_ID) });
+        const message = await sendMessage({ chat: group, from: member, caption: "ok", ...gif(BLOCKED_GIF_ID) });
 
-        expect(telegram.calls("deleteMessage")).toEqual([]);
-        expect(telegram.calls("restrictChatMember")).toEqual([]);
+        expect(wasDeleted(message)).toBe(true);
+        expect(telegram.payloads("restrictChatMember")).toMatchObject([{ user_id: member.id }]);
+    });
+
+    test("a harmless GIF with a Russian caption is still checked as text", async () => {
+        const group = await createGroup({ owner: createUser(), settings: NO_CAS });
+
+        const message = await sendMessage({ chat: group, from: createUser(), caption: "это ты", ...gif("harmless") });
+
+        expect(wasDeleted(message)).toBe(true);
     });
 
     test("a GIF that Telegram does not also describe as a document is not recognized", async () => {

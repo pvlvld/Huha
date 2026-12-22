@@ -1,4 +1,4 @@
-import { Bot, matchFilter, session } from "grammy";
+import { Bot, type Filter, matchFilter, session } from "grammy";
 import { type MyContext, type MyGroupContext } from "./types/context";
 import { conversations, createConversation } from "@grammyjs/conversations";
 import { ignoreOldMessages } from "./middlewares/ignoreOldMessages";
@@ -347,6 +347,8 @@ gm.on("::url", async (ctx, next) => {
 });
 
 gm.on([":text", "edited_message:text", ":caption", "edited_message:caption"], async (ctx) => {
+    // A captioned GIF never reaches the ":animation" handler below.
+    if (ctx.msg?.animation && (await gifHandler(ctx as Filter<typeof ctx, ":animation">))) return;
     //@ts-expect-error
     if (await textHandler(ctx)) return;
     userHandler(ctx);

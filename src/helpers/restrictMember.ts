@@ -48,10 +48,13 @@ const restrictMember = {
         });
     },
 
-    settings_based: async (ctx: MyGroupContext): Promise<boolean> => {
+    // Pass `isText` when the offence is not what the message looks like, such as a blocked GIF with a caption.
+    settings_based: async (
+        ctx: MyGroupContext,
+        isText: boolean = matchFilter(":text")(ctx) || matchFilter(":caption")(ctx)
+    ): Promise<boolean> => {
         if (await isFromAdmin(ctx)) return false;
 
-        const isText = matchFilter(":text")(ctx) || matchFilter(":caption")(ctx);
         const restrict_type = isText ? ctx.chat.settings.ru_restrict_type : ctx.chat.settings.media_restrict_type;
 
         switch (restrict_type) {
