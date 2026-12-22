@@ -27,6 +27,7 @@ import { botJoinHandler } from "./handlers/botJoinHandler";
 import { trieCommand } from "./commands/trieCommand";
 import menu_settings from "./UI/menus/bot/settings";
 import { addGroupSettings } from "./middlewares/addGroupSettings";
+import { answerCallbackQueryIfNotAnswered } from "./middlewares/answerCallbackQuery";
 import { settingsAccessGuard } from "./middlewares/settingsAccessGuard";
 import toggleSetting_cmd from "./commands/toggleSetting";
 import settings_cmd from "./commands/settings";
@@ -125,6 +126,7 @@ if (IS_DEBUG()) {
 }
 
 bot.use(addGroupSettings);
+bot.use(answerCallbackQueryIfNotAnswered);
 bot.use(settingsAccessGuard);
 bot.use(menu_settings);
 bot.use(settings_button);
