@@ -10,6 +10,20 @@ import CACHE from "../utils/cache";
 import { getChatOwner } from "./getChatOwner";
 import Escape from "../utils/escape";
 
+const queues = new Map<bigint, Promise<unknown>>();
+
+/** Updates run concurrently, so changes and saves of one chat take turns: none reads or writes over another. */
+function inTurn<T>(chat_id: bigint, job: () => Promise<T>): Promise<T> {
+    const result = (queues.get(chat_id) ?? Promise.resolve()).then(job);
+    const done: Promise<void> = result
+        .catch(() => {})
+        .then(() => {
+            if (queues.get(chat_id) === done) queues.delete(chat_id);
+        });
+    queues.set(chat_id, done);
+    return result;
+}
+
 // `defaultsIfDbFails` is for moderation, which has to go on without the database. Whoever saves settings must
 // leave it off, or the defaults would replace the saved ones.
 export async function getChatSettings(chat_id: bigint, defaultsIfDbFails = false): Promise<Settings.ChatSettings> {
@@ -35,6 +49,9 @@ export async function getChatSettings(chat_id: bigint, defaultsIfDbFails = false
         return DEFAULT_CHAT_SETTINGS_COPY;
     }
 
+    // A change made while the database was being read is newer than what was read.
+    if (CACHE.chat.settings.get(chat_id)) return getChatSettings(chat_id);
+
     // Only a missing row makes a chat new: whatever an existing one holds must not be overwritten here.
     if (row) {
         settings = jsonParseSettings(row.settings);
@@ -44,7 +61,12 @@ export async function getChatSettings(chat_id: bigint, defaultsIfDbFails = false
 
     CACHE.chat.settings.set(chat_id, "default");
     try {
-        dbUpsertGroup(await formatChat(await bot.api.getChat(Number(chat_id))), {}).catch((e) => console.error(e));
+        const chat = await formatChat(await bot.api.getChat(Number(chat_id)));
+        // Not awaited: this may run inside a turn of the same chat. Saves what the chat has by then.
+        inTurn(chat_id, () => {
+            const current = CACHE.chat.settings.get(chat_id);
+            return dbUpsertGroup(chat, typeof current === "object" ? current : {});
+        }).catch((e) => console.error(e));
     } catch (e) {
         console.error(e);
         // Forgotten in a minute, so that the chat is registered later without a request for every message.
@@ -60,7 +82,15 @@ export async function getChatSettingsParam(
     return (await getChatSettings(chat_id))[param];
 }
 
-export async function setChatSettings(
+export function setChatSettings(
+    chat: GroupInputWithoutSettings,
+    settings: Partial<Settings.ChatSettings>,
+    admin_id?: bigint
+) {
+    return inTurn(chat.id, () => saveChatSettings(chat, settings, admin_id));
+}
+
+async function saveChatSettings(
     chat: GroupInputWithoutSettings,
     settings: Partial<Settings.ChatSettings>,
     admin_id?: bigint
@@ -81,7 +111,8 @@ export async function setChatSettings(
     }
 
     CACHE.chat.settings.set(chat.id, nonDefaultSettings);
-    dbUpsertGroup(chat, nonDefaultSettings);
+    // Awaited, so that the writes of one chat reach the database in order.
+    await dbUpsertGroup(chat, nonDefaultSettings).catch((e) => console.error(e));
 
     if (!admin_id || !changes.length) {
         return;
@@ -145,9 +176,12 @@ export async function updateChatSettingsParam(
     new_param: Partial<Settings.ChatSettings>,
     admin_id?: bigint
 ) {
-    const new_settings = Object.assign(await getChatSettings(chat_id), new_param);
+    const chat = await formatChat(await bot.api.getChat(Number(chat_id)));
 
-    await setChatSettings(await formatChat(await bot.api.getChat(Number(chat_id))), new_settings, admin_id);
+    await inTurn(chat.id, async () => {
+        const new_settings = Object.assign(await getChatSettings(chat_id), new_param);
+        await saveChatSettings(chat, new_settings, admin_id);
+    });
 }
 
 export async function toggleSetting(
@@ -155,10 +189,14 @@ export async function toggleSetting(
     param: Settings.ChatSettingsOnlyBooleanKeys,
     admin_id?: bigint
 ): Promise<boolean> {
-    const settings = await getChatSettings(chat_id);
-    settings[param] = !settings[param];
-    await setChatSettings(await formatChat(await bot.api.getChat(Number(chat_id))), settings, admin_id);
-    return settings[param];
+    const chat = await formatChat(await bot.api.getChat(Number(chat_id)));
+
+    return inTurn(chat.id, async () => {
+        const settings = await getChatSettings(chat_id);
+        settings[param] = !settings[param];
+        await saveChatSettings(chat, settings, admin_id);
+        return settings[param];
+    });
 }
 
 /** Keeps the known settings of the right type, so that one bad key does not cost the chat all the others. */

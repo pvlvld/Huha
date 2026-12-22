@@ -192,18 +192,18 @@ describe("changing settings", () => {
         expect(await storedSettings(group)).toEqual({ ru_threshold: 5 });
     });
 
-    test("of two changes made at the same moment only the last one survives", async () => {
-        const group = await createGroup({ settings: { ru_threshold: 5 } });
+    test.each([
+        ["a stored chat", { ru_threshold: 5 }],
+        ["a new chat", undefined],
+    ])("two changes made at the same moment both survive in %s", async (_, settings) => {
+        const group = await createGroup({ owner: createUser(), settings });
         const id = idOf(group);
 
-        await Promise.all([
-            updateChatSettingsParam(id, { gif: false }),
-            updateChatSettingsParam(id, { stickers: false }),
-        ]);
+        await Promise.all([toggleSetting(id, "gif"), updateChatSettingsParam(id, { stickers: false })]);
         await settle();
 
-        // BUG?: both read the old settings, and each writes a full copy of them.
-        expect(await getChatSettings(id)).toMatchObject({ gif: true, stickers: false });
+        expect(await getChatSettings(id)).toMatchObject({ gif: false, stickers: false });
+        expect(await storedSettings(group)).toMatchObject({ gif: false, stickers: false });
     });
 
     test("the stored member count is kept when Telegram does not give it", async () => {
