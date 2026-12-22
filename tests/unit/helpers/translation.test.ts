@@ -60,4 +60,21 @@ describe("the translation of the found words, %REASON_UK%", () => {
 
         expect(await translationInReply("хорошо")).toBe(linkFor("хорошо"));
     });
+
+    test('is escaped: "&", "<" and "$&" reach the chat as text', async () => {
+        stubHttp(GOOGLE, () => googleAnswers("a & <b> $& $`"));
+        expect(await translationInReply("хорошо")).toBe("a &amp; &lt;b&gt; $&amp; $`");
+    });
+
+    test("is not looked for in the sender's name", async () => {
+        stubHttp(GOOGLE, () => googleAnswers("добре"));
+        const chat = await createChat({
+            settings: { reply_msg: ["%NAME%: %REASON_UK%"], moderation_buttons: false },
+        });
+        const user = createUser({ first_name: "%REASON%%REASON_GT%%REASON_UK%" });
+
+        await sendMessage({ chat, from: user, text: "хорошо" });
+
+        expect(sentTo(chat)[0].text).toContain(`">${user.first_name}</a>: добре`);
+    });
 });

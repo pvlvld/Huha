@@ -1,4 +1,5 @@
 import type { GroupTextContext } from "../../core/context";
+import Escape from "../../core/escape";
 import { withTimeout } from "../../core/timeout";
 import { insertMessageTemplate } from "../chat-settings";
 import { deleteMessage } from "./delete-message.service";
@@ -33,9 +34,10 @@ async function composeWarning(ctx: GroupTextContext, words: string[]) {
     const listed = words.slice(0, 5).join(", ");
     const reason = listed.length < 50 ? listed : listed.substring(0, 49) + "...";
 
-    let warning = insertMessageTemplate(reply_msg[getRandomInRange(0, reply_msg.length - 1)], ctx)
-        .replace(/%REASON%/g, reason)
-        .replace(/%REASON_GT%/g, googleTranslateLink(reason));
+    // Replacements are functions, so that "$&" and the like are not read as patterns.
+    let warning = reply_msg[getRandomInRange(0, reply_msg.length - 1)]
+        .replaceAll("%REASON%", () => reason)
+        .replaceAll("%REASON_GT%", () => googleTranslateLink(reason));
 
     if (warning.includes("%REASON_UK%")) {
         let translated: string | undefined;
@@ -46,8 +48,11 @@ async function composeWarning(ctx: GroupTextContext, words: string[]) {
                 // The link below stands in for a translation that failed or took too long.
             }
         }
-        warning = warning.replace(/%REASON_UK%/g, translated ?? googleTranslateLink(reason));
+        const html = translated ? Escape.html(translated) : googleTranslateLink(reason);
+        warning = warning.replaceAll("%REASON_UK%", () => html);
     }
+    // Last: a name is the sender's own text, in which no placeholder may be looked for.
+    warning = insertMessageTemplate(warning, ctx);
 
     warning += `\n\n${ADV_LINK}`;
 
