@@ -1,5 +1,6 @@
 import type { Chat, ChatFullInfo } from "@grammyjs/types";
 import type { Api } from "grammy";
+import { shareRunning } from "../../core/cache";
 import { logger } from "../../core/logger";
 import {
     dbGroup,
@@ -39,6 +40,9 @@ function inTurn<T>(chat_id: bigint, job: () => Promise<T>): Promise<T> {
     return result;
 }
 
+// Messages that arrive together share one read.
+const sharedRead = shareRunning<bigint, Awaited<ReturnType<typeof dbGroup.get>>>();
+
 // `defaultsIfDbFails` is for moderation, which has to go on without the database. Whoever saves settings must
 // leave it off, or the defaults would replace the saved ones.
 export async function getChatSettings(
@@ -51,7 +55,7 @@ export async function getChatSettings(
 
     let row;
     try {
-        row = await dbGroup.get(chat_id);
+        row = await sharedRead(chat_id, () => dbGroup.get(chat_id));
     } catch (e) {
         if (!defaultsIfDbFails) throw e;
         logger.error(e);

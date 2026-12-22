@@ -7,6 +7,7 @@ import CACHE from "./cache";
 import { chatSettings } from "./chat-settings-hooks";
 import { logger } from "../../core/logger";
 import { LRUCache } from "lru-cache";
+import { shareRunning } from "../../core/cache";
 
 // Throttle forced refreshes so repeated button presses can't spam getChatAdministrators
 const adminsRefreshThrottle = new LRUCache<string, true>({ max: 5000, ttl: 60 * 1000 });
@@ -16,10 +17,16 @@ const adminsRefreshThrottle = new LRUCache<string, true>({ max: 5000, ttl: 60 * 
  * stored, settings included, and that in turn needs the list: `describeChat` is passed in to break the circle.
  */
 function createChatAdmins(describeChat: (api: Api, chat_id: bigint) => Promise<IGroupInput>) {
-    async function getChatAdmins(api: Api, chat_id: bigint): Promise<IChatAdmins> {
-        const cached = CACHE.chat.admins.find(chat_id);
-        if (cached) return cached;
+    // Messages that arrive together share one load.
+    const sharedLoad = shareRunning<bigint, IChatAdmins>();
 
+    async function getChatAdmins(api: Api, chat_id: bigint): Promise<IChatAdmins> {
+        return (
+            CACHE.chat.admins.find(chat_id) ?? sharedLoad(chat_id, () => loadAdmins(api, chat_id))
+        );
+    }
+
+    async function loadAdmins(api: Api, chat_id: bigint): Promise<IChatAdmins> {
         const fallback = CACHE.chat.adminsFallback.get(chat_id);
         if (fallback) return fallback;
 
