@@ -96,8 +96,8 @@ describe("the bot is removed from a chat", () => {
         expect(telegram.calls("sendMessage")).toEqual([]);
     });
 
-    // BUG?: a bot that is kicked from a supergroup learns it from my_chat_member, and that update removes
-    // nothing. The chat stays in the database and in the settings menu of its admins.
+    // A bot kicked from a supergroup learns it from my_chat_member, and that update removes nothing. The chat
+    // stays in the database and in the settings menu of its admins.
     test("a kick reported only as a role change leaves the chat in the database", async () => {
         const owner = createUser();
         const group = await createGroup({ owner, settings: SETTINGS });

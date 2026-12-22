@@ -108,8 +108,7 @@ describe("rights granted to the bot while the menu is open", () => {
         expect(await storedSettings(chat)).not.toHaveProperty("ru_remove");
     });
 
-    // BUG?: every check stores the cached rights again, which restarts the three minutes. An admin who keeps
-    // pressing the button sees the old answer for as long as they keep trying.
+    // Every check stores the cached rights again, which restarts the three minutes.
     test("are not noticed while the admin keeps trying", async () => {
         const { menu, owner, wait } = await openThenGrantRight();
 

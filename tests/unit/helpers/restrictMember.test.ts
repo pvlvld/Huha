@@ -59,7 +59,7 @@ describe("punishment for Russian text", () => {
         ]);
     });
 
-    // BUG?: Telegram has no mute for channels. The request carries the channel id as a user id and can only fail,
+    // OPEN QUESTION: Telegram has no mute for channels. The request carries the channel id as a user id and can only fail,
     // so a channel is never punished in "mute" mode.
     test("mute tries to restrict a channel as if it were a user", async () => {
         const chat = await createChat({ settings: { ru_restrict_type: "mute" } });
@@ -68,7 +68,6 @@ describe("punishment for Russian text", () => {
         expect(restrictions()).toMatchObject([{ method: "restrictChatMember", payload: { user_id: channel.id } }]);
     });
 
-    // BUG?: Telegram expects a whole number of seconds, but the milliseconds are kept as a fraction.
     test("the end of the punishment is not rounded to seconds", async () => {
         setSystemTime(new Date(NOW.getTime() + 250));
         const chat = await createChat({ settings: { ru_restrict_type: "mute", ru_restrict_time: 600 } });

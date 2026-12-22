@@ -30,7 +30,7 @@ describe("list of chats in /settings", () => {
     });
 
     test("also shows chats where the admin has no moderator rights", async () => {
-        // BUG?: the help text demands the rights to delete messages and restrict members, but the list and all
+        // OPEN QUESTION: the help text demands the rights to delete messages and restrict members, but the list and all
         // settings are open to every admin, whatever their rights are.
         const weakAdmin = createUser();
         const rights = { can_delete_messages: false, can_restrict_members: false };

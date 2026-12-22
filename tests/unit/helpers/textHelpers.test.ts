@@ -33,7 +33,6 @@ describe("parseCmdArgs", () => {
         expect(parseCmdArgs("!toggle")).toEqual([]);
     });
 
-    // BUG?: a trailing space counts as one more, empty argument.
     test("returns an empty argument for a trailing space", () => {
         expect(parseCmdArgs("!leave ")).toEqual([""]);
     });

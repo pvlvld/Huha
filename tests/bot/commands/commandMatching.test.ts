@@ -106,7 +106,7 @@ describe("a command from somebody who may not use it is an ordinary message", ()
 });
 
 describe("registered commands that never run", () => {
-    // BUG?: it is registered with bot.command("!broadcast"), but Telegram marks only words after "/" as commands.
+    // OPEN QUESTION: it is registered with bot.command("!broadcast"), but Telegram marks only words after "/" as commands.
     test.each(["!broadcast", "/broadcast"])("%s forwards nothing to the groups", async (text) => {
         const group = await newGroup();
         const chat = privateChat(botOwner);

@@ -70,7 +70,7 @@ describe("a link disguised as a @username (del_fake_username)", () => {
         expect(isDeleted(message)).toBe(true);
     });
 
-    // BUG?: a separate setting, but it works only while the language filter is on.
+    // OPEN QUESTION: a separate setting, but it works only while the language filter is on.
     test("stays when the language filter is off", async () => {
         expect(isDeleted((await post(FAKE, { ru_letters: false })).message)).toBe(false);
         expect(isDeleted((await post(FAKE, { ru_remove: false, reply_send: false })).message)).toBe(false);

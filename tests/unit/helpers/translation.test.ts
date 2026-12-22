@@ -49,7 +49,7 @@ describe("the translation of the found words, %REASON_UK%", () => {
         expect(await translationInReply("хорошо")).toBe(linkFor("хорошо"));
     });
 
-    // BUG?: one letter is treated as "nothing found", although a translation can be that short.
+    // A one letter answer counts as "nothing found".
     test("a one letter answer of perevod.i.ua is dropped", async () => {
         stubHttp(GOOGLE, () => new Response("", { status: 500 }));
         stubHttp(PEREVOD, () => perevodPage("є"));

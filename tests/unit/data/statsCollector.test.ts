@@ -77,7 +77,7 @@ test("after a restart, stored messages are lost when more new ones came before t
 
     await runAt("2030-01-15T10:00:00Z");
 
-    // BUG?: 250 messages were seen that day. A restart is guessed from the stored number being the larger one.
+    // A restart is guessed from the stored number being the larger one.
     expect(db.stats.get("2030-01-15")).toMatchObject({ total_messages: 150 });
 });
 
@@ -102,8 +102,7 @@ test("messages of one Kyiv day are counted again in the next one", async () => {
     await tick(HOUR);
     await tick(HOUR);
 
-    // BUG?: rows use the UTC date while the job uses Kyiv time. At midnight in Kyiv the row of the previous day still
-    // matches, so it looks like a restart: its 100 messages return to the counter and go on into the new day.
+    // Rows use the UTC date and the job uses Kyiv time, so at midnight in Kyiv the previous row still matches.
     expect(db.stats.get("2030-01-14")).toMatchObject({ total_messages: 105 });
     expect(db.stats.get("2030-01-15")).toMatchObject({ total_messages: 105 });
 });

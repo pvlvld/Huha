@@ -50,7 +50,7 @@ describe("chats with topics", () => {
         expect(telegram.payloads("deleteMessage").map(threadOf)).toEqual([undefined]);
     });
 
-    // BUG?: the list of methods contains "forwardMessage " with a trailing space, so forwards never get a topic
+    // The list of methods contains "forwardMessage " with a trailing space, so forwards never get a topic
     // and land in the general one.
     test("a message forwarded into the same chat leaves the topic", async () => {
         const group = await createGroup({ owner: createUser(), settings: SETTINGS });

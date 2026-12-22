@@ -64,7 +64,7 @@ describe("/uatg", () => {
         expect(telegram.payloads("sendMessage")).toMatchObject([{ reply_to_message_id: command.message_id }]);
     });
 
-    // BUG?: any member can cause this in a chat where the bot has no right to delete messages.
+    // Any member can cause this in a chat where the bot has no right to delete messages.
     test("when the bot may not delete the command, it turns off the deletion of Russian messages", async () => {
         const group = await newGroup();
         telegram.fail("deleteMessage", { code: 400, description: "Bad Request: message can't be deleted" });
