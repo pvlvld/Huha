@@ -282,6 +282,7 @@ describe("!mute", () => {
 
         expect(telegram.calls("restrictChatMember")).toEqual([]);
         expect(textsTo(group)).toEqual([expect.stringContaining("!mute 123456")]);
+        expect(telegram.lastBotMessage(group.id).text).toContain("@Get\\_Channel\\_User\\_Telegram\\_ID\\_Bot");
     });
 
     test("in any other chat it is ignored, even for the bot owner and the chat owner", async () => {
