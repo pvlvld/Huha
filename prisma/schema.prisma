@@ -32,11 +32,3 @@ model AdminToGroup {
 
   @@id([adminId, groupId])
 }
-
-model Stats {
-  day              DateTime @id @unique @default(now()) @db.Date
-  total_messages   Int
-  deleted_messages Int
-  groups           Int
-  users            Int
-}

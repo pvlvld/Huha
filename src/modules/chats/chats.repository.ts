@@ -88,42 +88,6 @@ export const remove = async (id: bigint) => {
     return null;
 };
 
-export const getGroupsCount = async () => {
-    if (DEBUG) {
-        logger.info(`group.getGroupsCount`);
-    }
-
-    return await prisma.group.count().catch((e) => {
-        logger.error(e);
-        return null;
-    });
-};
-
 export const rename = async (id: bigint, name: string) => {
     await prisma.group.update({ where: { id }, data: { name } });
-};
-
-export const getIds = async () => {
-    const groups = await prisma.group.findMany({ select: { id: true } });
-    return groups.map((group) => group.id);
-};
-
-export const setMemberCount = async (id: bigint, member_count: number) => {
-    await prisma.group.update({ where: { id }, data: { member_count } });
-};
-
-type MemberCountSum = [{ sum: bigint }];
-export const getTotalMembersCount = async () => {
-    if (DEBUG) {
-        logger.info(`group.getTotalMembersCount`);
-    }
-
-    try {
-        const member_count =
-            (await prisma.$queryRaw`SELECT SUM("member_count") FROM "Group"`) as MemberCountSum;
-        return Number(member_count[0].sum);
-    } catch (e) {
-        logger.error(e);
-        return 0;
-    }
 };

@@ -10,11 +10,8 @@ test("messages and deleted messages are counted separately", () => {
     MessageStats.countMessage();
     MessageStats.countMessage();
     MessageStats.countDeletedMessage();
-    MessageStats.addMessages(10);
-    MessageStats.addDeletedMessages(5);
-
-    expect(MessageStats.getMessages()).toBe(12);
-    expect(MessageStats.getDeletedMessages()).toBe(6);
+    expect(MessageStats.getMessages()).toBe(2);
+    expect(MessageStats.getDeletedMessages()).toBe(1);
 
     MessageStats.reset();
     expect([MessageStats.getMessages(), MessageStats.getDeletedMessages()]).toEqual([0, 0]);

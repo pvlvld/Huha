@@ -13,7 +13,6 @@ import redis from "../../src/infra/redis";
  * service, and both must give the same answer.
  *
  * Known differences, not covered below:
- * - The fake returns `Stats.day` with the time it was given. Postgres cuts it to the date.
  * - A failed nested create in the fake can leave the group behind. In Postgres it is one transaction.
  * - The fake returns rows in insertion order. Postgres promises no order, so rows are sorted here.
  */
@@ -104,7 +103,6 @@ describeIntegration("the fakes answer like the real services", () => {
     beforeEach(async () => {
         await real.group.deleteMany();
         await real.admin.deleteMany();
-        await real.stats.deleteMany();
     });
     afterEach(() => {
         resetFakeDb();
@@ -215,7 +213,6 @@ describeIntegration("the fakes answer like the real services", () => {
     });
 
     test("counts and raw queries, also on empty tables", async () => {
-        const total: IQuery = (client) => client.$queryRaw`SELECT SUM("member_count") FROM "Group"`;
         // The same text as in src/modules/chats/admins.repository.ts.
         const groupsOf: IQuery = (client) => client.$queryRaw`
     SELECT
@@ -234,37 +231,12 @@ describeIntegration("the fakes answer like the real services", () => {
   `;
         const count: IQuery = (client) => client.group.count();
         await expectSameOutcomes(
-            total,
             count,
             groupsOf,
             addAdmin(ADMIN, GROUP),
             connectAdmin(ADMIN.id, OTHER_GROUP),
-            total,
             count,
             groupsOf,
-        );
-    });
-
-    test("daily statistics", async () => {
-        const row = { total_messages: 1, deleted_messages: 2, groups: 3, users: 4 };
-        const at = (time: string) => new Date(`2030-01-31T${time}Z`);
-        // Without the day, see the known differences above.
-        const numbers = (stats: object | null) => stats && { ...stats, day: undefined };
-        await expectSameOutcomes(
-            async (client) =>
-                numbers(await client.stats.create({ data: { day: at("10:00:00"), ...row } })),
-            (client) => client.stats.create({ data: { day: at("11:00:00"), ...row } }),
-            async (client) =>
-                numbers(await client.stats.findFirst({ where: { day: at("23:59:59") } })),
-            (client) => client.stats.findFirst({ where: { day: new Date("2030-02-01") } }),
-            async (client) =>
-                numbers(
-                    await client.stats.update({
-                        where: { day: at("12:00:00") },
-                        data: { ...row, users: 9 },
-                    }),
-                ),
-            (client) => client.stats.update({ where: { day: new Date("2030-02-01") }, data: row }),
         );
     });
 

@@ -12,12 +12,6 @@ function createMessageStats() {
         countDeletedMessage: () => {
             deleted_messages++;
         },
-        addMessages: (amount: number) => {
-            messages += amount;
-        },
-        addDeletedMessages: (amount: number) => {
-            deleted_messages += amount;
-        },
         getMessages: () => messages,
         getDeletedMessages: () => deleted_messages,
         secondsSinceMidnight: () => {

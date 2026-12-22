@@ -1,5 +1,5 @@
 import { Prisma } from "@prisma/client";
-import type { Admin, AdminToGroup, Group, Stats } from "@prisma/client";
+import type { Admin, AdminToGroup, Group } from "@prisma/client";
 import { fault } from "./faults";
 
 /**
@@ -12,7 +12,6 @@ export const db = {
     /** Keyed by `${adminId}:${groupId}`. */
     links: new Map<string, AdminToGroup>(),
     /** Keyed by ISO date, e.g. "2030-01-31". */
-    stats: new Map<string, Stats>(),
 };
 
 let databaseError: Error | undefined;
@@ -34,7 +33,6 @@ export function resetFakeDb(): void {
 type IArgs = Record<string, any>;
 
 const linkKey = (adminId: bigint | number, groupId: bigint | number) => `${adminId}:${groupId}`;
-const dayKey = (day: Date) => day.toISOString().slice(0, 10);
 
 function prismaError(code: string, message: string): Error {
     return new Prisma.PrismaClientKnownRequestError(message, { code, clientVersion: "fake" });
@@ -242,13 +240,6 @@ const models: Record<string, Record<string, (args: IArgs) => unknown>> = {
             return link;
         },
     },
-    stats: {
-        findFirst: ({ where }) => copy(db.stats.get(dayKey(where.day))),
-        create: ({ data }) => insert(db.stats, dayKey(data.day), { ...(data as Stats) }),
-        update: ({ where, data }) => ({
-            ...Object.assign(existing(db.stats, dayKey(where.day)), defined(data)),
-        }),
-    },
 };
 
 function project(row: object, select: IArgs): object {
@@ -256,11 +247,6 @@ function project(row: object, select: IArgs): object {
 }
 
 function queryRaw(sql: string, values: unknown[]): unknown {
-    if (/SELECT SUM\("member_count"\) FROM "Group"/.test(sql)) {
-        const counts = [...db.groups.values()].map((group) => group.member_count);
-        // SUM over zero rows is NULL in SQL.
-        return [{ sum: counts.length ? BigInt(counts.reduce((a, b) => a + b, 0)) : null }];
-    }
     if (/FROM "Group" JOIN "AdminToGroup" .* WHERE "AdminToGroup"."adminId" = \?$/.test(sql)) {
         return [...db.links.values()]
             .filter((link) => link.adminId === values[0])

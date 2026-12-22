@@ -1,10 +1,8 @@
 import { beforeEach, expect, test } from "bun:test";
-import { bot, createGroup, createUser, telegram } from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
 import { newAdmin, newGroup } from "./records";
 import * as dbAdmin from "../../src/modules/chats/admins.repository";
 import * as dbGroup from "../../src/modules/chats/chats.repository";
-import { updateGroupsMemberCount } from "../../src/modules/chats/member-count.service";
 import prisma from "../../src/infra/prisma";
 
 describeIntegration("group rows in Postgres", () => {
@@ -95,36 +93,9 @@ describeIntegration("group rows in Postgres", () => {
         await Promise.all(groups.map((group) => dbGroup.remove(group.id)));
 
         await eventually(async () => {
-            expect(await dbGroup.getGroupsCount()).toBe(0);
+            expect(await prisma.group.count()).toBe(0);
             expect(await prisma.admin.count()).toBe(0);
         });
         expect(await prisma.adminToGroup.count()).toBe(0);
-    });
-
-    test("totals count all groups and sum their members", async () => {
-        expect(await dbGroup.getGroupsCount()).toBe(0);
-        expect(await dbGroup.getTotalMembersCount()).toBe(0);
-
-        await dbGroup.upsertGroupWithAdminsMany(newGroup({ member_count: 120 }), new Set());
-        await dbGroup.upsertGroupWithAdminsMany(newGroup({ member_count: 3 }), new Set());
-
-        expect(await dbGroup.getGroupsCount()).toBe(2);
-        expect(await dbGroup.getTotalMembersCount()).toBe(123);
-    });
-
-    test("refreshing member counts keeps the old number for a chat Telegram does not answer for", async () => {
-        const grown = await createGroup({
-            owner: createUser(),
-            settings: { gif: false },
-            memberCount: 10,
-        });
-        telegram.addChat({ info: grown, members: new Map(), memberCount: 42 });
-        const unreachable = newGroup({ member_count: 7 });
-        await dbGroup.upsertGroupWithAdminsMany(unreachable, new Set());
-
-        expect(await updateGroupsMemberCount(bot.api)).toBe(true);
-
-        expect((await dbGroup.get(BigInt(grown.id)))?.member_count).toBe(42);
-        expect((await dbGroup.get(unreachable.id))?.member_count).toBe(7);
     });
 });
