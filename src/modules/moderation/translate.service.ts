@@ -7,7 +7,7 @@ async function perevodTranslate(text: string): Promise<string> {
     const res = await fetch("https://perevod.i.ua/russko-ukrainskiy/", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: `{"text":"${text}"}`,
+        body: JSON.stringify({ text }),
     });
     const translated = TRANSLATED_TEXT.exec(await res.text())?.at(0);
     if (translated && translated.length > 1) return translated;

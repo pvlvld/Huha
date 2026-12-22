@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import translate from "../../../src/modules/moderation/translate.service";
 import { createUser, sendMessage } from "../../support/bot";
 import { stubHttp } from "../../support/network";
 import { createChat, sentTo } from "./fixtures";
@@ -76,5 +77,17 @@ describe("the translation of the found words, %REASON_UK%", () => {
         await sendMessage({ chat, from: user, text: "хорошо" });
 
         expect(sentTo(chat)[0].text).toContain(`">${user.first_name}</a>: добре`);
+    });
+
+    test("perevod.i.ua gets valid JSON whatever the text holds", async () => {
+        let body: unknown;
+        stubHttp(GOOGLE, () => new Response("", { status: 429 }));
+        stubHttp(PEREVOD, (_url, init) => {
+            body = JSON.parse(String(init!.body));
+            return perevodPage("добре");
+        });
+
+        expect(await translate('say "hi" \\ bye')).toBe("добре");
+        expect(body).toEqual({ text: 'say "hi" \\ bye' });
     });
 });
