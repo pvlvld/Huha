@@ -2,7 +2,8 @@ import CyrillicToTranslit from "cyrillic-to-translit-js";
 
 const cyrillicToTranslit = CyrillicToTranslit({ preset: "ru" });
 
-const greecToUKMap = {
+// Greek letters that look like Cyrillic ones.
+const GREEK_TO_CYRILLIC: Record<string, string> = {
     "⍺": "а",
     α: "а",
     β: "в",
@@ -20,18 +21,8 @@ const greecToUKMap = {
     φ: "ф",
     χ: "х",
     ω: "ш",
-} as Record<string, string>;
-
-function greecToUK(words: string[]) {
-    let l = "";
-    for (let i = 0; i < words.length; i++) {
-        for (let j = 0; j < words[i].length; j++) {
-            l = greecToUKMap[words[i][j]];
-            if (l === undefined) continue;
-            words[i] = words[i].replaceAll(words[i][j], l);
-        }
-    }
-}
+};
+const GREEK_REGEXP = new RegExp(`[${Object.keys(GREEK_TO_CYRILLIC).join("")}]`, "g");
 
 // Characters on which cyrillicToTranslit.reverse() can do anything but copy the character:
 // letters its lookup tables use (Latin), and characters whose lower/upper case round trip
@@ -42,12 +33,9 @@ function greecToUK(words: string[]) {
 const TRANSLIT_CHARS =
     /[a-zA-Z\u0130\u01c5\u01c8\u01cb\u01f2\u03f4\u1e9e\u1f88-\u1f8f\u1f98-\u1f9f\u1fa8-\u1faf\u1fbc\u1fcc\u1ffc\u2126\u212a\u212b]/;
 
-function reverseTranslit(word: string): string {
-    const normalized = word.normalize();
-    return TRANSLIT_CHARS.test(normalized) ? cyrillicToTranslit.reverse(word) : normalized;
-}
-
-export function translitToCyrillic(words: string[]): string[] {
-    greecToUK(words);
-    return words.map(reverseTranslit);
+// Reads a word typed with Latin or Greek letters as Cyrillic.
+export function translitToCyrillic(word: string): string {
+    const replaced = word.replace(GREEK_REGEXP, (letter) => GREEK_TO_CYRILLIC[letter]);
+    const normalized = replaced.normalize();
+    return TRANSLIT_CHARS.test(normalized) ? cyrillicToTranslit.reverse(replaced) : normalized;
 }

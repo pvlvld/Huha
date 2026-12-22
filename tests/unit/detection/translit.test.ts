@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { translitToCyrillic } from "../../../src/helpers/translitToCyrillic";
+import { translitToCyrillic as translit } from "../../../src/detection/translit";
 
-const translit = (word: string) => translitToCyrillic([word])[0];
+const translitToCyrillic = (words: string[]) => words.map(translit);
 
 describe("translitToCyrillic", () => {
     test("turns Russian typed with Latin letters into Cyrillic", () => {

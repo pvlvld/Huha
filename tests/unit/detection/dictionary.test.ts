@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { ruWords } from "../../../src/trie/ruWords";
+import { loadWords } from "../../../src/detection";
+
+const ruWords = loadWords();
 
 describe("the dictionary of Russian words", () => {
     test("has everyday Russian words and their forms", () => {
