@@ -18,9 +18,9 @@ The bot speaks Ukrainian. In a group where it is an admin with the rights to del
 
 Each chat has its own settings, changed through inline menus in a private chat with the bot: filter strictness,
 exceptions, warning texts, punishments, who is exempt. Admins and forwarded messages are left alone by default.
-Settings can be copied between chats.
+Settings can be copied between chats. The settings menu lists supergroups only, not basic groups.
 
-Messages removed for Russian are written to the log and sent to the bot's owner, to check false positives. A warning template
+A warning template
 with `%REASON_UK%` sends the found words to Google Translate (or perevod.i.ua).
 
 ## How detection works
@@ -93,7 +93,7 @@ bun --env-file=.env src/main.ts   # or `bun run dev` to restart on changes
 ```
 
 Redis is expected on `localhost:6379`, or on the socket `/run/redis/redis.sock` when `NODE_ENV=production`.
-Database 1 is used.
+Set `REDIS_URL` for a server elsewhere. Database 1 is used, unless the URL names another.
 
 **Docker** (the bot only; Postgres and Redis run on the host, which the container shares the network with):
 
@@ -103,8 +103,11 @@ docker compose run --rm bot bunx --bun prisma migrate deploy
 bun run docker:start              # docker:logs, docker:stop
 ```
 
+The image sets `NODE_ENV=production`, so without `REDIS_URL` Redis must listen on the socket. A `NODE_ENV` line in
+`.env` overrides the image.
+
 **pm2** (installed globally): after the install, generate and migrate steps, `bun run start`. This sets
-`NODE_ENV=production`, so Redis must listen on the socket.
+`NODE_ENV=production`, so without `REDIS_URL` Redis must listen on the socket.
 
 ## Commands
 
@@ -113,7 +116,7 @@ bun run docker:start              # docker:logs, docker:stop
 | anyone          | `/settings`, `/start`     | Settings menu in private; in a group, a button leading there                              |
 | anyone          | `/uatg` (groups)          | Link that switches Telegram's interface to Ukrainian                                      |
 | anyone          | `!мова`                   | Interface language of the replied user, or your own                                       |
-| anyone          | `kz`, `cerf` (reply)      | Retypes a message written with the English keyboard layout                                |
+| anyone          | `,kz`, `cerf` (reply)     | Retypes a message written with the English keyboard layout                                |
 | anyone, private | `/md text`                | Sends the text back with Markdown applied                                                 |
 | chat admins     | `/ru_remove`              | Turns removal of Russian messages on or off                                               |
 | chat admins     | buttons under a warning   | Delete the message (if removal is off) or ban the author                                  |
