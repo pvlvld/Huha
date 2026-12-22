@@ -112,25 +112,49 @@ describe("slow mode", () => {
         expect(telegram.calls("deleteMessage")).toHaveLength(1); // the member's message only
     });
 
-    // BUG?: an edit is handled like a new message, so fixing a typo within the delay removes the message.
-    test("editing the only message within the delay removes it", async () => {
+    test("editing a message within the delay leaves it alone", async () => {
         const group = await chatWith(SLOW);
         const message = await sendMessage({ chat: group, from: createUser(), ...text });
         await editMessage(message, { text: `${UKRAINIAN} Все добре?` });
-        expect(isDeleted(message)).toBe(true);
+        expect(isDeleted(message)).toBe(false);
+        expect(sentTo(group)).toEqual([]);
     });
 
-    // BUG?: Telegram delivers an album as one message per photo, so only the first photo survives.
-    test("an album loses everything but the first photo", async () => {
-        const group = await chatWith(SLOW);
-        const item = { photo, media_group_id: "album" };
-        expect(await removedOf(group, createUser(), [item, item, item])).toEqual([false, true, true]);
-    });
-
-    // BUG?: joining the chat counts as a message, so the first real message of a new member is removed.
-    test("a new member has to wait after joining", async () => {
+    test("an edit after the delay does not start a new one", async () => {
         const group = await chatWith(SLOW);
         const user = createUser();
-        expect(await removedOf(group, user, [{ new_chat_members: [user] }, text])).toEqual([false, true]);
+        const start = Date.now();
+        const message = await sendMessage({ chat: group, from: user, ...text });
+
+        setSystemTime(start + 6 * MINUTE);
+        await editMessage(message, { text: `${UKRAINIAN} Все добре?` });
+
+        expect(await removedOf(group, user, [text])).toEqual([false]);
+    });
+
+    test("an album counts as one message", async () => {
+        const group = await chatWith(SLOW);
+        const user = createUser();
+        const item = { photo, media_group_id: "album" };
+        const nextItem = { photo, media_group_id: "next album" };
+        expect(await removedOf(group, user, [item, item, item])).toEqual([false, false, false]);
+        expect(await removedOf(group, user, [text, nextItem, nextItem])).toEqual([true, true, true]);
+    });
+
+    test.each([
+        ["separate messages, only one gets through", text, 2],
+        ["items of an album, all get through", { photo, media_group_id: "album" }, 0],
+    ])("when %s arrive together", async (_, content, removed) => {
+        const group = await chatWith(SLOW);
+        const from = createUser();
+        const messages = await Promise.all([1, 2, 3].map(() => sendMessage({ chat: group, from, ...content })));
+        expect(messages.filter(isDeleted)).toHaveLength(removed);
+    });
+
+    test("joining does not count as a message", async () => {
+        const group = await chatWith(SLOW);
+        const user = createUser();
+        const join = { new_chat_members: [user] };
+        expect(await removedOf(group, user, [join, text, join, text])).toEqual([false, false, false, true]);
     });
 });

@@ -53,10 +53,9 @@ describe("known spam links", () => {
         expect(isDeleted((await post("weep.world", FILTER_OFF)).message)).toBe(false);
     });
 
-    // BUG?: unlike the other spam links, this one is searched in the raw text only: no captions, no capitals.
-    test("weep.world stays in a caption or in capitals", async () => {
-        expect(isDeleted((await post({ caption: "weep.world" })).message)).toBe(false);
-        expect(isDeleted((await post("Weep.World")).message)).toBe(false);
+    test("weep.world is removed from a caption and in capitals too", async () => {
+        expect(isDeleted((await post({ caption: "weep.world" })).message)).toBe(true);
+        expect(isDeleted((await post("Weep.World")).message)).toBe(true);
     });
 });
 

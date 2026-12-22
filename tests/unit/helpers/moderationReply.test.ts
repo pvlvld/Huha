@@ -101,9 +101,7 @@ describe("when Telegram refuses the reply", () => {
         expect(sentTo(other)).toHaveLength(1);
     });
 
-    // BUG?: with moderation buttons (the default) the error is swallowed before the rate limit is remembered,
-    // so the bot keeps sending into a chat that is already limited.
-    test("with moderation buttons a rate limit does not pause the replies", async () => {
+    test("with moderation buttons a rate limit pauses the replies too", async () => {
         const chat = await createChat();
         failReply(RATE_LIMIT);
         await writeRussian(chat);
@@ -111,7 +109,7 @@ describe("when Telegram refuses the reply", () => {
 
         await writeRussian(chat);
 
-        expect(sentTo(chat)).toHaveLength(1);
+        expect(sentTo(chat)).toHaveLength(0);
     });
 
     test("other errors are reported to the bot owner and do not pause the replies", async () => {
@@ -166,23 +164,20 @@ describe("placeholders in the reply text", () => {
         expect(text).toStartWith(`${link}, hi ${link}`);
     });
 
-    // BUG?: the name goes into an HTML message unescaped. Telegram rejects broken markup, so a person with "<" in
-    // the name never gets the warning, and one can also put own markup into the bot's message.
-    test("the author's name is inserted without escaping HTML", async () => {
+    test("the author's name cannot add markup of its own", async () => {
         const author = createUser({ first_name: "<i>Taras" });
 
         const text = await russianWarning({ reply_msg: ["%NAME%"], moderation_buttons: false }, author);
 
-        expect(text).toStartWith(`<a href="tg://user?id=${author.id}"><i>Taras</a>`);
+        expect(text).toStartWith(`<a href="tg://user?id=${author.id}">&lt;i&gt;Taras</a>`);
     });
 
-    // BUG?: replaceAll() gives "$&" in the replacement a special meaning, so it turns back into the placeholder.
-    test("a name with $& in it brings the placeholder back", async () => {
+    test("a name with $& in it is inserted as written", async () => {
         const author = createUser({ first_name: "Cash $&" });
 
         const text = await russianWarning({ reply_msg: ["%NAME%"], moderation_buttons: false }, author);
 
-        expect(text).toStartWith(`<a href="tg://user?id=${author.id}">Cash %NAME%</a>`);
+        expect(text).toStartWith(`<a href="tg://user?id=${author.id}">Cash $&amp;</a>`);
     });
 });
 

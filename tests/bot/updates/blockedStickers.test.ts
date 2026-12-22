@@ -89,23 +89,20 @@ describe("stickers from blocked sets", () => {
         expect(telegram.calls("restrictChatMember")).toEqual([]);
     });
 
-    // BUG?: set names are lowercased before the lookup, but three entries of the block list contain capital
-    // letters, so these sets are never recognized.
-    test("a set listed with capital letters is not blocked", async () => {
+    test("a set whose name has capital letters is blocked too", async () => {
         const group = await createGroup({ owner: createUser(), settings: NO_CAS });
 
-        await sendMessage({ chat: group, from: createUser(), ...sticker("UkrainianPigs") });
+        const message = await sendMessage({ chat: group, from: createUser(), ...sticker("UkrainianPigs") });
 
-        expect(telegram.calls("deleteMessage")).toEqual([]);
+        expect(wasDeleted(message)).toBe(true);
     });
 
-    // BUG?: unlike GIFs, stickers are checked even when the chat has turned the sticker filter off.
-    test("a blocked sticker is deleted even with the sticker filter off", async () => {
+    test("a blocked sticker stays when the chat has turned the sticker filter off", async () => {
         const group = await createGroup({ owner: createUser(), settings: { ...NO_CAS, stickers: false } });
 
         const message = await sendMessage({ chat: group, from: createUser(), ...sticker(BLOCKED_STICKER_SET) });
 
-        expect(wasDeleted(message)).toBe(true);
+        expect(wasDeleted(message)).toBe(false);
     });
 
     test("nothing happens to stickers in a private chat with the bot", async () => {

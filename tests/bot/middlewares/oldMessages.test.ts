@@ -1,3 +1,4 @@
+import type { Update } from "@grammyjs/types";
 import { beforeEach, describe, expect, setSystemTime, test } from "bun:test";
 import {
     administrator,
@@ -9,6 +10,7 @@ import {
     member,
     privateChat,
     sendMessage,
+    sendUpdate,
     telegram,
 } from "../../support/bot";
 import { db } from "../../support/fakePrisma";
@@ -83,16 +85,22 @@ describe("messages that were sent while the bot was not running", () => {
         expect(db.links.has(`${user.id}:${group.id}`)).toBe(true);
     });
 
-    // BUG?: an edited message keeps its original date, so it counts as old. Anything can be written into a
-    // message once it is a minute old.
-    test("an edit is checked only during the first minute of the message", async () => {
+    test("an edit is checked however old the message is", async () => {
         const group = await createGroup({ owner: createUser(), settings: SETTINGS });
-        const fresh = await sendMessage({ chat: group, from: createUser(), text: "ok" });
-        await editMessage(fresh, { text: "ыыы" });
         const aged = await sendMessage({ chat: group, from: createUser(), text: "ok" });
-        setSystemTime(new Date((NOW + 60) * 1000));
+        setSystemTime(new Date((NOW + 3600) * 1000));
         await editMessage(aged, { text: "ыыы" });
 
-        expect([fresh, aged].map(wasDeleted)).toEqual([true, false]);
+        expect(wasDeleted(aged)).toBe(true);
+    });
+
+    test("an edit made while the bot was not running is skipped like other old updates", async () => {
+        const group = await createGroup({ owner: createUser(), settings: SETTINGS });
+        const message = await sendMessage({ chat: group, from: createUser(), text: "ok" });
+        const edited = { ...message, text: "ыыы", edit_date: NOW };
+        setSystemTime(new Date((NOW + 60) * 1000));
+        await sendUpdate({ edited_message: edited } as Partial<Update>);
+
+        expect(wasDeleted(message)).toBe(false);
     });
 });

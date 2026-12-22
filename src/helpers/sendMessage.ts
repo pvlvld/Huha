@@ -27,7 +27,11 @@ export async function sendMessage(
                     parse_mode: "Markdown",
                     reply_markup: reply_moderation_menu,
                 })
-                .catch((e) => console.error("Cannot send message. Error:", e))) as any;
+                .catch((e) => {
+                    // A flood error goes on to the outer catch, which pauses the replies
+                    if (e.error_code == 429) throw e;
+                    console.error("Cannot send message. Error:", e);
+                })) as any;
         } else {
             reply = await ctx.api.sendMessage(chat_id, text, {
                 reply_to_message_id: message_id,
@@ -76,7 +80,11 @@ export async function sendReason(
                     parse_mode: "HTML",
                     reply_markup: reply_moderation_menu,
                 })
-                .catch((e) => console.error("Cannot send message. Error:", e))) as any;
+                .catch((e) => {
+                    // A flood error goes on to the outer catch, which pauses the replies
+                    if (e.error_code == 429) throw e;
+                    console.error("Cannot send message. Error:", e);
+                })) as any;
         } else {
             reply = await ctx.api.sendMessage(chat_id, text, {
                 reply_to_message_id: message_id,

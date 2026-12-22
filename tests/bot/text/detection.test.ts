@@ -92,25 +92,29 @@ describe("one-letter prepositions (ru_preposition)", () => {
         expect(await caughtWords(text, on)).toEqual([]);
     });
 
-    // BUG?: the village pattern knows only the letters А-Я, which do not include І, Ї, Є and Ґ.
-    test("takes the abbreviation before a village name in «І» for a preposition", async () => {
-        expect(await caughtWords("їдемо в район с.Іванків завтра", on)).toEqual(["с"]);
+    test.each(["Іванків", "Єрки", "Їжаківка", "Ґданськ"])("ignores the abbreviation before «%s»", async (village) => {
+        expect(await caughtWords(`їдемо в район с.${village} завтра`, on)).toEqual([]);
     });
 
-    // BUG?: removing smiles also cuts the last letter of any word that ends in "с" before ":" or ")",
-    // so turning the preposition filter on hides Russian words that are caught without it.
-    test("misses a Russian word ending in «с» before a colon or a bracket", async () => {
-        expect(await caughtWords("сейчас) добре")).toEqual(["сейчас"]);
-        expect(await caughtWords("сейчас) добре", on)).toEqual([]);
-        expect(await caughtWords("сейчас: добре", on)).toEqual([]);
+    test("keeps a word ending in «с» whole before a colon or a bracket", async () => {
+        expect(await caughtWords("сейчас) добре", on)).toEqual(["сейчас"]);
+        expect(await caughtWords("сейчас: добре", on)).toEqual(["сейчас"]);
+        expect(await caughtWords("сейчас:) добре", on)).toEqual(["сейчас"]);
     });
 
-    // BUG?: the word "before" the first one is looked up at index -1, which is the last word of the message.
-    test("the first word is compared with the last one as if they were neighbours", async () => {
+    test.each([":с", "с:", "с)", ":С"])("still ignores the smile «%s»", async (smile) => {
+        expect(await caughtWords(`добрий день ${smile}`, on)).toEqual([]);
+        expect(await caughtWords(`добрий день${smile === ":с" ? smile : ` ${smile}`}`, on)).toEqual([]);
+    });
+
+    test("the first word has no neighbour before it", async () => {
         expect(await caughtWords("с дому йдемо", on)).toEqual(["с"]);
-        expect(await caughtWords("с дому йде я", on)).toEqual([]); // one-letter last word
-        expect(await caughtWords("к дому номер 15", on)).toEqual([]); // number as the last word
-        expect(await caughtWords("и", on)).toEqual([]); // its own neighbour
+        expect(await caughtWords("с дому йде я", on)).toEqual(["с"]); // one-letter last word
+        expect(await caughtWords("к дому номер 15", on)).toEqual(["к"]); // number as the last word
+    });
+
+    test("ignores a letter that is the whole message", async () => {
+        expect(await caughtWords("и", on)).toEqual([]);
     });
 
     test("can be waived for messages with Ukrainian letters", async () => {

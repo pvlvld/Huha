@@ -74,34 +74,45 @@ describe("the CAS spammer database (cas_check)", () => {
         expect(banned()).toEqual([]);
     });
 
-    // BUG?: a failed lookup is cached as "not listed" and never repeated until the bot restarts.
-    test("after a failed lookup a listed spammer is never checked again", async () => {
+    test.each([
+        ["cannot be checked", () => Promise.reject(new Error("Test network failure"))],
+        ["gets an error page", () => new Response("<html>", { status: 502 })],
+        ["gets an unknown answer", () => Response.json({ error: "maintenance" })],
+    ])("a lookup that %s is repeated with the next message", async (_, failure) => {
         const group = await chatWith({ cas_check: true, gif: false });
         const spammer = createUser();
-        stubCas(() => Promise.reject(new Error("Test network failure")));
+        stubCas(failure);
         await say(group, spammer);
 
         const asked = stubCas(() => Response.json(LISTED));
         const message = await say(group, spammer);
 
-        expect(asked).toEqual([]);
-        expect(isDeleted(message)).toBe(false);
+        expect(asked).toEqual([spammer.id]);
+        expect(isDeleted(message)).toBe(true);
     });
 
-    // BUG?: the code looks at the promise instead of the result of the ban, so the chat is told about it anyway.
-    test("the chat is told about a ban that failed", async () => {
+    test("an answer that a person is not listed is remembered", async () => {
+        const asked = stubCas(() => Response.json({ ok: false, description: "Record not found." }));
+        const group = await chatWith({ cas_check: true, gif: false });
+        const user = createUser();
+        await say(group, user);
+        await say(group, user);
+        expect(asked).toEqual([user.id]);
+    });
+
+    test("the chat is not told about a ban that failed", async () => {
         stubCas(() => Response.json(LISTED));
         telegram.fail("banChatMember", { code: 400, description: "Bad Request: not enough rights" });
         const group = await chatWith({ cas_check: true, gif: false });
-        await say(group);
-        expect(sentTo(group)[0].text).toContain("був заблокований");
+        const message = await say(group);
+        expect(isDeleted(message)).toBe(true);
+        expect(sentTo(group)).toEqual([]);
     });
 
-    // BUG?: the name is put into the HTML as is, so Telegram rejects the notice for a name like "<3".
-    test("the notice contains the name without escaping", async () => {
+    test("the name in the notice is escaped", async () => {
         stubCas(() => Response.json(LISTED));
         const group = await chatWith({ cas_check: true, gif: false });
         await say(group, createUser({ first_name: "I <3 spam" }));
-        expect(sentTo(group)[0].text).toContain(">I <3 spam</a>");
+        expect(sentTo(group)[0].text).toContain(">I &lt;3 spam</a>");
     });
 });

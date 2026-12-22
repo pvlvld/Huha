@@ -60,8 +60,7 @@ describe("people join a chat", () => {
         expect(telegram.calls("banChatMember")).toEqual([]);
     });
 
-    // BUG?: joining counts as a message, so with slow mode on, the first real message of a newcomer is deleted.
-    test("in slow mode a newcomer has to wait before the first message", async () => {
+    test("in slow mode a newcomer may write right after joining", async () => {
         const newcomer = createUser();
         const group = await createGroup({
             owner: createUser(),
@@ -71,7 +70,7 @@ describe("people join a chat", () => {
         await join(group, [newcomer]);
         const firstMessage = await sendMessage({ chat: group, from: newcomer, text: "Привіт" });
 
-        expect(wasDeleted(firstMessage)).toBe(true);
+        expect(wasDeleted(firstMessage)).toBe(false);
     });
 });
 

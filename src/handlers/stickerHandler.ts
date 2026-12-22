@@ -10,6 +10,7 @@ import MessageStats from "../utils/messageStats";
 
 export async function stickerHandler(ctx: Filter<MyGroupContext, ":sticker">): Promise<boolean> {
     if (!ctx.msg?.sticker?.set_name) return false;
+    if (!ctx.chat.settings.stickers) return false;
 
     if (ctx.chat.settings.ignore_admins) {
         if (await isFromAdmin(ctx)) return false;

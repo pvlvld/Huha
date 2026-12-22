@@ -160,9 +160,7 @@ describe("limits of the punishment", () => {
     }
 });
 
-// BUG?: set names are lowercased before the lookup in src/consts/restricted.stickers.ts, so the three entries
-// written with capital letters never match.
-test("banned packs match in any letter case, except those listed with capital letters", async () => {
+test("banned packs match in any letter case", async () => {
     const chat = await createChat();
     const isRemoved = async (set_name: string) => {
         telegram.clearCalls();
@@ -172,7 +170,7 @@ test("banned packs match in any letter case, except those listed with capital le
 
     expect(await isRemoved("wagnergroup")).toBe(true);
     expect(await isRemoved("WagnerGroup")).toBe(true);
-    expect(await isRemoved("UkrainianPigs")).toBe(false);
-    expect(await isRemoved("svO793")).toBe(false);
-    expect(await isRemoved("spv_b3a0862f862818dca8599a6b132e89ec_by_stckrRobot")).toBe(false);
+    expect(await isRemoved("UkrainianPigs")).toBe(true);
+    expect(await isRemoved("svO793")).toBe(true);
+    expect(await isRemoved("spv_b3a0862f862818dca8599a6b132e89ec_by_stckrRobot")).toBe(true);
 });

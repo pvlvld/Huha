@@ -69,7 +69,7 @@ describe("cfg", () => {
 });
 
 describe("getTimeUntilNextDay", () => {
-    test("counts from the moment the bot started to midnight", async () => {
+    test("counts from now to midnight", async () => {
         setSystemTime(new Date("2030-01-31T22:30:00Z"));
         const { default: untilNextDay } = await load("../../../src/utils/getTimeUntilNextDay");
 
@@ -77,15 +77,14 @@ describe("getTimeUntilNextDay", () => {
         expect(untilNextDay.milliseconds()).toBe(5_400_000);
     });
 
-    // BUG?: both times are read once, when the module loads. A bot that started at 22:30 thinks that it is always
-    // 90 minutes until midnight, so what should live "until the next day" lives for a random time instead.
-    test("does not notice that time passes", async () => {
+    test("follows the clock after it was loaded", async () => {
         setSystemTime(new Date("2030-01-31T22:30:00Z"));
         const { default: untilNextDay } = await load("../../../src/utils/getTimeUntilNextDay");
 
         setSystemTime(new Date("2030-02-05T08:00:00Z"));
 
-        expect(untilNextDay.seconds()).toBe(5400);
+        expect(untilNextDay.seconds()).toBe(57_600);
+        expect(untilNextDay.milliseconds()).toBe(57_600_000);
     });
 
     // BUG?: the milliseconds are rounded instead of the seconds, so the result has a fraction.

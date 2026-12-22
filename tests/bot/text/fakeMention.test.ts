@@ -53,25 +53,21 @@ describe("a link disguised as a @username (del_fake_username)", () => {
         expect(isDeleted(await sendMessage({ chat: group, from: createUser(), ...FAKE }))).toBe(true);
     });
 
-    // BUG?: the text closes the link twice. Telegram answers an unmatched end tag with "can't parse entities",
-    // and the error is swallowed, so in production nobody sees this explanation.
-    test("the explanation has an extra closing tag", async () => {
+    test("the explanation is valid HTML: its only link is closed once", async () => {
         const { group } = await post(FAKE);
         const { text } = sentTo(group)[0];
         expect(text.match(/<a /g)).toHaveLength(1);
-        expect(text.match(/<\/a>/g)).toHaveLength(2);
+        expect(text.match(/<\/a>/g)).toHaveLength(1);
     });
 
-    // BUG?: the condition in getUserNameLink is inverted: people without a username get a t.me link built from it.
-    test("the author's link is broken for people without a username", async () => {
+    test("the author without a username is linked by id", async () => {
         const { group } = await post(FAKE);
-        expect(sentTo(group)[0].text).toContain('<a href="https://undefined.t.me">Olena</a>');
+        expect(sentTo(group)[0].text).toMatch(/<a href="tg:\/\/user\?id=\d+">Olena<\/a>/);
     });
 
-    // BUG?: Telegram puts the entities of a caption into caption_entities, which is never looked at.
-    test("stays in a photo caption", async () => {
+    test("is found in a photo caption too", async () => {
         const { message } = await post({ caption: FAKE.text, caption_entities: FAKE.entities });
-        expect(isDeleted(message)).toBe(false);
+        expect(isDeleted(message)).toBe(true);
     });
 
     // BUG?: a separate setting, but it works only while the language filter is on.

@@ -3,8 +3,10 @@ import CACHE from "../utils/cache";
 import { getChatSettings } from "../helpers/chatSettings";
 import { MyContext, MyGroupContext } from "../types/context";
 import redis from "../db/redis";
+import { getSlowModeRestrictionKey } from "../UI/menus/bot/settings-slow-mode";
 import { isFromAdmin } from "../helpers/isFromAdmin";
 import moment from "moment";
+import Escape from "../utils/escape.js";
 
 const CAS_API = "https://api.cas.chat/check?user_id=";
 
@@ -34,9 +36,15 @@ export async function userHandler(ctx: MyGroupContext) {
 
     const settings = await getChatSettings(BigInt(ctx.chat.id), true);
     const isAdmin = await isFromAdmin(ctx);
-    if (settings.slow_mode && settings.slow_mode_minutes > 0 && !isAdmin) {
-        const isRestricted = await redis.slow_isUserRestricted(Number(ctx.chat.id), Number(ctx.from.id));
-        if (isRestricted) {
+    // Joining and editing are not sending a message.
+    const isNewMessage = !ctx.editedMessage && !ctx.msg?.new_chat_members;
+    if (settings.slow_mode && settings.slow_mode_minutes > 0 && !isAdmin && isNewMessage) {
+        const key = getSlowModeRestrictionKey(ctx.chat.id, ctx.from.id);
+        const album = ctx.msg?.media_group_id;
+        // Claimed in one step, so messages that arrive together cannot all get through.
+        const claimed = await redis.set(key, album ?? "1", "EX", settings.slow_mode_minutes * 60, "NX");
+        // The other items of the album that started the delay belong to the same message.
+        if (!claimed && !(album && (await redis.get(key)) === album)) {
             ctx.deleteMessage().catch((e) => {});
             if (settings.slow_mode_notification) {
                 const msg = await ctx
@@ -53,8 +61,6 @@ export async function userHandler(ctx: MyGroupContext) {
                 }, 3500);
             }
             return true;
-        } else {
-            await redis.slow_restrictUser(Number(ctx.chat.id), Number(ctx.from.id));
         }
     }
 
@@ -66,13 +72,13 @@ export async function userHandler(ctx: MyGroupContext) {
                     ctx.chat.id
                 }`
             );
-            const ban = ctx.banChatMember(ctx.from.id).catch((err) => {});
+            const ban = ctx.banChatMember(ctx.from.id).catch((err) => false);
             ctx.deleteMessage().catch((err) => {});
-            if (!ban) return true;
+            if (!(await ban)) return true;
             ctx.reply(
-                `Користувач <a href="tg://user?id=${ctx.from.id}">${
+                `Користувач <a href="tg://user?id=${ctx.from.id}">${Escape.html(
                     ctx.from.first_name
-                }</a> був заблокований через систему <a href="${`https://t.me/combot/cas?startapp=${ctx.from.id}`}">CAS</a>.`,
+                )}</a> був заблокований через систему <a href="${`https://t.me/combot/cas?startapp=${ctx.from.id}`}">CAS</a>.`,
                 {
                     parse_mode: "HTML",
                     link_preview_options: {
@@ -97,23 +103,20 @@ export async function checkCAS(user_id: number) {
         return cached;
     }
     const res = await fetchCAS(user_id);
+    // A failed lookup says nothing about the user, so ask again next time.
+    if (!res) return false;
     const isRestricted = res.ok && res.result.reasons?.length > 0;
     CACHE.cas.set(user_id, isRestricted);
     return isRestricted;
 }
 
-async function fetchCAS(user_id: number): Promise<ICASResponse> {
-    let res: ICASResponse = { ok: false };
+async function fetchCAS(user_id: number): Promise<ICASResponse | undefined> {
     try {
-        res = (await fetch(CAS_API + user_id).then((response) => response.json())) as ICASResponse;
+        const res = (await fetch(CAS_API + user_id).then((response) => response.json())) as ICASResponse;
+        return typeof res?.ok === "boolean" ? res : undefined;
     } catch (error) {
         console.error("CAS fetch error:", error);
     }
-    if (!("ok" in res)) {
-        res = { ok: false };
-    }
-
-    return res;
 }
 
 // async function isRuProfilePic(from: User) {

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { createGroup, createUser } from "../support/bot";
-import { describeIntegration } from "../support/integration";
+import { createGroup, createUser, sendMessage, telegram } from "../support/bot";
+import { describeIntegration, eventually } from "../support/integration";
 import { getSlowModeRestrictionKey, getSlowModeRestrictionKeyBase } from "../../src/UI/menus/bot/settings-slow-mode";
 import redis from "../../src/db/redis";
 
@@ -51,6 +51,26 @@ describeIntegration("slow mode in Redis", () => {
         // Callers have to check the delay first, as userHandler does.
         await expect(redis.slow_restrictUser(chat.id, user.id)).rejects.toThrow("invalid expire time");
         expect(await redis.slow_isUserRestricted(chat.id, user.id)).toBe(false);
+    });
+
+    test("of messages that arrive together one gets through, or one whole album", async () => {
+        const settings = { slow_mode: true, slow_mode_minutes: 5, slow_mode_notification: false, cas_check: false };
+        const chat = await createGroup({ settings });
+        const photo = [{ file_id: "photo", file_unique_id: "photo", width: 10, height: 10 }];
+        const sendThree = async (content: { text: string } | { photo: typeof photo; media_group_id: string }) => {
+            telegram.clearCalls();
+            const from = createUser();
+            await Promise.all([1, 2, 3].map(() => sendMessage({ chat, from, ...content })));
+        };
+        const removed = () => telegram.calls("deleteMessage").length;
+
+        // The album goes first: none of its items may be removed, however long the handlers take.
+        await sendThree({ photo, media_group_id: "album" });
+        await Bun.sleep(100);
+        expect(removed()).toBe(0);
+
+        await sendThree({ text: "Добрий день" });
+        await eventually(async () => expect(removed()).toBe(2));
     });
 
     test("lifting the limits of a chat removes all of them, however many, and spares other chats", async () => {

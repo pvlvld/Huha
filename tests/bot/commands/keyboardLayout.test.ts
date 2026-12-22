@@ -66,12 +66,10 @@ describe("fixing text typed in the wrong keyboard layout", () => {
         expect(text).toContain("&lt;b&gt;Taras&lt;/b&gt;");
     });
 
-    // BUG?: the condition in getUsernameLink is inverted. People without a username need the tg://user link,
-    // but get a link to the profile "undefined".
-    test("a user without a username gets a broken link", async () => {
+    test("a user without a username is linked by id", async () => {
         const group = await newGroup();
         const original = existingMessage({ chat: group, from: createUser(), text: "ghbdsn" });
         await sendMessage({ chat: group, from: createUser(), text: "cerf", reply_to_message: original });
-        expect(telegram.payloads("sendMessage")[0].text).toContain('<a href="https://undefined.t.me">Olena</a>');
+        expect(telegram.payloads("sendMessage")[0].text).toMatch(/<a href="tg:\/\/user\?id=\d+">Olena<\/a>/);
     });
 });

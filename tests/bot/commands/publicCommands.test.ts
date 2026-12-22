@@ -137,11 +137,10 @@ describe("/md", () => {
         expect(textsTo(user)).toEqual([expect.stringMatching(/\*bold\*$/)]);
     });
 
-    // BUG?: same inverted condition in getUsernameLink as in the keyboard layout answer.
-    test("an author without a username gets a broken link", async () => {
+    test("an author without a username is linked by id", async () => {
         const user = createUser();
         await send(user, { text: "/md text" });
-        expect(textsTo(user)).toEqual([expect.stringContaining("[Olena](https://undefined.t.me) (@-)")]);
+        expect(textsTo(user)).toEqual([expect.stringContaining(`[Olena](tg://user?id=${user.id}) (@-)`)]);
     });
 
     test("when Telegram rejects the markup, the user is told so", async () => {

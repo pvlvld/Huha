@@ -60,7 +60,8 @@ function removeQuoted(text: string) {
 }
 
 function removeSsmile(text: string) {
-    return text.replace(/:с|с:|с\)/gi, " ");
+    // Only a "с" that is not part of a word: "сейчас)" is not a smile.
+    return text.replace(/:с(?!\p{L})|(?<!\p{L})с[:)]/giu, " ");
 }
 
 function removeUsernames(text: string) {
@@ -104,7 +105,7 @@ function cleanForPreposition(message: string) {
 
 function removeVillageNames(message: string) {
     // eg с.Боярка
-    return message.replace(/с\.[\u0410-\u042F]+/gi, " ");
+    return message.replace(/с\.\p{Script=Cyrillic}+/giu, " ");
 }
 
 const HEART_REACTION_USER_IDS = [1000000502];
@@ -148,7 +149,7 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
                 ctx.from.full_name,
                 ctx.from.username,
                 ctx.from.id,
-            )} було видалено через використання фейкового посилання з юзернеймом.</a>`,
+            )} було видалено через використання фейкового посилання з юзернеймом.`,
             {
                 parse_mode: "HTML",
                 link_preview_options: {
@@ -228,7 +229,7 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
         return true;
     }
 
-    if (ctx.msg.text?.includes("weep.world")) {
+    if (getMessageText(ctx.msg).includes("weep.world")) {
         ctx.deleteMessage().catch((e) => {});
         return true;
     }
@@ -387,15 +388,16 @@ function getReasonGoogleTranslateLink(reason: string) {
 }
 
 function isPreposition(messageWords: string[], index: number) {
-    if (messageWords[index].length !== 1) return false;
+    // A letter that is the whole message is left alone.
+    if (messageWords.length === 1 || messageWords[index].length !== 1) return false;
 
     // false if previous or next word 1 letter length
-    if (messageWords.at(index + 1)?.length === 1 || messageWords.at(index - 1)?.length === 1) return false;
+    if (messageWords.at(index + 1)?.length === 1 || messageWords[index - 1]?.length === 1) return false;
 
     //The exception for the case is when each letter in the word is
     //written through space or it is the letter "K" for thousand / letter "C" for seconds
     if (["к", "с"].includes(messageWords[index])) {
-        if (!isNaN(parseInt(messageWords.at(index - 1) ?? ""))) return false;
+        if (!isNaN(parseInt(messageWords[index - 1] ?? ""))) return false;
     }
 
     return RU_PREPOSITIONS_SET.has(messageWords[index] as (typeof RU_PREPOSITIONS)[number]);
@@ -434,8 +436,9 @@ function log(ctx: GroupTextContext, messageText: string, RU_WORDS_IN_MESSAGE: Se
 }
 
 function isFakeUsername(msg: Message) {
-    if (!msg.entities) return false;
-    for (const entity of msg.entities) {
+    const entities = msg.entities ?? msg.caption_entities;
+    if (!entities) return false;
+    for (const entity of entities) {
         if (entity.type === "text_link") {
             const text = (msg.text ?? msg.caption)?.slice(entity.offset, entity.offset + 1);
             if (text === "@") return true;
