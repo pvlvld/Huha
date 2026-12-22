@@ -229,7 +229,7 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
         return true;
     }
 
-    if (ctx.msg.text?.includes("weep.world")) {
+    if (getMessageText(ctx.msg).includes("weep.world")) {
         ctx.deleteMessage().catch((e) => {});
         return true;
     }
