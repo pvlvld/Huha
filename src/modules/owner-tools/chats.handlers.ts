@@ -5,7 +5,7 @@ import type { MyContext, MyGroupContext } from "../../core/context";
 import { logger } from "../../core/logger";
 import { parseCmdArgs } from "../../core/parse-cmd-args";
 import prisma from "../../infra/prisma";
-import { dbAdmin, getChatAdmins } from "../chats";
+import { dbAdmin, dbGroup, forgetChat, getChatAdmins } from "../chats";
 import { deleteMessage } from "../moderation";
 import { LEAVE_REASON } from "./owner-tools.texts";
 
@@ -81,7 +81,8 @@ export async function cleanGroups(ctx: HearsContext<MyGroupContext>) {
     for (const { id } of groups) {
         if (!(await isBotGone(ctx, Number(id)))) continue;
         deleted++;
-        await prisma.group.delete({ where: { id } }).catch(() => {});
+        await dbGroup.remove(id);
+        forgetChat(id);
         logger.info(`Deleted group ${id}`);
     }
 

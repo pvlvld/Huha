@@ -1,5 +1,5 @@
 import { logger } from "../../core/logger";
-import type { Group } from "@prisma/client";
+import { Prisma, type Group } from "@prisma/client";
 import prisma from "../../infra/prisma";
 import type { IGroupInput, IAdminRecord } from "./chats.types";
 import { removeAdminsWithoutGroups, splitRecord } from "./admins.repository";
@@ -89,5 +89,8 @@ export const remove = async (id: bigint) => {
 };
 
 export const rename = async (id: bigint, name: string) => {
-    await prisma.group.update({ where: { id }, data: { name } });
+    await prisma.group.update({ where: { id }, data: { name } }).catch((e) => {
+        // A chat that is not stored has no title to change.
+        if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2025")) throw e;
+    });
 };

@@ -25,7 +25,7 @@ export function createModerationModule({ textReactions }: IModerationDeps) {
         bangCommands<MyGroupContext>(mayBan, {
             ban: async (ctx) => {
                 await banUser(ctx);
-                await ctx.deleteMessage();
+                await ctx.deleteMessage().catch(() => {});
             },
             unban: async (ctx) => unbanUser(ctx),
         }),
@@ -34,7 +34,7 @@ export function createModerationModule({ textReactions }: IModerationDeps) {
         bangCommands<MyGroupContext>(mayMute, {
             mute: async (ctx) => {
                 await muteUser(ctx);
-                await ctx.deleteMessage();
+                await ctx.deleteMessage().catch(() => {});
             },
         }),
     );

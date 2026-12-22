@@ -202,11 +202,12 @@ export function isBooleanKey(param: string): param is BooleanSettingKey {
     return typeof DEFAULT_CHAT_SETTINGS[param as keyof ChatSettings] === "boolean";
 }
 
-export async function resetChatSettings(api: Api, chat_id: bigint) {
+/** Resolves to false when there was nothing to reset. */
+export async function resetChatSettings(api: Api, chat_id: bigint): Promise<boolean> {
     const current = await getChatSettings(api, chat_id);
-    if (JSON.stringify(current) === JSON.stringify(DEFAULT_CHAT_SETTINGS)) return;
+    if (JSON.stringify(current) === JSON.stringify(DEFAULT_CHAT_SETTINGS)) return false;
 
-    updateChatSettingsParam(api, chat_id, DEFAULTS).catch((e) => logger.error(e));
+    return updateChatSettingsParam(api, chat_id, DEFAULTS);
 }
 
 /** Lets everybody in the chat write again at once. */

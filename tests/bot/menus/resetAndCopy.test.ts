@@ -39,6 +39,23 @@ describe("resetting the settings", () => {
         ]);
     });
 
+    test("of a chat that already has the defaults is not reported", async () => {
+        const owner = createUser();
+        const admin = createUser();
+        await createGroup({
+            title: "Book club",
+            owner,
+            admins: [admin],
+            settings: { gif: true },
+        });
+        const menu = await openMenu(admin, "Book club");
+        telegram.clearCalls();
+
+        await clickButton(menu, RESET, admin);
+
+        expect(telegram.payloads("sendMessage")).toEqual([]);
+    });
+
     test("in a chat without a known owner is not reported to anyone", async () => {
         const admin = createUser();
         const group = await createGroup({

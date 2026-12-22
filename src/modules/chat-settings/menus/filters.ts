@@ -28,7 +28,8 @@ export const filtersMenu = new Menu<MyContext>("settings-filters")
         if (!ctx.msg?.text) return ctx.reply(SOMETHING_WRONG);
 
         const chatId = chatIdOf(ctx.msg.text);
-        resetChatSettings(ctx.api, chatId).catch((e) => logger.error(e));
+        const reset = await resetChatSettings(ctx.api, chatId).catch((e) => logger.error(e));
+        if (!reset) return;
 
         await notifyOwner(ctx.api, chatId, ctx.from.id, async (admin_name) => {
             const { title } = await ctx.api.getChat(Number(chatId));

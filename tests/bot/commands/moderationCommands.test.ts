@@ -391,3 +391,15 @@ describe("!wipe", () => {
         expect(telegram.calls("sendMessage")).toEqual([]);
     });
 });
+
+test.each(["!ban 12345", "!mute 12345"])(
+    "%s does not fail when the command itself cannot be deleted",
+    async (command) => {
+        telegram.fail("deleteMessage", {
+            code: 400,
+            description: "Bad Request: message can't be deleted",
+        });
+
+        await sendMessage({ chat: group, from: privileged.moderator, text: command });
+    },
+);

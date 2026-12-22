@@ -29,6 +29,15 @@ describe("a chat gets a new title", () => {
         expect(chats).not.toContain("Book club");
     });
 
+    test("a chat that is not stored is not an error", async () => {
+        const owner = createUser();
+        const group = await createGroup({ owner, settings: { cas_check: false } });
+        await sendMessage({ chat: group, from: owner, text: "ok" });
+        db.groups.delete(BigInt(group.id));
+
+        await sendMessage({ chat: group, from: owner, new_chat_title: "Film club" });
+    });
+
     test("a renamed channel is ignored", async () => {
         const channel = { id: -1_002_777_000_001, type: "channel", title: "News" } as const;
 

@@ -1,4 +1,5 @@
 export { createChatsModule } from "./chats.module";
+export { forgetChat } from "./cache";
 export { getChatAdmins, getChatOwner, refreshChatAdmins } from "./admins.service";
 export { canModerate, isFromAdmin } from "./permissions";
 export { getBotPermissions } from "./bot-permissions.service";

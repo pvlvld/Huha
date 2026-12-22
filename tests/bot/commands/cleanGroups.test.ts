@@ -7,6 +7,7 @@ import {
     settle,
     telegram,
 } from "../../support/bot";
+import { settingsCache } from "../../../src/modules/chat-settings/cache";
 import { db } from "../../support/fakePrisma";
 import { textsTo } from "./helpers";
 
@@ -17,7 +18,7 @@ async function setUp() {
     const active = await createGroup({ owner: createUser(), settings: { gif: false } });
     const isStored = () => db.groups.has(BigInt(suspect.id));
     const clean = () => sendMessage({ chat: active, from: botOwner, text: "!clean_groups" });
-    return { admin, active, isStored, clean };
+    return { admin, suspect, active, isStored, clean };
 }
 
 describe("!clean_groups", () => {
@@ -38,6 +39,17 @@ describe("!clean_groups", () => {
         expect(textsTo(botOwner)).toEqual([
             "Finished group cleaning!\n\nBefore: 2\nAfter:1\nDeleted:1",
         ]);
+    });
+
+    test("forgets what was cached about a removed chat", async () => {
+        const { suspect, clean } = await setUp();
+        await sendMessage({ chat: suspect, from: botOwner, text: "ok" });
+        expect(settingsCache.get(suspect.id)).toBeDefined();
+        telegram.fail("getChat", { code: 400, description: "Bad Request: chat not found" });
+
+        await clean();
+
+        expect(settingsCache.get(suspect.id)).toBeUndefined();
     });
 
     test("keeps chats the bot is in, and chats with any other error", async () => {
