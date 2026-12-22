@@ -2,6 +2,8 @@ import type { GroupTextContext } from "../../core/context";
 import Escape from "../../core/escape";
 import { withTimeout } from "../../core/timeout";
 import { insertMessageTemplate } from "../chat-settings";
+import { logger } from "../../core/logger";
+import { updateChatSettingsParam } from "../chat-settings";
 import { deleteMessage } from "./delete-message.service";
 import { getRandomInRange } from "./random";
 import { ADV_LINK } from "./moderation.texts";
@@ -20,7 +22,15 @@ export async function warnAndDelete(ctx: GroupTextContext, words: string[]) {
     try {
         if (reply_send) await withTimeout(warn(ctx, words), WARNING_LIMIT_MS);
     } finally {
-        if (ru_remove) deleteMessage(ctx.api, BigInt(ctx.chat.id), ctx.msg.message_id);
+        if (ru_remove) {
+            const chat_id = BigInt(ctx.chat.id);
+            // Removing what the bot has no right to remove would fail again, so the chat stops asking for it.
+            deleteMessage(ctx.api, chat_id, ctx.msg.message_id, () => {
+                updateChatSettingsParam(ctx.api, chat_id, { ru_remove: false }).catch((e) =>
+                    logger.error(e),
+                );
+            });
+        }
     }
 }
 

@@ -6,6 +6,7 @@ import {
     createUser,
     privateChat,
     sendMessage,
+    storedSettings,
     telegram,
     type IGroup,
 } from "../../support/bot";
@@ -405,4 +406,16 @@ test("!chat_info removes the command and prints the details only to the server l
     const command = await run(group, "!chat_info");
     expect(actions()).toEqual(["deleteMessage"]);
     expect(deletedIds()).toEqual([command.message_id]);
+});
+
+test("a command that !chat_info cannot delete changes no settings", async () => {
+    const group = await createGroup({ owner: createUser(), settings: { cas_check: false } });
+    telegram.fail("deleteMessage", {
+        code: 400,
+        description: "Bad Request: message can't be deleted",
+    });
+
+    await sendMessage({ chat: group, from: botOwner, text: "!chat_info" });
+
+    expect(await storedSettings(group)).not.toHaveProperty("ru_remove");
 });

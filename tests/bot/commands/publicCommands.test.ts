@@ -142,14 +142,14 @@ describe("/uatg", () => {
     });
 
     // Any member can cause this in a chat where the bot has no right to delete messages.
-    test("when the bot may not delete the command, it turns off the deletion of Russian messages", async () => {
+    test("when the bot may not delete the command, no settings change", async () => {
         const group = await newGroup();
         telegram.fail("deleteMessage", {
             code: 400,
             description: "Bad Request: message can't be deleted",
         });
         await sendMessage({ chat: group, from: createUser(), text: "/uatg" });
-        expect(await storedSettings(group)).toMatchObject({ ru_remove: false });
+        expect(await storedSettings(group)).not.toHaveProperty("ru_remove");
     });
 
     test("any other deletion error goes to the bot owner and changes no settings", async () => {
