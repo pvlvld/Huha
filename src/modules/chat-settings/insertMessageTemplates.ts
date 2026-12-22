@@ -1,27 +1,13 @@
 import type { MyContext } from "../../core/context";
-import { TEMPLATE_MAP } from "./templateMap";
+import Escape from "../../core/escape";
 
-// Not an optimal solution (bad at all). Can work a lot faster with a long string.
-
-// https://github.com/microsoft/TypeScript/issues/37663
-type Fn = (...args: unknown[]) => unknown;
-
-function getValue<Provided>(
-    valueOrFn: Provided,
-    ctx: MyContext,
-): Provided extends Fn ? ReturnType<Provided> : Provided {
-    return (typeof valueOrFn === "function" ? valueOrFn(ctx) : valueOrFn) as Provided extends Fn
-        ? ReturnType<Provided>
-        : Provided;
+/** A link to the sender of the update, as HTML. */
+function clickableName({ from }: MyContext) {
+    if (!from) return "";
+    return `<a href="tg://user?id=${from.id}">${Escape.html(from.full_name)}</a>`;
 }
 
 export function insertMessageTemplate(message: string, ctx: MyContext): string {
-    let messageWithInsertedTemplate = message;
-    for (let template in TEMPLATE_MAP) {
-        const value = getValue(TEMPLATE_MAP[template], ctx);
-        // A function, so that "$&" and the like in a name are not read as replacement patterns.
-        messageWithInsertedTemplate = messageWithInsertedTemplate.replaceAll(template, () => value);
-    }
-
-    return messageWithInsertedTemplate;
+    // A function, so that "$&" and the like in a name are not read as replacement patterns.
+    return message.replaceAll("%NAME%", () => clickableName(ctx));
 }

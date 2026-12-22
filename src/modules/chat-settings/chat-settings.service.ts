@@ -10,6 +10,8 @@ import {
 import { settingsCache } from "./cache";
 import { parseSettings, saveGroup, withoutDefaults } from "./chat-settings.repository";
 import { DEFAULT_CHAT_SETTINGS } from "./defaultChatSettings";
+import redis from "../../infra/redis";
+import { getSlowModeRestrictionKeyBase } from "./slowModeKeys";
 import { notifyOwner } from "./notifyOwner";
 import { ownerNotice } from "./chat-settings.texts";
 import type { BooleanSettingKey, ChatSettings } from "./settings.types";
@@ -203,6 +205,11 @@ export async function resetChatSettings(api: Api, chat_id: bigint) {
     if (JSON.stringify(current) === JSON.stringify(DEFAULT_CHAT_SETTINGS)) return;
 
     updateChatSettingsParam(api, chat_id, DEFAULTS).catch((e) => logger.error(e));
+}
+
+/** Lets everybody in the chat write again at once. */
+export function liftSlowModeRestrictions(chat_id: bigint) {
+    return redis.deleteKeysByPattern(`${getSlowModeRestrictionKeyBase(Number(chat_id))}*`);
 }
 
 /** What chats needs from the settings, which are built on top of it. */

@@ -88,13 +88,6 @@ export async function isGroupAdmin(user_id: bigint, group_id: bigint): Promise<b
 }
 
 function convertGroupsToAdminGroups(groups_arr: StoredGroups): IAdminGroups {
-    const groups: Record<number, string> = {};
-
-    for (let i = 0; i < groups_arr.length; i++) {
-        if (String(groups_arr[i].id).startsWith("-100")) {
-            groups[Number(groups_arr[i].id)] = groups_arr[i].name;
-        }
-    }
-
-    return groups;
+    const supergroups = groups_arr.filter(({ id }) => String(id).startsWith("-100"));
+    return Object.fromEntries(supergroups.map(({ id, name }) => [Number(id), name]));
 }

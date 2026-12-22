@@ -1,10 +1,8 @@
 import { Menu } from "@grammyjs/menu";
 import moment from "moment";
 import type { MyContext } from "../../../core/context";
-import redis from "../../../infra/redis";
-import { toggleSetting } from "../chat-settings.service";
+import { liftSlowModeRestrictions, toggleSetting } from "../chat-settings.service";
 import { question } from "../chat-settings.texts";
-import { getSlowModeRestrictionKeyBase } from "../slowModeKeys";
 import { ask, forSettings, toggle } from "./chat-menu";
 
 const state = (on: boolean) => (on ? "Увімкнено" : "Вимкнено");
@@ -22,13 +20,7 @@ export const slowModeMenu = new Menu<MyContext>("settings-slow-mode")
                         "slow_mode",
                         BigInt(ctx.from.id),
                     );
-                    if (!on) {
-                        redis
-                            .deleteKeysByPattern(
-                                `${getSlowModeRestrictionKeyBase(Number(chatId))}*`,
-                            )
-                            .catch(() => {});
-                    }
+                    if (!on) liftSlowModeRestrictions(chatId).catch(() => {});
                     ctx.menu.update();
                 })
                 .row()

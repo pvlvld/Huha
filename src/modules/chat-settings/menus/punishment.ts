@@ -2,6 +2,7 @@
 import { Menu } from "@grammyjs/menu";
 import type { MyContext } from "../../../core/context";
 import { getChatSettingsParam } from "../chat-settings.service";
+import type { QuestionId } from "../chat-settings.questions";
 import { question } from "../chat-settings.texts";
 import type { RestrictType } from "../defaultChatSettings";
 import {
@@ -55,7 +56,7 @@ export function punishmentMenu(
 export function punishmentTimeMenu(
     id: string,
     key: "ru_restrict_time" | "media_restrict_time",
-    conversation: string,
+    conversation: QuestionId,
 ) {
     return new Menu<MyContext>(id)
         .dynamic(

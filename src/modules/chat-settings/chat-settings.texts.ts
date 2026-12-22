@@ -71,6 +71,30 @@ export const question = {
         `Надішліть бажану затримку в хвилинах.\nОдин учасник миоже надсилати лише 1 повідомлення за цей час. Максимальна затримка - тиждень.\nОбмеження не діє на адміністраторів.\n\nПісля зміни затримки всі діючі обмеження будуть зняті!\n\nid: ${chat_id}`,
 };
 
+export const SETTINGS_TITLE = "🇺🇦 Налаштування чатів.";
+export const settingsInPrivate = (bot_username: string | undefined) =>
+    `Налаштування доступні в [діалозі з ботом.](tg://resolve?domain=${bot_username})`;
+export const ruRemoveState = (on: boolean) =>
+    `${on ? "Увімкнено" : "Вимкнено"} видалення російської.`;
+
+/** What an admin reads after answering a question. */
+export const answered = {
+    replyTooLong: (length: number, max: number) =>
+        `Довжина відповіді ${length}. Максимальна довжина ${max}`,
+    replyLimit: (max: number) =>
+        `Досягнуто максимальної кількості відповідей ${max}. Видаліть одну з наявних.`,
+    replyAdded: (preview: string) => `Додано відповідь: ${preview}.`,
+    replyBadHtml: (reason: string) =>
+        `Відповідь не збережено: Telegram не приймає її HTML-розмітку. Перевірте, чи всі теги підтримуються та закриті, а знак "<" поза тегами записано як &lt;\n\n${reason}`,
+    ttl: (seconds: number) =>
+        `Встановлено затримку \\${seconds}с\\.\n||Меню не оновлюється автоматично, щоб зробити це вручну, натисніть на кнопку з затримкою\\.||`,
+    threshold: (percent: number) =>
+        `Встановлено поріг \\${percent}%\\.\n||Меню не оновлюється автоматично, щоб зробити це вручну, натисніть на кнопку з відсотком\\.||`,
+    punishmentTime: (seconds: number) => `Встановлено час покарання ${seconds}с.`,
+    slowMode: (duration: string) => `Встановлено час затримки ${duration}.`,
+    slowModeOff: "Затримка 0: повільний режим вимкнено.",
+};
+
 /** What the chat owner is told, as HTML. */
 export const ownerNotice = {
     changed: (

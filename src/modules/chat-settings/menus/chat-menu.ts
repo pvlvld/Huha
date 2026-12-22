@@ -3,6 +3,7 @@ import { type MenuFlavor, MenuRange } from "@grammyjs/menu";
 import type { Filter } from "grammy";
 import type { MyContext } from "../../../core/context";
 import { getBotPermissions } from "../../chats";
+import type { QuestionId } from "../chat-settings.questions";
 import { getChatSettings, toggleSetting, updateChatSettingsParam } from "../chat-settings.service";
 import { BOT_LACKS_RIGHT, SOMETHING_WRONG } from "../chat-settings.texts";
 import type { BooleanSettingKey, ChatSettings } from "../settings.types";
@@ -73,7 +74,7 @@ export function switchRow(
 
 /** Sends a question as a forced reply and starts the conversation that waits for the answer. */
 export function ask(
-    conversation: string,
+    conversation: QuestionId,
     question: string,
     format: { parse_mode?: "Markdown"; link_preview_options?: { is_disabled: boolean } } = {},
 ): Click {
