@@ -1,4 +1,4 @@
-import { describe, expect, jest, test } from "bun:test";
+import { describe, expect, jest, spyOn, test } from "bun:test";
 import {
     botOwner,
     createGroup,
@@ -8,6 +8,7 @@ import {
     telegram,
 } from "../../support/bot";
 import { settingsCache } from "../../../src/modules/chat-settings/cache";
+import prisma from "../../../src/infra/prisma";
 import { db } from "../../support/fakePrisma";
 import { textsTo } from "./helpers";
 
@@ -50,6 +51,18 @@ describe("!clean_groups", () => {
         await clean();
 
         expect(settingsCache.get(suspect.id)).toBeUndefined();
+    });
+
+    test("cleans up admins without chats once, however many chats it removes", async () => {
+        const { clean } = await setUp();
+        const cleanUp = spyOn(prisma.admin, "deleteMany");
+        telegram.fail("getChat", { code: 400, description: "Bad Request: chat not found" }, 2);
+
+        await clean();
+
+        expect(textsTo(botOwner)[0]).toContain("Deleted:2");
+        expect(cleanUp).toHaveBeenCalledTimes(1);
+        cleanUp.mockRestore();
     });
 
     test("keeps chats the bot is in, and chats with any other error", async () => {

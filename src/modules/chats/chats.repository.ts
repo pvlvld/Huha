@@ -2,7 +2,7 @@ import { logger } from "../../core/logger";
 import { Prisma, type Group } from "@prisma/client";
 import prisma from "../../infra/prisma";
 import type { IGroupInput, IAdminRecord } from "./chats.types";
-import { removeAdminsWithoutGroups, splitRecord } from "./admins.repository";
+import { splitRecord } from "./admins.repository";
 import { stringify } from "../../core/stringify";
 import config from "../../config";
 
@@ -82,9 +82,8 @@ export const remove = async (id: bigint) => {
         logger.info(`group.remove ${id}`);
     }
 
+    // Whoever removes groups cleans up the admins left without any, once.
     await prisma.group.delete({ where: { id } }).catch((e) => logger.error(e));
-
-    removeAdminsWithoutGroups();
     return null;
 };
 

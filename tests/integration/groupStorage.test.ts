@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from "bun:test";
-import { describeIntegration, eventually } from "../support/integration";
+import { describeIntegration } from "../support/integration";
 import { newAdmin, newGroup } from "./records";
 import * as dbAdmin from "../../src/modules/chats/admins.repository";
 import * as dbGroup from "../../src/modules/chats/chats.repository";
@@ -91,11 +91,10 @@ describeIntegration("group rows in Postgres", () => {
         for (const group of groups) await dbAdmin.upsertAdminWithGroup(shared, group);
 
         await Promise.all(groups.map((group) => dbGroup.remove(group.id)));
+        await dbAdmin.removeAdminsWithoutGroups();
 
-        await eventually(async () => {
-            expect(await prisma.group.count()).toBe(0);
-            expect(await prisma.admin.count()).toBe(0);
-        });
+        expect(await prisma.group.count()).toBe(0);
+        expect(await prisma.admin.count()).toBe(0);
         expect(await prisma.adminToGroup.count()).toBe(0);
     });
 });
