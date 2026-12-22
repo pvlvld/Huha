@@ -72,12 +72,11 @@ function createChatAdmins(describeChat: (api: Api, chat_id: bigint) => Promise<I
         }
     }
 
-    return { getChatAdmins, getChatOwner };
+    return { getChatAdmins, getChatOwner, upsertAdminsToDb };
 }
 
-export const { getChatAdmins, getChatOwner } = createChatAdmins((api, chat_id) =>
-    chatSettings.describeChat(api, chat_id),
-);
+const chatAdmins = createChatAdmins((api, chat_id) => chatSettings.describeChat(api, chat_id));
+export const { getChatAdmins, getChatOwner } = chatAdmins;
 
 /** Re-fetch admins from the API, at most once per minute per chat. Returns false if throttled or failed. */
 export async function refreshChatAdmins(api: Api, chat_id: bigint): Promise<boolean> {
@@ -89,6 +88,11 @@ export async function refreshChatAdmins(api: Api, chat_id: bigint): Promise<bool
     if (!admins) return false;
 
     CACHE.chat.admins.set(chat_id, admins);
+    // The settings menus ask the database. Not awaited: a pressed button is waiting for this answer.
+    chatAdmins
+        .upsertAdminsToDb(api, admins, chat_id)
+        .then(() => removeFormerAdmins(chat_id))
+        .catch((e) => logger.error(e));
     return true;
 }
 

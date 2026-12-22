@@ -87,15 +87,15 @@ describe("blocked GIFs", () => {
         expect(wasDeleted(message)).toBe(true);
     });
 
-    test("a GIF that Telegram does not also describe as a document is not recognized", async () => {
+    test("a GIF is recognized without its copy as a document", async () => {
         const group = await createGroup({ owner: createUser(), settings: NO_CAS });
 
-        await sendMessage({
+        const message = await sendMessage({
             chat: group,
             from: createUser(),
             animation: gif(BLOCKED_GIF_ID).animation,
         });
 
-        expect(telegram.calls("deleteMessage")).toEqual([]);
+        expect(wasDeleted(message)).toBe(true);
     });
 });

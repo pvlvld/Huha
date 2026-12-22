@@ -13,6 +13,7 @@ import {
     sendMessage,
     telegram,
 } from "../../support/bot";
+import { db } from "../../support/fakePrisma";
 import { alerts, pressRaw } from "./menuHelpers";
 
 type IGroupOptions = NonNullable<Parameters<typeof createGroup>[0]>;
@@ -168,6 +169,24 @@ describe("who may press them", () => {
         expect(telegram.payloads("deleteMessage")).toEqual([
             { chat_id: group.id, message_id: offense.message_id },
         ]);
+    });
+
+    test("the look at the current admins also updates the stored ones", async () => {
+        const [owner, formerAdmin, newAdmin] = [createUser(), createUser(), createUser()];
+        const { group, warning } = await warned({ owner, admins: [formerAdmin] });
+        const members = [creator(owner), administrator(newAdmin), administrator(BOT_USER)];
+        telegram.addChat({
+            info: group,
+            members: new Map(members.map((m) => [m.user.id, m])),
+            memberCount: 10,
+        });
+
+        await clickButton(warning, "Видалити", newAdmin);
+
+        const stored = [...db.links.values()]
+            .filter((link) => link.groupId === BigInt(group.id))
+            .map((link) => Number(link.adminId));
+        expect(stored.sort()).toEqual([owner.id, newAdmin.id].sort());
     });
 
     test("an admin the bot does not know yet is accepted after one look at the current admins", async () => {

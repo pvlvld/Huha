@@ -10,8 +10,7 @@ import { restrictMember } from "./restrict-member.service";
 
 /** True if the GIF was blocked and removed. */
 export async function gifHandler(ctx: Filter<MyGroupContext, ":animation">): Promise<boolean> {
-    const file_unique_id = ctx.msg?.document?.file_unique_id;
-    if (!file_unique_id) return false;
+    const { file_unique_id } = ctx.msg.animation;
     if (!ctx.chat.settings.gif) return false;
     if (await isExempt(ctx)) return false;
 

@@ -130,7 +130,9 @@ export const getManyWithPerm = async (group_id: bigint) => {
 
 export const getAdminGroups = async (
     admin_id: bigint,
-): Promise<(IGroupInput & Pick<IAdminRecord, "status" | "has_moder_perm">)[]> => {
+): Promise<
+    (Omit<IGroupInput, "member_count"> & Pick<IAdminRecord, "status" | "has_moder_perm">)[]
+> => {
     if (DEBUG) {
         logger.info(`admin.getAdminGroups\n${admin_id}`);
     }
