@@ -11,7 +11,7 @@ import { dbAdmin, getChatAdmins } from "../chats";
 import { deleteMessage } from "../moderation";
 import { LEAVE_REASON } from "./owner-tools.texts";
 
-/** A file the bot has already uploaded to Telegram. */
+/** A file the original bot has uploaded. Other bots are refused it and say only the words. */
 const LEAVE_PHOTO_ID =
     "AgACAgIAAxkBAAIEM2TNvLEnY0ug9kSzWkfdblyBJ8qSAAJcyzEbcdVxSjL1AkiIh9rXAQADAgADeAADLwQ";
 
@@ -67,7 +67,9 @@ export async function leaveChat(ctx: HearsContext<MyContext>) {
     if (!chatId || Number.isNaN(parseInt(chatId))) return;
 
     if (flag !== "q") {
-        await ctx.api.sendPhoto(chatId, LEAVE_PHOTO_ID, { caption: LEAVE_REASON }).catch(() => {});
+        await ctx.api
+            .sendPhoto(chatId, LEAVE_PHOTO_ID, { caption: LEAVE_REASON })
+            .catch(() => ctx.api.sendMessage(chatId, LEAVE_REASON).catch(() => {}));
     }
     ctx.api.leaveChat(chatId).catch(() => {});
 }

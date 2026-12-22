@@ -252,6 +252,20 @@ describe("!leave", () => {
         expect(telegram.payloads("leaveChat")).toEqual([{ chat_id: String(target.id) }]);
     });
 
+    test("says it in words when Telegram refuses the photo", async () => {
+        const [group, target] = [await newGroup(), await newGroup()];
+        // A file id works only for the bot that received it.
+        telegram.fail("sendPhoto", {
+            code: 400,
+            description: "Bad Request: wrong file identifier",
+        });
+        await run(group, `!leave ${target.id}`);
+        expect(telegram.payloads("sendMessage")).toMatchObject([
+            { chat_id: String(target.id), text: "В чаті занадто низький рівень русофобії" },
+        ]);
+        expect(telegram.payloads("leaveChat")).toEqual([{ chat_id: String(target.id) }]);
+    });
+
     test("leaves quietly with the q flag", async () => {
         const [group, target] = [await newGroup(), await newGroup()];
         await run(group, `!leave ${target.id} q`);
