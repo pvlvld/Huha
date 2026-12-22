@@ -74,3 +74,11 @@ describe("!toggle command", () => {
         expect(telegram.calls("sendMessage")).toEqual([]);
     });
 });
+
+test("one change of a setting asks for the member count once", async () => {
+    const group = await createGroup({ settings: { ru_threshold: 3 } });
+
+    await sendMessage({ chat: group, from: botOwner, text: `!toggle ${group.id} ru_translit` });
+
+    expect(telegram.calls("getChatMemberCount")).toHaveLength(1);
+});

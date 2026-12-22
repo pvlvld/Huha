@@ -1,11 +1,6 @@
 import type { Api } from "grammy";
 import { logger } from "../../core/logger";
-import {
-    dbGroup,
-    type IGroupInputWithoutSettings,
-    getChatAdmins,
-    getChatMemberCount,
-} from "../chats";
+import { dbGroup, type IGroupInputWithoutSettings, getChatAdmins } from "../chats";
 import { DEFAULT_CHAT_SETTINGS } from "./chat-settings.defaults";
 import type { ChatSettings } from "./chat-settings.types";
 
@@ -55,7 +50,7 @@ export async function saveGroup(
             id: chat.id,
             name: chat.name,
             username: chat.username,
-            member_count: await getChatMemberCount(api, chat.id),
+            member_count: chat.member_count,
             settings: json,
         });
     }

@@ -20,3 +20,6 @@ export type IAdminRecord = Omit<Admin, "status"> & {
 
 /** The human admins of a chat by user id. */
 export type IChatAdmins = ReadonlyMap<number, Readonly<IAdminRecord>>;
+
+/** Chat titles by chat id. */
+export type IAdminGroups = Readonly<Record<number, string>>;

@@ -19,7 +19,6 @@ const CACHE = {
         settings: settingsCache,
         del_chat: forgetChat,
     },
-    admin: chatsCache.admin,
     bot: chatsCache.bot,
     clear() {
         clearChatsCache();
@@ -73,12 +72,6 @@ describe("how long values are kept", () => {
             isKept: () => CACHE.chat.linkedChannel.get(CHAT) === -1009,
         },
         {
-            what: "chats of an admin",
-            lifetime: 2 * MINUTE,
-            set: () => CACHE.admin.chats.set(1, { [CHAT]: "Book club" }),
-            isKept: () => Object.keys(CACHE.admin.chats.get(1)).length > 0,
-        },
-        {
             what: "rights of the bot",
             lifetime: 3 * MINUTE,
             set: () => CACHE.bot.permissions.set(CHAT, { can_delete_messages: true }),
@@ -127,7 +120,7 @@ test("an empty list of admins replaces the previous one", () => {
     expect(CACHE.chat.admins.get(CHAT).size).toBe(0);
 });
 
-test("forgetting a chat clears its data and the chat lists of its admins, but not other chats", () => {
+test("forgetting a chat clears its data, but not other chats", () => {
     const other = -1005678;
     for (const chat of [CHAT, other]) {
         CACHE.chat.settings.set(chat, GIF_OFF);
@@ -135,8 +128,6 @@ test("forgetting a chat clears its data and the chat lists of its admins, but no
         CACHE.chat.memberCount.set(chat, 10, 60);
     }
     CACHE.chat.admins.set(CHAT, listOf(newAdmin(1n)));
-    CACHE.admin.chats.set(1n, { [CHAT]: "Book club" });
-    CACHE.admin.chats.set(2n, { [other]: "Film club" });
 
     CACHE.chat.del_chat(CHAT);
 
@@ -144,15 +135,13 @@ test("forgetting a chat clears its data and the chat lists of its admins, but no
     expect(CACHE.chat.linkedChannel.get(CHAT)).toBeUndefined();
     expect(CACHE.chat.memberCount.get(CHAT)).toBeUndefined();
     expect(CACHE.chat.admins.get(CHAT).size).toBe(0);
-    expect(CACHE.admin.chats.get(1n)).toEqual({});
     expect(CACHE.chat.settings.get(other)).toBe(GIF_OFF);
     expect(CACHE.chat.memberCount.get(other)).toBe(10);
-    expect(CACHE.admin.chats.get(2n)).toEqual({ [other]: "Film club" });
 });
 
 test("a bot in thousands of chats can still write to the cache", () => {
     CACHE.chat.settings.set(CHAT, GIF_OFF);
-    for (let user = 1; user < 15_000; user++) CACHE.admin.chats.set(user, {});
+    for (let chat = 1; chat < 15_000; chat++) CACHE.chat.linkedChannel.set(chat, -1009);
 
     CACHE.chat.settings.set(-1005678, DEFAULTS);
     CACHE.chat.settings.set(CHAT, GIF_ON);

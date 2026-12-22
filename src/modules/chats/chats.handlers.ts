@@ -56,8 +56,7 @@ async function reportNewChat(api: Api, chat: IGroupContext["chat"], bot_id: numb
 
 /** Loading the admin list is what stores a new chat. */
 async function registerChat(api: Api, chat_id: bigint) {
-    const admins = await getChatAdmins(api, chat_id);
-    for (const admin of admins.values()) CACHE.admin.chats.del(admin.id);
+    await getChatAdmins(api, chat_id);
     // A chat the bot has been in before may hold admins who were demoted while it was away.
     await removeFormerAdmins(chat_id);
 }

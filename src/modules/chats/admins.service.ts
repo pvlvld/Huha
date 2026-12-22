@@ -129,9 +129,6 @@ export async function updateAdmins(
         return current;
     }
 
-    // Reset admin chats
-    CACHE.admin.chats.del(newAdmin.user.id);
-
     // Bots are left out of the admin list everywhere else, so a promoted one is not added or stored.
     if (newAdmin.status === "administrator" && newAdmin.user.is_bot) {
         CACHE.chat.admins.set(chat_id, current);

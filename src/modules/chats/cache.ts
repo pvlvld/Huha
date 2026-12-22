@@ -2,18 +2,13 @@ import type { IGroupAdministratorPermissions, IChatAdmins } from "./chats.types"
 import { TtlCache } from "../../core/cache";
 import { chatSettings } from "./chat-settings-hooks";
 
-/** Chat titles by chat id. */
-export type IAdminGroups = Readonly<Record<number, string>>;
-
 const admins = new TtlCache<IChatAdmins>(6 * 60 * 60);
 const adminsFallback = new TtlCache<IChatAdmins>(60);
 const memberCount = new TtlCache<number>();
 const linkedChannel = new TtlCache<number>(6 * 60 * 60);
-const adminChats = new TtlCache<IAdminGroups>(120);
 const botPermissions = new TtlCache<Readonly<Partial<IGroupAdministratorPermissions>>>(180);
 
 const NO_ADMINS: IChatAdmins = new Map();
-const NO_GROUPS: IAdminGroups = Object.freeze({});
 
 function freezeAdmins(list: IChatAdmins) {
     for (const admin of list.values()) Object.freeze(admin);
@@ -46,15 +41,6 @@ const chat = {
     linkedChannel,
 };
 
-const admin = {
-    chats: {
-        set: (admin_id: number | bigint, groups: IAdminGroups) =>
-            adminChats.set(admin_id, Object.freeze(groups)),
-        get: (admin_id: number | bigint) => adminChats.get(admin_id) ?? NO_GROUPS,
-        del: (admin_id: number | bigint) => adminChats.delete(admin_id),
-    },
-};
-
 const bot = {
     permissions: {
         set: (chat_id: number | bigint, permissions: Partial<IGroupAdministratorPermissions>) =>
@@ -65,7 +51,6 @@ const bot = {
 
 /** Drops everything cached about a chat, its settings included. */
 export function forgetChat(chat_id: number | bigint) {
-    for (const admin of chat.admins.get(chat_id).values()) adminChats.delete(admin.id);
     chat.admins.del(chat_id);
     linkedChannel.delete(chat_id);
     memberCount.delete(chat_id);
@@ -74,20 +59,10 @@ export function forgetChat(chat_id: number | bigint) {
 }
 
 export function clearChatsCache() {
-    for (const cache of [
-        admins,
-        adminsFallback,
-        memberCount,
-        linkedChannel,
-        adminChats,
-        botPermissions,
-    ])
+    for (const cache of [admins, adminsFallback, memberCount, linkedChannel, botPermissions])
         cache.clear();
 }
 
-/** The chats a user administrates, as last looked up. */
-export const adminChatsCache = admin.chats;
-
-const CACHE = { chat, admin, bot };
+const CACHE = { chat, bot };
 
 export default CACHE;

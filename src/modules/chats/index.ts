@@ -4,7 +4,7 @@ export { canModerate, isFromAdmin } from "./permissions";
 export { getBotPermissions } from "./bot-permissions.service";
 export { getChatMemberCount } from "./member-count.service";
 export { connectChatSettings } from "./chat-settings-hooks";
-export { adminChatsCache, type IAdminGroups } from "./cache";
+export type { IAdminGroups } from "./chats.types";
 export * as dbAdmin from "./admins.repository";
 export * as dbGroup from "./chats.repository";
 export type {
