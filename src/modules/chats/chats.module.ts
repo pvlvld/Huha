@@ -2,7 +2,7 @@ import { Composer } from "grammy";
 import type { MyContext } from "../../core/context";
 import {
     onBotAdded,
-    onBotLeft,
+    onBotRemoved,
     onBotRightsChanged,
     onMemberChanged,
     onTitleChanged,
@@ -16,7 +16,7 @@ export function createChatsModule() {
     /** The bot's and the admins' membership in groups. */
     const membership = new Composer<MyContext>();
     const gm = membership.chatType(["group", "supergroup"]);
-    gm.on(":left_chat_member:me", (ctx) => onBotLeft(ctx.api, BigInt(ctx.chat.id)));
+    gm.on(":left_chat_member:me", (ctx) => onBotRemoved(BigInt(ctx.chat.id)));
     gm.on("my_chat_member", (ctx) => onBotRightsChanged(ctx.api, ctx.myChatMember));
     gm.on(":new_chat_members:me", onBotAdded);
     gm.on("chat_member", (ctx) => onMemberChanged(ctx.api, ctx.chatMember));

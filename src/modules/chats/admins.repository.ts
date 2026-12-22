@@ -183,6 +183,16 @@ export const remove = async (admin_id: bigint, chat_id: bigint) => {
         });
 };
 
+export const removeAllOfGroup = async (chat_id: bigint) => {
+    if (DEBUG) {
+        logger.info(`admin.removeAllOfGroup\n${chat_id}`);
+    }
+
+    await prisma.adminToGroup
+        .deleteMany({ where: { groupId: chat_id } })
+        .catch((e) => logger.error(e));
+};
+
 export const removeAdminsWithoutGroups = async (): Promise<boolean> => {
     if (DEBUG) {
         logger.info(`admin.removeAdminsWithoutGroups`);

@@ -1,16 +1,12 @@
 import type { Api, ChatTypeContext, Filter } from "grammy";
-import type { ChatMemberUpdated } from "grammy/types";
+import type { ChatMember, ChatMemberUpdated } from "grammy/types";
 import config from "../../config";
 import type { MyContext } from "../../core/context";
 import { reportError } from "../../core/errors";
 import { logger } from "../../core/logger";
 import { isAdminMember } from "./admin-record";
-import {
-    getChatAdmins,
-    getChatAdminsApi,
-    removeFormerAdmins,
-    updateAdmins,
-} from "./admins.service";
+import * as dbAdmin from "./admins.repository";
+import { getChatAdmins, getChatAdminsApi, updateAdmins } from "./admins.service";
 import { toBotPermissions } from "./bot-permissions.service";
 import CACHE, { forgetChat } from "./cache";
 import * as dbGroup from "./chats.repository";
@@ -23,10 +19,10 @@ type IGroupContext = ChatTypeContext<MyContext, "group" | "supergroup">;
 export async function onBotAdded(ctx: Filter<IGroupContext, ":new_chat_members:me">) {
     const { chat } = ctx;
     logger.info(`Joined chat ${chat.id}`);
-    // The bot may not be allowed to write here; the chat still has to be registered.
+    registerChat(ctx.api, BigInt(chat.id)).catch((e) => logger.error(e));
+    // The bot may not be allowed to write here.
     await ctx.reply(GREETING).catch(() => {});
     await ctx.reply(settingsHint(ctx.me.username), { parse_mode: "Markdown" }).catch(() => {});
-    registerChat(ctx.api, BigInt(chat.id)).catch((e) => logger.error(e));
 
     // Gives whoever added the bot time to set its rights.
     setTimeout(() => {
@@ -36,11 +32,12 @@ export async function onBotAdded(ctx: Filter<IGroupContext, ":new_chat_members:m
     }, 10000);
 }
 
-/** Loading the admin list is what stores a new chat. */
+/**
+ * Loading the admin list is what stores the chat and its admins. The bot learns that it joined from a service
+ * message, a change of its role or both, in any order: the list is loaded and saved once for all of them.
+ */
 async function registerChat(api: Api, chat_id: bigint) {
     await getChatAdmins(api, chat_id);
-    // A chat the bot has been in before may hold admins who were demoted while it was away.
-    await removeFormerAdmins(chat_id);
 }
 
 /** Tells the chat which rights the bot lacks. */
@@ -57,24 +54,40 @@ async function checkBotRights(api: Api, chat_id: number, bot_id: number) {
 
 // The bot left.
 
-export async function onBotLeft(api: Api, chat_id: bigint) {
+/**
+ * The chat stays in the database, so that its settings apply again if the bot comes back. Its admins do not:
+ * nobody may configure a chat the bot is not in, and it cannot tell who gets demoted meanwhile.
+ * Telegram may report one removal twice.
+ */
+export async function onBotRemoved(chat_id: bigint) {
     logger.info(`Left chat ${chat_id}`);
-
-    // The chat stays in the database, so that its settings apply again if the bot comes back.
     forgetChat(chat_id);
+    await dbAdmin.removeAllOfGroup(chat_id);
+    await dbAdmin.removeAdminsWithoutGroups();
 }
 
 // The bot's rights changed.
 
+const isOut = (member: ChatMember) =>
+    member.status === "left" ||
+    member.status === "kicked" ||
+    (member.status === "restricted" && !member.is_member);
+
 export async function onBotRightsChanged(api: Api, update: ChatMemberUpdated) {
     const chat_id = BigInt(update.chat.id);
-    const { status } = update.new_chat_member;
     // Nothing can be asked about a chat the bot is out of.
-    if (status === "left" || status === "kicked") return forgetChat(chat_id);
+    if (isOut(update.new_chat_member)) return onBotRemoved(chat_id);
+
+    const permissions = toBotPermissions(update.new_chat_member);
+    if (isOut(update.old_chat_member)) {
+        CACHE.bot.permissions.set(chat_id, permissions);
+        return registerChat(api, chat_id);
+    }
+
     const admins = await getChatAdminsApi(api, chat_id);
     if (!admins) return;
     await updateAdmins(api, admins, chat_id, update);
-    CACHE.bot.permissions.set(chat_id, toBotPermissions(update.new_chat_member));
+    CACHE.bot.permissions.set(chat_id, permissions);
 }
 
 // A member was promoted, demoted or given the ownership.

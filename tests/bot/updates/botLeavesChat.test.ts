@@ -26,7 +26,7 @@ const forbidGroupRequests = () => {
 };
 
 describe("the bot is removed from a chat", () => {
-    test("the chat and its settings stay in the database", async () => {
+    test("the chat and its settings stay in the database, its admins do not", async () => {
         const owner = createUser();
         const group = await createGroup({ title: "Book club", owner, settings: SETTINGS });
         forbidGroupRequests();
@@ -41,7 +41,7 @@ describe("the bot is removed from a chat", () => {
         await sendMessage({ chat: group, from: owner, left_chat_member: BOT_USER });
 
         expect(await storedSettings(group)).toEqual(SETTINGS);
-        expect([...db.admins.keys()]).toEqual([BigInt(owner.id)]);
+        expect([...db.admins.keys()]).toEqual([]);
     });
 
     test("one line is logged, and nothing is sent", async () => {

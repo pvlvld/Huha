@@ -199,6 +199,12 @@ const models: Record<string, Record<string, (args: IArgs) => unknown>> = {
         },
     },
     adminToGroup: {
+        deleteMany: ({ where }) => {
+            pick(where, ["groupId"], "adminToGroup.deleteMany");
+            const before = db.links.size;
+            deleteLinks((link) => link.groupId === where.groupId);
+            return { count: before - db.links.size };
+        },
         create: ({ data }) => insertLink(data),
         findFirst: ({ where }) => {
             pick(where, ["adminId", "groupId"], "adminToGroup.findFirst");

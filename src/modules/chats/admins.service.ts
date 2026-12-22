@@ -97,7 +97,7 @@ export async function refreshChatAdmins(api: Api, chat_id: bigint): Promise<bool
 }
 
 /** Removes the stored admins who are not on the list Telegram gave. */
-export async function removeFormerAdmins(chat_id: bigint) {
+async function removeFormerAdmins(chat_id: bigint) {
     const stored = await dbAdmin.getManyWithPerm(chat_id);
     // Without a list from Telegram there is nothing to compare with.
     if (!CACHE.chat.admins.has(chat_id)) return;

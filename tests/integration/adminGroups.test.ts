@@ -66,10 +66,10 @@ describeIntegration("admins and groups in Postgres", () => {
         const kept = await createGroup({ admins: [elsewhereToo], settings: { gif: false } });
 
         await dbGroup.remove(BigInt(removed.id));
+        await dbAdmin.removeAdminsWithoutGroups();
 
         expect(await dbGroup.get(BigInt(removed.id))).toBeNull();
-        // The cleanup of admins is not awaited by remove().
-        await eventually(async () => expect(await dbAdmin.get(BigInt(onlyHere.id))).toBeNull());
+        expect(await dbAdmin.get(BigInt(onlyHere.id))).toBeNull();
         expect(await dbAdmin.getManyWithPerm(BigInt(kept.id))).toEqual([
             {
                 id: BigInt(elsewhereToo.id),
@@ -107,5 +107,22 @@ describeIntegration("admins and groups in Postgres", () => {
         await sendMessage({ chat: group, from: user, text: "Добрий день" });
 
         await eventually(async () => expect(await redis.ttl(key)).toBeWithin(115, 121));
+    });
+
+    test("a chat the bot left keeps its settings and loses its admins, others do not", async () => {
+        const [owner, onlyHere] = [createUser(), createUser()];
+        const gone = await createGroup({ owner, admins: [onlyHere], settings: { gif: false } });
+        const kept = await createGroup({ owner, settings: { gif: false } });
+
+        // Telegram may report one removal twice.
+        for (let report = 0; report < 2; report++) {
+            await dbAdmin.removeAllOfGroup(BigInt(gone.id));
+            await dbAdmin.removeAdminsWithoutGroups();
+        }
+
+        expect(await storedSettings(gone)).toEqual({ gif: false });
+        expect(await dbAdmin.getManyWithPerm(BigInt(gone.id))).toEqual([]);
+        expect(await dbAdmin.getManyWithPerm(BigInt(kept.id))).toHaveLength(1);
+        expect(await dbAdmin.get(BigInt(onlyHere.id))).toBeNull();
     });
 });
