@@ -1,6 +1,5 @@
-import { STATUS_UK } from "./menus/utils";
 import config from "../../config";
-import { toggleSetting } from "./chatSettings";
+import { toggleSetting } from "./chat-settings.service";
 import { isFromAdmin } from "../chats";
 import { MyGroupContext } from "../../core/context";
 
@@ -8,7 +7,7 @@ async function ruRemove(ctx: MyGroupContext) {
     if ((await isFromAdmin(ctx)) || ctx.from?.id === config.DADDY) {
         const new_status = await toggleSetting(ctx.api, BigInt(ctx.chat.id), "ru_remove");
 
-        ctx.reply(`${STATUS_UK[+new_status]} видалення російської.`).catch(() => {});
+        ctx.reply(`${new_status ? "Увімкнено" : "Вимкнено"} видалення російської.`).catch(() => {});
 
         ctx.deleteMessage().catch(() => {});
     }

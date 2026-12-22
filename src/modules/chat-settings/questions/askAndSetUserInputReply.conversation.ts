@@ -3,7 +3,7 @@ import type { Api } from "grammy";
 import { GrammyError } from "grammy";
 import { type MyContext, type MyConversation } from "../../../core/context";
 import { refuseSettings } from "../settingsAccess";
-import { getChatSettings, updateChatSettingsParam } from "../chatSettings";
+import { getChatSettings, updateChatSettingsParam } from "../chat-settings.service";
 import { insertMessageTemplate } from "../insertMessageTemplates";
 
 export function askAndSetUserInputReply(api: Api) {

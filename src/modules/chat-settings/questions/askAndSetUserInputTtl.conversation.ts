@@ -1,6 +1,6 @@
 import type { Api } from "grammy";
 import { refuseSettings } from "../settingsAccess";
-import { updateChatSettingsParam } from "../chatSettings";
+import { updateChatSettingsParam } from "../chat-settings.service";
 import { type MyContext, type MyConversation } from "../../../core/context";
 import numberRangeLimiter from "../numberRangeLimiter";
 

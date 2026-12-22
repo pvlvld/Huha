@@ -2,7 +2,7 @@ import { logger } from "../../../core/logger";
 import type { Api } from "grammy";
 import moment from "moment";
 import { refuseSettings } from "../settingsAccess";
-import { updateChatSettingsParam } from "../chatSettings";
+import { updateChatSettingsParam } from "../chat-settings.service";
 import { type MyContext, type MyConversation } from "../../../core/context";
 import redis from "../../../infra/redis";
 import { getSlowModeRestrictionKeyBase } from "../slowModeKeys";

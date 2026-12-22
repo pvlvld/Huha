@@ -1,8 +1,8 @@
 import config from "../../config";
-import * as chatSettings from "./chatSettings";
+import * as chatSettings from "./chat-settings.service";
 import { parseCmdArgs } from "../../core/parseCmdArgs";
 import { MyGroupContext } from "../../core/context";
-import { ChatSettingsOnlyBooleanKeys } from "./settings.types";
+import { BooleanSettingKey } from "./settings.types";
 
 export async function toggleSetting_cmd(ctx: MyGroupContext) {
     if (ctx.from?.id !== config.DADDY) return;
@@ -12,7 +12,7 @@ export async function toggleSetting_cmd(ctx: MyGroupContext) {
     if (args.length < 2) return;
 
     const chatId = BigInt(args[0]);
-    const setting = args[1] as ChatSettingsOnlyBooleanKeys;
+    const setting = args[1] as BooleanSettingKey;
 
     if (!chatSettings.isBooleanKey(setting)) return;
 

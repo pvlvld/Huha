@@ -6,15 +6,14 @@ import { answerCallbackQueryIfNotAnswered } from "../../core/middlewares/answerC
 import { isOwner } from "../../core/permissions";
 import { isFromAdmin } from "../chats";
 import { addGroupSettings } from "./addGroupSettings";
-import menu_settings from "./menus/settings";
-import settings_button from "./menus/settings-button";
+import { mainMenu, settingsButton } from "./menus";
 import askAndSetChatSlowMode from "./questions/askAndSetChatSlowMode";
 import askAndSetUserInputMediaRestrictionTime from "./questions/askAndSetUserInputMediaRestrictionTime";
 import { askAndSetUserInputReply } from "./questions/askAndSetUserInputReply.conversation";
 import askAndSetUserInputRuRestrictionTime from "./questions/askAndSetUserInputRuRestrictionTime";
 import { askAndSetUserInputThreshold } from "./questions/askAndSetUserInputThreshold.conversation";
 import { askAndSetUserInputTtl } from "./questions/askAndSetUserInputTtl.conversation";
-import { chatSettingsForChats } from "./chatSettings";
+import { chatSettingsForChats } from "./chat-settings.service";
 import ruRemove from "./ruRemove";
 import settings_cmd from "./settings";
 import { settingsAccessGuard } from "./settingsAccessGuard";
@@ -42,8 +41,8 @@ export function createChatSettingsModule({ api }: { api: Api }) {
     menus.use(addGroupSettings);
     menus.use(answerCallbackQueryIfNotAnswered);
     menus.use(settingsAccessGuard);
-    menus.use(menu_settings);
-    menus.use(settings_button);
+    menus.use(mainMenu);
+    menus.use(settingsButton);
 
     const commands = new Composer<MyContext>();
     // A command that the sender may not use has to reach the moderation handlers, so check the rights with

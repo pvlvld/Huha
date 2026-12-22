@@ -1,10 +1,7 @@
 import type { Api, Context } from "grammy";
 import config from "../../config";
 import { adminChatsCache, dbAdmin as DB, type IAdminGroups } from "../chats";
-
-export const NOT_ADMIN_ANYMORE = "Схоже, що ти вже не адмін в цій групі :(";
-export const NO_SETTINGS_RIGHTS =
-    "Налаштування доступні лише власнику чату та адмінам, які мають права видаляти повідомлення та обмежувати учасників.";
+import { NO_SETTINGS_RIGHTS, NOT_ADMIN_ANYMORE } from "./chat-settings.texts";
 
 type StoredGroups = Awaited<ReturnType<typeof DB.getAdminGroups>>;
 

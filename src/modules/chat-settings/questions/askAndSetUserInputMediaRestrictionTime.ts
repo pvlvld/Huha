@@ -1,7 +1,7 @@
 import { logger } from "../../../core/logger";
 import type { Api } from "grammy";
 import { refuseSettings } from "../settingsAccess";
-import { updateChatSettingsParam } from "../chatSettings";
+import { updateChatSettingsParam } from "../chat-settings.service";
 import { type MyContext, type MyConversation } from "../../../core/context";
 
 function askAndSetUserInputMediaRestrictionTime(api: Api) {

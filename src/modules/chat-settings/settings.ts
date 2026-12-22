@@ -1,17 +1,16 @@
-import menu_settings from "./menus/settings";
-import settings_button from "./menus/settings-button";
+import { mainMenu, settingsButton } from "./menus";
 import { MyContext } from "../../core/context";
 
 export async function settings_cmd(ctx: MyContext) {
     if (ctx.chat?.type === "private") {
-        await ctx.reply("🇺🇦 Налаштування чатів.", { reply_markup: menu_settings });
+        await ctx.reply("🇺🇦 Налаштування чатів.", { reply_markup: mainMenu });
         return;
     }
     await ctx.reply(
         `Налаштування доступні в [діалозі з ботом.](tg://resolve?domain=${ctx.me.username})`,
         {
             parse_mode: "Markdown",
-            reply_markup: settings_button,
+            reply_markup: settingsButton,
             link_preview_options: { is_disabled: true },
         },
     );

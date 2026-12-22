@@ -6,7 +6,7 @@ import {
     getChatSettings,
     toggleSetting,
     updateChatSettingsParam,
-} from "../../src/modules/chat-settings/chatSettings";
+} from "../../src/modules/chat-settings/chat-settings.service";
 import { forgetChat } from "../../src/modules/chats/cache";
 
 describeIntegration("chat settings in Postgres", () => {
