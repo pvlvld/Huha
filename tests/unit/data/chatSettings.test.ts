@@ -241,7 +241,7 @@ describe("telling the owner about a change", () => {
         expect(telegram.payloads("sendMessage")).toEqual([]);
     });
 
-    test("names are not escaped for HTML", async () => {
+    test("names and values are escaped for HTML", async () => {
         const owner = createUser();
         const admin = createUser({ first_name: "<Taras>" });
         const group = await createGroup({ title: "Cats & <dogs>", owner, admins: [admin], settings: { gif: false } });
@@ -249,8 +249,12 @@ describe("telling the owner about a change", () => {
         await updateChatSettingsParam(idOf(group), { stickers: false }, BigInt(admin.id));
         await settle();
 
-        // BUG?: Telegram rejects such markup, so the owner of this chat gets no messages about changes.
-        expect(telegram.payloads("sendMessage")[0].text).toContain("><Taras></a> змінив налаштування чату Cats & <dogs>");
+        await updateChatSettingsParam(idOf(group), { reply_msg: ["a < b"] }, BigInt(admin.id));
+        await settle();
+
+        const [first, second] = telegram.payloads("sendMessage").map((payload) => payload.text);
+        expect(first).toContain(">&lt;Taras&gt;</a> змінив налаштування чату Cats &amp; &lt;dogs&gt;");
+        expect(second).toContain("\nreply_msg: a &lt; b\n");
     });
 
     test("someone who is not in the list of admins is called just an admin", async () => {

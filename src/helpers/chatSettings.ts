@@ -8,6 +8,7 @@ import * as Settings from "../types/settings";
 import getChatMemberCount from "./getChatMemberCount";
 import CACHE from "../utils/cache";
 import { getChatOwner } from "./getChatOwner";
+import Escape from "../utils/escape";
 
 // `defaultsIfDbFails` is for moderation, which has to go on without the database. Whoever saves settings must
 // leave it off, or the defaults would replace the saved ones.
@@ -93,8 +94,8 @@ export async function setChatSettings(
             .sendMessage(
                 Number(owner.id),
                 `
-<a href="tg://user?id=${Number(admin_id)}">${admin_name}</a> змінив налаштування чату ${chat.name}
-${changes[0]}: ${changes[1]}
+<a href="tg://user?id=${Number(admin_id)}">${Escape.html(admin_name)}</a> змінив налаштування чату ${Escape.html(chat.name)}
+${changes[0]}: ${Escape.html(String(changes[1]))}
 `,
                 {
                     disable_notification: true,
