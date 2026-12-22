@@ -5,7 +5,8 @@ import { getChatSettings } from "../helpers/chatSettings";
 async function joinRequestHandler(ctx: Filter<MyContext, "chat_join_request">) {
   const chat_settings = await getChatSettings(BigInt(ctx.chat.id), true);
 
-  switch (ctx.from.language_code) {
+  // An IETF tag: "ru-RU" is Russian too.
+  switch (ctx.from.language_code?.split("-")[0]) {
     case "uk":
       if (chat_settings.join_allow_uk) approveJoin(ctx);
       break;

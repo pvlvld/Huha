@@ -53,9 +53,9 @@ describe("requests to join a chat", () => {
         expect(await requestToJoin(ALL_ON, "en")).toBe("approved");
     });
 
-    // BUG?: only the exact codes "uk" and "ru" are known, so a regional variant such as "ru-RU" counts as
-    // any other language.
-    test("a regional language code is treated as another language", async () => {
-        expect(await requestToJoin(ALL_ON, "ru-RU")).toBe("approved");
+    test("a regional language code follows the rule of its language", async () => {
+        expect(await requestToJoin(ALL_ON, "ru-RU")).toBe("declined");
+        telegram.clearCalls();
+        expect(await requestToJoin({ join_allow_uk: true }, "uk-UA")).toBe("approved");
     });
 });
