@@ -21,7 +21,6 @@ const OWNER_COMMANDS: IOwnerCommand[] = [
         effect: "setMyName",
         worksInPrivateChat: true,
     },
-    { name: "/broadcast_admins", text: () => "/broadcast_admins", effect: "forwardMessage", worksInPrivateChat: true },
     { name: "!wipe", text: () => "!wipe", effect: "banChatMember" },
     { name: "!ban", text: () => "!ban", effect: "banChatMember" },
     { name: "!unban", text: () => "!unban", effect: "unbanChatMember" },

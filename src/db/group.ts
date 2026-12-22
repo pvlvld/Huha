@@ -110,14 +110,6 @@ export const getGroupsCount = async () => {
   });
 };
 
-export const getAllGroupsId = async () => {
-  if (DEBUG) {
-    console.log(`group.getAllGroupsId`);
-  }
-
-  return await prisma.group.findMany({ select: { id: true } });
-};
-
 export const updateGroupsMemberCount = async () => {
   try {
     const groups_id = await prisma.group.findMany({ select: { id: true } });

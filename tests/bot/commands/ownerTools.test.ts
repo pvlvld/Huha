@@ -46,33 +46,14 @@ describe("!hforward", () => {
     });
 });
 
-describe("/broadcast_admins", () => {
-    test("forwards the replied message to every known admin once, even when one of them blocked the bot", async () => {
-        const [first, second] = [createUser(), createUser()];
-        await createGroup({ owner: first, settings: { gif: false } });
-        await createGroup({ owner: second, admins: [first], settings: { gif: false } });
-        const chat = privateChat(botOwner);
-        const original = existingMessage({ chat, from: botOwner, text: "news" });
-        telegram.fail("forwardMessage", { code: 403, description: "Forbidden: bot was blocked by the user" });
-
-        await sendMessage({ chat, from: botOwner, text: "/broadcast_admins", reply_to_message: original });
-
-        const common = { from_chat_id: chat.id, message_id: original.message_id, disable_notification: true };
-        const byChat = (a: { chat_id?: number }, b: { chat_id?: number }) => a.chat_id! - b.chat_id!;
-        expect(telegram.payloads("forwardMessage").sort(byChat)).toEqual(
-            [
-                { chat_id: first.id, ...common },
-                { chat_id: second.id, ...common },
-            ].sort(byChat),
-        );
-        expect(textsTo(chat)).toEqual(["☑️"]);
-    });
-
-    test("does nothing without a reply", async () => {
-        const group = await newGroup();
-        await run(group, "/broadcast_admins");
-        expect(actions()).toEqual([]);
-    });
+test("there is no broadcast: the bot forwards nothing", async () => {
+    await createGroup({ owner: createUser(), settings: { gif: false } });
+    const chat = privateChat(botOwner);
+    const reply_to_message = existingMessage({ chat, from: botOwner, text: "news" });
+    for (const text of ["/broadcast", "/broadcast_admins", "!broadcast"]) {
+        await sendMessage({ chat, from: botOwner, text, reply_to_message });
+    }
+    expect(actions()).toEqual([]);
 });
 
 describe("!e", () => {

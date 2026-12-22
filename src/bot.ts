@@ -47,12 +47,10 @@ import ping from "./commands/ping";
 import setLocaleBotName from "./commands/setLocaleBotName";
 import askAndSetUserInputMediaRestrictionTime from "./UI/conversations/askAndSetUserInputMediaRestrictionTime";
 import askAndSetUserInputRuRestrictionTime from "./UI/conversations/askAndSetUserInputRuRestrictionTime";
-import broadcast from "./commands/broadcast";
 import ruRemove from "./commands/ruRemove";
 import joinRequestHandler from "./handlers/joinRequestHandler";
 import settings_button from "./UI/menus/bot/settings-button";
 import botUpdateHandler from "./handlers/botUpdateHandler";
-import broadcast_admins from "./commands/broadcast_admins";
 import { banStickers } from "./commands/banStickers";
 import { react } from "./commands/react";
 import { echo } from "./commands/echo";
@@ -197,14 +195,6 @@ bot.hears(getCommandRegExp("rs")).filter(isOwner, async (ctx) => {
 
 bot.hears(getCommandRegExp("setLocaleBotName")).filter(isOwner, (ctx) => {
     if (matchFilter(":text")(ctx)) setLocaleBotName(ctx);
-});
-
-bot.command("!broadcast", async (ctx) => {
-    if (matchFilter(":text")(ctx)) broadcast(ctx);
-});
-
-bot.command("broadcast_admins").filter(isOwner, async (ctx) => {
-    if (matchFilter(":text")(ctx)) broadcast_admins(ctx);
 });
 
 // SERVICE COMMANDS

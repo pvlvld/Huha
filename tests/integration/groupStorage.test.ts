@@ -73,7 +73,7 @@ describeIntegration("group rows in Postgres", () => {
         expect(await dbGroup.update(newGroup())).toBeNull();
         expect(await dbGroup.remove(newGroup().id)).toBeNull();
 
-        expect(await dbGroup.getAllGroupsId()).toEqual([{ id: known.id }]);
+        expect(await prisma.group.findMany({ select: { id: true } })).toEqual([{ id: known.id }]);
     });
 
     test("groups removed at the same time leave no rows behind", async () => {
@@ -85,7 +85,7 @@ describeIntegration("group rows in Postgres", () => {
 
         await eventually(async () => {
             expect(await dbGroup.getGroupsCount()).toBe(0);
-            expect(await dbAdmin.getAllAdminId()).toEqual([]);
+            expect(await prisma.admin.count()).toBe(0);
         });
         expect(await prisma.adminToGroup.count()).toBe(0);
     });

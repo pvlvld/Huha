@@ -39,10 +39,8 @@ test.each([
 });
 
 // A failed read of a group must not look like "no such group", or the defaults would replace its settings.
-test("reading a group, the lists for a broadcast and storing one admin do throw", async () => {
+test("reading a group and storing one admin do throw", async () => {
     await expect(dbGroup.get(GROUP.id)).rejects.toThrow("Test database is down");
-    await expect(dbGroup.getAllGroupsId()).rejects.toThrow("Test database is down");
-    await expect(dbAdmin.getAllAdminId()).rejects.toThrow("Test database is down");
     await expect(dbAdmin.upsertAdminWithGroup(ADMIN, GROUP)).rejects.toThrow("Test database is down");
 });
 

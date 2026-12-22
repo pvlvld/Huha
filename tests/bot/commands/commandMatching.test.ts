@@ -44,13 +44,12 @@ describe("recognizing a command", () => {
     });
 });
 
-/** Commands that not everybody may use. `!broadcast` never matches, see below. */
+/** Commands that not everybody may use. */
 const RESTRICTED = [
     "!updates",
     "!leave",
     "!rs",
     "!setLocaleBotName",
-    "/broadcast_admins",
     "/ru_remove",
     "!wipe",
     "!owner",
@@ -103,19 +102,6 @@ describe("a command from somebody who may not use it is an ordinary message", ()
         });
         expect(deletedIds()).toEqual([message.message_id]);
     });
-});
-
-describe("registered commands that never run", () => {
-    // OPEN QUESTION: it is registered with bot.command("!broadcast"), but Telegram marks only words after "/" as commands.
-    test.each(["!broadcast", "/broadcast"])("%s forwards nothing to the groups", async (text) => {
-        const group = await newGroup();
-        const chat = privateChat(botOwner);
-        const reply_to_message = existingMessage({ chat, from: botOwner, text: "news" });
-        await sendMessage({ chat, from: botOwner, text, reply_to_message });
-        await sendMessage({ chat: group, from: botOwner, text, reply_to_message });
-        expect(actions()).toEqual([]);
-    });
-
 });
 
 test("!rs adds a sticker pack to the block list", async () => {
