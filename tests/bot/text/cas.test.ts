@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, jest, spyOn, test } from "bun:test";
 import { createUser, sendMessage, telegram, type IGroup } from "../../support/bot";
 import { stubHttp } from "../../support/network";
 import { chatWith, isDeleted, RUSSIAN, sentTo, UKRAINIAN } from "./helpers";
@@ -105,6 +105,74 @@ describe("the CAS spammer database (cas_check)", () => {
         await say(group, user);
         await say(group, user);
         expect(asked).toEqual([user.id]);
+    });
+
+    test("a lookup is given up after 3 seconds", async () => {
+        const timeout = spyOn(AbortSignal, "timeout").mockImplementation(() => {
+            const expired = new AbortController();
+            setTimeout(() => expired.abort(), 10);
+            return expired.signal;
+        });
+        stubHttp("https://api.cas.chat/check", (_, init) => {
+            const { promise, reject } = Promise.withResolvers<Response>();
+            init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+            // Without a signal the request would hang forever.
+            return init?.signal ? promise : Response.json(LISTED);
+        });
+        const group = await chatWith({ cas_check: true, gif: false });
+
+        const message = await say(group);
+        await Bun.sleep(30);
+
+        expect(timeout).toHaveBeenCalledWith(3000);
+        expect(isDeleted(message)).toBe(false);
+        expect(banned()).toEqual([]);
+        timeout.mockRestore();
+    });
+
+    test("a channel is not looked up", async () => {
+        const asked = stubCas(() => Response.json(LISTED));
+        const group = await chatWith({ cas_check: true, gif: false });
+
+        await sendMessage({
+            chat: group,
+            from: createUser({ is_bot: true, first_name: "Channel" }),
+            sender_chat: { id: -1_002_888_000_009, type: "channel", title: "Some channel" },
+            text: UKRAINIAN,
+        });
+
+        expect(asked).toEqual([]);
+    });
+
+    test("messages that arrive together share one lookup", async () => {
+        const answer = Promise.withResolvers<Response>();
+        const asked = stubCas(() => answer.promise);
+        const group = await chatWith({ cas_check: true, gif: false });
+        const user = createUser();
+
+        const both = Promise.all([say(group, user), say(group, user)]);
+        await Bun.sleep(10);
+        answer.resolve(Response.json(LISTED));
+        const messages = await both;
+
+        expect(asked).toEqual([user.id]);
+        expect(messages.map(isDeleted)).toEqual([true, true]);
+    });
+
+    test("an answer is trusted for 24 hours", async () => {
+        jest.useFakeTimers();
+        const asked = stubCas(() => Response.json({ ok: false, description: "Record not found." }));
+        const group = await chatWith({ cas_check: true, gif: false });
+        const user = createUser();
+
+        await say(group, user);
+        jest.advanceTimersByTime(23 * 60 * 60 * 1000);
+        await say(group, user);
+        expect(asked).toHaveLength(1);
+
+        jest.advanceTimersByTime(2 * 60 * 60 * 1000);
+        await say(group, user);
+        expect(asked).toHaveLength(2);
     });
 
     test("the chat is not told about a ban that failed", async () => {

@@ -3,6 +3,9 @@ import { isOwner } from "../../core/permissions";
 import { getChatAdmins } from "./admins.service";
 import { getLinkedChannel } from "./linked-channel.service";
 
+// `ignore_roles` gives no rights: it only makes moderation skip any admin, whatever their permissions. Whatever
+// acts with the bot's rights (warning buttons, /ru_remove, !ban and the like) asks `canModerate`.
+
 /** May delete and restrict: the bot owner, an admin with these rights, the chat itself or its linked channel. */
 export const canModerate = (ctx: MyGroupContext) => isTrusted(ctx, false);
 
