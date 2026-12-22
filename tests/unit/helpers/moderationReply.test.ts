@@ -101,9 +101,7 @@ describe("when Telegram refuses the reply", () => {
         expect(sentTo(other)).toHaveLength(1);
     });
 
-    // BUG?: with moderation buttons (the default) the error is swallowed before the rate limit is remembered,
-    // so the bot keeps sending into a chat that is already limited.
-    test("with moderation buttons a rate limit does not pause the replies", async () => {
+    test("with moderation buttons a rate limit pauses the replies too", async () => {
         const chat = await createChat();
         failReply(RATE_LIMIT);
         await writeRussian(chat);
@@ -111,7 +109,7 @@ describe("when Telegram refuses the reply", () => {
 
         await writeRussian(chat);
 
-        expect(sentTo(chat)).toHaveLength(1);
+        expect(sentTo(chat)).toHaveLength(0);
     });
 
     test("other errors are reported to the bot owner and do not pause the replies", async () => {

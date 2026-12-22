@@ -221,8 +221,7 @@ describe("when the reply cannot be sent", () => {
         }
     });
 
-    // BUG?: with moderation buttons (the default) the error is swallowed before the code that starts the pause.
-    test("with moderation buttons a flood error does not pause the replies", async () => {
-        expect(await repliesAfterFlood(true)).toEqual({ rightAfter: 1, twoMinutesLater: 1 });
+    test("with moderation buttons a flood error pauses the replies too", async () => {
+        expect(await repliesAfterFlood(true)).toEqual({ rightAfter: 0, twoMinutesLater: 1 });
     });
 });
