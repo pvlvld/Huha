@@ -37,14 +37,17 @@ function redisUrl() {
 
 function parseConfig() {
     for (const name of requiredEnv) {
-        if (!(name in process.env)) throw new Error(`Invalid .env: ${name} is missing`);
+        if (!process.env[name]?.trim()) throw new Error(`Invalid .env: ${name} is missing`);
     }
+    const owner = parseId(process.env.DADDY!.trim(), USER_ID);
+    if (owner === undefined)
+        throw new Error(`Invalid .env: DADDY must be a user id, got: ${process.env.DADDY}`);
 
     return Object.freeze({
         BOT_TOKEN: process.env.BOT_TOKEN!,
         DATABASE_URL: process.env.DATABASE_URL!,
         /** The bot owner's user id. */
-        DADDY: parseInt(process.env.DADDY || "-1", 10),
+        DADDY: owner,
         /** Time every update and print the media checks. */
         DEBUG: process.env.DEBUG === "true" || process.argv.includes("DEBUG"),
         /** Log every database query. Any non-empty DEBUG turns it on. */
