@@ -1,6 +1,6 @@
 import type { Message, User } from "@grammyjs/types";
-import type { ChatSettings } from "../../../src/modules/chat-settings/settings.types";
-import { createGroup, createUser, sendMessage, telegram, type IGroup } from "../../support/bot";
+import type { ChatSettings } from "../../src/modules/chat-settings/chat-settings.types";
+import { createGroup, createUser, sendMessage, telegram, type IGroup } from "../support/bot";
 
 /** Two words from the dictionary, one of them with a letter that only Russian has. */
 export const RUSSIAN_TEXT = "это хорошо";

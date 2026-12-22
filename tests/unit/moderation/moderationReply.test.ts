@@ -8,7 +8,7 @@ import {
     telegram,
     type IGroup,
 } from "../../support/bot";
-import { createChat, russianWarning, sentTo, writeRussian } from "./fixtures";
+import { createChat, russianWarning, sentTo, writeRussian } from "../fixtures";
 
 const RATE_LIMIT = { code: 429, description: "Too Many Requests: retry after 30", retryAfter: 30 };
 

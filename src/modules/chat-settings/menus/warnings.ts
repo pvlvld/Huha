@@ -9,7 +9,7 @@ import {
     updateChatSettingsParam,
 } from "../chat-settings.service";
 import { help, question, SOMETHING_WRONG } from "../chat-settings.texts";
-import { DEFAULT_CHAT_SETTINGS } from "../defaultChatSettings";
+import { DEFAULT_CHAT_SETTINGS } from "../chat-settings.defaults";
 import { ask, chatIdOf, explain, forChat, forSettings, save, switchRow } from "./chat-menu";
 
 export const warningMenu = new Menu<MyContext>("settings-alert", { autoAnswer: false })

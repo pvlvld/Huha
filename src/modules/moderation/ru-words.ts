@@ -1,5 +1,5 @@
 import { loadWords } from "../../detection";
-import { markColdStart } from "./perfMetrics";
+import { markColdStart } from "./perf-metrics.service";
 
 // The one copy in the process: the detector reads it, !t edits it.
 export const ruWords = loadWords();

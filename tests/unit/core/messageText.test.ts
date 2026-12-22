@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Message } from "@grammyjs/types";
-import { getMessageText } from "../../../src/core/messageText";
+import { getMessageText } from "../../../src/core/message-text";
 
 const text = (fields: object) => getMessageText(fields as Message);
 

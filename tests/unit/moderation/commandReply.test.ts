@@ -7,7 +7,7 @@ import {
     telegram,
     type IGroup,
 } from "../../support/bot";
-import { createChat, sentTo, writeRussian } from "./fixtures";
+import { createChat, sentTo, writeRussian } from "../fixtures";
 
 // Answers to commands go through the same path. "!ban" without an id is the shortest way to get one.
 const sendBan = (chat: IGroup, extra = {}) =>

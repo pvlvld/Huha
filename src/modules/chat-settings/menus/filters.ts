@@ -4,7 +4,7 @@ import type { MyContext } from "../../../core/context";
 import { logger } from "../../../core/logger";
 import { resetChatSettings } from "../chat-settings.service";
 import { ownerNotice, SOMETHING_WRONG } from "../chat-settings.texts";
-import { notifyOwner } from "../notifyOwner";
+import { notifyOwner } from "../notify-owner.service";
 import { chatIdOf } from "./chat-menu";
 
 export const filtersMenu = new Menu<MyContext>("settings-filters")

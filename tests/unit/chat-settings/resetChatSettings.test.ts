@@ -7,7 +7,7 @@ import {
     storedSettings,
     telegram,
 } from "../../support/bot";
-import { createChat, sentTo, writeRussian } from "./fixtures";
+import { createChat, sentTo, writeRussian } from "../fixtures";
 
 test("resetting a chat brings every setting back to its default", async () => {
     const owner = createUser();

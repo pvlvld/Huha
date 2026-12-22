@@ -4,10 +4,10 @@ import config from "../../config";
 import type { MyContext } from "../../core/context";
 import { reportError } from "../../core/errors";
 import { logger } from "../../core/logger";
-import { prepareStringForMarkdown } from "../../core/prepareStringForMarkdown";
-import { isAdminMember } from "./adminRecord";
+import { prepareStringForMarkdown } from "../../core/prepare-string-for-markdown";
+import { isAdminMember } from "./admin-record";
 import { getChatAdmins, getChatAdminsApi, getChatOwner, updateAdmins } from "./admins.service";
-import { toBotPermissions } from "./botPermissions";
+import { toBotPermissions } from "./bot-permissions.service";
 import CACHE, { forgetChat } from "./cache";
 import * as dbGroup from "./chats.repository";
 import {

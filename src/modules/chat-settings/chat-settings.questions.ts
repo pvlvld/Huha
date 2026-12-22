@@ -12,9 +12,9 @@ import {
     updateChatSettingsParam,
 } from "./chat-settings.service";
 import { answered } from "./chat-settings.texts";
-import { insertMessageTemplate } from "./insertMessageTemplates";
-import numberRangeLimiter from "./numberRangeLimiter";
-import { refuseSettings } from "./settingsAccess";
+import { insertMessageTemplate } from "./message-template.service";
+import { clamp } from "./clamp";
+import { refuseSettings } from "./settings-access.service";
 
 export type QuestionId =
     | "askAndSetUserInputReply"
@@ -146,7 +146,7 @@ export function createQuestions(api: Api) {
         ),
         question(
             "askAndSetUserInputTtl",
-            numberAs((seconds) => numberRangeLimiter(seconds, 5, 1800)),
+            numberAs((seconds) => clamp(seconds, 5, 1800)),
             async ({ value, chat_id, admin_id, ctx }) => {
                 await updateChatSettingsParam(api, chat_id, { reply_ttl: value }, admin_id);
                 ctx.reply(answered.ttl(value), { parse_mode: "MarkdownV2" }).catch(() => {});
@@ -154,7 +154,7 @@ export function createQuestions(api: Api) {
         ),
         question(
             "askAndSetUserInputThreshold",
-            numberAs((percent) => numberRangeLimiter(percent, 1, 100)),
+            numberAs((percent) => clamp(percent, 1, 100)),
             async ({ value, chat_id, admin_id, ctx }) => {
                 await updateChatSettingsParam(api, chat_id, { ru_threshold: value }, admin_id);
                 ctx.reply(answered.threshold(value), { parse_mode: "MarkdownV2" }).catch(() => {});
@@ -164,7 +164,7 @@ export function createQuestions(api: Api) {
         punishmentTime("askAndSetUserInputRuRestrictionTime", "ru_restrict_time"),
         question(
             "askAndSetChatSlowMode",
-            numberAs((minutes) => numberRangeLimiter(minutes, 0, WEEK_IN_MINUTES)),
+            numberAs((minutes) => clamp(minutes, 0, WEEK_IN_MINUTES)),
             async ({ value, chat_id, admin_id, ctx }) => {
                 await updateChatSettingsParam(api, chat_id, { slow_mode_minutes: value }, admin_id);
                 moment.locale("uk");

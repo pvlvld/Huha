@@ -1,7 +1,7 @@
 import { describe, expect, jest, test } from "bun:test";
 import type { Message, User } from "@grammyjs/types";
 import { administrator, botOwner, createUser, telegram, type IGroup } from "../../support/bot";
-import { createChat, writeRussian } from "./fixtures";
+import { createChat, writeRussian } from "../fixtures";
 
 // Admins may write in Russian while `ignore_admins` is on (the default), so a deleted message means "not an admin".
 async function isModerated(chat: IGroup, from: User, extra?: Partial<Message>): Promise<boolean> {

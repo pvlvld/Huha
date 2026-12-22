@@ -1,4 +1,4 @@
-import type { ChatSettings } from "./settings.types";
+import type { ChatSettings } from "./chat-settings.types";
 import { TtlCache } from "../../core/cache";
 
 /** The resolved settings of a chat, frozen. */

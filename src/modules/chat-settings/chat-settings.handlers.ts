@@ -1,6 +1,6 @@
 import type { NextFunction } from "grammy";
 import type { MyContext, MyGroupContext } from "../../core/context";
-import { parseCmdArgs } from "../../core/parseCmdArgs";
+import { parseCmdArgs } from "../../core/parse-cmd-args";
 import { getChatSettings, isBooleanKey, toggleSetting } from "./chat-settings.service";
 import { ruRemoveState, SETTINGS_TITLE, settingsInPrivate } from "./chat-settings.texts";
 import { mainMenu, settingsButton } from "./menus";

@@ -4,7 +4,7 @@ import type { MyContext } from "../../../core/context";
 import { getChatSettingsParam } from "../chat-settings.service";
 import type { QuestionId } from "../chat-settings.questions";
 import { question } from "../chat-settings.texts";
-import type { RestrictType } from "../defaultChatSettings";
+import type { RestrictType } from "../chat-settings.defaults";
 import {
     alertIfBotLacksRight,
     ask,

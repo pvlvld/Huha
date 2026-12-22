@@ -1,6 +1,6 @@
 import type { MyContext } from "../../core/context";
 import { logger } from "../../core/logger";
-import MessageStats from "./messageStats";
+import MessageStats from "./message-stats";
 
 /** For the bot's owner only: the module registers it behind that check. */
 export async function replyWithStats(ctx: MyContext) {

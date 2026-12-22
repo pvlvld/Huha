@@ -1,7 +1,7 @@
 import type { Message } from "@grammyjs/types";
 import type { MyGroupContext } from "../../core/context";
 import { reportError } from "../../core/errors";
-import { isReply } from "../../core/isReply";
+import { isReply } from "../../core/is-reply";
 import { BAN_FAILED, BAN_USAGE, MUTE_USAGE } from "./moderation.texts";
 import { sendMessage } from "./send-message.service";
 

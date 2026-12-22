@@ -1,6 +1,6 @@
 import type { GroupAdministratorPermissions, IChatAdmins } from "./chats.types";
 import { TtlCache } from "../../core/cache";
-import { chatSettings } from "./chatSettingsHooks";
+import { chatSettings } from "./chat-settings-hooks";
 
 /**chat_id: chat_title*/
 export type IAdminGroups = Readonly<Record<number, string>>;

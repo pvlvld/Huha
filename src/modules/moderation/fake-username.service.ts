@@ -1,5 +1,5 @@
 import type { GroupTextContext } from "../../core/context";
-import getUserNameLink from "../../core/getUsernameLink";
+import getUserNameLink from "../../core/user-link";
 import { fakeUsernameText } from "./moderation.texts";
 
 /** A link shown as "@name" that leads somewhere else, in a chat that removes those. */

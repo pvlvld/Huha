@@ -1,10 +1,10 @@
 import type { Api } from "grammy";
 import type { ChatMemberUpdated } from "grammy/types";
 import type { GroupInput, IAdminRecord, IChatAdmins } from "./chats.types";
-import { isAdminMember, toAdminMap, toAdminRecord } from "./adminRecord";
+import { isAdminMember, toAdminMap, toAdminRecord } from "./admin-record";
 import * as dbAdmin from "./admins.repository";
 import CACHE from "./cache";
-import { chatSettings } from "./chatSettingsHooks";
+import { chatSettings } from "./chat-settings-hooks";
 import { logger } from "../../core/logger";
 import { LRUCache } from "lru-cache";
 

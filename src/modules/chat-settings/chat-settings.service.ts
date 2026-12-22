@@ -9,12 +9,12 @@ import {
 } from "../chats";
 import { settingsCache } from "./cache";
 import { parseSettings, saveGroup, withoutDefaults } from "./chat-settings.repository";
-import { DEFAULT_CHAT_SETTINGS } from "./defaultChatSettings";
+import { DEFAULT_CHAT_SETTINGS } from "./chat-settings.defaults";
 import redis from "../../infra/redis";
-import { getSlowModeRestrictionKeyBase } from "./slowModeKeys";
-import { notifyOwner } from "./notifyOwner";
+import { getSlowModeRestrictionKeyBase } from "./slow-mode-keys";
+import { notifyOwner } from "./notify-owner.service";
 import { ownerNotice } from "./chat-settings.texts";
-import type { BooleanSettingKey, ChatSettings } from "./settings.types";
+import type { BooleanSettingKey, ChatSettings } from "./chat-settings.types";
 
 /** What a chat without settings of its own has. Also marks, in the cache, a chat that is not in the database. */
 const DEFAULTS = DEFAULT_CHAT_SETTINGS as ChatSettings;

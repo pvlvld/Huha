@@ -1,7 +1,7 @@
 import { describe, expect, jest, test } from "bun:test";
 import { botOwner, sendMessage, settle, telegram, type IGroup } from "../../support/bot";
 import { db } from "../../support/fakePrisma";
-import { createChat } from "./fixtures";
+import { createChat } from "../fixtures";
 
 const storedCount = (chat: IGroup) => db.groups.get(BigInt(chat.id))!.member_count;
 

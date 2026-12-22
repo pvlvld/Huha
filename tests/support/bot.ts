@@ -11,7 +11,7 @@ import type {
 } from "@grammyjs/types";
 import { createApp } from "../../src/app";
 import prisma from "../../src/infra/prisma";
-import type { ChatSettings } from "../../src/modules/chat-settings/settings.types";
+import type { ChatSettings } from "../../src/modules/chat-settings/chat-settings.types";
 import { OWNER_ID, TEST_ENV } from "./env";
 import { administrator, BOT_USER, creator, member, nextId, telegram } from "./telegram";
 

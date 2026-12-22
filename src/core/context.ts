@@ -1,7 +1,7 @@
 import type { User, Chat } from "@grammyjs/types";
 import { Context, type ChatTypeContext, type Filter, type NextFunction } from "grammy";
 import type { Conversation, ConversationFlavor } from "@grammyjs/conversations";
-import { getMessageText } from "./messageText";
+import { getMessageText } from "./message-text";
 
 export class BotContext extends Context {
     /** See `getMessageText`. grammY v2 has the same getter for text and caption only. */

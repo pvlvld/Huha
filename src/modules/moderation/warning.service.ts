@@ -3,7 +3,7 @@ import Escape from "../../core/escape";
 import { withTimeout } from "../../core/timeout";
 import { insertMessageTemplate } from "../chat-settings";
 import { deleteMessage } from "./delete-message.service";
-import { getRandomInRange } from "./getRandomInRange";
+import { getRandomInRange } from "./random";
 import { ADV_LINK } from "./moderation.texts";
 import { sendWarning } from "./send-message.service";
 import translate from "./translate.service";

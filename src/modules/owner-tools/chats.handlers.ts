@@ -3,7 +3,7 @@ import { GrammyError, type HearsContext } from "grammy";
 import config from "../../config";
 import type { MyContext, MyGroupContext } from "../../core/context";
 import { logger } from "../../core/logger";
-import { parseCmdArgs } from "../../core/parseCmdArgs";
+import { parseCmdArgs } from "../../core/parse-cmd-args";
 import prisma from "../../infra/prisma";
 import { dbAdmin, getChatAdmins } from "../chats";
 import { deleteMessage } from "../moderation";

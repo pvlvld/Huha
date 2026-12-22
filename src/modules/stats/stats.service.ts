@@ -2,7 +2,7 @@ import type { Api } from "grammy";
 import * as cron from "node-cron";
 import { logger } from "../../core/logger";
 import { dbGroup, updateGroupsMemberCount } from "../chats";
-import MessageStats from "./messageStats";
+import MessageStats from "./message-stats";
 import * as dbStats from "./stats.repository";
 
 let scheduler: cron.ScheduledTask;

@@ -2,7 +2,7 @@ import { Composer } from "grammy";
 import { bangCommands } from "../../core/commands";
 import type { MyContext } from "../../core/context";
 import { isOwner } from "../../core/permissions";
-import MessageStats from "./messageStats";
+import MessageStats from "./message-stats";
 import { replyWithStats } from "./stats.handlers";
 
 export function createStatsModule() {

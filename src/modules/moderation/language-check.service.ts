@@ -1,11 +1,11 @@
 import config from "../../config";
 import type { GroupTextContext } from "../../core/context";
 import { logger } from "../../core/logger";
-import { prepareStringForMarkdown } from "../../core/prepareStringForMarkdown";
+import { prepareStringForMarkdown } from "../../core/prepare-string-for-markdown";
 import { createDetector } from "../../detection";
 import { MessageStats } from "../stats";
-import { ruWords } from "./dictionary";
-import { markColdStart, startTimer } from "./perfMetrics";
+import { ruWords } from "./ru-words";
+import { markColdStart, startTimer } from "./perf-metrics.service";
 import { restrictMember } from "./restrict-member.service";
 import { warnAndDelete } from "./warning.service";
 

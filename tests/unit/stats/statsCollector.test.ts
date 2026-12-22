@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, jest, test } from "bun:test";
 import { bot, createGroup, createUser, settle, telegram } from "../../support/bot";
 import { db } from "../../support/fakePrisma";
-import MessageStats from "../../../src/modules/stats/messageStats";
+import MessageStats from "../../../src/modules/stats/message-stats";
 import { startStatsCollecting } from "../../../src/modules/stats/stats.service";
 
 let stopCollecting = () => {};
@@ -27,7 +27,13 @@ async function tick(ms: number): Promise<void> {
 const HOUR = 3_600_000;
 
 function storeDay(day: string, total_messages: number, deleted_messages = 0): void {
-    db.stats.set(day, { day: new Date(day), total_messages, deleted_messages, groups: 1, users: 10 });
+    db.stats.set(day, {
+        day: new Date(day),
+        total_messages,
+        deleted_messages,
+        groups: 1,
+        users: 10,
+    });
 }
 
 test("the first run of a day stores what was counted so far", async () => {
@@ -82,7 +88,11 @@ test("after a restart, stored messages are lost when more new ones came before t
 });
 
 test("at midnight in Kyiv the counters restart and member counts are refreshed", async () => {
-    const group = await createGroup({ owner: createUser(), settings: { gif: false }, memberCount: 10 });
+    const group = await createGroup({
+        owner: createUser(),
+        settings: { gif: false },
+        memberCount: 10,
+    });
     telegram.addChat({ info: group, members: new Map(), memberCount: 42 });
     MessageStats.add_msg(100);
 

@@ -1,5 +1,5 @@
 import { beforeEach, expect, setSystemTime, test } from "bun:test";
-import MessageStats from "../../../src/modules/stats/messageStats";
+import MessageStats from "../../../src/modules/stats/message-stats";
 
 beforeEach(() => {
     setSystemTime(new Date("2030-01-31T09:00:00"));

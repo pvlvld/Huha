@@ -3,8 +3,8 @@ import type { MyContext } from "../../../core/context";
 import { logger } from "../../../core/logger";
 import { formatChat, getChatSettings, setChatSettings } from "../chat-settings.service";
 import { help, ownerNotice } from "../chat-settings.texts";
-import { notifyOwner } from "../notifyOwner";
-import { getAdminGroups } from "../settingsAccess";
+import { notifyOwner } from "../notify-owner.service";
+import { getAdminGroups } from "../settings-access.service";
 import { explain, forChat } from "./chat-menu";
 
 export const copyMenu = new Menu<MyContext>("settings-copy", { autoAnswer: false }).dynamic(

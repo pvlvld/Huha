@@ -1,7 +1,7 @@
 import { type Api, Composer } from "grammy";
 import { bangCommands, hasExtraText } from "../../core/commands";
 import type { MyContext, MyGroupContext } from "../../core/context";
-import { answerCallbackQueryIfNotAnswered } from "../../core/middlewares/answerCallbackQuery";
+import { answerCallbackQueryIfNotAnswered } from "../../core/middlewares/answer-callback-query";
 import { isOwner } from "../../core/permissions";
 import { isFromAdmin } from "../chats";
 import {
@@ -13,7 +13,7 @@ import {
 import { createQuestions } from "./chat-settings.questions";
 import { chatSettingsForChats } from "./chat-settings.service";
 import { mainMenu, settingsButton } from "./menus";
-import { settingsAccessGuard } from "./settingsAccessGuard";
+import { settingsAccessGuard } from "./settings-access.middleware";
 
 export function createChatSettingsModule({ api }: { api: Api }) {
     /** The conversations that ask for a setting's value. Needs the conversations plugin in front. */

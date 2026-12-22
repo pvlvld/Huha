@@ -1,7 +1,7 @@
 import { describe, expect, setSystemTime, test } from "bun:test";
 import type { User } from "@grammyjs/types";
 import { createUser, editMessage, sendMessage, telegram, type IGroup } from "../../support/bot";
-import { BANNED_STICKER, createChat, RUSSIAN_TEXT, sentTo, writeRussian } from "./fixtures";
+import { BANNED_STICKER, createChat, RUSSIAN_TEXT, sentTo, writeRussian } from "../fixtures";
 
 const NOW = new Date("2030-05-01T12:00:00Z");
 const nowSeconds = NOW.getTime() / 1000;

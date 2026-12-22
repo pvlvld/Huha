@@ -4,7 +4,7 @@ import { describeIntegration, eventually } from "../support/integration";
 import { newAdmin, newGroup } from "./records";
 import * as dbAdmin from "../../src/modules/chats/admins.repository";
 import * as dbGroup from "../../src/modules/chats/chats.repository";
-import { updateGroupsMemberCount } from "../../src/modules/chats/memberCount";
+import { updateGroupsMemberCount } from "../../src/modules/chats/member-count.service";
 import prisma from "../../src/infra/prisma";
 
 describeIntegration("group rows in Postgres", () => {

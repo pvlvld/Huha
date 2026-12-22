@@ -1,9 +1,9 @@
 export { createChatsModule } from "./chats.module";
 export { getChatAdmins, getChatOwner, refreshChatAdmins } from "./admins.service";
 export { isFromAdmin } from "./permissions";
-export { getBotPermissions } from "./botPermissions";
-export { getChatMemberCount, updateGroupsMemberCount } from "./memberCount";
-export { connectChatSettings } from "./chatSettingsHooks";
+export { getBotPermissions } from "./bot-permissions.service";
+export { getChatMemberCount, updateGroupsMemberCount } from "./member-count.service";
+export { connectChatSettings } from "./chat-settings-hooks";
 export { adminChatsCache, type IAdminGroups } from "./cache";
 export * as dbAdmin from "./admins.repository";
 export * as dbGroup from "./chats.repository";

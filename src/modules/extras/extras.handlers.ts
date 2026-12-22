@@ -3,9 +3,9 @@ import config from "../../config";
 import type { MyContext, MyGroupContext } from "../../core/context";
 import { reportError } from "../../core/errors";
 import Escape from "../../core/escape";
-import getUserNameLink from "../../core/getUsernameLink";
+import getUserNameLink from "../../core/user-link";
 import { logger } from "../../core/logger";
-import { getMessageText } from "../../core/messageText";
+import { getMessageText } from "../../core/message-text";
 import { deleteMessage, sendMessage } from "../moderation";
 import {
     generatedBy,
@@ -15,7 +15,7 @@ import {
     UKRAINIAN_TELEGRAM,
     UNKNOWN_NAME,
 } from "./extras.texts";
-import { ukrainianFromEnglishKeyboard } from "./ukrainianFromEnglishKeyboard";
+import { ukrainianFromEnglishKeyboard } from "./keyboard-layout";
 
 /** Rewrites the replied message, typed with the wrong keyboard layout. */
 export function fixKeyboardLayout(ctx: HearsContext<MyContext>) {

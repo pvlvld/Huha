@@ -1,4 +1,4 @@
-import type { DEFAULT_CHAT_SETTINGS } from "./defaultChatSettings";
+import type { DEFAULT_CHAT_SETTINGS } from "./chat-settings.defaults";
 
 type Defaults = typeof DEFAULT_CHAT_SETTINGS;
 

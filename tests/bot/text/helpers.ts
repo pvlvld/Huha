@@ -1,5 +1,5 @@
 import type { Message, User } from "@grammyjs/types";
-import type { ChatSettings } from "../../../src/modules/chat-settings/settings.types";
+import type { ChatSettings } from "../../../src/modules/chat-settings/chat-settings.types";
 import {
     createGroup,
     createUser,

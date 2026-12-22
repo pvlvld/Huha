@@ -1,20 +1,18 @@
 import { describe, expect, test } from "bun:test";
-import { getRandomInRange } from "../../../src/modules/moderation/getRandomInRange";
-import numberRangeLimiter from "../../../src/modules/chat-settings/numberRangeLimiter";
-import { stringify } from "../../../src/core/stringify";
+import { getRandomInRange } from "../../src/modules/moderation/random";
+import { clamp } from "../../src/modules/chat-settings/clamp";
+import { stringify } from "../../src/core/stringify";
 
-describe("numberRangeLimiter", () => {
+describe("clamp", () => {
     test("moves a number outside the range to the nearest end and keeps the rest", () => {
-        const limited = [-5, 0, 1, 50, 100, 101, Infinity].map((n) =>
-            numberRangeLimiter(n, 1, 100),
-        );
+        const limited = [-5, 0, 1, 50, 100, 101, Infinity].map((n) => clamp(n, 1, 100));
 
         expect(limited).toEqual([1, 1, 1, 50, 100, 100, 100]);
     });
 
     // Conversations convert user input with Number(), so they have to reject text themselves.
     test("does not replace NaN", () => {
-        expect(numberRangeLimiter(NaN, 1, 100)).toBeNaN();
+        expect(clamp(NaN, 1, 100)).toBeNaN();
     });
 });
 

@@ -6,7 +6,7 @@ import { getBotPermissions } from "../../chats";
 import type { QuestionId } from "../chat-settings.questions";
 import { getChatSettings, toggleSetting, updateChatSettingsParam } from "../chat-settings.service";
 import { BOT_LACKS_RIGHT, SOMETHING_WRONG } from "../chat-settings.texts";
-import type { BooleanSettingKey, ChatSettings } from "../settings.types";
+import type { BooleanSettingKey, ChatSettings } from "../chat-settings.types";
 
 export type Click = (ctx: Filter<MyContext, "callback_query:data"> & MenuFlavor) => unknown;
 

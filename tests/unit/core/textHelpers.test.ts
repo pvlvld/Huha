@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { bangCommands } from "../../../src/core/commands";
-import { parseCmdArgs } from "../../../src/core/parseCmdArgs";
-import { prepareStringForMarkdown } from "../../../src/core/prepareStringForMarkdown";
+import { parseCmdArgs } from "../../../src/core/parse-cmd-args";
+import { prepareStringForMarkdown } from "../../../src/core/prepare-string-for-markdown";
 
 describe("parseCmdArgs", () => {
     test("returns the words after the command, whatever whitespace is between them", () => {

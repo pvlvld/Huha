@@ -5,7 +5,7 @@ import {
     markColdStart,
     resetMetrics,
     startTimer,
-} from "../../../src/modules/moderation/perfMetrics";
+} from "../../../src/modules/moderation/perf-metrics.service";
 
 let clock: ReturnType<typeof spyOn>;
 let now = 0;

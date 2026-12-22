@@ -6,8 +6,8 @@ import {
     getChatAdmins,
     getChatMemberCount,
 } from "../chats";
-import { DEFAULT_CHAT_SETTINGS } from "./defaultChatSettings";
-import type { ChatSettings } from "./settings.types";
+import { DEFAULT_CHAT_SETTINGS } from "./chat-settings.defaults";
+import type { ChatSettings } from "./chat-settings.types";
 
 /** Keeps the known settings of the right type, so that one bad key does not cost the chat all the others. */
 export function parseSettings(json_string: string | null): Partial<ChatSettings> {

@@ -20,13 +20,20 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const REFUSED = { code: 400, description: "Bad Request: member list is inaccessible" };
 
-const adminIds = async (group: IGroup) => [...(await getChatAdmins(bot.api, BigInt(group.id))).values()].map((admin) => Number(admin.id));
+const adminIds = async (group: IGroup) =>
+    [...(await getChatAdmins(bot.api, BigInt(group.id))).values()].map((admin) => Number(admin.id));
 const storedAdminIds = (group: IGroup) =>
-    [...db.links.values()].filter((link) => link.groupId === BigInt(group.id)).map((link) => Number(link.adminId));
+    [...db.links.values()]
+        .filter((link) => link.groupId === BigInt(group.id))
+        .map((link) => Number(link.adminId));
 
 describe("admins of a chat", () => {
     test("come from Telegram the first time, without bots, and are saved", async () => {
-        const owner = createUser({ first_name: "Taras", last_name: "Koval", username: "taras_test" });
+        const owner = createUser({
+            first_name: "Taras",
+            last_name: "Koval",
+            username: "taras_test",
+        });
         const moderator = createUser({ first_name: "Olena" });
         const cannotDelete = createUser();
         const cannotRestrict = createUser();
@@ -59,9 +66,13 @@ describe("admins of a chat", () => {
             expect.objectContaining({ id: BigInt(cannotDelete.id), has_moder_perm: false }),
             expect.objectContaining({ id: BigInt(cannotRestrict.id), has_moder_perm: false }),
         ];
-        expect([...(await getChatAdmins(bot.api, BigInt(group.id))).values()]).toEqual(expected as never);
+        expect([...(await getChatAdmins(bot.api, BigInt(group.id))).values()]).toEqual(
+            expected as never,
+        );
         await settle();
-        expect(storedAdminIds(group)).toEqual([owner, moderator, cannotDelete, cannotRestrict].map((user) => user.id));
+        expect(storedAdminIds(group)).toEqual(
+            [owner, moderator, cannotDelete, cannotRestrict].map((user) => user.id),
+        );
     });
 
     test("are remembered for six hours", async () => {
@@ -184,7 +195,12 @@ describe("a forced refresh of admins", () => {
         const promote = () =>
             telegram.addChat({
                 info: group,
-                members: new Map([creator(owner), administrator(promoted)].map((admin) => [admin.user.id, admin])),
+                members: new Map(
+                    [creator(owner), administrator(promoted)].map((admin) => [
+                        admin.user.id,
+                        admin,
+                    ]),
+                ),
                 memberCount: 10,
             });
         promote();
@@ -226,7 +242,10 @@ describe("changes of admins reported by Telegram", () => {
                 new_chat_member: (promoted ? administrator(user) : member(user)) as never,
             },
         });
-    const setMembers = (group: IGroup, ...admins: ReturnType<typeof creator | typeof administrator>[]) =>
+    const setMembers = (
+        group: IGroup,
+        ...admins: ReturnType<typeof creator | typeof administrator>[]
+    ) =>
         telegram.addChat({
             info: group,
             members: new Map(admins.map((admin) => [admin.user.id, admin])),
@@ -247,7 +266,11 @@ describe("changes of admins reported by Telegram", () => {
 
     test("are all kept when two arrive at once", async () => {
         const [owner, first, second] = [createUser(), createUser(), createUser()];
-        const group = await createGroup({ owner, admins: [first, second], settings: { gif: false } });
+        const group = await createGroup({
+            owner,
+            admins: [first, second],
+            settings: { gif: false },
+        });
         await adminIds(group);
 
         await Promise.all([change(group, first, false), change(group, second, false)]);

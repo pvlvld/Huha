@@ -1,9 +1,9 @@
 import type { HearsContext } from "grammy";
 import type { MyContext, MyGroupContext } from "../../core/context";
 import { reportError } from "../../core/errors";
-import { isReply } from "../../core/isReply";
+import { isReply } from "../../core/is-reply";
 import { logger } from "../../core/logger";
-import { parseCmdArgs } from "../../core/parseCmdArgs";
+import { parseCmdArgs } from "../../core/parse-cmd-args";
 import { parseTargetId, RU_STICKERS, ruWords } from "../moderation";
 import { DONE } from "./owner-tools.texts";
 

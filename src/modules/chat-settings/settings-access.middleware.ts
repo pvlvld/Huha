@@ -1,6 +1,6 @@
 import type { NextFunction } from "grammy";
 import type { MyContext } from "../../core/context";
-import { settingsRefusal } from "./settingsAccess";
+import { settingsRefusal } from "./settings-access.service";
 import { mainMenu } from "./menus";
 import { chatIdOf } from "./menus/chat-menu";
 

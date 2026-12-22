@@ -6,8 +6,8 @@ import { settingsCache } from "../../../src/modules/chat-settings/cache";
 // Forgetting a chat clears its settings too: chat-settings connects that when it loads.
 import { chatSettingsForChats } from "../../../src/modules/chat-settings/chat-settings.service";
 import { connectChatSettings } from "../../../src/modules/chats";
-import { DEFAULT_CHAT_SETTINGS } from "../../../src/modules/chat-settings/defaultChatSettings";
-import type { ChatSettings } from "../../../src/modules/chat-settings/settings.types";
+import { DEFAULT_CHAT_SETTINGS } from "../../../src/modules/chat-settings/chat-settings.defaults";
+import type { ChatSettings } from "../../../src/modules/chat-settings/chat-settings.types";
 
 connectChatSettings(chatSettingsForChats);
 

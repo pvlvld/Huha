@@ -4,7 +4,11 @@ import config from "../../../config";
 import type { MyContext } from "../../../core/context";
 import { getBotPermissions } from "../../chats";
 import { BOT_MUST_BE_ADMIN, NO_SETTINGS_RIGHTS, noChatsHelp } from "../chat-settings.texts";
-import { getAdminGroups, hasGroupsWithoutRights, verifyGroupAdmin } from "../settingsAccess";
+import {
+    getAdminGroups,
+    hasGroupsWithoutRights,
+    verifyGroupAdmin,
+} from "../settings-access.service";
 import { explain } from "./chat-menu";
 
 export const mainMenu = new Menu<MyContext>("settings-main", { autoAnswer: false })

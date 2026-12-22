@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { ukrainianFromEnglishKeyboard } from "../../src/modules/extras/ukrainianFromEnglishKeyboard";
+import { ukrainianFromEnglishKeyboard } from "../../../src/modules/extras/keyboard-layout";
 
 describe("ukrainianFromEnglishKeyboard", () => {
     test("restores Ukrainian text typed with the English layout on", () => {

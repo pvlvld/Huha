@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import translate from "../../../src/modules/moderation/translate.service";
 import { createUser, sendMessage } from "../../support/bot";
 import { stubHttp } from "../../support/network";
-import { createChat, sentTo } from "./fixtures";
+import { createChat, sentTo } from "../fixtures";
 
 const GOOGLE = "https://translate.google.com/translate_a/";
 const PEREVOD = "https://perevod.i.ua/";

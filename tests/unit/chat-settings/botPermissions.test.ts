@@ -11,9 +11,9 @@ import {
     storedSettings,
     telegram,
 } from "../../support/bot";
-import { DEFAULT_CHAT_SETTINGS } from "../../../src/modules/chat-settings/defaultChatSettings";
-import type { ChatSettings } from "../../../src/modules/chat-settings/settings.types";
-import { createChat } from "./fixtures";
+import { DEFAULT_CHAT_SETTINGS } from "../../../src/modules/chat-settings/chat-settings.defaults";
+import type { ChatSettings } from "../../../src/modules/chat-settings/chat-settings.types";
+import { createChat } from "../fixtures";
 
 /** Opens the settings of a new chat and walks through its submenus. */
 async function openSettings(

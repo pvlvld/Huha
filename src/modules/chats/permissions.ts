@@ -1,7 +1,7 @@
 import type { MyGroupContext } from "../../core/context";
 import { isOwner } from "../../core/permissions";
 import { getChatAdmins } from "./admins.service";
-import { getLinkedChannel } from "./getLinkedChannel";
+import { getLinkedChannel } from "./linked-channel.service";
 
 /** The bot owner, a moderating admin, the chat itself or its linked channel. */
 export async function isFromAdmin(ctx: MyGroupContext): Promise<boolean> {
