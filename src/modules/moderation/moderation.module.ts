@@ -1,19 +1,23 @@
-import { Composer, type Filter } from "grammy";
+import { Composer, type Filter, type MiddlewareFn } from "grammy";
 import { bangCommands } from "../../core/commands";
 import type { GroupTextContext, MyContext, MyGroupContext } from "../../core/context";
-import { banUser, parseTargetId } from "./banUser";
-import { gifHandler } from "./gifHandler";
-import { muteUser } from "./muteUser";
-import { newChatMemberHandler } from "./newChatMemberHandler";
+import { banUser, muteUser, unbanUser } from "./commands.handlers";
+import { gifHandler, stickerHandler } from "./media.handlers";
 import { mayBan, mayMute } from "./permissions";
-import reply_moderation_menu from "./reply-moderation";
-import { stickerHandler } from "./stickerHandler";
-import { textHandler } from "./textHandler";
-import { userHandler } from "./userHandler";
+import { isSpamUrlMessage } from "./spam-links.service";
+import { textHandler } from "./text.handlers";
+import { newChatMemberHandler, userHandler } from "./user.handlers";
+import warningButtons from "./warning-buttons.menu";
 
-export function createModerationModule() {
+export interface IModerationDeps {
+    /** Runs between the checks of a text, see `textHandler`. It must not send the message further. */
+    textReactions: Composer<MyContext>;
+}
+
+export function createModerationModule({ textReactions }: IModerationDeps) {
+    const reactions: MiddlewareFn<MyContext> = textReactions.middleware();
     const menus = new Composer<MyContext>();
-    menus.chatType(["group", "supergroup"]).use(reply_moderation_menu);
+    menus.chatType(["group", "supergroup"]).use(warningButtons);
 
     const commands = new Composer<MyContext>();
     const groupCommands = commands.chatType(["group", "supergroup"]);
@@ -23,17 +27,7 @@ export function createModerationModule() {
                 await banUser(ctx);
                 ctx.deleteMessage();
             },
-            unban: async (ctx) => {
-                const targetId = parseTargetId(ctx.txt!, ctx.msg);
-                if (!targetId) return;
-                // Without `only_if_banned` Telegram removes a member who is not banned.
-                const unban =
-                    targetId < 0
-                        ? ctx.unbanChatSenderChat(targetId)
-                        : ctx.unbanChatMember(targetId, { only_if_banned: true });
-                unban.catch((e) => {});
-                ctx.deleteMessage();
-            },
+            unban: async (ctx) => unbanUser(ctx),
         }),
     );
     groupCommands.use(
@@ -51,8 +45,8 @@ export function createModerationModule() {
     gm.on("message:new_chat_members", async (ctx) => newChatMemberHandler(ctx));
 
     gm.on(["::url", "edited_message::url"], async (ctx, next) => {
-        if (ctx.txt?.includes("opensea.io/collection/trumpbased/overview")) {
-            ctx.deleteMessage().catch((e) => {});
+        if (isSpamUrlMessage(ctx)) {
+            ctx.deleteMessage().catch(() => {});
             return;
         }
         await next();
@@ -65,7 +59,7 @@ export function createModerationModule() {
             // A captioned GIF never reaches the ":animation" handler below.
             if (ctx.msg.animation && (await gifHandler(ctx as Filter<typeof ctx, ":animation">)))
                 return;
-            if (await textHandler(ctx as GroupTextContext)) return;
+            if (await textHandler(ctx as GroupTextContext, reactions)) return;
             userHandler(ctx);
         },
     );

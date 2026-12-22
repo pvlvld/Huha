@@ -4,7 +4,7 @@ import { createGroup, createUser, sendMessage, telegram, type IGroup } from "../
 
 /** Two words from the dictionary, one of them with a letter that only Russian has. */
 export const RUSSIAN_TEXT = "это хорошо";
-/** A pack from src/modules/moderation/restricted.stickers.ts. */
+/** A pack from data/blocked_sticker_sets.txt. */
 export const BANNED_STICKER = {
     file_id: "sticker",
     file_unique_id: "sticker",
