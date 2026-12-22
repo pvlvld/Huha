@@ -92,9 +92,8 @@ describe("one-letter prepositions (ru_preposition)", () => {
         expect(await caughtWords(text, on)).toEqual([]);
     });
 
-    // BUG?: the village pattern knows only the letters А-Я, which do not include І, Ї, Є and Ґ.
-    test("takes the abbreviation before a village name in «І» for a preposition", async () => {
-        expect(await caughtWords("їдемо в район с.Іванків завтра", on)).toEqual(["с"]);
+    test.each(["Іванків", "Єрки", "Їжаківка", "Ґданськ"])("ignores the abbreviation before «%s»", async (village) => {
+        expect(await caughtWords(`їдемо в район с.${village} завтра`, on)).toEqual([]);
     });
 
     // BUG?: removing smiles also cuts the last letter of any word that ends in "с" before ":" or ")",
