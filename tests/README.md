@@ -12,7 +12,7 @@ You need [Bun](https://bun.sh) on your `PATH` and installed dependencies (`bun i
 | `bun run test`             | Everything that needs no services. Integration tests are shown as skipped |
 | `bun run test:integration` | `tests/integration` against local Postgres and Redis                      |
 | `bun run test:coverage`    | `bun run test` with a coverage table                                      |
-| `bun run test:typecheck`   | Type-checks tests together with `src`                                     |
+| `bun run typecheck`        | Type-checks tests together with `src`                                     |
 
 One file: `bun test --isolate tests/bot/toggleSetting.test.ts`. **Always pass `--isolate`** (or `--parallel`, which
 implies it): the bot is a singleton, and bunfig.toml has no option for this. Without the flag every test fails with a hint.
