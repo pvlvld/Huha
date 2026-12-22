@@ -1,6 +1,6 @@
 import { DADDY } from "../consts/const";
 import { parseCmdArgs } from "../helpers/parseCmdArgs";
-import { ruWords } from "../trie/ruWords";
+import { ruWords } from "../dictionary";
 import { Context } from "grammy";
 
 export function trieCommand(ctx: Context) {
