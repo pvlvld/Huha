@@ -14,8 +14,6 @@ export const TEST_ENV = {
     DADDY: String(OWNER_ID),
     // Any non-empty value turns on logging in src/db.
     DEBUG: "",
-    // Without it, utils/getPublicIP.ts asks an external service.
-    IP: "127.0.0.1",
     PRIVILEGED_CHAT_ID: String(PRIVILEGED_CHAT_ID),
     HEART_REACTION_USER_IDS: String(HEART_USER_ID),
     AUTHOR_USERNAME,

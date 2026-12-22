@@ -1,6 +1,6 @@
 import config from "../config";
-import { getChatAdmins } from "../helpers/chatSettings";
-import { getLinkedChannel } from "../helpers/getLinkedChannel";
+import { getChatAdmins } from "../modules/chat-settings/chatSettings";
+import { getLinkedChannel } from "../modules/chats/getLinkedChannel";
 import type { MyContext, MyGroupContext } from "./context";
 
 export const isOwner = (ctx: MyContext) => ctx.from?.id === config.DADDY;

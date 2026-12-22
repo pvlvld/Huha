@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, jest, test } from "bun:test";
-import type { AdminInputWithPerm } from "../../../src/types/db";
+import type { AdminInputWithPerm } from "../../../src/modules/chats/db.types";
 import CACHE from "../../../src/core/cache";
-import { DEFAULT_CHAT_SETTINGS } from "../../../src/consts/defaultChatSettings";
-import type { ChatSettings } from "../../../src/types/settings";
+import { DEFAULT_CHAT_SETTINGS } from "../../../src/modules/chat-settings/defaultChatSettings";
+import type { ChatSettings } from "../../../src/modules/chat-settings/settings.types";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;

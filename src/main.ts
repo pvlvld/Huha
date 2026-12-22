@@ -4,7 +4,7 @@ import { createApp } from "./app";
 import config from "./config";
 import { logger } from "./core/logger";
 import prisma from "./infra/prisma";
-import { markColdStart } from "./utils/perfMetrics";
+import { markColdStart } from "./modules/moderation/perfMetrics";
 
 process.on("uncaughtException", function (err) {
     logger.error(err);

@@ -1,5 +1,5 @@
 import { describe, expect, jest, test } from "bun:test";
-import {  } from "../../../src/helpers/slowMode";
+import {  } from "../../../src/modules/moderation/slowMode";
 import { bot, createGroup, createUser, sendMessage, settle, storedSettings, telegram, type IGroup } from "../../support/bot";
 import { breakDatabase, db } from "../../support/fakePrisma";
 import {
@@ -10,7 +10,7 @@ import {
     setChatSettings,
     toggleSetting,
     updateChatSettingsParam,
-} from "../../../src/helpers/chatSettings";
+} from "../../../src/modules/chat-settings/chatSettings";
 
 const idOf = (group: IGroup) => BigInt(group.id);
 const storedRow = (group: IGroup) => db.groups.get(idOf(group));

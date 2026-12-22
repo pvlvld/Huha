@@ -1,5 +1,4 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { getPublicIP } from "../../../src/utils/getPublicIP";
 import { TEST_ENV } from "../../support/env";
 import { stubHttp } from "../../support/network";
 
@@ -8,30 +7,6 @@ afterEach(() => void Object.assign(process.env, TEST_ENV));
 let copies = 0;
 /** A new copy of a module that reads the environment while it loads. */
 const load = (path: string) => import(`${path}?copy=${++copies}`);
-
-describe("getPublicIP", () => {
-    const SERVICE = "https://ifconfig.me/ip";
-
-    test("prefers the IP variable and then makes no request", async () => {
-        process.env.IP = "192.0.2.10";
-
-        expect(await getPublicIP()).toBe("192.0.2.10");
-    });
-
-    test("asks the external service when the variable is not set", async () => {
-        delete process.env.IP;
-        stubHttp(SERVICE, () => new Response("192.0.2.20"));
-
-        expect(await getPublicIP()).toBe("192.0.2.20");
-    });
-
-    test("fails instead of returning an error page", async () => {
-        delete process.env.IP;
-        stubHttp(SERVICE, () => new Response("<html>Bad gateway</html>", { status: 502 }));
-
-        await expect(getPublicIP()).rejects.toThrow("Can`t get an ip");
-    });
-});
 
 describe("cfg", () => {
     const loadCfg = async () => (await load("../../../src/config/index.ts")).default;

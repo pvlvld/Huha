@@ -1,11 +1,14 @@
 import { expect, test } from "bun:test";
-import { restrictUserInSlowMode, isUserSlowModeRestricted } from "../../src/helpers/slowMode";
+import {
+    restrictUserInSlowMode,
+    isUserSlowModeRestricted,
+} from "../../src/modules/moderation/slowMode";
 import { bot, createGroup, createUser, sendMessage, telegram } from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
 import {
     getSlowModeRestrictionKey,
     getSlowModeRestrictionKeyBase,
-} from "../../src/helpers/slowMode";
+} from "../../src/modules/moderation/slowMode";
 import redis from "../../src/infra/redis";
 
 const ONE_WEEK_IN_MINUTES = 7 * 24 * 60;

@@ -1,7 +1,7 @@
 import type { User, Chat } from "@grammyjs/types";
 import { Context, type ChatTypeContext, type Filter, type NextFunction } from "grammy";
 import type { Conversation, ConversationFlavor } from "@grammyjs/conversations";
-import type { ChatSettings } from "../types/settings";
+import type { ChatSettings } from "../modules/chat-settings/settings.types";
 import { getMessageText } from "./messageText";
 
 export class BotContext extends Context {

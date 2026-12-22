@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { getCommandRegExp } from "../../../src/core/commands";
-import { parseCmdArgs } from "../../../src/helpers/parseCmdArgs";
-import { prepareStringForMarkdown } from "../../../src/helpers/prepareStringForMarkdown";
+import { parseCmdArgs } from "../../../src/core/parseCmdArgs";
+import { prepareStringForMarkdown } from "../../../src/core/prepareStringForMarkdown";
 
 describe("getCommandRegExp", () => {
     test("matches a !command at the start of the text, in any letter case", () => {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import Escape from "../../../src/utils/escape";
-import getUserNameLink from "../../../src/utils/getUsernameLink";
+import Escape from "../../../src/core/escape";
+import getUserNameLink from "../../../src/core/getUsernameLink";
 
 describe("Escape", () => {
     test("html turns markup into plain text", () => {

@@ -2,11 +2,11 @@ import { beforeEach, expect, test } from "bun:test";
 import { bot, botOwner, createGroup, createUser, sendMessage, telegram } from "../../support/bot";
 import { breakDatabase } from "../../support/fakePrisma";
 import { OWNER_ID } from "../../support/env";
-import * as dbAdmin from "../../../src/db/admin";
-import * as dbGroup from "../../../src/db/group";
-import * as dbStats from "../../../src/db/stats";
-import { getChatAdmins } from "../../../src/helpers/chatSettings";
-import { getChatSettings } from "../../../src/helpers/chatSettings";
+import * as dbAdmin from "../../../src/modules/chats/admin";
+import * as dbGroup from "../../../src/modules/chats/group";
+import * as dbStats from "../../../src/modules/stats/stats";
+import { getChatAdmins } from "../../../src/modules/chat-settings/chatSettings";
+import { getChatSettings } from "../../../src/modules/chat-settings/chatSettings";
 
 const GROUP = { id: -1001n, name: "Book club", username: null, settings: "{}", member_count: 1 };
 const ADMIN = { id: 1n, name: "Olena", username: null, status: "administrator", has_moder_perm: true } as const;

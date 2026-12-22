@@ -1,5 +1,5 @@
 import { nextId } from "../support/telegram";
-import type { AdminInputWithPerm, GroupInput } from "../../src/types/db";
+import type { AdminInputWithPerm, GroupInput } from "../../src/modules/chats/db.types";
 
 /** Rows in the shape src/db expects, with ids that no other test uses. */
 export function newGroup(overrides: Partial<GroupInput> = {}): GroupInput {

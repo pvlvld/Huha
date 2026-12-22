@@ -1,12 +1,12 @@
 import { expect, test } from "bun:test";
 import { bot, createGroup, createUser, storedSettings } from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
-import * as dbGroup from "../../src/db/group";
+import * as dbGroup from "../../src/modules/chats/group";
 import {
     getChatSettings,
     toggleSetting,
     updateChatSettingsParam,
-} from "../../src/helpers/chatSettings";
+} from "../../src/modules/chat-settings/chatSettings";
 import CACHE from "../../src/core/cache";
 
 describeIntegration("chat settings in Postgres", () => {

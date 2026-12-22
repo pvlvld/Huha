@@ -3,10 +3,10 @@ import { bot, createGroup, createUser } from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
 import { services } from "../support/mode";
 import { newAdmin, newGroup } from "./records";
-import * as dbAdmin from "../../src/db/admin";
-import * as dbGroup from "../../src/db/group";
-import { getChatAdminsCache } from "../../src/helpers/getChatAdmins";
-import { getChatSettings } from "../../src/helpers/chatSettings";
+import * as dbAdmin from "../../src/modules/chats/admin";
+import * as dbGroup from "../../src/modules/chats/group";
+import { getChatAdminsCache } from "../../src/modules/chats/getChatAdmins";
+import { getChatSettings } from "../../src/modules/chat-settings/chatSettings";
 
 /**
  * Forces the race instead of hoping for it. Another connection inserts a row without committing, so queries

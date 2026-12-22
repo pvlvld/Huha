@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import { getRandomInRange } from "../../../src/utils/getRandomInRange";
-import numberRangeLimiter from "../../../src/utils/numberRangeLimiter";
-import { stringify } from "../../../src/utils/stringify";
+import { getRandomInRange } from "../../../src/modules/moderation/getRandomInRange";
+import numberRangeLimiter from "../../../src/modules/chat-settings/numberRangeLimiter";
+import { stringify } from "../../../src/core/stringify";
 
 describe("numberRangeLimiter", () => {
     test("moves a number outside the range to the nearest end and keeps the rest", () => {

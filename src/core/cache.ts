@@ -1,7 +1,7 @@
 import { LRUCache } from "lru-cache";
-import type { IChatAdmins } from "../types/db";
-import type { GroupAdministratorPermissions } from "../types/chatAdmin";
-import type { ChatSettings } from "../types/settings";
+import type { IChatAdmins } from "../modules/chats/db.types";
+import type { GroupAdministratorPermissions } from "../modules/chats/chatAdmin.types";
+import type { ChatSettings } from "../modules/chat-settings/settings.types";
 
 /**
  * Values are shared, never copied: nobody may change what they get or give. Lifetimes are in seconds,

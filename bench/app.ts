@@ -9,7 +9,7 @@ export const detectionTimes: number[] = [];
 
 // The bot times the check itself with this module; here the same two points are recorded precisely.
 // It must be mocked before the bot is imported.
-mock.module("../src/utils/perfMetrics", () => ({
+mock.module("../src/modules/moderation/perfMetrics", () => ({
     markColdStart: () => {},
     startTimer: () => {
         const start = Bun.nanoseconds();

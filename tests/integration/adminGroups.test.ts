@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test";
-import { restrictUserInSlowMode, isUserSlowModeRestricted } from "../../src/helpers/slowMode";
+import {
+    restrictUserInSlowMode,
+    isUserSlowModeRestricted,
+} from "../../src/modules/moderation/slowMode";
 import {
     bot,
     botOwner,
@@ -10,9 +13,9 @@ import {
     storedSettings,
 } from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
-import { getAdminGroups } from "../../src/helpers/settingsAccess";
-import * as dbAdmin from "../../src/db/admin";
-import * as dbGroup from "../../src/db/group";
+import { getAdminGroups } from "../../src/modules/chat-settings/settingsAccess";
+import * as dbAdmin from "../../src/modules/chats/admin";
+import * as dbGroup from "../../src/modules/chats/group";
 import redis from "../../src/infra/redis";
 
 describeIntegration("admins and groups in Postgres", () => {

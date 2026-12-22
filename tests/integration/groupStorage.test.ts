@@ -2,8 +2,8 @@ import { beforeEach, expect, test } from "bun:test";
 import { bot, createGroup, createUser, telegram } from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
 import { newAdmin, newGroup } from "./records";
-import * as dbAdmin from "../../src/db/admin";
-import * as dbGroup from "../../src/db/group";
+import * as dbAdmin from "../../src/modules/chats/admin";
+import * as dbGroup from "../../src/modules/chats/group";
 import prisma from "../../src/infra/prisma";
 
 describeIntegration("group rows in Postgres", () => {

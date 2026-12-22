@@ -1,5 +1,5 @@
 import { describe, expect, spyOn, test } from "bun:test";
-import type { ChatSettings } from "../../../src/types/settings";
+import type { ChatSettings } from "../../../src/modules/chat-settings/settings.types";
 import {
     buttons,
     clickButton,

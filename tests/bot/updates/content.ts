@@ -7,8 +7,8 @@ import type {
     Sticker,
     User,
 } from "@grammyjs/types";
-import { RU_GIFS } from "../../../src/consts/restricted.gifs";
-import { RU_STICKERS } from "../../../src/consts/restricted.stickers";
+import { RU_GIFS } from "../../../src/modules/moderation/restricted.gifs";
+import { RU_STICKERS } from "../../../src/modules/moderation/restricted.stickers";
 import { createUser, sendUpdate, telegram, type IGroup } from "../../support/bot";
 import { stubHttp } from "../../support/network";
 
