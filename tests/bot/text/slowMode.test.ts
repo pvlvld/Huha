@@ -139,10 +139,10 @@ describe("slow mode", () => {
         expect(await removedOf(group, createUser(), [item, item, item])).toEqual([false, true, true]);
     });
 
-    // BUG?: joining the chat counts as a message, so the first real message of a new member is removed.
-    test("a new member has to wait after joining", async () => {
+    test("joining does not count as a message", async () => {
         const group = await chatWith(SLOW);
         const user = createUser();
-        expect(await removedOf(group, user, [{ new_chat_members: [user] }, text])).toEqual([false, true]);
+        const join = { new_chat_members: [user] };
+        expect(await removedOf(group, user, [join, text, join, text])).toEqual([false, false, false, true]);
     });
 });
