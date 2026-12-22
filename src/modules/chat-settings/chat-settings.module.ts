@@ -19,7 +19,7 @@ export function createChatSettingsModule({ api }: { api: Api }) {
     /** The conversations that ask for a setting's value. Needs the conversations plugin in front. */
     const questions = new Composer<MyContext>();
     // A command or a button press abandons an unanswered question, otherwise the waiting conversation swallows it.
-    questions.chatType("private").use(async (ctx, next) => {
+    questions.use(async (ctx, next) => {
         const entity = ctx.message?.entities?.[0];
         const isCommand = entity?.type === "bot_command" && entity.offset === 0;
         if (isCommand || ctx.callbackQuery) await ctx.conversation.exitAll();

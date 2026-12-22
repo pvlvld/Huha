@@ -36,7 +36,9 @@ export function createApp({ token }: IAppDeps) {
     // PLUGINS
     // Install the conversations plugin.
     // Contexts inside a conversation are built anew: they get neither the middleware nor the transformers of the bot.
-    bot.use(
+    // All questions are asked in private: group messages must not pay for them.
+    const privateChats = bot.chatType("private");
+    privateChats.use(
         conversations<MyContext, MyContext>({
             plugins: [
                 asBotContext,
@@ -48,7 +50,7 @@ export function createApp({ token }: IAppDeps) {
             ],
         }),
     );
-    bot.use(chatSettings.questions);
+    privateChats.use(chatSettings.questions);
 
     // Posts of the linked channel are left alone. `ctx.msg` would also match buttons under such a post.
     bot.filter(
