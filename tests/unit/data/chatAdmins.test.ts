@@ -11,6 +11,7 @@ import {
     type IGroup,
 } from "../../support/bot";
 import { db } from "../../support/fakePrisma";
+import { bot } from "../../../src/bot";
 import { getChatAdmins, refreshChatAdmins } from "../../../src/helpers/getChatAdmins";
 
 const MINUTE = 60_000;
@@ -239,6 +240,34 @@ describe("changes of admins reported by Telegram", () => {
 
         await expect(change(group, promoted, true)).rejects.toThrow("chat not found");
 
+        expect(await adminIds(group)).toEqual([owner.id, promoted.id]);
+    });
+
+    test("are all kept when two arrive at once", async () => {
+        const [owner, first, second] = [createUser(), createUser(), createUser()];
+        const group = await createGroup({ owner, admins: [first, second], settings: { gif: false } });
+        await adminIds(group);
+
+        await Promise.all([change(group, first, false), change(group, second, false)]);
+
+        expect(await adminIds(group)).toEqual([owner.id]);
+    });
+
+    test("are all kept when one arrives while the list is still being saved", async () => {
+        const [owner, former, promoted] = [createUser(), createUser(), createUser()];
+        const group = await createGroup({ owner, admins: [former], settings: { gif: false } });
+
+        let demoted = false;
+        bot.api.config.use(async (prev, method, payload, signal) => {
+            if (method === "getChat" && !demoted) {
+                demoted = true;
+                await change(group, former, false);
+            }
+            return prev(method, payload, signal);
+        });
+        await change(group, promoted, true);
+
+        expect(demoted).toBe(true);
         expect(await adminIds(group)).toEqual([owner.id, promoted.id]);
     });
 });

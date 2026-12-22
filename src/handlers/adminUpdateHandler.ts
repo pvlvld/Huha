@@ -15,8 +15,10 @@ export async function adminUpdateHandler(chatMember: ChatMemberUpdated): Promise
         return;
     if (chatMember.new_chat_member.user.is_bot) return;
 
-    const admins = await getChatAdmins(BigInt(chatMember.chat.id));
+    let admins = await getChatAdmins(BigInt(chatMember.chat.id));
     const known = CACHE.chat.admins.has(BigInt(chatMember.chat.id));
+    // Another update of this chat may have changed the list during the wait. No await between this read and the write.
+    if (known) admins = CACHE.chat.admins.get(BigInt(chatMember.chat.id));
     // A promotion must not leave one person cached as the whole list. A demotion still has to reach the database.
     if (!known && !admins.size && ["administrator", "creator"].includes(chatMember.new_chat_member.status)) return;
     try {
