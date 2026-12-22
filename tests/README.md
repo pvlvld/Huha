@@ -71,6 +71,9 @@ test("the bot owner turns a setting on, and it is saved", async () => {
   Without `settings` the bot sees the chat for the first time and also makes its "new chat" requests.
 - `admins: [administrator(user, { can_delete_messages: false })]` sets rights, `botRights: false` demotes the bot.
 - `botOwner` is the user whose id is `DADDY`.
+- The fake Telegram refuses broken Markdown and HTML and over-long texts, as Telegram would (`support/formatting.ts`).
+  A recorded call is not a delivered message: `telegram.lastBotMessage` shows what arrived.
+- `collectLog` and `collectReports` from `support/logs` read what was logged.
 - Name the behavior in the test title. Do not check internal calls, and avoid the exact order of unrelated API calls.
 
 Menus and conversations (see `bot/slowModeMenu.test.ts`):
@@ -142,17 +145,17 @@ test("other kinds of input", async () => {
     telegram.fail("sendMessage", "network", 2); // the next two calls do not reach Telegram
 });
 
-test("the bot owner gets a report ten seconds after the bot joins a chat", async () => {
+test("the bot checks its rights ten seconds after it joins a chat", async () => {
     jest.useFakeTimers(); // before the update that starts the timer; real timers return after the test
     const owner = createUser();
-    const group = await createGroup({ title: "Book club", owner });
+    const group = await createGroup({ owner, botRights: false });
     await sendMessage({ chat: group, from: owner, new_chat_members: [BOT_USER] });
     telegram.clearCalls();
 
     jest.advanceTimersByTime(10_000);
     await settle();
 
-    expect(telegram.payloads("sendMessage")[0].text).toContain("Book club");
+    expect(telegram.payloads("sendMessage")[0].text).toContain("права адміністратора");
 });
 ```
 
