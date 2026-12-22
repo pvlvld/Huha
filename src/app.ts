@@ -9,7 +9,7 @@ import { ignoreOldMessages } from "./core/middlewares/ignoreOldMessages";
 import { responseTimeLog } from "./core/middlewares/responseTimeLog";
 import { createBot, retrySomeMethods } from "./infra/telegram";
 import { createChatSettingsModule } from "./modules/chat-settings";
-import { createChatsModule } from "./modules/chats";
+import { connectChatSettings, createChatsModule } from "./modules/chats";
 import { createExtrasModule } from "./modules/extras";
 import { createJoinRequestsModule } from "./modules/join-requests";
 import { createModerationModule } from "./modules/moderation";
@@ -27,6 +27,8 @@ export function createApp({ token }: IAppDeps) {
 
     const chats = createChatsModule();
     const chatSettings = createChatSettingsModule({ api: bot.api });
+    // Chats lies under the settings, yet has to read and forget them.
+    connectChatSettings(chatSettings.forChats);
     const moderation = createModerationModule();
     const stats = createStatsModule();
 

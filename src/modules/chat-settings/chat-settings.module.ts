@@ -14,6 +14,7 @@ import { askAndSetUserInputReply } from "./questions/askAndSetUserInputReply.con
 import askAndSetUserInputRuRestrictionTime from "./questions/askAndSetUserInputRuRestrictionTime";
 import { askAndSetUserInputThreshold } from "./questions/askAndSetUserInputThreshold.conversation";
 import { askAndSetUserInputTtl } from "./questions/askAndSetUserInputTtl.conversation";
+import { chatSettingsForChats } from "./chatSettings";
 import ruRemove from "./ruRemove";
 import settings_cmd from "./settings";
 import { settingsAccessGuard } from "./settingsAccessGuard";
@@ -65,5 +66,5 @@ export function createChatSettingsModule({ api }: { api: Api }) {
             bangCommands<MyGroupContext>(isOwner, { toggle: (ctx) => void toggleSetting_cmd(ctx) }),
         );
 
-    return { questions, menus, commands };
+    return { questions, menus, commands, forChats: chatSettingsForChats };
 }

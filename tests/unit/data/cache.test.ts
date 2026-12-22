@@ -4,9 +4,12 @@ import chatsCache, { clearChatsCache, forgetChat } from "../../../src/modules/ch
 import moderationCache, { clearModerationCache } from "../../../src/modules/moderation/cache";
 import { settingsCache } from "../../../src/modules/chat-settings/cache";
 // Forgetting a chat clears its settings too: chat-settings connects that when it loads.
-import "../../../src/modules/chat-settings";
+import { chatSettingsForChats } from "../../../src/modules/chat-settings/chatSettings";
+import { connectChatSettings } from "../../../src/modules/chats";
 import { DEFAULT_CHAT_SETTINGS } from "../../../src/modules/chat-settings/defaultChatSettings";
 import type { ChatSettings } from "../../../src/modules/chat-settings/settings.types";
+
+connectChatSettings(chatSettingsForChats);
 
 /** The caches of all modules as one, so that they are tested by the same rules. */
 const CACHE = {

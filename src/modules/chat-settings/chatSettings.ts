@@ -2,24 +2,12 @@ import type { GroupInput, GroupInputWithoutSettings } from "../chats";
 import type { Chat, ChatFullInfo } from "@grammyjs/types";
 import type { Api } from "grammy";
 import { DEFAULT_CHAT_SETTINGS } from "./defaultChatSettings";
-import {
-    connectChatSettings,
-    dbGroup as group,
-    getChatAdmins,
-    getChatMemberCount,
-    getChatOwner,
-} from "../chats";
+import { dbGroup as group, getChatAdmins, getChatMemberCount, getChatOwner } from "../chats";
 import * as Settings from "./settings.types";
 import type { Writeable } from "../../core/util.types";
 import { settingsCache } from "./cache";
 import { logger } from "../../core/logger";
 import Escape from "../../core/escape";
-
-connectChatSettings({
-    describeChat: async (api, chat_id) =>
-        formatChatWithUniqueSettings(api, await api.getChat(Number(chat_id))),
-    forgetChat: (chat_id) => settingsCache.delete(chat_id),
-});
 
 /** What a chat without settings of its own has. Also marks, in the cache, a chat that is not in the database. */
 const DEFAULTS = DEFAULT_CHAT_SETTINGS as Settings.ChatSettings;
@@ -296,3 +284,10 @@ export function isBooleanKey(
 ): param is Settings.ChatSettingsOnlyBooleanKeys {
     return param in DEFAULT_CHAT_SETTINGS && typeof DEFAULT_CHAT_SETTINGS[param] === "boolean";
 }
+
+/** What chats needs from the settings, which are built on top of it. */
+export const chatSettingsForChats = {
+    describeChat: async (api: Api, chat_id: bigint) =>
+        formatChatWithUniqueSettings(api, await api.getChat(Number(chat_id))),
+    forgetChat: (chat_id: number | bigint) => settingsCache.delete(chat_id),
+};
