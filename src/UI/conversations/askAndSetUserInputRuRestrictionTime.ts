@@ -12,8 +12,8 @@ async function askAndSetUserInputRuRestrictionTime(conversation: MyConversation,
   userInputMsg.deleteMessage().catch(() => {});
   ctx.api.deleteMessage(ctx.chat.id, chatIdMsg.message_id).catch(() => {});
 
-  let newRestrictionTime = parseInt(userInputMsg.msg.text || "0");
-  if (!newRestrictionTime) return;
+  let newRestrictionTime = parseInt(userInputMsg.msg.text || "");
+  if (Number.isNaN(newRestrictionTime)) return;
 
   // restriction time shorter than 0 and longer than 366days will be infinite
   // https://core.telegram.org/bots/api#restrictchatmember

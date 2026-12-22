@@ -17,8 +17,8 @@ async function askAndSetChatSlowMode(conversation: MyConversation, ctx: MyContex
     userInputMsg.deleteMessage().catch(() => {});
     ctx.api.deleteMessage(ctx.chat.id, chatIdMsg.message_id).catch(() => {});
 
-    let newRestrictionTime = parseInt(userInputMsg.msg.text || "0");
-    if (!newRestrictionTime) return;
+    let newRestrictionTime = parseInt(userInputMsg.msg.text || "");
+    if (Number.isNaN(newRestrictionTime)) return;
 
     newRestrictionTime = newRestrictionTime > 0 ? newRestrictionTime : 0;
     newRestrictionTime = newRestrictionTime > weekInMinutes ? weekInMinutes : newRestrictionTime;

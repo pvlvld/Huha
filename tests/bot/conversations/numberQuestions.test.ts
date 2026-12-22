@@ -22,6 +22,7 @@ const PUNISHMENT_TIMES: [string, number][] = [
     ["29", 0],
     ["31622401", 0],
     ["-60", 0],
+    ["0", 0],
 ];
 
 interface IQuestionCase {
@@ -42,6 +43,7 @@ const QUESTIONS: IQuestionCase[] = [
         byDefault: 1,
         answers: [
             ["1", 1],
+            ["0", 1],
             ["100", 100],
             ["101", 100],
             ["-5", 1],
@@ -57,6 +59,7 @@ const QUESTIONS: IQuestionCase[] = [
         byDefault: 30,
         answers: [
             ["5", 5],
+            ["0", 5],
             ["4", 5],
             ["1800", 1800],
             ["1801", 1800],
@@ -90,6 +93,7 @@ const QUESTIONS: IQuestionCase[] = [
             ["10080", 10_080],
             ["10081", 10_080],
             ["-5", 0],
+            ["0", 0],
         ],
         confirmation: /^Встановлено час затримки годину\.$/,
     },
@@ -140,8 +144,6 @@ describe.each(QUESTIONS)("question about $setting", (example) => {
 
     test.each([
         { name: "words", content: { text: "багато" } },
-        // BUG?: zero is taken for "not a number", without a word to the user.
-        { name: "zero", content: { text: "0" } },
         { name: "a message without text", content: { caption: "55" } },
     ])("$name instead of a number: nothing is saved or answered", async ({ content }) => {
         const { owner, group, question } = await ask();

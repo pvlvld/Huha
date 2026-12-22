@@ -13,8 +13,8 @@ export async function askAndSetUserInputTtl(conversation: MyConversation, ctx: M
   userInputMsg.deleteMessage().catch(() => {});
   ctx.api.deleteMessage(ctx.chat.id, chatIdMsg.message_id).catch(() => {});
 
-  let newTtl = parseInt(userInputMsg.msg.text || "0");
-  if (!newTtl) return;
+  let newTtl = parseInt(userInputMsg.msg.text || "");
+  if (Number.isNaN(newTtl)) return;
 
   newTtl = numberRangeLimiter(newTtl, 5, 1800);
 

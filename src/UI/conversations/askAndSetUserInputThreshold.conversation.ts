@@ -13,8 +13,8 @@ export async function askAndSetUserInputThreshold(conversation: MyConversation, 
   userInputMsg.deleteMessage().catch(() => {});
   ctx.api.deleteMessage(ctx.chat.id, chatIdMsg.message_id).catch(() => {});
 
-  let newThreshold = parseInt(userInputMsg.msg.text || "0");
-  if (!newThreshold) return;
+  let newThreshold = parseInt(userInputMsg.msg.text || "");
+  if (Number.isNaN(newThreshold)) return;
 
   newThreshold = numberRangeLimiter(newThreshold, 1, 100);
 
