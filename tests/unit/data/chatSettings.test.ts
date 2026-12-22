@@ -1,0 +1,264 @@
+import { describe, expect, test } from "bun:test";
+import { createGroup, createUser, settle, storedSettings, telegram, type IGroup } from "../../support/bot";
+import { breakDatabase, db } from "../../support/fakePrisma";
+import {
+    formatChat,
+    getChatSettings,
+    getChatSettingsParam,
+    isBooleanKey,
+    setChatSettings,
+    toggleSetting,
+    updateChatSettingsParam,
+} from "../../../src/helpers/chatSettings";
+
+const idOf = (group: IGroup) => BigInt(group.id);
+const storedRow = (group: IGroup) => db.groups.get(idOf(group));
+
+function storeRawSettings(group: IGroup, settings: string): void {
+    db.groups.set(idOf(group), { id: idOf(group), name: "Test group", username: null, settings, member_count: 10 });
+}
+
+describe("reading settings", () => {
+    test("a new chat gets the defaults and is stored with its admins", async () => {
+        const owner = createUser();
+        const group = await createGroup({ title: "Book club", username: "book_club", owner, memberCount: 25 });
+
+        expect(await getChatSettings(idOf(group))).toMatchObject({ ru_remove: true, gif: true, slow_mode: false });
+        await settle();
+
+        expect(storedRow(group)).toEqual({
+            id: idOf(group),
+            name: "Book club",
+            username: "book_club",
+            settings: "{}",
+            member_count: 25,
+        });
+        expect([...db.links.values()]).toMatchObject([{ adminId: BigInt(owner.id), status: "creator" }]);
+    });
+
+    test("stored settings override the defaults, and the rest stay default", async () => {
+        const group = await createGroup({ settings: { ru_threshold: 5, gif: false } });
+
+        expect(await getChatSettings(idOf(group))).toMatchObject({ ru_threshold: 5, gif: false, stickers: true });
+        expect(await getChatSettingsParam(idOf(group), "ru_threshold")).toBe(5);
+    });
+
+    test("settings are kept in memory after the first read", async () => {
+        const group = await createGroup({ settings: { gif: false } });
+        await getChatSettings(idOf(group));
+        breakDatabase();
+
+        expect(await getChatSettings(idOf(group))).toMatchObject({ gif: false });
+    });
+
+    test.each([
+        ["broken JSON", '{"gif":false'],
+        ["an unknown setting", '{"gif":false,"removed_setting":true}'],
+        ["a value of the wrong type", '{"gif":false,"ru_threshold":"5"}'],
+    ])("a row with %s loses all its settings", async (_problem, settings) => {
+        const group = await createGroup({ owner: createUser() });
+        storeRawSettings(group, settings);
+
+        expect(await getChatSettings(idOf(group))).toMatchObject({ gif: true });
+        await settle();
+
+        // BUG?: the valid `gif` is dropped as well, and the row is overwritten. Removing or renaming a setting in the
+        // code would therefore reset every chat that uses it.
+        expect(storedRow(group)?.settings).toBe("{}");
+    });
+
+    test("one failed database query erases the settings of a chat", async () => {
+        const group = await createGroup({ owner: createUser(), settings: { gif: false, ru_threshold: 5 } });
+        breakDatabase(undefined, 1);
+
+        // BUG?: an error looks the same as "no such chat", so the bot takes the defaults and saves them.
+        expect(await getChatSettings(idOf(group))).toMatchObject({ gif: true, ru_threshold: 1 });
+        await settle();
+        expect(await storedSettings(group)).toEqual({});
+    });
+
+    test("a chat unknown to Telegram fails once, then gets defaults that are never stored", async () => {
+        const id = -1_009_999_999_999n;
+
+        await expect(getChatSettings(id)).rejects.toThrow("chat not found");
+        await settle();
+
+        // BUG?: the defaults are cached before the request to Telegram, so the bot does not try to store it again.
+        expect(await getChatSettings(id)).toMatchObject({ gif: true });
+        await settle();
+        expect(db.groups.has(id)).toBe(false);
+    });
+
+    test("changing the returned object does not change the settings of the chat", async () => {
+        const custom = await createGroup({ settings: { gif: false, reply_msg: ["Привіт"] } });
+        const settings = await getChatSettings(idOf(custom));
+        settings.gif = true;
+        settings.reply_msg.push("Бувай");
+
+        expect(await getChatSettings(idOf(custom))).toMatchObject({ gif: false, reply_msg: ["Привіт"] });
+    });
+
+    test("all chats with default replies share one list, so a change in one appears in the others", async () => {
+        const [first, second] = [await createGroup({ settings: { gif: false } }), await createGroup()];
+        const { reply_msg } = await getChatSettings(idOf(first));
+
+        reply_msg.push("Тільки для першого чату");
+        try {
+            // BUG?: the menu that adds a reply does exactly this push, so the reply reaches every chat with defaults.
+            expect((await getChatSettings(idOf(second))).reply_msg).toContain("Тільки для першого чату");
+        } finally {
+            reply_msg.pop();
+        }
+    });
+});
+
+describe("changing settings", () => {
+    test("only values that differ from the defaults are stored", async () => {
+        const group = await createGroup({ settings: { gif: false, ru_threshold: 5 } });
+
+        await updateChatSettingsParam(idOf(group), { gif: true, stickers: false });
+        await settle();
+
+        expect(await getChatSettings(idOf(group))).toMatchObject({ gif: true, stickers: false, ru_threshold: 5 });
+        // Lists are stored even when they equal the default.
+        expect(await storedSettings(group)).toEqual({
+            stickers: false,
+            ru_threshold: 5,
+            reply_msg: [expect.any(String)],
+        });
+    });
+
+    test("a toggle returns the new value, and a second one restores the first", async () => {
+        const group = await createGroup({ settings: { ru_threshold: 5 } });
+
+        expect(await toggleSetting(idOf(group), "gif")).toBe(false);
+        expect(await getChatSettingsParam(idOf(group), "gif")).toBe(false);
+        await settle();
+        expect(await storedSettings(group)).toMatchObject({ gif: false });
+
+        expect(await toggleSetting(idOf(group), "gif")).toBe(true);
+        await settle();
+        expect(await storedSettings(group)).not.toHaveProperty("gif");
+    });
+
+    test("nothing changes when Telegram does not return the chat", async () => {
+        const group = await createGroup({ settings: { ru_threshold: 5 } });
+        await getChatSettings(idOf(group));
+        telegram.fail("getChat", { code: 400, description: "Bad Request: chat not found" });
+
+        await expect(toggleSetting(idOf(group), "gif")).rejects.toThrow("chat not found");
+        await settle();
+
+        expect(await getChatSettings(idOf(group))).toMatchObject({ gif: true });
+        expect(await storedSettings(group)).toEqual({ ru_threshold: 5 });
+    });
+
+    test("of two changes made at the same moment only the last one survives", async () => {
+        const group = await createGroup({ settings: { ru_threshold: 5 } });
+        const id = idOf(group);
+
+        await Promise.all([
+            updateChatSettingsParam(id, { gif: false }),
+            updateChatSettingsParam(id, { stickers: false }),
+        ]);
+        await settle();
+
+        // BUG?: both read the old settings, and each writes a full copy of them.
+        expect(await getChatSettings(id)).toMatchObject({ gif: true, stickers: false });
+    });
+
+    test("the stored member count becomes 0 when Telegram does not give it", async () => {
+        const group = await createGroup({ settings: { ru_threshold: 5 }, memberCount: 25 });
+        telegram.fail("getChatMemberCount", { code: 400, description: "Bad Request: chat not found" }, 10);
+
+        await updateChatSettingsParam(idOf(group), { gif: false });
+        await settle();
+
+        // BUG?: the previous count was better than none. It is part of the total in the statistics.
+        expect(storedRow(group)?.member_count).toBe(0);
+    });
+});
+
+describe("telling the owner about a change", () => {
+    test("the owner learns who changed the settings of which chat", async () => {
+        const owner = createUser();
+        const admin = createUser({ first_name: "Taras", last_name: "Koval" });
+        const group = await createGroup({ title: "Book club", owner, admins: [admin], settings: { ru_threshold: 5 } });
+
+        await updateChatSettingsParam(idOf(group), { gif: false }, BigInt(admin.id));
+        await settle();
+
+        const [message, ...rest] = telegram.payloads("sendMessage");
+        expect(rest).toEqual([]);
+        expect(message).toMatchObject({ chat_id: owner.id, parse_mode: "HTML", disable_notification: true });
+        expect(message.text).toContain(
+            `<a href="tg://user?id=${admin.id}">Taras Koval</a> змінив налаштування чату Book club`,
+        );
+        // BUG?: the changed setting is `gif`. The old settings are not awaited, so the message always names the first
+        // setting that is not default, and lists like reply_msg always count as such.
+        expect(message.text).toContain("\nreply_msg: ");
+        expect(message.text).not.toContain("gif");
+    });
+
+    test("names are not escaped for HTML", async () => {
+        const owner = createUser();
+        const admin = createUser({ first_name: "<Taras>" });
+        const group = await createGroup({ title: "Cats & <dogs>", owner, admins: [admin], settings: { gif: false } });
+
+        await updateChatSettingsParam(idOf(group), { stickers: false }, BigInt(admin.id));
+        await settle();
+
+        // BUG?: Telegram rejects such markup, so the owner of this chat gets no messages about changes.
+        expect(telegram.payloads("sendMessage")[0].text).toContain("><Taras></a> змінив налаштування чату Cats & <dogs>");
+    });
+
+    test("someone who is not in the list of admins is called just an admin", async () => {
+        const group = await createGroup({ owner: createUser(), settings: { ru_threshold: 5 } });
+
+        await updateChatSettingsParam(idOf(group), { gif: false }, 1n);
+        await settle();
+
+        expect(telegram.payloads("sendMessage")[0].text).toContain(">Адмін</a>");
+    });
+
+    test("no message is sent about the owner's own changes, those of the bot, or in a chat without an owner", async () => {
+        const [owner, admin] = [createUser(), createUser()];
+        const owned = await createGroup({ owner, settings: { ru_threshold: 5 } });
+        const ownerless = await createGroup({ admins: [admin], settings: { ru_threshold: 5 } });
+
+        await updateChatSettingsParam(idOf(owned), { gif: false }, BigInt(owner.id));
+        await updateChatSettingsParam(idOf(owned), { stickers: false });
+        await updateChatSettingsParam(idOf(ownerless), { gif: false }, BigInt(admin.id));
+        await settle();
+
+        expect(telegram.payloads("sendMessage")).toEqual([]);
+    });
+
+    test("the change is saved even if the owner has blocked the bot", async () => {
+        const admin = createUser();
+        const group = await createGroup({ owner: createUser(), admins: [admin], settings: { ru_threshold: 5 } });
+        telegram.fail("sendMessage", { code: 403, description: "Forbidden: bot was blocked by the user" });
+
+        await setChatSettings(await formatChat(group), { gif: false }, BigInt(admin.id));
+        await settle();
+
+        expect(await storedSettings(group)).toEqual({ gif: false });
+    });
+});
+
+test("a chat without a title or a username is described with dashes", async () => {
+    const group = await createGroup({ title: "Book club" });
+
+    expect(await formatChat(group)).toMatchObject({ id: idOf(group), name: "Book club", username: "-" });
+    expect(await formatChat({ id: createUser().id, type: "private", first_name: "Olena" })).toMatchObject({
+        name: "-",
+        username: "-",
+        member_count: 2,
+    });
+});
+
+test("only settings that are on or off can be toggled", () => {
+    const keys = ["gif", "slow_mode", "ru_threshold", "ru_restrict_type", "reply_msg", "unknown", "toString"];
+
+    expect(keys.filter((key) => isBooleanKey(key as never))).toEqual(["gif", "slow_mode"]);
+});

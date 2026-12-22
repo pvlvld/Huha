@@ -1,0 +1,110 @@
+import { describe, expect, test } from "bun:test";
+import { buttons, clickButton, storedSettings, telegram } from "../../support/bot";
+import { alerts, clickHelp, label, ownerInMenu, pressRaw } from "./menuHelpers";
+
+describe("warnings", () => {
+    test("switching them off hides their options and resets how they are deleted", async () => {
+        const { owner, group, menu } = await ownerInMenu(["Попередження"], { reply_remove: false, reply_ttl: 600 });
+
+        await clickButton(menu, "Надсилати", owner);
+
+        expect(buttons(menu)).toEqual([["Надсилати 🔴", "?"], ["🔙 Назад"]]);
+        const stored = await storedSettings(group);
+        expect(stored).toMatchObject({ reply_send: false });
+        expect(stored).not.toHaveProperty("reply_remove");
+        expect(stored).not.toHaveProperty("reply_ttl");
+    });
+
+    test("switching them on brings the options back", async () => {
+        const { owner, group, menu } = await ownerInMenu(["Попередження"], { reply_send: false });
+
+        await clickButton(menu, "Надсилати", owner);
+
+        expect(buttons(menu)).toEqual([
+            ["Надсилати 🟢", "?"],
+            ["Видаляти 🟢", "?"],
+            ["Кнопки модерації 🟢", "?"],
+            ["Повідомлення"],
+            ["Затримка видалення"],
+            ["🔙 Назад"],
+        ]);
+        expect(await storedSettings(group)).not.toHaveProperty("reply_send");
+    });
+
+    test("the delay is offered only while warnings are deleted, and starts from the default again", async () => {
+        const { owner, group, menu } = await ownerInMenu(["Попередження"], { reply_ttl: 600 });
+
+        await clickButton(menu, "Видаляти", owner);
+        expect(label(menu, "Затримка видалення")).toBeUndefined();
+        expect(await storedSettings(group)).toMatchObject({ reply_remove: false });
+
+        await clickButton(menu, "Видаляти", owner);
+        await clickButton(menu, "Затримка видалення", owner);
+        expect(buttons(menu)[0]).toEqual(["Затримка: 30 секунд"]);
+    });
+
+    test("the options are explained", async () => {
+        const { owner, menu } = await ownerInMenu(["Попередження"], { gif: false });
+
+        await clickHelp(menu, "Надсилати", owner);
+        await clickHelp(menu, "Видаляти", owner);
+
+        expect(alerts()).toEqual([
+            expect.stringContaining("відповідати на повідомлення"),
+            expect.stringContaining("видаляти свої повідомлення"),
+        ]);
+    });
+});
+
+describe("texts of warnings", () => {
+    const PATH = ["Попередження", "Повідомлення"];
+
+    test("the only text can be viewed with its formatting but not deleted", async () => {
+        const { owner, menu } = await ownerInMenu(PATH, { reply_msg: ["<b>Українською!</b>"] });
+        expect(buttons(menu)).toEqual([["<b>Українською!</b>"], ["➕"], ["?"], ["🔙 Назад"]]);
+
+        await clickButton(menu, "<b>", owner);
+
+        expect(label(menu, "🗑")).toBeUndefined();
+        expect(telegram.payloads("sendMessage")).toEqual([
+            { chat_id: owner.id, text: "<b>Українською!</b>", parse_mode: "HTML" },
+        ]);
+    });
+
+    test("the templates for texts are explained", async () => {
+        const { owner, menu } = await ownerInMenu(PATH, { reply_msg: ["Українською!"] });
+
+        await clickButton(menu, "?", owner);
+
+        expect(alerts()).toEqual([expect.stringContaining("%REASON_GT%")]);
+        // BUG?: the default text uses %NAME%, but the help names %USERNAME% instead, which nothing replaces.
+        expect(alerts()[0]).toContain("%USERNAME%");
+        expect(alerts()[0]).not.toContain("%NAME%");
+    });
+
+    test("with several texts, each one is shown by its own button", async () => {
+        const { owner, menu } = await ownerInMenu(PATH, { reply_msg: ["Перша", "<b>Друга</b>", "Третя"] });
+        expect(buttons(menu).slice(0, 4)).toEqual([["Перша", "🗑"], ["<b>Друга</b>", "🗑"], ["Третя", "🗑"], ["➕"]]);
+
+        await clickButton(menu, "<b>Друга</b>", owner);
+
+        // BUG?: unlike a single text, this one is sent without parse_mode, so the user sees raw HTML tags.
+        expect(telegram.payloads("sendMessage")).toEqual([{ chat_id: owner.id, text: "<b>Друга</b>" }]);
+    });
+
+    test("the bin deletes the text next to it, until one is left", async () => {
+        const { owner, group, menu } = await ownerInMenu(PATH, { reply_msg: ["Перша", "Друга", "Третя"] });
+        const bin = async (row: number) => {
+            const current = telegram.message(owner.id, menu.message_id)!;
+            const button = current.reply_markup!.inline_keyboard[row][1] as { callback_data: string };
+            await pressRaw(current, button.callback_data, owner);
+        };
+
+        await bin(1);
+        expect(await storedSettings(group)).toMatchObject({ reply_msg: ["Перша", "Третя"] });
+
+        await bin(0);
+        expect(await storedSettings(group)).toMatchObject({ reply_msg: ["Третя"] });
+        expect(buttons(menu)[0]).toEqual(["Третя"]);
+    });
+});

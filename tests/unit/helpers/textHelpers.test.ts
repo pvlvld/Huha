@@ -1,0 +1,81 @@
+import { describe, expect, test } from "bun:test";
+import { getCommandRegExp } from "../../../src/helpers/getCommandRegExp";
+import isHasLetters from "../../../src/helpers/isHasLangLetters";
+import { parseCmdArgs } from "../../../src/helpers/parseCmdArgs";
+import { prepareStringForMarkdown } from "../../../src/helpers/prepareStringForMarkdown";
+
+describe("getCommandRegExp", () => {
+    test("matches a !command at the start of the text, in any letter case", () => {
+        const ban = getCommandRegExp("ban");
+
+        expect(ban.test("!ban 123")).toBe(true);
+        expect(ban.test("!BAN")).toBe(true);
+        expect(ban.test("ban 123")).toBe(false);
+        expect(ban.test("/ban 123")).toBe(false);
+        expect(ban.test("please !ban 123")).toBe(false);
+        expect(ban.test("hello\n!ban 123")).toBe(false);
+    });
+
+    // BUG?: there is no word boundary, so "!t" also catches "!toggle" and "!del" catches "!delay".
+    test("matches longer words that start with the command", () => {
+        expect(getCommandRegExp("t").test("!toggle")).toBe(true);
+        expect(getCommandRegExp("del").test("!delay")).toBe(true);
+    });
+});
+
+describe("parseCmdArgs", () => {
+    test("returns the words after the command, whatever whitespace is between them", () => {
+        expect(parseCmdArgs("!toggle  -100123\tgif\nnow")).toEqual(["-100123", "gif", "now"]);
+        expect(parseCmdArgs("!toggle")).toEqual([]);
+    });
+
+    // BUG?: a trailing space counts as one more, empty argument.
+    test("returns an empty argument for a trailing space", () => {
+        expect(parseCmdArgs("!leave ")).toEqual([""]);
+    });
+});
+
+describe("prepareStringForMarkdown", () => {
+    test("escapes every underscore, which usernames are full of", () => {
+        expect(prepareStringForMarkdown("@some_user_name")).toBe("@some\\_user\\_name");
+    });
+
+    // BUG?: "*", "`" and "[" also start Markdown entities. A report that contains an unpaired one is rejected
+    // by Telegram, and the owner never gets it.
+    test("leaves the other special characters alone", () => {
+        expect(prepareStringForMarkdown("*a* `b` [c]")).toBe("*a* `b` [c]");
+    });
+});
+
+describe("isHasLetters", () => {
+    const words = {
+        UK_LETTERS: ["ірис", "їжак", "єнот", "ґанок"],
+        RU_LETTERS: ["рыба", "эхо", "ёлка", "съезд"],
+        BEL_LETTERS: ["воўк"],
+        POL_LETTERS: ["mąka", "ćma", "ręka", "łapa", "koń", "góra", "środa", "źrebak", "żaba"],
+        CZE_LETTERS: "pták čaj ďas léto děda místo daň gól řeka škola ťukat útes důl sýr žena".split(" "),
+    };
+
+    for (const [language, examples] of Object.entries(words) as [keyof typeof words, string[]][]) {
+        test(`${language} recognizes each letter of that alphabet inside a word`, () => {
+            expect(examples.filter((word) => !isHasLetters[language](`так, ${word}!`))).toEqual([]);
+        });
+    }
+
+    test("letters shared by Ukrainian, Russian and Belarusian say nothing about the language", () => {
+        expect(isHasLetters.UK_LETTERS("мова рыба воўк")).toBe(false);
+        expect(isHasLetters.RU_LETTERS("мова їжак гарно")).toBe(false);
+        expect(isHasLetters.BEL_LETTERS("мова їжак рыба")).toBe(false);
+    });
+
+    test("plain Latin text is neither Polish nor Czech", () => {
+        expect(isHasLetters.POL_LETTERS("lazy fox")).toBe(false);
+        expect(isHasLetters.CZE_LETTERS("lazy fox")).toBe(false);
+    });
+
+    // Callers lowercase the text first.
+    test("capital letters are not recognized", () => {
+        expect(isHasLetters.UK_LETTERS("ЇЖАК")).toBe(false);
+        expect(isHasLetters.RU_LETTERS("РЫБА")).toBe(false);
+    });
+});

@@ -1,0 +1,274 @@
+import { describe, expect, spyOn, test } from "bun:test";
+import type { ChatSettings } from "../../../src/types/settings";
+import {
+    buttons,
+    clickButton,
+    createGroup,
+    createUser,
+    privateChat,
+    sendMessage,
+    storedSettings,
+    telegram,
+} from "../../support/bot";
+import { redisStore } from "../../support/fakeRedis";
+import { demote, openMenu } from "../menus/menuHelpers";
+import { askedFor, reply, sentTexts } from "./conversationHelpers";
+
+const PUNISHMENT_TIMES: [string, number][] = [
+    ["30", 30],
+    ["3600", 3600],
+    ["31622400", 31_622_400],
+    // Telegram treats these as "forever", which is stored as 0.
+    ["29", 0],
+    ["31622401", 0],
+    ["-60", 0],
+];
+
+interface IQuestionCase {
+    path: string[];
+    setting: keyof ChatSettings;
+    before: Partial<ChatSettings>;
+    byDefault: number;
+    /** Text the user sends, and the value the bot saves. */
+    answers: [string, number][];
+    confirmation: RegExp;
+}
+
+const QUESTIONS: IQuestionCase[] = [
+    {
+        path: ["російська", "Налаштування фільтру", "Поріг"],
+        setting: "ru_threshold",
+        before: { ru_threshold_type: "percent", ru_threshold: 40 },
+        byDefault: 1,
+        answers: [
+            ["1", 1],
+            ["100", 100],
+            ["101", 100],
+            ["-5", 1],
+            ["25%", 25],
+            ["7.9", 7],
+        ],
+        confirmation: /^Встановлено поріг \\55%/,
+    },
+    {
+        path: ["Попередження", "Затримка видалення"],
+        setting: "reply_ttl",
+        before: { reply_ttl: 40 },
+        byDefault: 30,
+        answers: [
+            ["5", 5],
+            ["4", 5],
+            ["1800", 1800],
+            ["1801", 1800],
+            ["-5", 5],
+        ],
+        confirmation: /^Встановлено затримку \\55с/,
+    },
+    {
+        path: ["російська", "Покарання", "Термін покарання"],
+        setting: "ru_restrict_time",
+        before: { ru_restrict_time: 40 },
+        byDefault: 0,
+        answers: PUNISHMENT_TIMES,
+        confirmation: /^Встановлено час покарання 55с\.$/,
+    },
+    {
+        path: ["Медіа", "Покарання", "Термін покарання"],
+        setting: "media_restrict_time",
+        before: { media_restrict_time: 40 },
+        byDefault: 60,
+        answers: PUNISHMENT_TIMES,
+        confirmation: /^Встановлено час покарання 55с\.$/,
+    },
+    {
+        path: ["Повільний режим"],
+        setting: "slow_mode_minutes",
+        before: { slow_mode_minutes: 40 },
+        byDefault: 0,
+        answers: [
+            ["1", 1],
+            ["10080", 10_080],
+            ["10081", 10_080],
+            ["-5", 0],
+        ],
+        confirmation: /^Встановлено час затримки годину\.$/,
+    },
+];
+
+describe.each(QUESTIONS)("question about $setting", (example) => {
+    const { path, setting, before, byDefault, answers, confirmation } = example;
+    const ask = () => askedFor(path, "Змінити", before);
+
+    test("names the chat and asks for a reply", async () => {
+        const { group } = await ask();
+
+        const [sent] = telegram.payloads("sendMessage");
+        expect(sent.reply_markup).toEqual({ force_reply: true });
+        expect(sent.text).toEndWith(`id: ${group.id}`);
+    });
+
+    test.each(answers)("the answer %p is saved as %p", async (text, saved) => {
+        const { owner, group, question } = await ask();
+
+        await reply(owner, question, { text });
+
+        expect({ [setting]: byDefault, ...(await storedSettings(group)) }).toMatchObject({ [setting]: saved });
+    });
+
+    test("an accepted answer is confirmed, and the question and the answer are deleted", async () => {
+        const { owner, question } = await ask();
+        telegram.clearCalls();
+
+        const answer = await reply(owner, question, { text: "55" });
+
+        expect(sentTexts()).toEqual([expect.stringMatching(confirmation)]);
+        expect(telegram.message(owner.id, question.message_id)).toBeUndefined();
+        expect(telegram.message(owner.id, answer.message_id)).toBeUndefined();
+    });
+
+    test("the value is saved even when the confirmation cannot be sent and nothing can be deleted", async () => {
+        const log = spyOn(console, "error").mockImplementation(() => {});
+        const { owner, group, question } = await ask();
+        telegram.fail("sendMessage", { code: 403, description: "Forbidden: bot was blocked by the user" });
+        telegram.fail("deleteMessage", { code: 400, description: "Bad Request: message can't be deleted" }, 2);
+
+        await reply(owner, question, { text: "55" });
+        log.mockRestore();
+
+        expect(await storedSettings(group)).toMatchObject({ [setting]: 55 });
+    });
+
+    test.each([
+        { name: "words", content: { text: "багато" } },
+        // BUG?: zero is taken for "not a number", without a word to the user.
+        { name: "zero", content: { text: "0" } },
+        { name: "a message without text", content: { caption: "55" } },
+    ])("$name instead of a number: nothing is saved or answered", async ({ content }) => {
+        const { owner, group, question } = await ask();
+        telegram.clearCalls();
+
+        await reply(owner, question, content);
+
+        expect(await storedSettings(group)).toEqual(before);
+        expect(sentTexts()).toEqual([]);
+        expect(telegram.message(owner.id, question.message_id)).toBeUndefined();
+    });
+
+    test("an admin who was demoted before answering changes nothing", async () => {
+        const admin = createUser();
+        const group = await createGroup({
+            title: "Book club",
+            owner: createUser(),
+            admins: [admin],
+            settings: before,
+        });
+        await sendMessage({ chat: group, from: admin, text: "Добрий день" }); // the bot now knows the admins
+        const menu = await openMenu(admin, "Book club", ...path);
+        await clickButton(menu, "Змінити", admin);
+        const question = telegram.lastBotMessage(admin.id);
+        await demote(group, admin);
+        telegram.clearCalls();
+
+        await reply(admin, question, { text: "55" });
+
+        expect(await storedSettings(group)).toEqual(before);
+        expect(sentTexts()).toEqual([]);
+    });
+
+    test("an answer to a message about a foreign chat changes nothing there", async () => {
+        const foreign = await createGroup({ title: "Foreign", owner: createUser(), settings: before });
+        const { owner, group, question } = await ask();
+        telegram.clearCalls();
+
+        await reply(owner, { ...question, text: `id: ${foreign.id}` } as typeof question, { text: "55" });
+
+        expect(await storedSettings(foreign)).toEqual(before);
+        expect(await storedSettings(group)).toEqual(before);
+        expect(sentTexts()).toEqual([]);
+    });
+});
+
+describe("leaving a question unanswered", () => {
+    const PATH = ["Попередження", "Затримка видалення"];
+    const ask = () => askedFor(PATH, "Змінити", { reply_ttl: 40 });
+
+    test("a message that is not a reply ends it, so a later reply is ignored", async () => {
+        const { owner, group, question } = await ask();
+        telegram.clearCalls();
+
+        await sendMessage({ chat: privateChat(owner), from: owner, text: "55" });
+        expect(telegram.message(owner.id, question.message_id)).toBeDefined();
+        await reply(owner, question, { text: "55" });
+
+        expect(await storedSettings(group)).toEqual({ reply_ttl: 40 });
+        expect(telegram.calls()).toEqual([]);
+    });
+
+    test("a command ends it but is not carried out itself", async () => {
+        // BUG?: the first /settings after an unanswered question gets no reaction. It has to be sent twice.
+        const { owner } = await ask();
+        telegram.clearCalls();
+
+        await sendMessage({ chat: privateChat(owner), from: owner, text: "/settings" });
+        expect(sentTexts()).toEqual([]);
+
+        await sendMessage({ chat: privateChat(owner), from: owner, text: "/settings" });
+        expect(sentTexts()).toEqual(["🇺🇦 Налаштування чатів."]);
+    });
+
+    test("a menu button ends it but does nothing on the first press", async () => {
+        // BUG?: the press is lost, and Telegram gets no answer to it, so the button keeps its loading animation.
+        const { owner, menu } = await ask();
+        telegram.clearCalls();
+
+        await clickButton(menu, "🔙 Назад", owner);
+        expect(telegram.calls()).toEqual([]);
+
+        await clickButton(menu, "🔙 Назад", owner);
+        expect(buttons(menu)[0]).toEqual(["Надсилати 🟢", "?"]);
+    });
+
+    test("a reply to a message without a chat id fails with an error, and the bot works on", async () => {
+        // BUG?: the text of the message is parsed as a number without a check. The user sees no reaction.
+        const { owner, group, question } = await ask();
+
+        const answer = reply(owner, { ...question, text: "🇺🇦 Налаштування чатів." } as typeof question, { text: "55" });
+
+        await expect(answer).rejects.toThrow();
+        expect(await storedSettings(group)).toEqual({ reply_ttl: 40 });
+        telegram.clearCalls();
+        await sendMessage({ chat: privateChat(owner), from: owner, text: "/settings" });
+        expect(sentTexts()).toEqual(["🇺🇦 Налаштування чатів."]);
+    });
+
+    test("a reply to a message without text changes nothing", async () => {
+        const { owner, group, question } = await ask();
+        telegram.clearCalls();
+
+        await reply(owner, { ...question, text: undefined } as typeof question, { text: "55" });
+
+        expect(await storedSettings(group)).toEqual({ reply_ttl: 40 });
+        expect(sentTexts()).toEqual([]);
+    });
+});
+
+test("a new slow mode delay frees the waiting members of that chat only", async () => {
+    const { owner, group, question } = await askedFor(["Повільний режим"], "Змінити", { slow_mode_minutes: 40 });
+    redisStore.set(`chat:${group.id}:user_slow_mode:1`, "1", 300);
+    redisStore.set("chat:-1009999:user_slow_mode:1", "1", 300);
+
+    await reply(owner, question, { text: "10" });
+
+    expect(redisStore.keys()).toEqual(["chat:-1009999:user_slow_mode:1"]);
+});
+
+test("the open menu keeps the old value until it is pressed", async () => {
+    const path = ["Попередження", "Затримка видалення"];
+    const { owner, menu, question } = await askedFor(path, "Змінити", { reply_ttl: 40 });
+
+    await reply(owner, question, { text: "55" });
+    expect(buttons(menu)[0]).toEqual(["Затримка: 40 секунд"]);
+    await clickButton(menu, "Затримка", owner);
+
+    expect(buttons(menu)[0]).toEqual(["Затримка: 55 секунд"]);
+});

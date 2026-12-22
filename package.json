@@ -18,7 +18,11 @@
     "copy-UI-resources": "rsync -avq --exclude '*.ts' src/UI/ build/UI/",
     "copy-trie-data": "rsync -avq src/trie/ build/trie/",
     "compile": "tsc",
-    "dev": "DEV=true npx nodemon src/index.ts"
+    "dev": "DEV=true npx nodemon src/index.ts",
+    "test": "bun test --isolate",
+    "test:integration": "TEST_DATABASE_URL=${TEST_DATABASE_URL:-postgresql://postgres:test@127.0.0.1:55439/anime_test} TEST_REDIS_URL=${TEST_REDIS_URL:-redis://127.0.0.1:63799} bun test --isolate tests/integration",
+    "test:coverage": "bun test --isolate --coverage",
+    "test:typecheck": "tsc -p tests/tsconfig.json"
   },
   "keywords": [],
   "author": "",
@@ -44,6 +48,7 @@
     "@grammyjs/types": "^3.18.0",
     "@total-typescript/ts-reset": "^0.6.1",
     "@types/big.js": "^6.2.2",
+    "@types/bun": "^1.5.0",
     "@types/cache-manager": "^4.0.6",
     "@types/dotenv": "^8.2.3",
     "@types/node": "^22.10.5",

@@ -1,0 +1,64 @@
+import { expect, test } from "bun:test";
+import { createGroup, createUser, sendMessage, storedSettings } from "../support/bot";
+import { describeIntegration, eventually } from "../support/integration";
+import * as dbAdmin from "../../src/db/admin";
+import * as dbGroup from "../../src/db/group";
+import redis from "../../src/db/redis";
+
+describeIntegration("admins and groups in Postgres", () => {
+    test("an admin sees only the groups they moderate", async () => {
+        const admin = createUser();
+        const mine = await createGroup({ title: "Mine", admins: [admin], settings: { gif: false } });
+        await createGroup({ title: "Someone else's", owner: createUser(), settings: { gif: false } });
+
+        const groups = await dbAdmin.getAdminGroups(BigInt(admin.id));
+
+        expect(groups).toHaveLength(1);
+        expect(groups[0]).toMatchObject({ id: BigInt(mine.id), name: "Mine", settings: '{"gif":false}' });
+    });
+
+    test("removing a group also removes admins who have no other group", async () => {
+        const onlyHere = createUser();
+        const elsewhereToo = createUser();
+        const removed = await createGroup({ admins: [onlyHere, elsewhereToo], settings: { gif: false } });
+        const kept = await createGroup({ admins: [elsewhereToo], settings: { gif: false } });
+
+        await dbGroup.remove(BigInt(removed.id));
+
+        expect(await dbGroup.get(BigInt(removed.id))).toBeNull();
+        // The cleanup of admins is not awaited by remove().
+        await eventually(async () => expect(await dbAdmin.get(BigInt(onlyHere.id))).toBeNull());
+        expect(await dbAdmin.getManyWithPerm(BigInt(kept.id))).toEqual([
+            {
+                id: BigInt(elsewhereToo.id),
+                name: "Olena",
+                username: null,
+                status: "administrator",
+                has_moder_perm: true,
+            },
+        ]);
+    });
+
+    test("a setting changed by a command survives in the database", async () => {
+        const owner = createUser();
+        const group = await createGroup({ owner, settings: { ru_threshold: 3 } });
+
+        await sendMessage({ chat: group, from: owner, text: `!toggle ${group.id} ru_translit` });
+
+        await eventually(async () => {
+            expect(await storedSettings(group)).toMatchObject({ ru_threshold: 3, ru_translit: true });
+        });
+    });
+
+    test("a slow mode limit lasts for the configured number of minutes", async () => {
+        const group = await createGroup({ owner: createUser(), settings: { slow_mode_minutes: 2 } });
+        const user = createUser();
+        expect(await redis.slow_isUserRestricted(group.id, user.id)).toBe(false);
+
+        await redis.slow_restrictUser(group.id, user.id);
+
+        expect(await redis.slow_isUserRestricted(group.id, user.id)).toBe(true);
+        const [key] = await redis.keys(`*${group.id}*${user.id}*`);
+        expect(await redis.ttl(key)).toBeWithin(115, 121);
+    });
+});

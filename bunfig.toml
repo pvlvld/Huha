@@ -1,0 +1,8 @@
+# Bun would otherwise load .env, which may hold a live bot token and database URL.
+env = false
+
+[test]
+root = "tests"
+preload = ["./tests/support/preload.ts"]
+coverageSkipTestFiles = true
+coveragePathIgnorePatterns = ["tests/**"]

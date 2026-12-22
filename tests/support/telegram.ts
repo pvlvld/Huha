@@ -1,0 +1,240 @@
+import type { Chat, ChatAdministratorRights, ChatMember, Message, User } from "@grammyjs/types";
+import { fault } from "./faults";
+import { services } from "./mode";
+import { serveTelegram } from "./network";
+
+/**
+ * A small fake Telegram server. It answers the HTTP requests grammY makes, so everything above the wire
+ * (plugins, API transformers, auto-retry, error classes) is the real code.
+ *
+ * It is not a full simulation: banning or restricting a user is recorded as a call but does not change
+ * the member list, and message text is kept as sent, with its Markdown or HTML markup.
+ */
+
+export interface IApiCall {
+    method: string;
+    payload: Record<string, any>;
+}
+
+export interface IApiError {
+    code: number;
+    description: string;
+    retryAfter?: number;
+}
+
+export interface ITestChat {
+    info: Chat & { linked_chat_id?: number };
+    members: Map<number, ChatMember>;
+    memberCount: number;
+}
+
+export const BOT_USER = {
+    id: 100_000_001,
+    is_bot: true,
+    first_name: "Test Bot",
+    username: "test_cleaner_bot",
+} as const;
+
+const chats = new Map<number, ITestChat>();
+const messages = new Map<string, Message>();
+const calls: IApiCall[] = [];
+const failures = new Map<string, { error: IApiError | "network"; times: number; chatId?: number }>();
+let inFlight = 0;
+
+/**
+ * Ids never repeat within a file, because the source caches settings and admins by chat id.
+ * Integration files start from a random id, because they share one Redis and may run in parallel.
+ */
+let lastId = services ? crypto.getRandomValues(new Uint32Array(1))[0] >>> 4 : 0;
+export const nextId = (): number => ++lastId;
+
+export const telegram = {
+    /** Everything the bot sent during the current test, oldest first, optionally for one method only. */
+    calls: (method?: string): IApiCall[] => calls.filter((call) => !method || call.method === method),
+    /** Payloads of one method, the shortest way to assert on what the bot sent. */
+    payloads: (method: string): Record<string, any>[] => telegram.calls(method).map((call) => call.payload),
+    /** Forgets recorded calls, e.g. those made while a test was being set up. */
+    clearCalls: (): void => void calls.splice(0),
+    /**
+     * Makes the next `times` calls of a method fail, with an API error or with no connection at all.
+     * With `chatId`, only calls for that chat fail: useful when the bot also reports to its owner.
+     */
+    fail(method: string, error: IApiError | "network", times = 1, chatId?: number): void {
+        failures.set(method, { error, times, chatId });
+    },
+    /** The current state of a message, after all edits. Undefined when it was deleted. */
+    message: (chatId: number, messageId: number): Message | undefined => messages.get(`${chatId}:${messageId}`),
+    lastBotMessage(chatId: number): Message {
+        const found = [...messages.values()].findLast((m) => m.chat.id === chatId && m.from?.id === BOT_USER.id);
+        if (!found) throw new Error(`The bot has no message in chat ${chatId}`);
+        return found;
+    },
+    addChat: (chat: ITestChat): void => void chats.set(chat.info.id, chat),
+    /** The user leaves the chat or loses the admin role, as Telegram sees it. */
+    removeMember: (chatId: number, userId: number): void => void chats.get(chatId)?.members.delete(userId),
+    storeMessage: (message: Message): void => void messages.set(`${message.chat.id}:${message.message_id}`, message),
+    isIdle: (): boolean => inFlight === 0,
+    reset(): void {
+        calls.length = 0;
+        failures.clear();
+    },
+};
+
+class ApiFailure extends Error {
+    constructor(readonly error: IApiError) {
+        super(error.description);
+    }
+}
+
+function chatById(id: unknown): ITestChat {
+    const chat = chats.get(Number(id));
+    if (!chat) throw new ApiFailure({ code: 400, description: "Bad Request: chat not found" });
+    return chat;
+}
+
+function sendMessage(payload: Record<string, any>): Message {
+    const chat = chatById(payload.chat_id);
+    const { text, caption, reply_markup } = payload;
+    const message = {
+        message_id: nextId(),
+        date: Math.floor(Date.now() / 1000),
+        chat: chat.info,
+        from: BOT_USER,
+        ...(text !== undefined && { text }),
+        ...(caption !== undefined && { caption }),
+        ...(reply_markup?.inline_keyboard && { reply_markup }),
+    } as Message;
+    telegram.storeMessage(message);
+    return message;
+}
+
+function editMessage(payload: Record<string, any>): Message {
+    const message = telegram.message(Number(payload.chat_id), payload.message_id);
+    if (!message) throw new ApiFailure({ code: 400, description: "Bad Request: message to edit not found" });
+    const { text, caption, reply_markup } = payload;
+    // Like Telegram, an edit without reply_markup removes the keyboard.
+    const edited = {
+        ...message,
+        ...(text !== undefined && { text }),
+        ...(caption !== undefined && { caption }),
+        reply_markup,
+    };
+    telegram.storeMessage(edited as Message);
+    return edited as Message;
+}
+
+const succeed = () => true;
+
+const methods: Record<string, (payload: Record<string, any>) => unknown> = {
+    getMe: () => ({
+        ...BOT_USER,
+        can_join_groups: true,
+        can_read_all_group_messages: true,
+        supports_inline_queries: false,
+    }),
+    getChat: ({ chat_id }) => chatById(chat_id).info,
+    getChatMemberCount: ({ chat_id }) => chatById(chat_id).memberCount,
+    getChatAdministrators: ({ chat_id }) =>
+        [...chatById(chat_id).members.values()].filter((m) => m.status === "creator" || m.status === "administrator"),
+    getChatMember: ({ chat_id, user_id }) =>
+        chatById(chat_id).members.get(Number(user_id)) ?? {
+            status: "left",
+            user: { id: Number(user_id), is_bot: false, first_name: "Stranger" },
+        },
+    sendMessage,
+    sendPhoto: sendMessage,
+    sendMediaGroup: (payload) =>
+        payload.media.map((item: object) => sendMessage({ chat_id: payload.chat_id, ...item })),
+    forwardMessage: ({ chat_id, from_chat_id, message_id }) => {
+        const original = telegram.message(Number(from_chat_id), message_id);
+        return sendMessage({ chat_id, text: original?.text, caption: original?.caption });
+    },
+    editMessageText: editMessage,
+    editMessageReplyMarkup: editMessage,
+    deleteMessage: ({ chat_id, message_id }) => {
+        messages.delete(`${chat_id}:${message_id}`);
+        return true;
+    },
+    answerCallbackQuery: succeed,
+    approveChatJoinRequest: succeed,
+    banChatMember: succeed,
+    banChatSenderChat: succeed,
+    declineChatJoinRequest: succeed,
+    leaveChat: succeed,
+    restrictChatMember: succeed,
+    setMessageReaction: succeed,
+    setMyName: succeed,
+    unbanChatMember: succeed,
+};
+
+async function readPayload(init?: RequestInit): Promise<Record<string, any>> {
+    const type = new Headers(init?.headers).get("content-type") ?? "";
+    // grammY switches to a multipart stream when a call uploads a file.
+    if (type.startsWith("multipart/"))
+        return { multipart: await new Response(init!.body, { headers: { "content-type": type } }).text() };
+    return init?.body ? JSON.parse(String(init.body)) : {};
+}
+
+function takeFailure(method: string, payload: Record<string, any>): IApiError | "network" | undefined {
+    const failure = failures.get(method);
+    if (!failure || (failure.chatId !== undefined && failure.chatId !== Number(payload.chat_id))) return undefined;
+    if (--failure.times <= 0) failures.delete(method);
+    return failure.error;
+}
+
+function answer(method: string, payload: Record<string, any>): Response {
+    try {
+        const failure = takeFailure(method, payload);
+        if (failure === "network") throw new Error("Test network failure");
+        if (failure) throw new ApiFailure(failure);
+        const respond = methods[method];
+        if (!respond) throw fault(`Fake Telegram does not implement "${method}". Add it to tests/support/telegram.ts.`);
+        return Response.json({ ok: true, result: respond(payload) });
+    } catch (error) {
+        if (!(error instanceof ApiFailure)) throw error;
+        const { code, description, retryAfter } = error.error;
+        return Response.json({
+            ok: false,
+            error_code: code,
+            description,
+            ...(retryAfter !== undefined && { parameters: { retry_after: retryAfter } }),
+        });
+    }
+}
+
+serveTelegram(async (url, init) => {
+    inFlight++;
+    try {
+        const method = url.slice(url.lastIndexOf("/") + 1);
+        const payload = await readPayload(init);
+        calls.push({ method, payload });
+        return answer(method, payload);
+    } finally {
+        inFlight--;
+    }
+});
+
+/** Rights of a moderator: what the bot needs, and what it requires from an admin. */
+export const MODERATOR_RIGHTS: ChatAdministratorRights = {
+    is_anonymous: false,
+    can_manage_chat: true,
+    can_delete_messages: true,
+    can_manage_video_chats: false,
+    can_restrict_members: true,
+    can_promote_members: false,
+    can_change_info: false,
+    can_invite_users: true,
+    can_post_stories: false,
+    can_edit_stories: false,
+    can_delete_stories: false,
+};
+
+export const creator = (user: User): ChatMember => ({ status: "creator", user, is_anonymous: false });
+export const member = (user: User): ChatMember => ({ status: "member", user });
+export const administrator = (user: User, rights: Partial<ChatAdministratorRights> = {}): ChatMember => ({
+    status: "administrator",
+    user,
+    can_be_edited: false,
+    ...MODERATOR_RIGHTS,
+    ...rights,
+});

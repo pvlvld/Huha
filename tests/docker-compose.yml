@@ -1,0 +1,22 @@
+# Throwaway services for tests/integration. Nothing is persisted, and only local ports are opened.
+name: anime-tests
+services:
+    postgres:
+        image: postgres:17-alpine
+        environment:
+            POSTGRES_PASSWORD: test
+            POSTGRES_DB: anime_test
+        ports: ["127.0.0.1:55439:5432"]
+        tmpfs: /var/lib/postgresql/data
+        healthcheck:
+            test: pg_isready -U postgres -d anime_test
+            interval: 1s
+            retries: 30
+    redis:
+        image: redis:8-alpine
+        command: redis-server --save "" --appendonly no
+        ports: ["127.0.0.1:63799:6379"]
+        healthcheck:
+            test: redis-cli ping
+            interval: 1s
+            retries: 30

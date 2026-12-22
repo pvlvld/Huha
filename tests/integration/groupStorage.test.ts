@@ -1,0 +1,113 @@
+import { beforeEach, expect, test } from "bun:test";
+import { createGroup, createUser, telegram } from "../support/bot";
+import { describeIntegration, eventually } from "../support/integration";
+import { newAdmin, newGroup } from "./records";
+import * as dbAdmin from "../../src/db/admin";
+import * as dbGroup from "../../src/db/group";
+import prisma from "../../src/db/prisma";
+
+describeIntegration("group rows in Postgres", () => {
+    // Totals cover the whole table, so every test starts without rows from the previous ones.
+    beforeEach(async () => {
+        await prisma.group.deleteMany();
+        await prisma.admin.deleteMany();
+    });
+
+    test("a new group is stored together with its admins", async () => {
+        const group = newGroup({ username: "book_club", settings: '{"gif":false}' });
+        const owner = newAdmin({ name: "Taras", username: "taras_test", status: "creator" });
+        const helper = newAdmin({ has_moder_perm: false });
+
+        await dbGroup.upsertGroupWithAdminsMany(group, new Set([owner, helper]));
+
+        expect(await dbGroup.get(group.id)).toEqual(group);
+        const admins = await dbAdmin.getManyWithPerm(group.id);
+        expect(admins).toHaveLength(2);
+        expect(admins).toEqual(expect.arrayContaining([owner, helper]));
+    });
+
+    test("storing a known group again updates its columns and leaves its admins alone", async () => {
+        const group = newGroup();
+        const admin = newAdmin();
+        await dbGroup.upsertGroupWithAdminsMany(group, new Set([admin]));
+
+        const renamed = { ...group, name: "Film club", settings: '{"gif":false}', member_count: 25 };
+        await dbGroup.upsertGroupWithAdminsMany(renamed, new Set([newAdmin()]));
+
+        expect(await dbGroup.get(group.id)).toEqual(renamed);
+        expect(await dbAdmin.getManyWithPerm(group.id)).toEqual([admin]);
+    });
+
+    test("a new group is not stored at all when one of its admins is already known from another group", async () => {
+        const known = newAdmin();
+        await dbGroup.upsertGroupWithAdminsMany(newGroup(), new Set([known]));
+        const second = newGroup();
+
+        const result = await dbGroup.upsertGroupWithAdminsMany(second, new Set([known, newAdmin()]));
+
+        // BUG?: the query always creates the admin instead of connecting an existing one, so the unique id of the
+        // admin fails the whole insert. The error is only logged.
+        expect(result).toBeNull();
+        expect(await dbGroup.get(second.id)).toBeNull();
+    });
+
+    test("an update changes only the given group", async () => {
+        const group = newGroup();
+        const other = newGroup({ name: "Chess club" });
+        await dbGroup.upsertGroupWithAdminsMany(group, new Set());
+        await dbGroup.upsertGroupWithAdminsMany(other, new Set());
+
+        const changed = { ...group, name: "Film club", username: "film_club", settings: '{"gif":false}' };
+        await dbGroup.update(changed);
+
+        expect(await dbGroup.get(group.id)).toEqual(changed);
+        expect(await dbGroup.get(other.id)).toEqual(other);
+    });
+
+    test("updating or removing an unknown group changes nothing and does not throw", async () => {
+        const known = newGroup();
+        await dbGroup.upsertGroupWithAdminsMany(known, new Set());
+
+        expect(await dbGroup.update(newGroup())).toBeNull();
+        expect(await dbGroup.remove(newGroup().id)).toBeNull();
+
+        expect(await dbGroup.getAllGroupsId()).toEqual([{ id: known.id }]);
+    });
+
+    test("groups removed at the same time leave no rows behind", async () => {
+        const shared = newAdmin();
+        const groups = [newGroup(), newGroup(), newGroup()];
+        for (const group of groups) await dbAdmin.upsertAdminWithGroup(shared, group);
+
+        await Promise.all(groups.map((group) => dbGroup.remove(group.id)));
+
+        await eventually(async () => {
+            expect(await dbGroup.getGroupsCount()).toBe(0);
+            expect(await dbAdmin.getAllAdminId()).toEqual([]);
+        });
+        expect(await prisma.adminToGroup.count()).toBe(0);
+    });
+
+    test("totals count all groups and sum their members", async () => {
+        expect(await dbGroup.getGroupsCount()).toBe(0);
+        expect(await dbGroup.getTotalMembersCount()).toBe(0);
+
+        await dbGroup.upsertGroupWithAdminsMany(newGroup({ member_count: 120 }), new Set());
+        await dbGroup.upsertGroupWithAdminsMany(newGroup({ member_count: 3 }), new Set());
+
+        expect(await dbGroup.getGroupsCount()).toBe(2);
+        expect(await dbGroup.getTotalMembersCount()).toBe(123);
+    });
+
+    test("refreshing member counts keeps the old number for a chat Telegram does not answer for", async () => {
+        const grown = await createGroup({ owner: createUser(), settings: { gif: false }, memberCount: 10 });
+        telegram.addChat({ info: grown, members: new Map(), memberCount: 42 });
+        const unreachable = newGroup({ member_count: 7 });
+        await dbGroup.upsertGroupWithAdminsMany(unreachable, new Set());
+
+        expect(await dbGroup.updateGroupsMemberCount()).toBe(true);
+
+        expect((await dbGroup.get(BigInt(grown.id)))?.member_count).toBe(42);
+        expect((await dbGroup.get(unreachable.id))?.member_count).toBe(7);
+    });
+});
