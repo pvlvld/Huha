@@ -67,16 +67,14 @@ describe("the rights of the bot change", () => {
         expect(telegram.payloads("answerCallbackQuery")).not.toContainEqual(NEEDS_ADMIN);
     });
 
-    // BUG?: bots are left out of the admin list everywhere else, but a promotion stores the bot itself as an
-    // admin of the chat.
-    test("a promoted bot is stored among the admins of the chat until it is demoted", async () => {
+    test("a promoted bot is not stored among the admins of the chat", async () => {
         const owner = createUser();
         const group = await createGroup({ owner, botRights: false, settings: { gif: false } });
         const storedAdmins = () => [...db.links.values()].map((link) => link.adminId);
         expect(storedAdmins()).toEqual([BigInt(owner.id)]);
 
         await changeMember(group, owner, member(BOT_USER), administrator(BOT_USER), "my_chat_member");
-        expect(storedAdmins()).toEqual([BigInt(owner.id), BigInt(BOT_USER.id)]);
+        expect(storedAdmins()).toEqual([BigInt(owner.id)]);
 
         await changeMember(group, owner, administrator(BOT_USER), member(BOT_USER), "my_chat_member");
         expect(storedAdmins()).toEqual([BigInt(owner.id)]);

@@ -37,6 +37,12 @@ export async function updateAdmins(
     // Reset admin chats
     CACHE.admin.chats.del(BigInt(newAdmin.user.id));
 
+    // Bots are left out of the admin list everywhere else, so a promoted one is not added or stored.
+    if (newAdmin.status === "administrator" && newAdmin.user.is_bot) {
+        CACHE.chat.admins.set(chat_id, admins);
+        return admins;
+    }
+
     // Upsert creator if they join / updated
     if (newAdmin.status === "creator") {
         const adminInput = formatAdmin(newAdmin);
