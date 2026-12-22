@@ -221,6 +221,7 @@ serveTelegram(async (url, init) => {
 export const MODERATOR_RIGHTS: ChatAdministratorRights = {
     is_anonymous: false,
     can_manage_chat: true,
+    can_send_welcome_messages: false,
     can_delete_messages: true,
     can_manage_video_chats: false,
     can_restrict_members: true,

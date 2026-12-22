@@ -1,4 +1,3 @@
-import { defaultFormat } from "./../../../node_modules/moment/moment.d";
 import moment from "moment";
 import { refuseSettings } from "../../handlers/privateChatHandler";
 import { updateChatSettingsParam } from "../../helpers/chatSettings";

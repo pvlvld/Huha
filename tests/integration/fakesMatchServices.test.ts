@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { PrismaClient } from "@prisma/client";
+import type { PrismaClient } from "@prisma/client";
 import "../support/bot"; // first, see "Import order" in tests/README.md
+import prisma from "../../src/db/prisma";
 import { createFakePrisma, resetFakeDb } from "../support/fakePrisma";
 import { FakeRedis, redisStore } from "../support/fakeRedis";
 import { describeIntegration } from "../support/integration";
@@ -16,7 +17,7 @@ import redis from "../../src/db/redis";
  * - A failed nested create in the fake can leave the group behind. In Postgres it is one transaction.
  * - The fake returns rows in insertion order. Postgres promises no order, so rows are sorted here.
  */
-const real = new PrismaClient();
+const real = prisma;
 const fake = createFakePrisma() as PrismaClient;
 
 type IQuery = (client: PrismaClient) => Promise<unknown>;

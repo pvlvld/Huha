@@ -52,7 +52,7 @@ export function getStatusText() {
         .join("\n");
 
     return [
-        `runtime: ${process.release.name} ${process.version}, uptime ${(process.uptime() / 3600).toFixed(1)} h`,
+        `runtime: bun ${Bun.version}, uptime ${(process.uptime() / 3600).toFixed(1)} h`,
         `memory: rss ${mb(m.rss)} MB, heapTotal ${mb(m.heapTotal)} MB, heapUsed ${mb(m.heapUsed)} MB, external ${mb(m.external)} MB`,
         `cold start (ms since process start):\n${cold || "  -"}`,
         `ru detection, last ${sampleCount} of ${totalChecks} msgs${resetAt === null ? "" : `, since reset ${((performance.now() - resetAt) / 60000).toFixed(0)} min ago`} (µs):`,

@@ -10,11 +10,11 @@ describeIntegration("migrations", () => {
             [
                 `${ROOT}/node_modules/.bin/prisma`,
                 ...["migrate", "diff", "--exit-code"],
-                ...["--from-url", services!.databaseUrl],
-                ...["--to-schema-datamodel", `${ROOT}/prisma/schema.prisma`],
+                "--from-config-datasource",
+                ...["--to-schema", `${ROOT}/prisma/schema.prisma`],
             ],
             // No update check and no telemetry: tests must not use the network.
-            { env: { ...process.env, CHECKPOINT_DISABLE: "1" }, stdout: "pipe", stderr: "pipe" },
+            { cwd: ROOT, env: { ...process.env, DATABASE_URL: services!.databaseUrl, CHECKPOINT_DISABLE: "1" }, stdout: "pipe", stderr: "pipe" },
         );
         const [output, errors, exitCode] = await Promise.all([
             new Response(diff.stdout).text(),

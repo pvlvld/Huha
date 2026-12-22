@@ -10,7 +10,7 @@ import { markColdStart } from "./utils/perfMetrics";
 
 process.on("uncaughtException", function (err) {
     console.error(err);
-    console.log("Node NOT Exiting...");
+    console.log("NOT Exiting...");
 });
 
 function getDate() {

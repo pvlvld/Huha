@@ -9,8 +9,8 @@ import type {
     Update,
     User,
 } from "@grammyjs/types";
-import { PrismaClient } from "@prisma/client";
 import { bot } from "../../src/bot";
+import prisma from "../../src/db/prisma";
 import type { ChatSettings } from "../../src/types/settings";
 import { OWNER_ID } from "./env";
 import { administrator, BOT_USER, creator, member, nextId, telegram } from "./telegram";
@@ -19,9 +19,6 @@ export { bot, telegram };
 export { administrator, BOT_USER, creator, member } from "./telegram";
 
 export type IGroup = Chat.SupergroupChat;
-
-// The same fake database the bot sees, or the test schema of this file in the integration layer.
-const prisma = new PrismaClient();
 
 await bot.init();
 telegram.reset();

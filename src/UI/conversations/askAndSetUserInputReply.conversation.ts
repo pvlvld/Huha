@@ -1,14 +1,11 @@
 import { GrammyError } from "grammy";
 import { type MyContext, type MyConversation } from "../../types/context";
-import { addFullNameField } from "../../middlewares/addFullNameField";
 import { refuseSettings } from "../../handlers/privateChatHandler";
 import { getChatSettings, updateChatSettingsParam } from "../../helpers/chatSettings";
 import { insertMessageTemplate } from "../../helpers/insertMessageTemplates";
 
 export async function askAndSetUserInputReply(conversation: MyConversation, ctx: MyContext) {
   if (ctx.chat?.type !== "private") return;
-
-  await conversation.run(addFullNameField);
 
   const userInputMsg = await conversation.wait();
   const chatIdMsg = userInputMsg?.msg?.reply_to_message;

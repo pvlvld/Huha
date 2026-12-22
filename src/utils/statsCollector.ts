@@ -14,8 +14,9 @@ export async function startStatsCollecting() {
 
   scheduler = cron.schedule(
     "0 * * * *", //Every hour at 00 minutes
-    async (date) => {
-      if (date instanceof Date && date.getHours() === 0) {
+    async ({ dateLocalIso }) => {
+      // The time in the timezone below, such as 2030-01-15T00:00:00.000+02:00.
+      if (dateLocalIso.slice(11, 13) === "00") {
         await startNewStatsDay();
         await DBStats.create(await getStats());
       } else {

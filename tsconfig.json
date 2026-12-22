@@ -1,8 +1,7 @@
 {
     "$schema": "https://json.schemastore.org/tsconfig",
-    "display": "Node 25",
+    "display": "Bun",
 
-    "compileOnSave": true,
     "compilerOptions": {
         "lib": ["ESNext", "DOM"],
         "module": "NodeNext",
@@ -16,7 +15,8 @@
         "noUncheckedIndexedAccess": false,
         "noImplicitAny": true,
         "rootDir": "src",
-        "outDir": "build",
+        "noEmit": true,
+        "types": ["bun"],
         "esModuleInterop": true,
         "skipLibCheck": true,
         "forceConsistentCasingInFileNames": true,

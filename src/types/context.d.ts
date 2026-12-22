@@ -25,8 +25,7 @@ type MySupergroupChat = Chat.SupergroupChat & {
 export type MyChat = Chat.PrivateChat | Chat.ChannelChat | MyGroupChat | MySupergroupChat;
 
 //TODO: fix hardcoded id
-export type MyContext = Context &
-  ConversationFlavor & {
+export type MyContext = ConversationFlavor<Context> & {
     readonly daddy: DADDY;
     get from(): MyUser | undefined;
     get chat(): MyChat | undefined;
@@ -36,4 +35,4 @@ export type MyGroupContext = ChatTypeContext<MyContext, "group" | "supergroup">;
 
 export type GroupTextContext = Filter<MyGroupContext, ":text" | "edited_message:text" | ":caption">;
 
-export type MyConversation = Conversation<MyContext>;
+export type MyConversation = Conversation<MyContext, MyContext>;

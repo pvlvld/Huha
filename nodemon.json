@@ -1,5 +1,0 @@
-{
-  "exec": "node --expose_gc -r ts-node/register src/index.ts",
-  "watch": ["src"],
-  "ext": ".ts"
-}

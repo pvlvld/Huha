@@ -1,4 +1,4 @@
-import { Bot, type Filter, matchFilter, session } from "grammy";
+import { Bot, type Filter, matchFilter, type Transformer } from "grammy";
 import { type MyContext, type MyGroupContext } from "./types/context";
 import { conversations, createConversation } from "@grammyjs/conversations";
 import { ignoreOldMessages } from "./middlewares/ignoreOldMessages";
@@ -76,24 +76,34 @@ const autoRetryTransformer = autoRetry({
     maxRetryAttempts: 3,
 });
 
+const retrySomeMethods: Transformer = async (prev, method, payload, signal) => {
+    if (["getChat", "getChatMemberCount", "deleteMessage", "answerCallbackQuery"].includes(method)) {
+        return autoRetryTransformer(prev, method, payload, signal);
+    }
+
+    return prev(method, payload, signal);
+};
+
 bot.use(ignoreOldMessages);
 // PLUGINS
-// Install the session plugin.
+// Install the conversations plugin.
+// Contexts inside a conversation are built anew: they get neither the middleware nor the transformers of the bot.
 bot.use(
-    session({
-        initial() {
-            return {};
-        },
+    conversations<MyContext, MyContext>({
+        plugins: [
+            addFullNameField,
+            (ctx, next) => {
+                ctx.api.config.use(retrySomeMethods);
+                return next();
+            },
+        ],
     })
 );
-
-// Install the conversations plugin.
-bot.use(conversations());
 // A command or a button press abandons an unanswered question, otherwise the waiting conversation swallows it.
 bot.chatType("private").use(async (ctx, next) => {
     const entity = ctx.message?.entities?.[0];
     const isCommand = entity?.type === "bot_command" && entity.offset === 0;
-    if (isCommand || ctx.callbackQuery) await ctx.conversation.exit();
+    if (isCommand || ctx.callbackQuery) await ctx.conversation.exitAll();
     await next();
 });
 bot.use(createConversation(askAndSetUserInputReply));
@@ -105,13 +115,7 @@ bot.use(createConversation(askAndSetChatSlowMode));
 
 // API TRANSFORMERS
 
-bot.api.config.use(async (prev, method, payload, signal) => {
-    if (["getChat", "getChatMemberCount", "deleteMessage", "answerCallbackQuery"].includes(method)) {
-        return autoRetryTransformer(prev, method, payload, signal);
-    }
-
-    return prev(method, payload, signal);
-});
+bot.api.config.use(retrySomeMethods);
 
 // Posts of the linked channel are left alone. `ctx.msg` would also match buttons under such a post.
 bot.filter(
@@ -129,7 +133,7 @@ bot.use(answerCallbackQueryIfNotAnswered);
 bot.use(settingsAccessGuard);
 bot.use(menu_settings);
 bot.use(settings_button);
-bot.use(reply_moderation_menu);
+bot.chatType(["group", "supergroup"]).use(reply_moderation_menu);
 bot.use(updateCounter);
 bot.use(autoThread());
 bot.use(fixChannelID);
