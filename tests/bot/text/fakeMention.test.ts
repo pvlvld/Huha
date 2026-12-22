@@ -53,13 +53,11 @@ describe("a link disguised as a @username (del_fake_username)", () => {
         expect(isDeleted(await sendMessage({ chat: group, from: createUser(), ...FAKE }))).toBe(true);
     });
 
-    // BUG?: the text closes the link twice. Telegram answers an unmatched end tag with "can't parse entities",
-    // and the error is swallowed, so in production nobody sees this explanation.
-    test("the explanation has an extra closing tag", async () => {
+    test("the explanation is valid HTML: its only link is closed once", async () => {
         const { group } = await post(FAKE);
         const { text } = sentTo(group)[0];
         expect(text.match(/<a /g)).toHaveLength(1);
-        expect(text.match(/<\/a>/g)).toHaveLength(2);
+        expect(text.match(/<\/a>/g)).toHaveLength(1);
     });
 
     // BUG?: the condition in getUserNameLink is inverted: people without a username get a t.me link built from it.

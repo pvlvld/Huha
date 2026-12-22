@@ -149,7 +149,7 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
                 ctx.from.full_name,
                 ctx.from.username,
                 ctx.from.id,
-            )} було видалено через використання фейкового посилання з юзернеймом.</a>`,
+            )} було видалено через використання фейкового посилання з юзернеймом.`,
             {
                 parse_mode: "HTML",
                 link_preview_options: {
