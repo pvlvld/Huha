@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { createGroup, createUser, sendMessage, telegram, type IGroup } from "../../support/bot";
+import { createGroup, createUser, editMessage, sendMessage, telegram, type IGroup } from "../../support/bot";
 import { BLOCKED_STICKER_SET, CHANNEL_SENDER, sticker, wasDeleted } from "./content";
 
 const SETTINGS = { cas_check: false, media_restrict_type: "off" } as const;
@@ -16,6 +16,25 @@ const forwardPost = (group: IGroup) =>
     });
 
 describe("posts forwarded automatically from the linked channel", () => {
+    test("an edited post stays too", async () => {
+        const group = await createGroup({
+            owner: createUser(),
+            linkedChannelId: channel.id,
+            settings: { ...SETTINGS, ignore_admins: false },
+        });
+        const post = await sendMessage({
+            chat: group,
+            from: CHANNEL_SENDER,
+            sender_chat: channel,
+            is_automatic_forward: true,
+            text: "news",
+        });
+
+        await editMessage(post, { text: "это ты" });
+
+        expect(telegram.calls("deleteMessage")).toEqual([]);
+    });
+
     test("they stay, because the linked channel counts as an admin", async () => {
         const group = await createGroup({ owner: createUser(), linkedChannelId: channel.id, settings: SETTINGS });
 
@@ -24,9 +43,7 @@ describe("posts forwarded automatically from the linked channel", () => {
         expect(telegram.calls("deleteMessage")).toEqual([]);
     });
 
-    // BUG?: src/bot.ts means to skip these posts with `bot.drop(filter)`, but without a second argument that call
-    // skips nothing. So in a chat that also checks its admins, posts of its own channel are deleted.
-    test("they are deleted like any other message when the chat checks admins too", async () => {
+    test("they stay even when the chat checks admins too", async () => {
         const group = await createGroup({
             owner: createUser(),
             linkedChannelId: channel.id,
@@ -35,6 +52,6 @@ describe("posts forwarded automatically from the linked channel", () => {
 
         const post = await forwardPost(group);
 
-        expect(wasDeleted(post)).toBe(true);
+        expect(wasDeleted(post)).toBe(false);
     });
 });

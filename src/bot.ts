@@ -106,7 +106,11 @@ bot.api.config.use(async (prev, method, payload, signal) => {
     return prev(method, payload, signal);
 });
 
-bot.drop(matchFilter("message:is_automatic_forward"));
+// Posts of the linked channel are left alone. `ctx.msg` would also match buttons under such a post.
+bot.filter(
+    (ctx) => !!(ctx.message ?? ctx.editedMessage)?.is_automatic_forward,
+    () => {}
+);
 
 // MIDDLEWARES
 if (IS_DEBUG()) {
