@@ -2,6 +2,7 @@ import { afterEach, describe, expect, jest, spyOn, test } from "bun:test";
 import { botOwner, buttons, createUser, sendMessage, settle, telegram } from "../../support/bot";
 import { stubHttp } from "../../support/network";
 import { chatWith, isDeleted, post, RUSSIAN, sentTo } from "./helpers";
+import { collectReports } from "../../support/logs";
 
 const AD = '\n\n<a href="https://t.me/DecolonizationUkraine/23911">деколонізація</a>';
 const GOOGLE = "https://translate.google.com/translate_a/";
@@ -236,10 +237,11 @@ describe("when the reply cannot be sent", () => {
         expect(await repliesAfterFlood(false)).toEqual({ rightAfter: 0, twoMinutesLater: 1 });
     });
 
-    test("the bot owner learns about the failure only when the reply has no buttons", async () => {
+    test("the failure is reported with its chat only when the reply has no buttons", async () => {
         for (const moderation_buttons of [true, false]) {
             const group = await chatWith({ moderation_buttons, gif: false });
             telegram.clearCalls();
+            const reports = collectReports();
             telegram.fail(
                 "sendMessage",
                 { code: 400, description: "Bad Request: not enough rights" },
@@ -247,10 +249,9 @@ describe("when the reply cannot be sent", () => {
                 group.id,
             );
             await sendMessage({ chat: group, from: createUser(), text: RUSSIAN });
-            const reports = sentTo(botOwner).filter((payload) =>
-                payload.text.includes("not enough rights"),
-            );
-            expect(reports).toHaveLength(moderation_buttons ? 0 : 1);
+            const failures = reports().filter((line) => line.includes("not enough rights"));
+            expect(failures).toHaveLength(moderation_buttons ? 0 : 1);
+            expect(sentTo(botOwner)).toEqual([]);
         }
     });
 

@@ -8,7 +8,7 @@ export async function getLinkedChannel(api: Api, chat_id: bigint): Promise<numbe
 
     const chat_info = await api
         .getChat(Number(chat_id))
-        .catch((err) => reportError(api, err, undefined, getLinkedChannel.name));
+        .catch((err) => reportError(err, undefined, getLinkedChannel.name));
     if (!chat_info) {
         // A failed lookup says nothing about the channel. Try again in a minute, not on every message.
         CACHE.chat.linkedChannel.set(chat_id, -1, 60);

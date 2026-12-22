@@ -46,16 +46,14 @@ describe("chats with topics", () => {
         expect(answer).not.toHaveProperty("message_thread_id");
     });
 
-    test("the explanation of a deletion goes to the topic, the copy for the bot owner does not", async () => {
+    test("the explanation of a deletion goes to the topic, and the bot owner gets no copy", async () => {
         const group = await createGroup({ owner: createUser(), settings: SETTINGS });
 
         await sendMessage({ chat: group, from: createUser(), text: "ыыы", ...TOPIC });
 
         const sent = telegram.payloads("sendMessage");
         expect(sent.filter((call) => call.chat_id === group.id).map(threadOf)).toEqual([77]);
-        expect(sent.filter((call) => call.chat_id === botOwner.id).map(threadOf)).toEqual([
-            undefined,
-        ]);
+        expect(sent.filter((call) => call.chat_id === botOwner.id)).toEqual([]);
         expect(telegram.payloads("deleteMessage").map(threadOf)).toEqual([undefined]);
     });
 

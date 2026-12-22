@@ -11,6 +11,6 @@ export async function deleteMessage(api: Api, chat_id: bigint, message_id: numbe
             );
             return;
         }
-        reportError(api, err, undefined, deleteMessage.name);
+        reportError(err, undefined, deleteMessage.name);
     });
 }

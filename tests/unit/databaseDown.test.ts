@@ -1,13 +1,13 @@
 import { beforeEach, expect, test } from "bun:test";
 import { bot, botOwner, createGroup, createUser, sendMessage, telegram } from "../support/bot";
 import { breakDatabase } from "../support/fakePrisma";
-import { OWNER_ID } from "../support/env";
 import * as dbAdmin from "../../src/modules/chats/admins.repository";
 import * as dbGroup from "../../src/modules/chats/chats.repository";
 import { updateGroupsMemberCount } from "../../src/modules/chats/member-count.service";
 import * as dbStats from "../../src/modules/stats/stats.repository";
 import { getChatAdmins } from "../../src/modules/chats";
 import { getChatSettings } from "../../src/modules/chat-settings";
+import { collectLog } from "../support/logs";
 
 const GROUP = { id: -1001n, name: "Book club", username: null, settings: "{}", member_count: 1 };
 const ADMIN = {
@@ -65,12 +65,12 @@ test("reading a group and storing one admin do throw", async () => {
     );
 });
 
-test("the bot owner is told when member counts cannot be refreshed", async () => {
+test("member counts that cannot be refreshed are logged", async () => {
+    const logged = collectLog();
     expect(await updateGroupsMemberCount(bot.api)).toBe(false);
 
-    expect(telegram.payloads("sendMessage")).toEqual([
-        { chat_id: OWNER_ID, text: expect.stringContaining("Test database is down") },
-    ]);
+    expect(logged()).toContainEqual(expect.stringContaining("Test database is down"));
+    expect(telegram.calls("sendMessage")).toEqual([]);
 });
 
 test("a chat still works with default settings and admins from Telegram", async () => {

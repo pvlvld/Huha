@@ -43,7 +43,9 @@ export async function sendAsMarkdown(ctx: MyContext) {
         // Telegram's own service account, for an update without a sender.
         ctx.from?.id || 777000,
     );
-    const text = generatedBy(author, ctx.from?.username || "-") + ctx.txt!.slice("/md".length);
+    const text =
+        generatedBy(author, ctx.from?.username || "-") +
+        ctx.txt!.slice("/md".length);
 
     await ctx.reply(text, { parse_mode: "Markdown" }).catch((e) => {
         logger.error(e);
@@ -57,7 +59,7 @@ export async function sendUkrainianTelegramLink(
 ) {
     const target = ctx.msg.reply_to_message ?? ctx.msg;
     await sendMessage(target.message_id, ctx, UKRAINIAN_TELEGRAM, false, 0).catch((err) =>
-        reportError(ctx.api, err, ctx.chat, sendUkrainianTelegramLink.name),
+        reportError(err, ctx.chat, sendUkrainianTelegramLink.name),
     );
 
     if (deleteCommand) deleteMessage(ctx.api, BigInt(ctx.chat.id), ctx.msg.message_id);

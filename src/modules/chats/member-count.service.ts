@@ -1,5 +1,4 @@
 import { type Api, GrammyError } from "grammy";
-import config from "../../config";
 import CACHE from "./cache";
 import * as dbGroup from "./chats.repository";
 import { logger } from "../../core/logger";
@@ -31,8 +30,7 @@ export async function updateGroupsMemberCount(api: Api) {
 
         return true;
     } catch (e) {
-        api.sendMessage(config.DADDY, `updateGroupsMemberCount error:\n${e}`).catch(() => {});
-        logger.error(e);
+        logger.error("updateGroupsMemberCount error:", e);
 
         return false;
     }

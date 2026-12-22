@@ -11,6 +11,7 @@ import {
 } from "../../support/bot";
 import { stubHttp } from "../../support/network";
 import { actions, deletedIds, existingMessage, textsTo } from "./helpers";
+import { collectReports } from "../../support/logs";
 
 const newGroup = () => createGroup({ settings: { cas_check: false } });
 
@@ -152,14 +153,16 @@ describe("/uatg", () => {
         expect(await storedSettings(group)).toMatchObject({ ru_remove: false });
     });
 
-    test("any other deletion error goes to the bot owner and changes no settings", async () => {
+    test("any other deletion error is logged and changes no settings", async () => {
+        const reports = collectReports();
         const group = await newGroup();
         telegram.fail("deleteMessage", {
             code: 400,
             description: "Bad Request: message to delete not found",
         });
         await sendMessage({ chat: group, from: createUser(), text: "/uatg" });
-        expect(textsTo(botOwner)).toEqual([expect.stringContaining("message to delete not found")]);
+        expect(reports()).toEqual([expect.stringContaining("message to delete not found")]);
+        expect(textsTo(botOwner)).toEqual([]);
         expect(await storedSettings(group)).not.toHaveProperty("ru_remove");
     });
 });

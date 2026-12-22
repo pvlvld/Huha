@@ -1,7 +1,5 @@
-import config from "../../config";
 import type { GroupTextContext } from "../../core/context";
 import { logger } from "../../core/logger";
-import { prepareStringForMarkdown } from "../../core/prepare-string-for-markdown";
 import { createDetector } from "../../detection";
 import { MessageStats } from "../stats";
 import { ruWords } from "./ru-words";
@@ -30,12 +28,12 @@ export function removeRussian(ctx: GroupTextContext, text: string): boolean {
         logger.error("Can`t warn about a removed message", e),
     );
     MessageStats.countDeletedMessage();
-    reportRemoval(ctx, verdict.text, verdict.words);
+    logRemoval(ctx, verdict.text, verdict.words);
     return true;
 }
 
-/** To the log and to the bot owner. */
-function reportRemoval(ctx: GroupTextContext, text: string, words: string[]) {
+/** For checking false positives. */
+function logRemoval(ctx: GroupTextContext, text: string, words: string[]) {
     const report = `
   Deleted Message:
 
@@ -54,9 +52,4 @@ function reportRemoval(ctx: GroupTextContext, text: string, words: string[]) {
   Reason: ${words.join(", ")}`;
 
     logger.info(report);
-    ctx.api
-        .sendMessage(config.DADDY, prepareStringForMarkdown(report), {
-            parse_mode: "Markdown",
-        })
-        .catch(() => logger.error("Can`t send deleted message log"));
 }

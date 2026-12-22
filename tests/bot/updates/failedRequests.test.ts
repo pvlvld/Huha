@@ -92,7 +92,7 @@ describe("a refused request reaches the error handler", () => {
         await expect(clickButton(menu, label, owner)).rejects.toThrow(REFUSED.description);
     });
 
-    test("the report about a new chat: the owner hears that it failed", async () => {
+    test("the rights check of a new chat: its failure is logged", async () => {
         jest.useFakeTimers();
         const errors = spyOn(console, "error").mockImplementation(() => {});
         const group = await createGroup({ owner: createUser() });
@@ -103,10 +103,8 @@ describe("a refused request reaches the error handler", () => {
         jest.advanceTimersByTime(10_000);
         await settle();
 
-        const [report] = telegram.payloads("sendMessage");
-        expect(report).toMatchObject({ chat_id: botOwner.id });
-        expect(report.text).toContain(REFUSED.description);
-        expect(errors).toHaveBeenCalled();
+        expect(telegram.calls("sendMessage")).toEqual([]);
+        expect(String(errors.mock.calls[0]?.[0])).toContain(REFUSED.description);
         errors.mockRestore();
     });
 
