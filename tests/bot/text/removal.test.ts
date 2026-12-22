@@ -72,6 +72,24 @@ describe("the log of removed messages", () => {
         expect(sentTo(botOwner)).toEqual([]);
     });
 
+    test("links a basic group by its whole id", async () => {
+        const logged = collectLog("log");
+        const id = -123456;
+        telegram.addChat({
+            info: { id, type: "group", title: "Basic" },
+            members: new Map(),
+            memberCount: 2,
+        });
+
+        await sendMessage({
+            chat: { id, type: "group", title: "Basic" } as never,
+            from: createUser(),
+            text: RUSSIAN,
+        });
+
+        expect(logged().join()).toContain(`[${id}](t.me/c/${id})`);
+    });
+
     test("nothing is logged for a message that stays", async () => {
         const logged = collectLog("log");
         await post("Добрий вечір");

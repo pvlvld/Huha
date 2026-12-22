@@ -40,7 +40,7 @@ function logRemoval(ctx: GroupTextContext, text: string, words: string[]) {
   Chat:
     Title: ${ctx.chat.title}
     @${ctx.chat.type !== "group" ? ctx.chat?.username : "-"}
-    ID: [${ctx.chat.id}](t.me/c/${Math.sign(ctx.chat.id) ? ctx.chat.id.toString().slice(4) : ctx.chat.id})
+    ID: [${ctx.chat.id}](t.me/c/${ctx.chat.id.toString().replace(/^-100/, "")})
 
   From:
     Name: [${ctx.from.full_name}](tg://user?id=${ctx.from.id})
