@@ -64,10 +64,9 @@ describe("the reply to a removed message", () => {
         expect(sentTo(group)[0]).toMatchObject({ message_thread_id: 77 });
     });
 
-    // BUG?: the name is put into the HTML as is. Telegram rejects the reply for a name like "<3" or "a<b".
-    test("contains the author's name without escaping", async () => {
+    test("the author's name is escaped", async () => {
         const { group } = await post(RUSSIAN, {}, createUser({ first_name: "I <3 cats" }));
-        expect(sentTo(group)[0].text).toContain(">I <3 cats</a>");
+        expect(sentTo(group)[0].text).toContain(">I &lt;3 cats</a>");
     });
 });
 
