@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Menu, MenuRange } from "@grammyjs/menu";
 import { MyContext } from "../../../types/context";
 import { getChatSettings, updateChatSettingsParam } from "../../../helpers/chatSettings";
@@ -55,13 +56,9 @@ export const settings_alert_messages = new Menu<MyContext>("settings-alert-messa
                     );
                     ctx.answerCallbackQuery();
                 })
-                .text("🗑", async (ctx) => {
-                    await removeReply(
-                        chat_id,
-                        Number(ctx.callbackQuery?.data?.charAt(ctx.callbackQuery?.data?.indexOf("/") + 1)),
-                        //@ts-expect-error
-                        BigInt(ctx.chat.id)
-                    );
+                .text({ text: "🗑", payload: textId(msg) }, async (ctx) => {
+                    //@ts-expect-error
+                    await removeReply(chat_id, String(ctx.match), BigInt(ctx.chat.id));
                     ctx.menu.update();
                 })
                 .row();
@@ -83,17 +80,18 @@ export const settings_alert_messages = new Menu<MyContext>("settings-alert-messa
     return range;
 });
 
-async function removeReply(chat_id: bigint, index: number, admin_id: bigint) {
-    const group_settings = await getChatSettings(chat_id);
+// The bin carries which text it was drawn for: by the time of the click its row may hold another one.
+function textId(text: string) {
+    return createHash("sha1").update(text).digest("hex").slice(0, 12);
+}
 
-    if (group_settings.reply_msg.length <= 1) return;
-
-    group_settings.reply_msg.splice(index, 1);
-
+async function removeReply(chat_id: bigint, id: string, admin_id: bigint) {
     await updateChatSettingsParam(
         chat_id,
-        {
-            reply_msg: group_settings.reply_msg,
+        ({ reply_msg }) => {
+            const index = reply_msg.findIndex((msg) => textId(msg) === id);
+            if (index < 0 || reply_msg.length <= 1) return;
+            return { reply_msg: reply_msg.filter((_, i) => i !== index) };
         },
         admin_id
     );
