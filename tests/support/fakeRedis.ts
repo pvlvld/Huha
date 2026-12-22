@@ -45,12 +45,14 @@ export class FakeRedis extends EventEmitter {
         return read(key)?.value ?? null;
     }
 
-    async set(key: string, value: string, mode?: "EX", seconds?: number) {
+    async set(key: string, value: string, mode?: "EX", seconds?: number, condition?: "NX") {
         if (mode && mode !== "EX") throw fault(`fakeRedis: set mode "${mode}" is not implemented`);
         // Redis rejects a zero, negative or fractional expiry.
         if (mode && !(Number.isInteger(seconds) && seconds! > 0)) {
             throw new Error("ERR invalid expire time in 'set' command");
         }
+        if (condition && condition !== "NX") throw fault(`fakeRedis: set condition "${condition}" is not implemented`);
+        if (condition && read(key)) return null;
         redisStore.set(key, value, seconds);
         return "OK";
     }

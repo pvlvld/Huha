@@ -3,6 +3,7 @@ import CACHE from "../utils/cache";
 import { getChatSettings } from "../helpers/chatSettings";
 import { MyContext, MyGroupContext } from "../types/context";
 import redis from "../db/redis";
+import { getSlowModeRestrictionKey } from "../UI/menus/bot/settings-slow-mode";
 import { isFromAdmin } from "../helpers/isFromAdmin";
 import moment from "moment";
 import Escape from "../utils/escape.js";
@@ -38,8 +39,12 @@ export async function userHandler(ctx: MyGroupContext) {
     // Joining and editing are not sending a message.
     const isNewMessage = !ctx.editedMessage && !ctx.msg?.new_chat_members;
     if (settings.slow_mode && settings.slow_mode_minutes > 0 && !isAdmin && isNewMessage) {
-        const isRestricted = await redis.slow_isUserRestricted(Number(ctx.chat.id), Number(ctx.from.id));
-        if (isRestricted) {
+        const key = getSlowModeRestrictionKey(ctx.chat.id, ctx.from.id);
+        const album = ctx.msg?.media_group_id;
+        // Claimed in one step, so messages that arrive together cannot all get through.
+        const claimed = await redis.set(key, album ?? "1", "EX", settings.slow_mode_minutes * 60, "NX");
+        // The other items of the album that started the delay belong to the same message.
+        if (!claimed && !(album && (await redis.get(key)) === album)) {
             ctx.deleteMessage().catch((e) => {});
             if (settings.slow_mode_notification) {
                 const msg = await ctx
@@ -56,8 +61,6 @@ export async function userHandler(ctx: MyGroupContext) {
                 }, 3500);
             }
             return true;
-        } else {
-            await redis.slow_restrictUser(Number(ctx.chat.id), Number(ctx.from.id));
         }
     }
 

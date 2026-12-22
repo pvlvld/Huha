@@ -132,11 +132,23 @@ describe("slow mode", () => {
         expect(await removedOf(group, user, [text])).toEqual([false]);
     });
 
-    // BUG?: Telegram delivers an album as one message per photo, so only the first photo survives.
-    test("an album loses everything but the first photo", async () => {
+    test("an album counts as one message", async () => {
         const group = await chatWith(SLOW);
+        const user = createUser();
         const item = { photo, media_group_id: "album" };
-        expect(await removedOf(group, createUser(), [item, item, item])).toEqual([false, true, true]);
+        const nextItem = { photo, media_group_id: "next album" };
+        expect(await removedOf(group, user, [item, item, item])).toEqual([false, false, false]);
+        expect(await removedOf(group, user, [text, nextItem, nextItem])).toEqual([true, true, true]);
+    });
+
+    test.each([
+        ["separate messages, only one gets through", text, 2],
+        ["items of an album, all get through", { photo, media_group_id: "album" }, 0],
+    ])("when %s arrive together", async (_, content, removed) => {
+        const group = await chatWith(SLOW);
+        const from = createUser();
+        const messages = await Promise.all([1, 2, 3].map(() => sendMessage({ chat: group, from, ...content })));
+        expect(messages.filter(isDeleted)).toHaveLength(removed);
     });
 
     test("joining does not count as a message", async () => {
