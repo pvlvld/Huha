@@ -258,7 +258,7 @@ gm.hears(getCommandRegExp("mute")).filter(mayMute, async (ctx) => {
     ctx.deleteMessage();
 });
 
-gm.hears(/^!мова/i, async (ctx) => await getUserLang_cmd(ctx));
+gm.hears(/^!мова$/i, async (ctx) => await getUserLang_cmd(ctx));
 
 gm.hears(getCommandRegExp("status")).filter(isOwner, async (ctx) => status(ctx));
 

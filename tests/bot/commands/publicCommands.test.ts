@@ -101,6 +101,13 @@ describe("!мова", () => {
         expect(textsTo(group)).toEqual([expect.stringMatching(/^Мова інтерфейсу Ivan - uk\n/)]);
     });
 
+    test.each(["!моваxyz это хорошо", "!мова это хорошо"])("%p is not the command and is moderated", async (text) => {
+        const group = await newGroup();
+        const message = await sendMessage({ chat: group, from: createUser(), text });
+        expect(textsTo(group).join()).not.toContain("Мова інтерфейсу");
+        expect(telegram.message(group.id, message.message_id)).toBeUndefined();
+    });
+
     test("the language is unknown when Telegram does not send it", async () => {
         const group = await newGroup();
         const original = existingMessage({ chat: group, from: createUser({ first_name: "Taras" }), text: "hello" });
