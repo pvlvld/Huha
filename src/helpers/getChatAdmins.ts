@@ -62,11 +62,17 @@ export async function getChatAdminsDb(chat_id: bigint): Promise<Set<AdminInputWi
 async function upsertAdminsToDb(admins: Set<AdminInputWithPerm>, chat_id: bigint) {
   const group = await formatChatWithUniqueSettings(await bot.api.getChat(Number(chat_id)));
 
-  return await Promise.all(
-    [...admins].map(async (admin) => {
-      return await dbAdmin.upsertAdminWithGroup(admin, group);
-    })
-  ).catch((e) => {
+  const saved = [...admins];
+  await Promise.all(saved.map((admin) => dbAdmin.upsertAdminWithGroup(admin, group))).catch((e) => {
     console.log(e);
   });
+
+  // Telegram may have reported a change while the list was being saved. The cached list has it.
+  const current = CACHE.chat.admins.has(chat_id) ? CACHE.chat.admins.get(chat_id) : admins;
+  const byId = new Map([...current].map((admin) => [admin.id, admin]));
+  for (const admin of saved) {
+    const now = byId.get(admin.id);
+    if (!now) await dbAdmin.remove(admin.id, chat_id);
+    else if (now !== admin) await dbAdmin.upsertAdminWithGroup(now, group);
+  }
 }
