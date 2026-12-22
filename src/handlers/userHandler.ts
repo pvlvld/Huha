@@ -97,23 +97,20 @@ export async function checkCAS(user_id: number) {
         return cached;
     }
     const res = await fetchCAS(user_id);
+    // A failed lookup says nothing about the user, so ask again next time.
+    if (!res) return false;
     const isRestricted = res.ok && res.result.reasons?.length > 0;
     CACHE.cas.set(user_id, isRestricted);
     return isRestricted;
 }
 
-async function fetchCAS(user_id: number): Promise<ICASResponse> {
-    let res: ICASResponse = { ok: false };
+async function fetchCAS(user_id: number): Promise<ICASResponse | undefined> {
     try {
-        res = (await fetch(CAS_API + user_id).then((response) => response.json())) as ICASResponse;
+        const res = (await fetch(CAS_API + user_id).then((response) => response.json())) as ICASResponse;
+        return typeof res?.ok === "boolean" ? res : undefined;
     } catch (error) {
         console.error("CAS fetch error:", error);
     }
-    if (!("ok" in res)) {
-        res = { ok: false };
-    }
-
-    return res;
 }
 
 // async function isRuProfilePic(from: User) {

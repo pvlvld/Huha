@@ -74,18 +74,30 @@ describe("the CAS spammer database (cas_check)", () => {
         expect(banned()).toEqual([]);
     });
 
-    // BUG?: a failed lookup is cached as "not listed" and never repeated until the bot restarts.
-    test("after a failed lookup a listed spammer is never checked again", async () => {
+    test.each([
+        ["cannot be checked", () => Promise.reject(new Error("Test network failure"))],
+        ["gets an error page", () => new Response("<html>", { status: 502 })],
+        ["gets an unknown answer", () => Response.json({ error: "maintenance" })],
+    ])("a lookup that %s is repeated with the next message", async (_, failure) => {
         const group = await chatWith({ cas_check: true, gif: false });
         const spammer = createUser();
-        stubCas(() => Promise.reject(new Error("Test network failure")));
+        stubCas(failure);
         await say(group, spammer);
 
         const asked = stubCas(() => Response.json(LISTED));
         const message = await say(group, spammer);
 
-        expect(asked).toEqual([]);
-        expect(isDeleted(message)).toBe(false);
+        expect(asked).toEqual([spammer.id]);
+        expect(isDeleted(message)).toBe(true);
+    });
+
+    test("an answer that a person is not listed is remembered", async () => {
+        const asked = stubCas(() => Response.json({ ok: false, description: "Record not found." }));
+        const group = await chatWith({ cas_check: true, gif: false });
+        const user = createUser();
+        await say(group, user);
+        await say(group, user);
+        expect(asked).toEqual([user.id]);
     });
 
     // BUG?: the code looks at the promise instead of the result of the ban, so the chat is told about it anyway.
