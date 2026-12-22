@@ -15,7 +15,7 @@ export async function muteUser(ctx: MyGroupContext) {
     const chat_id = ctx.chat.id;
     const command = ctx.msg.text;
     const target_id = parseTargetId(command);
-    const chat_settings = await getChatSettings(BigInt(chat_id));
+    const chat_settings = await getChatSettings(BigInt(chat_id), true);
 
     if (!target_id) {
         await sendMessage(

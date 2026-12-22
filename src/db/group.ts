@@ -73,10 +73,8 @@ export const get = async (id: bigint) => {
     console.log(`group.get ${id}`);
   }
 
-  return await prisma.group.findUnique({ where: { id } }).catch((e) => {
-    console.error(e);
-    return null;
-  });
+  // Errors are not caught here: a failed read must not look like a missing group.
+  return await prisma.group.findUnique({ where: { id } });
 };
 
 export const remove = async (id: bigint) => {

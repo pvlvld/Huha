@@ -3,7 +3,7 @@ import { MyContext } from "../types/context";
 import { getChatSettings } from "../helpers/chatSettings";
 
 async function joinRequestHandler(ctx: Filter<MyContext, "chat_join_request">) {
-  const chat_settings = await getChatSettings(BigInt(ctx.chat.id));
+  const chat_settings = await getChatSettings(BigInt(ctx.chat.id), true);
 
   switch (ctx.from.language_code) {
     case "uk":

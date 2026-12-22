@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { createGroup, createUser, settle, storedSettings, telegram, type IGroup } from "../../support/bot";
+import { createGroup, createUser, sendMessage, settle, storedSettings, telegram, type IGroup } from "../../support/bot";
 import { breakDatabase, db } from "../../support/fakePrisma";
 import {
     formatChat,
@@ -67,14 +67,40 @@ describe("reading settings", () => {
         expect(storedRow(group)?.settings).toBe("{}");
     });
 
-    test("one failed database query erases the settings of a chat", async () => {
+    test("a failed database query leaves the saved settings alone", async () => {
         const group = await createGroup({ owner: createUser(), settings: { gif: false, ru_threshold: 5 } });
         breakDatabase(undefined, 1);
 
-        // BUG?: an error looks the same as "no such chat", so the bot takes the defaults and saves them.
-        expect(await getChatSettings(idOf(group))).toMatchObject({ gif: true, ru_threshold: 1 });
+        await expect(getChatSettings(idOf(group))).rejects.toThrow("Test database is down");
         await settle();
-        expect(await storedSettings(group)).toEqual({});
+
+        expect(await storedSettings(group)).toEqual({ gif: false, ru_threshold: 5 });
+        // Nor are the defaults cached for the chat.
+        expect(await getChatSettings(idOf(group))).toMatchObject({ gif: false, ru_threshold: 5 });
+    });
+
+    test("a change made while the database fails is refused, not applied to the defaults", async () => {
+        const group = await createGroup({ owner: createUser(), settings: { gif: false, ru_threshold: 5 } });
+        breakDatabase(undefined, 1);
+
+        await expect(toggleSetting(idOf(group), "stickers")).rejects.toThrow("Test database is down");
+        await settle();
+
+        expect(await storedSettings(group)).toEqual({ gif: false, ru_threshold: 5 });
+    });
+
+    test("a message is checked with the defaults while the database fails, and nothing is saved", async () => {
+        const group = await createGroup({ owner: createUser(), settings: { cas_check: false, ru_threshold: 5 } });
+        const from = createUser();
+        breakDatabase(undefined, 1);
+
+        const first = await sendMessage({ chat: group, from, text: "это ты" });
+        const second = await sendMessage({ chat: group, from, text: "это ты" });
+
+        const deleted = telegram.payloads("deleteMessage").map((payload) => payload.message_id);
+        expect(deleted).toEqual([first.message_id]);
+        expect(deleted).not.toContain(second.message_id);
+        expect(await storedSettings(group)).toEqual({ cas_check: false, ru_threshold: 5 });
     });
 
     test("a chat unknown to Telegram fails once, then gets defaults that are never stored", async () => {

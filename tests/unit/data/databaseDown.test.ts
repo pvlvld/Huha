@@ -1,5 +1,5 @@
 import { beforeEach, expect, test } from "bun:test";
-import { createGroup, createUser, telegram } from "../../support/bot";
+import { botOwner, createGroup, createUser, sendMessage, telegram } from "../../support/bot";
 import { breakDatabase } from "../../support/fakePrisma";
 import { OWNER_ID } from "../../support/env";
 import * as dbAdmin from "../../../src/db/admin";
@@ -15,7 +15,6 @@ const STATS = { day: new Date("2030-01-31"), total_messages: 1, deleted_messages
 beforeEach(() => breakDatabase());
 
 test.each([
-    ["a group", null, () => dbGroup.get(GROUP.id)],
     ["the number of groups", null, () => dbGroup.getGroupsCount()],
     ["the number of members", 0, () => dbGroup.getTotalMembersCount()],
     ["an admin", null, () => dbAdmin.get(ADMIN.id)],
@@ -39,7 +38,9 @@ test.each([
     expect(await write()).toEqual(answer);
 });
 
-test("the lists for a broadcast and storing one admin do throw", async () => {
+// A failed read of a group must not look like "no such group", or the defaults would replace its settings.
+test("reading a group, the lists for a broadcast and storing one admin do throw", async () => {
+    await expect(dbGroup.get(GROUP.id)).rejects.toThrow("Test database is down");
     await expect(dbGroup.getAllGroupsId()).rejects.toThrow("Test database is down");
     await expect(dbAdmin.getAllAdminId()).rejects.toThrow("Test database is down");
     await expect(dbAdmin.upsertAdminWithGroup(ADMIN, GROUP)).rejects.toThrow("Test database is down");
@@ -57,6 +58,23 @@ test("a chat still works with default settings and admins from Telegram", async 
     const owner = createUser();
     const group = await createGroup({ owner });
 
-    expect(await getChatSettings(BigInt(group.id))).toMatchObject({ ru_remove: true, ru_threshold: 1 });
+    expect(await getChatSettings(BigInt(group.id), true)).toMatchObject({ ru_remove: true, ru_threshold: 1 });
     expect(await getChatAdmins(BigInt(group.id))).toMatchObject(new Set([{ id: BigInt(owner.id) }]));
+});
+
+test("!ban still works", async () => {
+    const group = await createGroup({ owner: createUser() });
+
+    await sendMessage({ chat: group, from: botOwner, text: "!ban 12345" });
+
+    expect(telegram.payloads("banChatMember")).toEqual([{ chat_id: group.id, user_id: 12345 }]);
+});
+
+test("a command that the bot may not delete is left alone", async () => {
+    const group = await createGroup({ owner: createUser() });
+    telegram.fail("deleteMessage", { code: 400, description: "Bad Request: message can't be deleted" });
+
+    await sendMessage({ chat: group, from: botOwner, text: "/uatg" });
+
+    expect(telegram.calls("sendMessage")).toHaveLength(1);
 });

@@ -9,7 +9,9 @@ import getChatMemberCount from "./getChatMemberCount";
 import CACHE from "../utils/cache";
 import { getChatOwner } from "./getChatOwner";
 
-export async function getChatSettings(chat_id: bigint): Promise<Settings.ChatSettings> {
+// `defaultsIfDbFails` is for moderation, which has to go on without the database. Whoever saves settings must
+// leave it off, or the defaults would replace the saved ones.
+export async function getChatSettings(chat_id: bigint, defaultsIfDbFails = false): Promise<Settings.ChatSettings> {
     // Deep copy: callers push to reply_msg.
     const DEFAULT_CHAT_SETTINGS_COPY = structuredClone(DEFAULT_CHAT_SETTINGS as Settings.ChatSettings);
 
@@ -23,7 +25,15 @@ export async function getChatSettings(chat_id: bigint): Promise<Settings.ChatSet
     }
 
     //BD
-    if (!settings) settings = jsonParseSettings((await group.get(chat_id))?.settings);
+    if (!settings) {
+        try {
+            settings = jsonParseSettings((await group.get(chat_id))?.settings);
+        } catch (e) {
+            if (!defaultsIfDbFails) throw e;
+            console.error(e);
+            return DEFAULT_CHAT_SETTINGS_COPY;
+        }
+    }
     if (settings) {
         CACHE.chat.settings.set(chat_id, settings);
         return Object.assign(DEFAULT_CHAT_SETTINGS_COPY, settings);
@@ -98,7 +108,8 @@ async function dbUpsertGroup(
     chat: GroupInputWithoutSettings,
     settings: Partial<Settings.ChatSettings>
 ): Promise<GroupInput | null> {
-    const existingGroup = await group.get(chat.id);
+    // If the lookup fails, upsert: that writes the same settings whether or not the row exists.
+    const existingGroup = await group.get(chat.id).catch((e) => console.error(e));
 
     // Update the existing group
     if (existingGroup) {
@@ -186,7 +197,7 @@ export async function formatChatWithUniqueSettings(chat: ChatFullInfo | Chat): P
         id: BigInt(chat.id),
         name: `${"title" in chat ? chat.title : "-"}`,
         username: `${"username" in chat ? chat.username : "-"}`,
-        settings: JSON.stringify(removeDefaultChatSettingsKeys(await getChatSettings(BigInt(chat.id)))),
+        settings: JSON.stringify(removeDefaultChatSettingsKeys(await getChatSettings(BigInt(chat.id), true))),
         member_count: await getChatMemberCount(chat.id),
     };
 }

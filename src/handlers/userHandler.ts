@@ -32,7 +32,7 @@ export async function userHandler(ctx: MyGroupContext) {
     const chat = ctx.chat?.id;
     if (!ctx.from || !ctx.chat) return;
 
-    const settings = await getChatSettings(BigInt(ctx.chat.id));
+    const settings = await getChatSettings(BigInt(ctx.chat.id), true);
     const isAdmin = await isFromAdmin(ctx);
     if (settings.slow_mode && settings.slow_mode_minutes > 0 && !isAdmin) {
         const isRestricted = await redis.slow_isUserRestricted(Number(ctx.chat.id), Number(ctx.from.id));
