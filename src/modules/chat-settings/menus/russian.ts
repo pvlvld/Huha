@@ -36,7 +36,6 @@ export const russianPunishmentMenu = punishmentMenu(
     "settings-ru-restriction",
     "ru_restrict_type",
     "settings-ru-restriction-time",
-    { autoAnswer: false },
 );
 
 export const russianPunishmentTimeMenu = punishmentTimeMenu(

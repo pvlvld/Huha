@@ -19,9 +19,9 @@ export function punishmentMenu(
     id: string,
     key: "ru_restrict_type" | "media_restrict_type",
     timeMenuId: string,
-    options?: { autoAnswer: boolean },
 ) {
-    return new Menu<MyContext>(id, options)
+    // The "bot lacks the right" popup has to be the first answer to the press: the menu gives none.
+    return new Menu<MyContext>(id, { autoAnswer: false })
         .dynamic(
             forSettings(({ range, chatId, settings }) => {
                 const current = settings[key];

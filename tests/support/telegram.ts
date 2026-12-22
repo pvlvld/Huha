@@ -43,6 +43,7 @@ const failures = new Map<
     { error: IApiError | "network"; times: number; chatId?: number }
 >();
 let inFlight = 0;
+const answeredQueries = new Set<string>();
 
 /**
  * Ids never repeat within a file, because the source caches settings and admins by chat id.
@@ -90,6 +91,7 @@ export const telegram = {
     reset(): void {
         calls.length = 0;
         failures.clear();
+        answeredQueries.clear();
     },
 };
 
@@ -171,7 +173,23 @@ const methods: Record<string, (payload: Record<string, any>) => unknown> = {
         messages.delete(`${chat_id}:${message_id}`);
         return true;
     },
-    answerCallbackQuery: succeed,
+    // Telegram shows the first answer to a button press only. A later one is refused, and left out of the
+    // calls, so that no test takes an alert nobody saw for a shown one.
+    answerCallbackQuery: (payload) => {
+        if (answeredQueries.has(payload.callback_query_id)) {
+            fault(`A second answer to one button press: ${JSON.stringify(payload)}`);
+            calls.splice(
+                calls.findIndex((call) => call.payload === payload),
+                1,
+            );
+            throw new ApiFailure({
+                code: 400,
+                description: "Bad Request: query is already answered",
+            });
+        }
+        answeredQueries.add(payload.callback_query_id);
+        return true;
+    },
     approveChatJoinRequest: succeed,
     banChatMember: succeed,
     banChatSenderChat: succeed,

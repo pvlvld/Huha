@@ -11,6 +11,7 @@ import {
     sendUpdate,
     telegram,
 } from "../../support/bot";
+import { nextId } from "../../support/telegram";
 
 export const NOT_ADMIN_ANYMORE = "Схоже, що ти вже не адмін в цій групі :(";
 export const BACK = "🔙 Назад";
@@ -61,7 +62,7 @@ export async function clickHelp(menu: Message, label: string, from: User): Promi
 export async function pressRaw(message: Message, data: string, from: User): Promise<void> {
     await sendUpdate({
         callback_query: {
-            id: "1",
+            id: String(nextId()),
             from: { ...from },
             chat_instance: "test",
             message: structuredClone(message),
