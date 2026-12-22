@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { createGroup, createUser, storedSettings, telegram } from "../../support/bot";
+import { clickButton, createGroup, createUser, storedSettings, telegram } from "../../support/bot";
+import { openMenu } from "../menus/menuHelpers";
 import { askedFor, reply, sentTexts } from "./conversationHelpers";
 
 const PATH = ["Попередження", "Повідомлення"];
@@ -40,6 +41,33 @@ describe("adding a text for warnings", () => {
 
         expect(await storedSettings(group)).toEqual({ reply_msg: before });
         expect(sentTexts()).toEqual(["Досягнуто максимальної кількості відповідей 5. Видаліть одну з наявних."]);
+    });
+
+    async function twoAdminsAnswerAtOnce(maxAmount: number) {
+        const second = createUser();
+        const { owner, group, question } = await askedFor(PATH, "➕", { reply_max_amount: maxAmount }, { admins: [second] });
+        await clickButton(await openMenu(second, "Book club", ...PATH), "➕", second);
+        const secondQuestion = telegram.lastBotMessage(second.id);
+        telegram.clearCalls();
+
+        await Promise.all([
+            reply(owner, question, { text: "Перша нова" }),
+            reply(second, secondQuestion, { text: "Друга нова" }),
+        ]);
+        return (await storedSettings(group)).reply_msg as string[];
+    }
+
+    test("two texts added at the same moment are both kept", async () => {
+        const saved = await twoAdminsAnswerAtOnce(5);
+
+        expect(saved.slice(1).sort()).toEqual(["Друга нова", "Перша нова"]);
+    });
+
+    test("two texts added at the same moment do not pass the maximum count", async () => {
+        const saved = await twoAdminsAnswerAtOnce(2);
+
+        expect(saved).toHaveLength(2);
+        expect(sentTexts()).toContain("Досягнуто максимальної кількості відповідей 2. Видаліть одну з наявних.");
     });
 
     test("150 characters are accepted, 151 are refused", async () => {

@@ -171,16 +171,25 @@ async function dbUpsertGroup(
     }
 }
 
+/**
+ * A change that depends on the current settings has to be a function: it runs in the chat's turn. It must not edit
+ * them in place, and returns nothing to save nothing. Resolves to whether there was something to save.
+ */
 export async function updateChatSettingsParam(
     chat_id: bigint,
-    new_param: Partial<Settings.ChatSettings>,
+    new_param:
+        | Partial<Settings.ChatSettings>
+        | ((current: Settings.ChatSettings) => Partial<Settings.ChatSettings> | undefined),
     admin_id?: bigint
-) {
+): Promise<boolean> {
     const chat = await formatChat(await bot.api.getChat(Number(chat_id)));
 
-    await inTurn(chat.id, async () => {
-        const new_settings = Object.assign(await getChatSettings(chat_id), new_param);
-        await saveChatSettings(chat, new_settings, admin_id);
+    return inTurn(chat.id, async () => {
+        const settings = await getChatSettings(chat_id);
+        const change = typeof new_param === "function" ? new_param(settings) : new_param;
+        if (!change) return false;
+        await saveChatSettings(chat, Object.assign(settings, change), admin_id);
+        return true;
     });
 }
 

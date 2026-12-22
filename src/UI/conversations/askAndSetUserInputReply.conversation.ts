@@ -34,22 +34,19 @@ export async function askAndSetUserInputReply(conversation: MyConversation, ctx:
     return;
   }
 
-  if (chat_settings.reply_msg.length >= chat_settings.reply_max_amount) {
+  const added = await updateChatSettingsParam(
+    chat_id,
+    ({ reply_msg, reply_max_amount }) =>
+      reply_msg.length < reply_max_amount ? { reply_msg: [...reply_msg, newReply] } : undefined,
+    BigInt(ctx.chat.id)
+  );
+
+  if (!added) {
     ctx.reply(
       `Досягнуто максимальної кількості відповідей ${chat_settings.reply_max_amount}. Видаліть одну з наявних.`
     );
     return;
   }
-
-  chat_settings.reply_msg.push(newReply);
-
-  await updateChatSettingsParam(
-    chat_id,
-    {
-      reply_msg: chat_settings.reply_msg,
-    },
-    BigInt(ctx.chat.id)
-  );
 
   ctx
     .reply(`Додано відповідь: ${insertMessageTemplate(newReply, ctx)}.`, {
