@@ -17,14 +17,10 @@ describe("recognizing a command", () => {
         expect(actions()).toEqual([]);
     });
 
-    // BUG?: the expression built by getCommandRegExp has no word boundary after the command name.
-    test("a longer word that starts with a command name runs the command", async () => {
-        const command = await sendMessage({
-            chat: privileged.group,
-            from: privileged.member,
-            text: "!delicious food",
-        });
-        expect(deletedIds()).toEqual([command.message_id]);
+    test.each(["!delicious food", "!pingвін", "!statusreport"])("a longer word is not the command: %s", async (text) => {
+        const group = await newGroup();
+        await sendMessage({ chat: group, from: botOwner, text });
+        expect(actions()).toEqual([]);
     });
 
     test("a message edited into a command does not run it", async () => {

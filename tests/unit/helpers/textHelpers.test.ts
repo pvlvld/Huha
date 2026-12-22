@@ -16,10 +16,14 @@ describe("getCommandRegExp", () => {
         expect(ban.test("hello\n!ban 123")).toBe(false);
     });
 
-    // BUG?: there is no word boundary, so "!t" also catches "!toggle" and "!del" catches "!delay".
-    test("matches longer words that start with the command", () => {
-        expect(getCommandRegExp("t").test("!toggle")).toBe(true);
-        expect(getCommandRegExp("del").test("!delay")).toBe(true);
+    test("matches the whole command name only, in any alphabet", () => {
+        const del = getCommandRegExp("del");
+
+        for (const text of ["!delicious", "!delay", "!del_all", "!del2", "!delі", "!del."]) {
+            expect(del.test(text)).toBe(false);
+        }
+        for (const text of ["!del", "!del 5", "!del\nnow", "!DEL\tx"]) expect(del.test(text)).toBe(true);
+        expect(getCommandRegExp("t").test("!toggle")).toBe(false);
     });
 });
 
