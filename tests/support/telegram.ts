@@ -70,6 +70,8 @@ export const telegram = {
         return found;
     },
     addChat: (chat: ITestChat): void => void chats.set(chat.info.id, chat),
+    /** Changes the role or rights of a user, as Telegram sees it. */
+    setMember: (chatId: number, member: ChatMember): void => void chats.get(chatId)?.members.set(member.user.id, member),
     /** The user leaves the chat or loses the admin role, as Telegram sees it. */
     removeMember: (chatId: number, userId: number): void => void chats.get(chatId)?.members.delete(userId),
     storeMessage: (message: Message): void => void messages.set(`${message.chat.id}:${message.message_id}`, message),

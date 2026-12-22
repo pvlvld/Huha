@@ -46,6 +46,35 @@ describe("adding a text for warnings", () => {
         expect(sentTexts()).toEqual(["Досягнуто максимальної кількості відповідей 5. Видаліть одну з наявних."]);
     });
 
+    test("a text whose HTML Telegram rejects is not saved, and the admin is told why", async () => {
+        const { owner, group, question } = await ask(["Перша"]);
+        telegram.clearCalls();
+        const description = `Bad Request: can't parse entities: Unsupported start tag "x" at byte offset 40`;
+        telegram.fail("sendMessage", { code: 400, description });
+
+        await reply(owner, question, { text: "<x>Нова" });
+
+        expect(await storedSettings(group)).toEqual({ reply_msg: ["Перша"] });
+        const [, explanation] = sentTexts();
+        expect(explanation).toContain("Відповідь не збережено");
+        expect(explanation).toContain(description);
+    });
+
+    test.each([
+        "network",
+        { code: 403, description: "Forbidden: bot was blocked by the user" },
+    ] as const)("a confirmation that fails for another reason (%p) does not blame the HTML", async (failure) => {
+        const { owner, group, question } = await ask(["Перша"]);
+        telegram.clearCalls();
+        // Enough to outlast the retries of a lost connection.
+        telegram.fail("sendMessage", failure, failure === "network" ? 2 : 1);
+
+        await reply(owner, question, { text: "Нова" });
+
+        expect(await storedSettings(group)).toMatchObject({ reply_msg: ["Перша", "Нова"] });
+        expect(sentTexts().join()).not.toContain("не збережено");
+    });
+
     async function twoAdminsAnswerAtOnce(maxAmount: number) {
         const second = createUser();
         const { owner, group, question } = await askedFor(PATH, "➕", { reply_max_amount: maxAmount }, { admins: [second] });
@@ -130,6 +159,6 @@ describe("adding a text for warnings", () => {
         await reply(owner, { ...question, text: `id: ${foreign.id}` } as typeof question, { text: "Нова" });
 
         expect(await storedSettings(foreign)).toEqual({ reply_msg: ["Чужа"] });
-        expect(sentTexts()).toEqual([]);
+        expect(sentTexts()).toEqual(["Схоже, що ти вже не адмін в цій групі :("]);
     });
 });

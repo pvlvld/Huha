@@ -1,4 +1,4 @@
-import { describe, expect, jest, test } from "bun:test";
+import { describe, expect, jest, mock, spyOn, test } from "bun:test";
 import {
     administrator,
     createGroup,
@@ -11,6 +11,7 @@ import {
     type IGroup,
 } from "../../support/bot";
 import { db } from "../../support/fakePrisma";
+import * as dbAdmin from "../../../src/db/admin";
 import { bot } from "../../../src/bot";
 import { getChatAdmins, refreshChatAdmins } from "../../../src/helpers/getChatAdmins";
 
@@ -269,5 +270,50 @@ describe("changes of admins reported by Telegram", () => {
 
         expect(demoted).toBe(true);
         expect(await adminIds(group)).toEqual([owner.id, promoted.id]);
+    });
+
+    /** Runs `meanwhile` when the first write of `admin` to the database is about to start. */
+    function duringSaveOf(admin: { id: number }, meanwhile: () => Promise<unknown>) {
+        const save = dbAdmin.upsertAdminWithGroup;
+        let ran = false;
+        spyOn(dbAdmin, "upsertAdminWithGroup").mockImplementation(async (...args) => {
+            if (!ran && args[0].id === BigInt(admin.id)) {
+                ran = true;
+                await meanwhile();
+            }
+            return save(...args);
+        });
+    }
+
+    test("a demotion that arrives while the fetched list is being saved is not undone", async () => {
+        const [owner, former] = [createUser(), createUser()];
+        const group = await createGroup({ owner, admins: [former], settings: { gif: false } });
+        duringSaveOf(former, () => change(group, former, false));
+
+        await adminIds(group);
+
+        expect(storedAdminIds(group)).toEqual([owner.id]);
+        mock.restore();
+    });
+
+    test("rights taken while the fetched list is being saved stay taken", async () => {
+        const [owner, admin] = [createUser(), createUser()];
+        const group = await createGroup({ owner, admins: [admin], settings: { gif: false } });
+        duringSaveOf(admin, () =>
+            sendUpdate({
+                chat_member: {
+                    chat: group,
+                    from: owner,
+                    date: Math.floor(Date.now() / 1000),
+                    old_chat_member: administrator(admin),
+                    new_chat_member: administrator(admin, { can_restrict_members: false }),
+                },
+            }),
+        );
+
+        await adminIds(group);
+
+        expect(db.links.get(`${admin.id}:${group.id}`)).toMatchObject({ has_moder_perm: false });
+        mock.restore();
     });
 });

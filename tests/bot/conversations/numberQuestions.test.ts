@@ -186,7 +186,7 @@ describe.each(QUESTIONS)("question about $setting", (example) => {
         await reply(admin, question, { text: "55" });
 
         expect(await storedSettings(group)).toEqual(before);
-        expect(sentTexts()).toEqual([]);
+        expect(sentTexts()).toEqual(["Схоже, що ти вже не адмін в цій групі :("]);
     });
 
     test("an answer to a message about a foreign chat changes nothing there", async () => {
@@ -198,7 +198,7 @@ describe.each(QUESTIONS)("question about $setting", (example) => {
 
         expect(await storedSettings(foreign)).toEqual(before);
         expect(await storedSettings(group)).toEqual(before);
-        expect(sentTexts()).toEqual([]);
+        expect(sentTexts()).toEqual(["Схоже, що ти вже не адмін в цій групі :("]);
     });
 });
 
@@ -258,6 +258,15 @@ describe("leaving a question unanswered", () => {
         expect(await storedSettings(group)).toEqual({ reply_ttl: 40 });
         expect(sentTexts()).toEqual([]);
     });
+});
+
+test.each(["0", "-5"])("a slow mode delay of %p is answered with slow mode being off", async (text) => {
+    const { owner, question } = await askedFor(["Повільний режим"], "Змінити", { slow_mode_minutes: 40 });
+    telegram.clearCalls();
+
+    await reply(owner, question, { text });
+
+    expect(sentTexts()).toEqual(["Затримка 0: повільний режим вимкнено."]);
 });
 
 test("a new slow mode delay frees the waiting members of that chat only", async () => {

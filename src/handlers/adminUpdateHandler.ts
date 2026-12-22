@@ -55,7 +55,7 @@ export async function updateAdmins(
     // Upsert creator if they join / updated
     if (newAdmin.status === "creator") {
         const adminInput = formatAdmin(newAdmin);
-        upsertAdmin(adminInput, admins, chat_id);
+        await upsertAdmin(adminInput, admins, chat_id);
 
         return admins;
     }

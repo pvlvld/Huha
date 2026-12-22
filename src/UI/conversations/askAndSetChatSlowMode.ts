@@ -1,6 +1,6 @@
 import { defaultFormat } from "./../../../node_modules/moment/moment.d";
 import moment from "moment";
-import { isGroupAdmin } from "../../handlers/privateChatHandler";
+import { refuseSettings } from "../../handlers/privateChatHandler";
 import { updateChatSettingsParam } from "../../helpers/chatSettings";
 import { type MyContext, type MyConversation } from "../../types/context";
 import redis from "../../db/redis";
@@ -27,7 +27,7 @@ async function askAndSetChatSlowMode(conversation: MyConversation, ctx: MyContex
 
     const chat_id = BigInt(chatIdMatch[0]);
 
-    if (!(await isGroupAdmin(BigInt(ctx.chat.id), chat_id))) return;
+    if (await refuseSettings(ctx, chat_id)) return;
 
     await updateChatSettingsParam(
         chat_id,
@@ -37,7 +37,10 @@ async function askAndSetChatSlowMode(conversation: MyConversation, ctx: MyContex
         BigInt(ctx.chat.id)
     );
     moment.locale("uk");
-    ctx.reply(`Встановлено час затримки ${moment.duration(newRestrictionTime, "minutes").humanize()}.`, {
+    const answer = newRestrictionTime
+        ? `Встановлено час затримки ${moment.duration(newRestrictionTime, "minutes").humanize()}.`
+        : "Затримка 0: повільний режим вимкнено.";
+    ctx.reply(answer, {
         parse_mode: "Markdown",
     }).catch((e) => {
         console.error(e);

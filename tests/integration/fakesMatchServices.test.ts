@@ -196,7 +196,9 @@ describeIntegration("the fakes answer like the real services", () => {
       "Group".id,
       "Group".name,
       "Group".username,
-      "Group".settings
+      "Group".settings,
+      "AdminToGroup".status,
+      "AdminToGroup".has_moder_perm
     FROM
       "Group"
     JOIN

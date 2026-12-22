@@ -1,6 +1,7 @@
+import { GrammyError } from "grammy";
 import { type MyContext, type MyConversation } from "../../types/context";
 import { addFullNameField } from "../../middlewares/addFullNameField";
-import { isGroupAdmin } from "../../handlers/privateChatHandler";
+import { refuseSettings } from "../../handlers/privateChatHandler";
 import { getChatSettings, updateChatSettingsParam } from "../../helpers/chatSettings";
 import { insertMessageTemplate } from "../../helpers/insertMessageTemplates";
 
@@ -23,7 +24,7 @@ export async function askAndSetUserInputReply(conversation: MyConversation, ctx:
 
   const chat_id = BigInt(chatIdMatch[0]);
 
-  if (!(await isGroupAdmin(BigInt(ctx.chat.id), chat_id))) return;
+  if (await refuseSettings(ctx, chat_id)) return;
 
   const chat_settings = await getChatSettings(chat_id);
 
@@ -34,6 +35,30 @@ export async function askAndSetUserInputReply(conversation: MyConversation, ctx:
     return;
   }
 
+  const limitReached = `Досягнуто максимальної кількості відповідей ${chat_settings.reply_max_amount}. Видаліть одну з наявних.`;
+  if (chat_settings.reply_msg.length >= chat_settings.reply_max_amount) {
+    ctx.reply(limitReached);
+    return;
+  }
+
+  // The confirmation shows the text as a warning would, so Telegram itself checks its HTML before it is saved.
+  let preview;
+  try {
+    preview = await ctx.reply(`Додано відповідь: ${insertMessageTemplate(newReply, ctx)}.`, {
+      parse_mode: "HTML",
+    });
+  } catch (e) {
+    if (e instanceof GrammyError && e.description.includes("can't parse entities")) {
+      await ctx
+        .reply(
+          `Відповідь не збережено: Telegram не приймає її HTML-розмітку. Перевірте, чи всі теги підтримуються та закриті, а знак "<" поза тегами записано як &lt;\n\n${e.description}`
+        )
+        .catch(() => {});
+      return;
+    }
+    console.error(e);
+  }
+
   const added = await updateChatSettingsParam(
     chat_id,
     ({ reply_msg, reply_max_amount }) =>
@@ -42,15 +67,8 @@ export async function askAndSetUserInputReply(conversation: MyConversation, ctx:
   );
 
   if (!added) {
-    ctx.reply(
-      `Досягнуто максимальної кількості відповідей ${chat_settings.reply_max_amount}. Видаліть одну з наявних.`
-    );
-    return;
+    // Another admin filled the list in the meantime.
+    if (preview) await ctx.api.deleteMessage(preview.chat.id, preview.message_id).catch(() => {});
+    ctx.reply(limitReached);
   }
-
-  ctx
-    .reply(`Додано відповідь: ${insertMessageTemplate(newReply, ctx)}.`, {
-      parse_mode: "HTML",
-    })
-    .catch(() => {});
 }

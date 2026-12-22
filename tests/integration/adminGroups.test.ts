@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
-import { botOwner, createGroup, createUser, sendMessage, storedSettings } from "../support/bot";
+import { botOwner, administrator, createGroup, createUser, sendMessage, storedSettings } from "../support/bot";
 import { describeIntegration, eventually } from "../support/integration";
+import { getAdminGroups } from "../../src/handlers/privateChatHandler";
 import * as dbAdmin from "../../src/db/admin";
 import * as dbGroup from "../../src/db/group";
 import redis from "../../src/db/redis";
@@ -15,6 +16,20 @@ describeIntegration("admins and groups in Postgres", () => {
 
         expect(groups).toHaveLength(1);
         expect(groups[0]).toMatchObject({ id: BigInt(mine.id), name: "Mine", settings: '{"gif":false}' });
+    });
+
+    test("lists a chat only for the creator and for admins with both moderator rights", async () => {
+        const [owner, weak] = [createUser(), createUser()];
+        const group = await createGroup({
+            owner,
+            admins: [administrator(weak, { can_restrict_members: false })],
+            settings: { gif: false },
+        });
+
+        expect(await dbAdmin.getAdminGroups(BigInt(owner.id))).toMatchObject([{ id: BigInt(group.id) }]);
+        expect(await dbAdmin.getAdminGroups(BigInt(weak.id))).toMatchObject([{ has_moder_perm: false }]);
+        expect(await getAdminGroups(BigInt(owner.id))).toHaveProperty(String(group.id));
+        expect(await getAdminGroups(BigInt(weak.id))).toEqual({});
     });
 
     test("removing a group also removes admins who have no other group", async () => {

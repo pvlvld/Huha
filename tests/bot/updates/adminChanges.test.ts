@@ -79,6 +79,18 @@ describe("admins of a chat change", () => {
         expect(storedLink(group, heir)).toMatchObject({ status: "creator", has_moder_perm: true });
     });
 
+    test.each([
+        ["owner", creator],
+        ["admin", administrator],
+    ])("a failure to store a new %s reaches the error handler of the bot", async (_, role) => {
+        const [owner, user] = [createUser(), createUser()];
+        const group = await createGroup({ owner, settings: SETTINGS });
+        await isTreatedAsAdmin(group, user); // the bot now knows the admins
+        telegram.fail("getChat", { code: 400, description: "Bad Request: chat not found" });
+
+        await expect(changeMember(group, owner, member(user), role(user))).rejects.toThrow("chat not found");
+    });
+
     test("an owner who leaves the chat stays its owner", async () => {
         const owner = createUser();
         const group = await createGroup({ title: "Book club", owner, settings: SETTINGS });

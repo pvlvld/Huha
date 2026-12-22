@@ -1,5 +1,10 @@
 import { Menu, MenuRange } from "@grammyjs/menu";
-import { getAdminGroups, verifyIsGroupAdmin } from "../../../handlers/privateChatHandler";
+import {
+    getAdminGroups,
+    hasGroupsWithoutRights,
+    NO_SETTINGS_RIGHTS,
+    verifyGroupAdmin,
+} from "../../../handlers/privateChatHandler";
 import { type MyContext } from "../../../types/context";
 import settings_filters from "./settings-filters";
 import settings_joinRequests from "./settings-joinRequests";
@@ -30,9 +35,16 @@ export const menu_settings = new Menu<MyContext>("settings-main", {
     .dynamic(async (ctx) => {
         const groups = await getAdminGroups(BigInt(ctx.from?.id || -1));
         const range = new MenuRange<MyContext>();
+        const hidden = await hasGroupsWithoutRights(BigInt(ctx.from?.id || -1));
+        const addHiddenHint = () => {
+            if (!hidden) return range;
+            return range
+                .text("Не бачите чат?", () => ctx.answerCallbackQuery({ show_alert: true, text: NO_SETTINGS_RIGHTS }))
+                .row();
+        };
 
         if (Object.keys(groups).length === 0) {
-            return range
+            range
                 .text("Чатів не знайдено")
                 .row()
                 .text("?", () =>
@@ -44,15 +56,16 @@ export const menu_settings = new Menu<MyContext>("settings-main", {
                     })
                 )
                 .row();
+            return addHiddenHint();
         }
 
         for (const key in groups) {
             range
                 .text(groups[key], async (ctx) => {
-                    const isGroupAdmin = await verifyIsGroupAdmin(Number(ctx.from?.id || -1), Number(key));
-                    if (!isGroupAdmin) {
+                    const refusal = await verifyGroupAdmin(Number(ctx.from?.id || -1), Number(key));
+                    if (refusal) {
                         ctx.answerCallbackQuery({
-                            text: "Схоже, що ти вже не адмін в цій групі :(",
+                            text: refusal,
                             show_alert: true,
                         }).catch(() => {});
                         ctx.menu.update();
@@ -70,7 +83,7 @@ export const menu_settings = new Menu<MyContext>("settings-main", {
                 })
                 .row();
         }
-        return range;
+        return addHiddenHint();
     })
     .url("Задонатити <3", "t.me/ua_cleaner/9")
     .row()
