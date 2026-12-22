@@ -176,7 +176,7 @@ bot.hears(/^(,|<)kz(nm)?|cerf|kur*wa$/i, (ctx) => {
     }
 });
 
-bot.hears("!rs").filter(isOwner, async (ctx) => {
+bot.hears(getCommandRegExp("rs")).filter(isOwner, async (ctx) => {
     banStickers(ctx);
 });
 

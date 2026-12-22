@@ -86,8 +86,8 @@ describe("a command from somebody who may not use it is an ordinary message", ()
         });
         const from = createUser();
 
-        // "!rs" matches only the exact text, "!r" and "!e" only with an argument.
-        const text = command === "!rs" ? command : `${command} 1`;
+        // "!r" and "!e" match only with an argument.
+        const text = `${command} 1`;
 
         await sendMessage({ chat: group, from, text });
         const second = await sendMessage({ chat: group, from, text });
@@ -116,15 +116,14 @@ describe("registered commands that never run", () => {
         expect(actions()).toEqual([]);
     });
 
-    // BUG?: bot.hears("!rs") matches only the exact text "!rs", while the command needs an argument.
-    test("!rs does not add a sticker pack to the block list", async () => {
-        const group = await newGroup();
-        await sendMessage({ chat: group, from: botOwner, text: "!rs" });
-        await sendMessage({ chat: group, from: botOwner, text: "!rs https://t.me/addstickers/some_test_pack" });
+});
 
-        const sticker = { set_name: "some_test_pack", file_id: "1", file_unique_id: "1", type: "regular" } as any;
-        await sendMessage({ chat: group, from: createUser(), sticker });
+test("!rs adds a sticker pack to the block list", async () => {
+    const group = await newGroup();
+    await sendMessage({ chat: group, from: botOwner, text: "!rs https://t.me/addstickers/Some_Test_Pack" });
 
-        expect(actions()).toEqual([]);
-    });
+    const sticker = { set_name: "some_test_pack", file_id: "1", file_unique_id: "1", type: "regular" } as any;
+    const message = await sendMessage({ chat: group, from: createUser(), sticker });
+
+    expect(deletedIds()).toContain(message.message_id);
 });
