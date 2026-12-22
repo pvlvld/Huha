@@ -211,3 +211,34 @@ describe("a forced refresh of admins", () => {
         expect(await refreshChatAdmins(BigInt(group.id))).toBe(false);
     });
 });
+
+describe("changes of admins reported by Telegram", () => {
+    const change = (group: IGroup, user: ReturnType<typeof createUser>, promoted: boolean) =>
+        sendUpdate({
+            chat_member: {
+                chat: group,
+                from: createUser(),
+                date: Math.floor(Date.now() / 1000),
+                old_chat_member: (promoted ? member(user) : administrator(user)) as never,
+                new_chat_member: (promoted ? administrator(user) : member(user)) as never,
+            },
+        });
+    const setMembers = (group: IGroup, ...admins: ReturnType<typeof creator | typeof administrator>[]) =>
+        telegram.addChat({
+            info: group,
+            members: new Map(admins.map((admin) => [admin.user.id, admin])),
+            memberCount: 10,
+        });
+
+    test("do not leave the stored list cached when saving a promotion fails", async () => {
+        const [owner, former, promoted] = [createUser(), createUser(), createUser()];
+        const group = await createGroup({ owner, admins: [former], settings: { gif: false } });
+        setMembers(group, creator(owner), administrator(promoted));
+        telegram.fail("getChatAdministrators", REFUSED);
+        telegram.fail("getChat", { code: 400, description: "Bad Request: chat not found" });
+
+        await expect(change(group, promoted, true)).rejects.toThrow("chat not found");
+
+        expect(await adminIds(group)).toEqual([owner.id, promoted.id]);
+    });
+});

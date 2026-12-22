@@ -19,9 +19,12 @@ export async function adminUpdateHandler(chatMember: ChatMemberUpdated): Promise
     const known = CACHE.chat.admins.has(BigInt(chatMember.chat.id));
     // A promotion must not leave one person cached as the whole list. A demotion still has to reach the database.
     if (!known && !admins.size && ["administrator", "creator"].includes(chatMember.new_chat_member.status)) return;
-    await updateAdmins(admins, BigInt(chatMember.chat.id), chatMember);
-    // A list that came from the database must not be kept as if Telegram had given it.
-    if (!known) CACHE.chat.admins.del(BigInt(chatMember.chat.id));
+    try {
+        await updateAdmins(admins, BigInt(chatMember.chat.id), chatMember);
+    } finally {
+        // A list that came from the database must not be kept as if Telegram had given it.
+        if (!known) CACHE.chat.admins.del(BigInt(chatMember.chat.id));
+    }
 }
 
 export async function updateAdmins(
