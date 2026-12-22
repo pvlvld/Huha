@@ -1,7 +1,8 @@
 {
-    "name": "my_bot",
+    "name": "khukha-mokhovynka",
     "version": "1.0.0",
-    "description": "",
+    "private": true,
+    "description": "Telegram bot that keeps Ukrainian-language chats Ukrainian: finds messages in Russian, warns and removes them.",
     "main": "src/main.ts",
     "type": "commonjs",
     "scripts": {
@@ -20,9 +21,7 @@
         "format:check": "bun fmt --check",
         "lint": "bun lint"
     },
-    "keywords": [],
-    "author": "",
-    "license": "ISC",
+    "license": "MIT",
     "dependencies": {
         "@grammyjs/auto-retry": "^2.0.2",
         "@grammyjs/conversations": "^2.1.1",
