@@ -115,6 +115,12 @@ describe("texts of warnings", () => {
         expect(buttons(menu)[0]).toEqual(["Третя"]);
     });
 
+    test("at the maximum count the texts can still be deleted, but none added", async () => {
+        const { owner, menu } = await ownerInMenu(PATH, { reply_msg: ["1", "2", "3"], reply_max_amount: 3 });
+
+        expect(buttons(menu)).toEqual([["1", "🗑"], ["2", "🗑"], ["3", "🗑"], ["🔙 Назад"]]);
+    });
+
     /** The data of the bin in `row`, as the menu showed it before anything else happened. */
     const binData = (menu: Message, row: number): string =>
         (telegram.message(menu.chat.id, menu.message_id)!.reply_markup!.inline_keyboard[row][1] as { callback_data: string })

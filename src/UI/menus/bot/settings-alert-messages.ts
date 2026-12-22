@@ -44,7 +44,7 @@ export const settings_alert_messages = new Menu<MyContext>("settings-alert-messa
                 });
             })
             .row();
-    } else if (group_settings.reply_msg.length < group_settings.reply_max_length) {
+    } else {
         group_settings.reply_msg.forEach((msg) => {
             range
                 .text(msg, (ctx) => {
@@ -63,17 +63,19 @@ export const settings_alert_messages = new Menu<MyContext>("settings-alert-messa
                 })
                 .row();
         });
-        range
-            .text("➕", async (ctx) => {
-                await ctx.reply(prompt, {
-                    reply_markup: { force_reply: true },
-                });
+        if (group_settings.reply_msg.length < group_settings.reply_max_amount) {
+            range
+                .text("➕", async (ctx) => {
+                    await ctx.reply(prompt, {
+                        reply_markup: { force_reply: true },
+                    });
 
-                await ctx.conversation.enter("askAndSetUserInputReply", {
-                    overwrite: true,
-                });
-            })
-            .row();
+                    await ctx.conversation.enter("askAndSetUserInputReply", {
+                        overwrite: true,
+                    });
+                })
+                .row();
+        }
     }
 
     range.back("🔙 Назад");

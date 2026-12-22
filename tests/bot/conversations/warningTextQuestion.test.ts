@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { clickButton, createGroup, createUser, storedSettings, telegram } from "../../support/bot";
 import { openMenu } from "../menus/menuHelpers";
 import { askedFor, reply, sentTexts } from "./conversationHelpers";
+import { updateChatSettingsParam } from "../../../src/helpers/chatSettings";
 
 const PATH = ["Попередження", "Повідомлення"];
 const ask = (texts: readonly string[]) => askedFor(PATH, "➕", { reply_msg: [...texts] });
@@ -34,7 +35,9 @@ describe("adding a text for warnings", () => {
 
     test("a sixth text is refused", async () => {
         const before = ["1", "2", "3", "4", "5"];
-        const { owner, group, question } = await ask(before);
+        const { owner, group, question } = await ask(before.slice(0, 4));
+        // Filled up after the question: at the maximum the menu has no button to ask it.
+        await updateChatSettingsParam(BigInt(group.id), { reply_msg: before });
         telegram.clearCalls();
 
         await reply(owner, question, { text: "Нова" });
