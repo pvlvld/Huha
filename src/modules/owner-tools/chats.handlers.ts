@@ -2,8 +2,10 @@ import { autoRetry } from "@grammyjs/auto-retry";
 import { GrammyError, type HearsContext } from "grammy";
 import config from "../../config";
 import type { MyContext, MyGroupContext } from "../../core/context";
+import Escape from "../../core/escape";
 import { logger } from "../../core/logger";
 import { parseCmdArgs } from "../../core/parse-cmd-args";
+import { userLink } from "../../core/user-link";
 import prisma from "../../infra/prisma";
 import { dbAdmin, getChatAdmins } from "../chats";
 import { deleteMessage } from "../moderation";
@@ -39,18 +41,18 @@ async function adminsOfNamedChat(ctx: HearsContext<MyContext>) {
 }
 
 const clickable = (admin: { id: unknown; name: string; username?: string | null }) =>
-    `[${admin.name}](tg://user?id=${admin.id})\n@${admin.username || "-"}`;
+    `${userLink.html(admin.name, String(admin.id))}\n@${Escape.html(admin.username || "-")}`;
 
 export async function showOwner(ctx: HearsContext<MyContext>) {
     const owner = (await adminsOfNamedChat(ctx))?.find((admin) => admin.status === "creator");
-    if (owner) await ctx.reply(clickable(owner), { parse_mode: "Markdown" });
+    if (owner) await ctx.reply(clickable(owner), { parse_mode: "HTML" });
 }
 
 export async function showModerators(ctx: HearsContext<MyContext>) {
     const moderators = (await adminsOfNamedChat(ctx))?.filter((admin) => admin.has_moder_perm);
     if (!moderators?.length) return;
     const list = moderators.map((admin) => `\n\n${clickable(admin)}`).join("");
-    await ctx.reply(list, { parse_mode: "Markdown" });
+    await ctx.reply(list, { parse_mode: "HTML" });
 }
 
 export async function logChatInfo(ctx: HearsContext<MyGroupContext>) {

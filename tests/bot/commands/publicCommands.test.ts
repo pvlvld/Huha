@@ -236,8 +236,8 @@ describe("/md", () => {
                 chat_id: user.id,
                 parse_mode: "Markdown",
                 text:
-                    `Повідомлення було згенеровано користувачем [Taras\\_1 Test](tg://user?id=${user.id})` +
-                    ` (@taras_test)\n\n *bold* text`,
+                    `Повідомлення було згенеровано користувачем [Taras_1 Test](tg://user?id=${user.id})` +
+                    ` (@taras\\_test)\n\n *bold* text`,
             },
         ]);
     });

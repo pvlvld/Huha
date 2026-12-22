@@ -44,7 +44,7 @@ export async function sendAsMarkdown(ctx: MyContext) {
         ctx.from?.id || 777000,
     );
     const text =
-        generatedBy(author, ctx.from?.username || "-") +
+        generatedBy(author, Escape.markdownV1(ctx.from?.username || "-")) +
         ctx.txt!.slice("/md".length);
 
     await ctx.reply(text, { parse_mode: "Markdown" }).catch((e) => {

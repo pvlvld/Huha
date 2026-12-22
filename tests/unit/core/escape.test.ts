@@ -30,7 +30,8 @@ describe("Escape", () => {
 describe("userLink", () => {
     test("links the escaped name of a user by id", () => {
         expect(userLink.html("<Taras>", 42)).toBe(`<a href="tg://user?id=42">&lt;Taras&gt;</a>`);
-        expect(userLink.markdown("Taras_K", 42)).toBe("[Taras\\_K](tg://user?id=42)");
+        expect(userLink.markdown("Taras_K", 42)).toBe("[Taras_K](tg://user?id=42)");
+        expect(userLink.markdown("a]b", 42)).toBe("[a](tg://user?id=42)][b](tg://user?id=42)");
     });
 
     test("leaves a plain name as it is", () => {

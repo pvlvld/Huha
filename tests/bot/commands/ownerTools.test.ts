@@ -182,8 +182,8 @@ describe("!owner and !admins", () => {
         expect(telegram.payloads("sendMessage")).toEqual([
             {
                 chat_id: group.id,
-                text: `[Taras Test](tg://user?id=${owner.id})\n@taras_test`,
-                parse_mode: "Markdown",
+                text: `<a href="tg://user?id=${owner.id}">Taras Test</a>\n@taras_test`,
+                parse_mode: "HTML",
             },
         ]);
     });
@@ -205,8 +205,8 @@ describe("!owner and !admins", () => {
 
         const [text, ...rest] = textsTo(group);
         expect(rest).toEqual([]);
-        expect(text).toContain(`[Taras](tg://user?id=${owner.id})\n@taras_test`);
-        expect(text).toContain(`[Ivan](tg://user?id=${moderator.id})\n@ivan_test`);
+        expect(text).toContain(`<a href="tg://user?id=${owner.id}">Taras</a>\n@taras_test`);
+        expect(text).toContain(`<a href="tg://user?id=${moderator.id}">Ivan</a>\n@ivan_test`);
         expect(text).not.toContain("Petro");
     });
 
