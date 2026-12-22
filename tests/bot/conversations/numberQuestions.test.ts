@@ -156,6 +156,18 @@ describe.each(QUESTIONS)("question about $setting", (example) => {
         expect(telegram.message(owner.id, question.message_id)).toBeUndefined();
     });
 
+    test("a reply to a message without a chat id changes and deletes nothing", async () => {
+        const { owner, group, question } = await ask();
+        telegram.clearCalls();
+
+        const other = { ...question, text: "🇺🇦 Налаштування чатів." } as typeof question;
+        const answer = await reply(owner, other, { text: "55" });
+
+        expect(await storedSettings(group)).toEqual(before);
+        expect(telegram.calls()).toEqual([]);
+        expect(telegram.message(owner.id, answer.message_id)).toBeDefined();
+    });
+
     test("an admin who was demoted before answering changes nothing", async () => {
         const admin = createUser();
         const group = await createGroup({
@@ -228,19 +240,6 @@ describe("leaving a question unanswered", () => {
 
         await clickButton(menu, "🔙 Назад", owner);
         expect(buttons(menu)[0]).toEqual(["Надсилати 🟢", "?"]);
-    });
-
-    test("a reply to a message without a chat id fails with an error, and the bot works on", async () => {
-        // BUG?: the text of the message is parsed as a number without a check. The user sees no reaction.
-        const { owner, group, question } = await ask();
-
-        const answer = reply(owner, { ...question, text: "🇺🇦 Налаштування чатів." } as typeof question, { text: "55" });
-
-        await expect(answer).rejects.toThrow();
-        expect(await storedSettings(group)).toEqual({ reply_ttl: 40 });
-        telegram.clearCalls();
-        await sendMessage({ chat: privateChat(owner), from: owner, text: "/settings" });
-        expect(sentTexts()).toEqual(["🇺🇦 Налаштування чатів."]);
     });
 
     test("a reply to a message without text changes nothing", async () => {

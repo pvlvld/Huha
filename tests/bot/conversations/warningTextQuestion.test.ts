@@ -80,6 +80,18 @@ describe("adding a text for warnings", () => {
         ]);
     });
 
+    test("a reply to a message without a chat id changes and deletes nothing", async () => {
+        const { owner, group, question } = await ask(["Перша"]);
+        telegram.clearCalls();
+
+        const other = { ...question, text: "🇺🇦 Налаштування чатів." } as typeof question;
+        const answer = await reply(owner, other, { text: "Нова" });
+
+        expect(await storedSettings(group)).toEqual({ reply_msg: ["Перша"] });
+        expect(telegram.calls()).toEqual([]);
+        expect(telegram.message(owner.id, answer.message_id)).toBeDefined();
+    });
+
     test("an answer to a message about a foreign chat changes nothing there", async () => {
         const foreign = await createGroup({ title: "Foreign", owner: createUser(), settings: { reply_msg: ["Чужа"] } });
         const { owner, question } = await ask(["Перша"]);
