@@ -222,15 +222,12 @@ gm.hears(getCommandRegExp("ban")).filter(mayBan, async (ctx) => {
     ctx.deleteMessage();
 });
 
-gm.hears(getCommandRegExp("unban")).filter(
-    (ctx) => isModerationChat(ctx) || isOwner(ctx),
-    async (ctx) => {
-        const userId = ctx.msg.reply_to_message?.from?.id;
-        if (!userId) return;
-        ctx.unbanChatMember(userId!).catch((e) => {});
-        ctx.deleteMessage();
-    }
-);
+gm.hears(getCommandRegExp("unban")).filter(mayBan, async (ctx) => {
+    const userId = ctx.msg.reply_to_message?.from?.id;
+    if (!userId) return;
+    ctx.unbanChatMember(userId!).catch((e) => {});
+    ctx.deleteMessage();
+});
 
 gm.hears(getCommandRegExp("mute")).filter(mayMute, async (ctx) => {
     await muteUser(ctx);

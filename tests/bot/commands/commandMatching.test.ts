@@ -95,7 +95,7 @@ describe("a command from somebody who may not use it is an ordinary message", ()
         expect(deletedIds()).toEqual([second.message_id]);
     });
 
-    test.each(["!ban", "!mute"])("also in the privileged chat: %s", async (command) => {
+    test.each(["!ban", "!unban", "!mute"])("also in the privileged chat: %s", async (command) => {
         const message = await sendMessage({
             chat: privileged.group,
             from: privileged.member,

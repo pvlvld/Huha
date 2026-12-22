@@ -123,20 +123,25 @@ describe("!ban", () => {
 });
 
 describe("!unban", () => {
-    // BUG?: unlike !ban, the command does not check admin rights. By default unbanChatMember also removes a user
-    // who is still in the chat, so any member of the privileged chat can kick another one.
-    test("any member of the privileged chat can unban the author of a message", async () => {
+    test.each(["owner", "moderator"] as const)("the %s of the privileged chat unbans by reply", async (role) => {
         const spam = offence();
 
         const command = await sendMessage({
             chat: group,
-            from: privileged.member,
+            from: privileged[role],
             text: "!unban",
             reply_to_message: spam,
         });
 
         expect(telegram.payloads("unbanChatMember")).toEqual([{ chat_id: group.id, user_id: spam.from.id }]);
         expect(deletedIds()).toEqual([command.message_id]);
+    });
+
+    test.each(["member", "limitedAdmin"] as const)("a %s of the privileged chat unbans nobody", async (role) => {
+        await sendMessage({ chat: group, from: privileged[role], text: "!unban", reply_to_message: offence() });
+
+        expect(telegram.calls("unbanChatMember")).toEqual([]);
+        expect(deletedIds()).toEqual([]);
     });
 
     // BUG?: !ban accepts an id, !unban silently ignores it.
