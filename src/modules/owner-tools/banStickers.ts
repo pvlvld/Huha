@@ -9,7 +9,7 @@ export function banStickers(ctx: HearsContext<MyContext> | CommandContext<MyCont
     const args = parseCmdArgs(ctx.txt!);
     if (!args.length) return;
 
-    RU_STICKERS.push(args[0].slice(args[0].lastIndexOf("/") + 1).toLocaleLowerCase());
+    RU_STICKERS.add(args[0].slice(args[0].lastIndexOf("/") + 1).toLocaleLowerCase());
 
     ctx.reply(`😉🤙🏻💅🏻💅🏻💅🏻`);
 }
