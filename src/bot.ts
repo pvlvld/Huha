@@ -298,11 +298,14 @@ gm.on("chat_join_request", async (ctx) => {
 gm.on(":new_chat_members:me", async (ctx) => {
     //@ts-expect-error // temp, grammy bug
     if (ctx.chatMember?.new_chat_member.status === "left") return;
-    await ctx.reply("Слава Україні!");
-    await ctx.reply(
-        "За замовчуванням адміністратори чату ігноруються, змінити це та інші налаштування можна в [діалозі з ботом.](tg://resolve?domain=ua_cleaner_bot)",
-        { parse_mode: "Markdown" }
-    );
+    // The bot may not be allowed to write here; the chat still has to be registered and reported.
+    await ctx.reply("Слава Україні!").catch(() => {});
+    await ctx
+        .reply(
+            "За замовчуванням адміністратори чату ігноруються, змінити це та інші налаштування можна в [діалозі з ботом.](tg://resolve?domain=ua_cleaner_bot)",
+            { parse_mode: "Markdown" }
+        )
+        .catch(() => {});
     botJoinHandler(ctx.chat);
 
     setTimeout(async () => {
