@@ -77,9 +77,8 @@ describe("texts of warnings", () => {
         await clickButton(menu, "?", owner);
 
         expect(alerts()).toEqual([expect.stringContaining("%REASON_GT%")]);
-        // BUG?: the default text uses %NAME%, but the help names %USERNAME% instead, which nothing replaces.
-        expect(alerts()[0]).toContain("%USERNAME%");
-        expect(alerts()[0]).not.toContain("%NAME%");
+        expect(alerts()[0]).toContain("%NAME%");
+        expect(alerts()[0]).not.toContain("%USERNAME%");
     });
 
     test("with several texts, each one is shown by its own button", async () => {
