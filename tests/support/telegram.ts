@@ -165,6 +165,7 @@ const methods: Record<string, (payload: Record<string, any>) => unknown> = {
     setMessageReaction: succeed,
     setMyName: succeed,
     unbanChatMember: succeed,
+    unbanChatSenderChat: succeed,
 };
 
 async function readPayload(init?: RequestInit): Promise<Record<string, any>> {

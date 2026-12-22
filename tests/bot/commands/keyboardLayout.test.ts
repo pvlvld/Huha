@@ -5,7 +5,7 @@ import { actions, existingMessage } from "./helpers";
 const newGroup = () => createGroup({ settings: { cas_check: false } });
 
 describe("fixing text typed in the wrong keyboard layout", () => {
-    test.each([",kz", "<kz", ",kznm", "cerf", "kurwa", "KURRRWA", "o kurwa"])(
+    test.each([",kz", "<kz", ",kznm", "cerf", "kurwa", "KURRRWA"])(
         "any member replies with %p, and the bot answers the original message with fixed text",
         async (text) => {
             const group = await newGroup();
@@ -25,19 +25,11 @@ describe("fixing text typed in the wrong keyboard layout", () => {
         },
     );
 
-    test.each(["kz", "kurwa mac", "hello"])("%p is not a trigger", async (text) => {
+    test.each(["kz", "kurwa mac", "hello", "the scerfs", "o kurwa", "kuwa", "cerf!", "x ,kz"])("%p is not a trigger", async (text) => {
         const group = await newGroup();
         const original = existingMessage({ chat: group, from: createUser(), text: "ghbdsn" });
         await sendMessage({ chat: group, from: createUser(), text, reply_to_message: original });
         expect(actions()).toEqual([]);
-    });
-
-    // BUG?: in /^(,|<)kz(nm)?|cerf|kur*wa$/ the anchors apply only to the first and the last alternative.
-    test("the trigger word also works in the middle of a longer word", async () => {
-        const group = await newGroup();
-        const original = existingMessage({ chat: group, from: createUser(), text: "ghbdsn" });
-        await sendMessage({ chat: group, from: createUser(), text: "the scerfs", reply_to_message: original });
-        expect(telegram.calls("sendMessage")).toHaveLength(1);
     });
 
     test("the caption of a photo is fixed too, also in a private chat", async () => {

@@ -33,5 +33,10 @@ export async function settingsAccessGuard(ctx: MyContext, next: NextFunction) {
             show_alert: true,
         })
         .catch(() => {});
-    await ctx.editMessageText("Налаштування", { reply_markup: menu_settings }).catch(() => {});
+    // Only the menu middleware can render a menu, and `bot.use(menu_settings)` comes after this guard.
+    // The data is blanked first, so that the clicked button does not run.
+    ctx.callbackQuery!.data = "";
+    await menu_settings.middleware()(ctx, async () => {
+        await ctx.editMessageText("Налаштування", { reply_markup: menu_settings }).catch(() => {});
+    });
 }

@@ -1,4 +1,4 @@
-import { Bot, matchFilter, session } from "grammy";
+import { Bot, type Filter, matchFilter, session } from "grammy";
 import { type MyContext, type MyGroupContext } from "./types/context";
 import { conversations, createConversation } from "@grammyjs/conversations";
 import { ignoreOldMessages } from "./middlewares/ignoreOldMessages";
@@ -11,7 +11,7 @@ import { newChatMemberHandler } from "./handlers/newChatMemberHandler";
 import { textHandler } from "./handlers/textHandler";
 import { responseTimeLog } from "./middlewares/responseTimeLog";
 import { botPermissionHandler } from "./handlers/botPermissionHandler";
-import { banUser } from "./commands/banUser";
+import { banUser, parseTargetId } from "./commands/banUser";
 import { getChatOwner } from "./helpers/getChatOwner";
 import { isFromAdmin } from "./helpers/isFromAdmin";
 import { prepareStringForMarkdown } from "./helpers/prepareStringForMarkdown";
@@ -106,7 +106,11 @@ bot.api.config.use(async (prev, method, payload, signal) => {
     return prev(method, payload, signal);
 });
 
-bot.drop(matchFilter("message:is_automatic_forward"));
+// Posts of the linked channel are left alone. `ctx.msg` would also match buttons under such a post.
+bot.filter(
+    (ctx) => !!(ctx.message ?? ctx.editedMessage)?.is_automatic_forward,
+    () => {}
+);
 
 // MIDDLEWARES
 if (IS_DEBUG()) {
@@ -148,7 +152,7 @@ bot.hears(getCommandRegExp("leave")).filter(isOwner, async (ctx) => {
     leave(ctx);
 });
 
-bot.hears(/^(,|<)kz(nm)?|cerf|kur*wa$/i, (ctx) => {
+bot.hears(/^((,|<)kz(nm)?|cerf|kur+wa)$/i, (ctx) => {
     if (ctx.msg.reply_to_message?.from) {
         const text = ctx.msg.reply_to_message.text || ctx.msg.reply_to_message.caption;
         if (!text) return;
@@ -172,7 +176,7 @@ bot.hears(/^(,|<)kz(nm)?|cerf|kur*wa$/i, (ctx) => {
     }
 });
 
-bot.hears("!rs").filter(isOwner, async (ctx) => {
+bot.hears(getCommandRegExp("rs")).filter(isOwner, async (ctx) => {
     banStickers(ctx);
 });
 
@@ -187,6 +191,14 @@ bot.command("!broadcast", async (ctx) => {
 bot.command("broadcast_admins").filter(isOwner, async (ctx) => {
     if (matchFilter(":text")(ctx)) broadcast_admins(ctx);
 });
+
+// SERVICE COMMANDS
+// Registered before `pm` and `gm`: the group handlers below do not pass a message on.
+bot.filter((ctx) => ctx.from?.id == DADDY).hears(
+    getCommandRegExp("id"),
+    //@ts-expect-error
+    async (ctx) => await getId_cmd(ctx),
+);
 
 const pm = bot.chatType("private");
 const gm = bot.chatType(["group", "supergroup"]);
@@ -223,9 +235,14 @@ gm.hears(getCommandRegExp("ban")).filter(mayBan, async (ctx) => {
 });
 
 gm.hears(getCommandRegExp("unban")).filter(mayBan, async (ctx) => {
-    const userId = ctx.msg.reply_to_message?.from?.id;
-    if (!userId) return;
-    ctx.unbanChatMember(userId!).catch((e) => {});
+    const targetId = parseTargetId((ctx.msg.text ?? ctx.msg.caption)!, ctx.msg);
+    if (!targetId) return;
+    // Without `only_if_banned` Telegram removes a member who is not banned.
+    const unban =
+        targetId < 0
+            ? ctx.unbanChatSenderChat(targetId)
+            : ctx.unbanChatMember(targetId, { only_if_banned: true });
+    unban.catch((e) => {});
     ctx.deleteMessage();
 });
 
@@ -235,13 +252,6 @@ gm.hears(getCommandRegExp("mute")).filter(mayMute, async (ctx) => {
 });
 
 gm.hears(/^!мова/i, async (ctx) => await getUserLang_cmd(ctx));
-
-// SERVICE COMMANDS
-bot.filter((ctx) => ctx.from?.id == DADDY).hears(
-    getCommandRegExp("id"),
-    //@ts-expect-error
-    async (ctx) => await getId_cmd(ctx),
-);
 
 gm.hears(getCommandRegExp("status")).filter(isOwner, async (ctx) => status(ctx));
 
@@ -294,11 +304,14 @@ gm.on("chat_join_request", async (ctx) => {
 gm.on(":new_chat_members:me", async (ctx) => {
     //@ts-expect-error // temp, grammy bug
     if (ctx.chatMember?.new_chat_member.status === "left") return;
-    await ctx.reply("Слава Україні!");
-    await ctx.reply(
-        "За замовчуванням адміністратори чату ігноруються, змінити це та інші налаштування можна в [діалозі з ботом.](tg://resolve?domain=ua_cleaner_bot)",
-        { parse_mode: "Markdown" }
-    );
+    // The bot may not be allowed to write here; the chat still has to be registered and reported.
+    await ctx.reply("Слава Україні!").catch(() => {});
+    await ctx
+        .reply(
+            "За замовчуванням адміністратори чату ігноруються, змінити це та інші налаштування можна в [діалозі з ботом.](tg://resolve?domain=ua_cleaner_bot)",
+            { parse_mode: "Markdown" }
+        )
+        .catch(() => {});
     botJoinHandler(ctx.chat);
 
     setTimeout(async () => {
@@ -312,12 +325,12 @@ gm.on(":new_chat_members:me", async (ctx) => {
         New Chat:
 
         Title: ${ctx.chat.title}
-        @${ctx.chat.type !== "group" ? ctx.chat.username : "-"}
+        @${(ctx.chat.type !== "group" && ctx.chat.username) || "-"}
         ID: ${ctx.chat.id}
 
 
         Owner:
-        Name: [${CHAT_OWNER?.name}](tg://user?id=${CHAT_OWNER?.id})
+        Name: ${CHAT_OWNER ? `[${CHAT_OWNER.name}](tg://user?id=${CHAT_OWNER.id})` : "-"}
         Tag: @${CHAT_OWNER?.username || "-"}
       
       Status: ${BOT_INFO.status || "-"}
@@ -334,7 +347,7 @@ gm.on("chat_member", async (ctx) => adminUpdateHandler(ctx.chatMember));
 
 gm.on("message:new_chat_members", async (ctx) => newChatMemberHandler(ctx));
 
-gm.on("::url", async (ctx, next) => {
+gm.on(["::url", "edited_message::url"], async (ctx, next) => {
     if ((ctx.msg?.text || ctx.msg.caption)?.includes("opensea.io/collection/trumpbased/overview")) {
         ctx.deleteMessage().catch((e) => {});
         return;
@@ -343,6 +356,8 @@ gm.on("::url", async (ctx, next) => {
 });
 
 gm.on([":text", "edited_message:text", ":caption", "edited_message:caption"], async (ctx) => {
+    // A captioned GIF never reaches the ":animation" handler below.
+    if (ctx.msg?.animation && (await gifHandler(ctx as Filter<typeof ctx, ":animation">))) return;
     //@ts-expect-error
     if (await textHandler(ctx)) return;
     userHandler(ctx);

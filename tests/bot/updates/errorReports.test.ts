@@ -71,9 +71,7 @@ describe("the bot owner is told about failed requests", () => {
         expect([first, second].map(wasDeleted)).toEqual([true, true]);
     });
 
-    // BUG?: only API errors have a code and a description. When the connection itself fails, the report
-    // says "undefined" instead of the reason.
-    test("a lost connection is reported without any detail", async () => {
+    test("a lost connection is reported with the failed request", async () => {
         const group = await createGroup({
             title: "Book club",
             owner: createUser(),
@@ -86,6 +84,7 @@ describe("the bot owner is told about failed requests", () => {
 
         expect(reports()).toHaveLength(1);
         expect(reports()[0].text).toContain("Title: Book club");
-        expect(reports()[0].text).toContain("Error code: undefined\nError: undefined");
+        expect(reports()[0].text).toContain("Error: HttpError: Network request for 'sendMessage' failed!");
+        expect(reports()[0].text).not.toContain("undefined");
     });
 });

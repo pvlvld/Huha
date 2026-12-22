@@ -40,6 +40,16 @@ describe("the bot is removed from a chat", () => {
         expect(menu).not.toContain("Book club");
     });
 
+    test("the chat is forgotten even if the report to the bot owner cannot be delivered", async () => {
+        const owner = createUser();
+        const group = await createGroup({ owner, settings: SETTINGS });
+        telegram.fail("sendMessage", { code: 403, description: "Forbidden: bot was blocked by the user" });
+
+        await sendMessage({ chat: group, from: owner, left_chat_member: BOT_USER });
+
+        expect(await storedSettings(group)).toBeUndefined();
+    });
+
     test("the bot owner gets the chat id and the list of its admins", async () => {
         const owner = createUser({ first_name: "Taras", last_name: "Example", username: "taras_example" });
         const admin = createUser({ first_name: "Iryna", username: "iryna_example" });

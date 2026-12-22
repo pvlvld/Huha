@@ -71,17 +71,16 @@ describe("the bot is added to a chat", () => {
         expect(telegram.calls("sendMessage")).toEqual([]);
     });
 
-    // BUG?: the report and the check of the bot's rights come after the greeting, so in a chat where
-    // the bot may not write, neither happens.
-    test("if the greeting cannot be sent, the bot owner never hears about the chat", async () => {
+    test("if the greeting cannot be sent, the chat is still stored and the bot owner hears about it", async () => {
         jest.useFakeTimers();
         const group = await createGroup({ owner: createUser() });
-        telegram.fail("sendMessage", { code: 400, description: "Bad Request: not enough rights to send text messages" });
+        telegram.fail("sendMessage", { code: 400, description: "Bad Request: not enough rights to send text messages" }, 2);
 
-        await expect(addBot(group)).rejects.toThrow("not enough rights");
+        await addBot(group);
+        expect(await storedSettings(group)).toBeDefined();
         await waitForReport();
 
-        expect(telegram.calls("sendMessage")).toEqual([]);
+        expect(textsTo(botOwner.id)).toHaveLength(1);
     });
 });
 
@@ -153,8 +152,7 @@ describe("ten seconds after the bot is added", () => {
         expect(textsTo(botOwner.id)).toHaveLength(1);
     });
 
-    // BUG?: missing data is written out as "undefined", because only basic groups get a "-" for the username.
-    test("a private chat without a visible owner is reported with undefined fields", async () => {
+    test("a private chat without a visible owner is reported with dashes", async () => {
         jest.useFakeTimers();
         const group = await createGroup({ admins: [createUser()] });
         await addBot(group);
@@ -162,9 +160,9 @@ describe("ten seconds after the bot is added", () => {
         await waitForReport();
 
         const [report] = textsTo(botOwner.id);
-        expect(report).toContain("@undefined");
-        expect(report).toContain("[undefined](tg://user?id=undefined)");
-        expect(report).toContain("Tag: @-");
+        expect(report).not.toContain("undefined");
+        expect(report).toMatch(/Title: .*\n\s*@-\n/);
+        expect(report).toMatch(/Name: -\n\s*Tag: @-\n/);
     });
 
     test("a basic group is reported without a username", async () => {

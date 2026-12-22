@@ -164,7 +164,7 @@ describe("placeholders in the reply text", () => {
         expect(text).toStartWith(`${link}, hi ${link}`);
     });
 
-    test("the author's name cannot add markup of its own", async () => {
+    test("HTML in the author's name is escaped", async () => {
         const author = createUser({ first_name: "<i>Taras" });
 
         const text = await russianWarning({ reply_msg: ["%NAME%"], moderation_buttons: false }, author);
@@ -172,7 +172,7 @@ describe("placeholders in the reply text", () => {
         expect(text).toStartWith(`<a href="tg://user?id=${author.id}">&lt;i&gt;Taras</a>`);
     });
 
-    test("a name with $& in it is inserted as written", async () => {
+    test("a name with $& in it is inserted as it is", async () => {
         const author = createUser({ first_name: "Cash $&" });
 
         const text = await russianWarning({ reply_msg: ["%NAME%"], moderation_buttons: false }, author);

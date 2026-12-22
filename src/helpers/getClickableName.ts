@@ -1,5 +1,5 @@
 import { MyContext } from "../types/context";
-import Escape from "../utils/escape.js";
+import Escape from "../utils/escape";
 
 export function getClickableName(ctx: MyContext): string {
     if (!ctx.from) return "";

@@ -5,10 +5,9 @@ import { getChatAdmins } from "../helpers/getChatAdmins";
 import CACHE from "../utils/cache";
 
 export async function botLeaveHandler(chat_id: bigint) {
-  await bot.api.sendMessage(
-    DADDY,
-    `Leave group id: ${chat_id}\n\nAdmins:\n${await getAdminsString(chat_id)}`
-  );
+  await bot.api
+    .sendMessage(DADDY, `Leave group id: ${chat_id}\n\nAdmins:\n${await getAdminsString(chat_id)}`)
+    .catch(() => {});
 
   dbGroup.remove(chat_id);
   CACHE.chat.del_chat(chat_id);

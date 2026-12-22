@@ -64,7 +64,7 @@ describe("the reply to a removed message", () => {
         expect(sentTo(group)[0]).toMatchObject({ message_thread_id: 77 });
     });
 
-    test("the author's name is escaped", async () => {
+    test("contains the author's name with HTML characters escaped", async () => {
         const { group } = await post(RUSSIAN, {}, createUser({ first_name: "I <3 cats" }));
         expect(sentTo(group)[0].text).toContain(">I &lt;3 cats</a>");
     });

@@ -44,10 +44,14 @@ describe("prepareStringForMarkdown", () => {
         expect(prepareStringForMarkdown("@some_user_name")).toBe("@some\\_user\\_name");
     });
 
-    // BUG?: "*", "`" and "[" also start Markdown entities. A report that contains an unpaired one is rejected
-    // by Telegram, and the owner never gets it.
-    test("leaves the other special characters alone", () => {
-        expect(prepareStringForMarkdown("*a* `b` [c]")).toBe("*a* `b` [c]");
+    // An unpaired "*", "`" or "[" makes Telegram reject the whole report.
+    test("escapes the other characters that start Markdown entities", () => {
+        expect(prepareStringForMarkdown("*a `b [c] d[")).toBe("\\*a \\`b \\[c] d\\[");
+    });
+
+    test("keeps the links of a report working, also next to a stray bracket", () => {
+        const link = "[Taras](tg://user?id=1)";
+        expect(prepareStringForMarkdown(`${link} [a[b](t.me/c/1)`)).toBe(`${link} \\[a[b](t.me/c/1)`);
     });
 });
 

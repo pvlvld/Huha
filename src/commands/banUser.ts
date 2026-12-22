@@ -30,7 +30,9 @@ export async function banUser(ctx: MyGroupContext) {
         );
         return;
     }
-    bot.api.banChatMember(chat_id, target_id).catch((error) => {
+    const ban =
+        target_id < 0 ? bot.api.banChatSenderChat(chat_id, target_id) : bot.api.banChatMember(chat_id, target_id);
+    ban.catch((error) => {
         errorHandler(error, ctx.chat, banUser.name);
         sendMessage(
             //@ts-expect-error
@@ -43,10 +45,15 @@ export async function banUser(ctx: MyGroupContext) {
     });
 }
 
-function parseTargetId(command: string, message: Message): number | undefined {
+/** An id in the command wins over the replied message. A negative id is a channel. */
+export function parseTargetId(command: string, message: Message): number | undefined {
     const cmd_elements: any[] = command.split(/\s+/, 2);
     if (!isNaN(cmd_elements[1])) return Number(cmd_elements[1]);
-    if (isReply(message)) return Number(message.reply_to_message?.from?.id);
+    if (!isReply(message)) return undefined;
 
-    return undefined;
+    const { sender_chat, is_automatic_forward, from } = message.reply_to_message!;
+    // For a message sent as a channel, `from` is a service account shared by all channels.
+    if (sender_chat && sender_chat.id !== message.chat.id && !is_automatic_forward) return sender_chat.id;
+
+    return Number(from?.id);
 }

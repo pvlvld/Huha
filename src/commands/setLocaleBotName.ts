@@ -16,12 +16,7 @@ async function setLocaleBotName(ctx: Filter<MyContext, ":text">) {
     return;
   }
 
-  const new_name = cmd_text.slice(
-    //@ts-expect-error
-    cmd_arr.at(0).length + 1,
-    //@ts-expect-error
-    cmd_text.indexOf(lang_code) - 1
-  );
+  const new_name = cmd_arr.slice(1, -1).join(" ");
 
   try {
     const status = await bot.api.setMyName(new_name, {

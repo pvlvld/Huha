@@ -13,6 +13,7 @@ import {
     telegram,
 } from "../../support/bot";
 import { breakDatabase } from "../../support/fakePrisma";
+import { pressRaw } from "../menus/menuHelpers";
 import { changeMember } from "../updates/content";
 
 const REFUSAL = expect.objectContaining({ text: "Схоже, що ти вже не адмін в цій групі :(", show_alert: true });
@@ -29,21 +30,24 @@ async function openSlowModePage(user: User, title: string) {
 }
 
 describe("buttons inside the settings of a chat", () => {
-    // BUG?: the source also means to return the person to the list of chats, but this check runs before the menu
-    // plugin is installed. So the edit throws, the error is swallowed, and the page of the chat stays open.
-    test("a former admin with an open menu is refused on every click, and the page stays open", async () => {
+    test("a former admin with an open menu is refused on every click and sent back to the list of chats", async () => {
         const [owner, admin] = [createUser(), createUser()];
         const group = await createGroup({ title: "Book club", owner, admins: [admin], settings: SETTINGS });
         const menu = await openSlowModePage(admin, "Book club");
         await sendMessage({ chat: group, from: owner, text: "ok" }); // The bot knows the admins of the chat.
         await changeMember(group, owner, administrator(admin), member(admin));
 
+        const stale = structuredClone(telegram.message(admin.id, menu.message_id)!);
+        const toggle = stale
+            .reply_markup!.inline_keyboard.flat()
+            .find((button) => button.text.startsWith("Повільний режим"))!;
+
         await clickButton(menu, "Повільний режим", admin);
-        await clickButton(menu, "Повільний режим", admin);
+        await pressRaw(stale, (toggle as { callback_data: string }).callback_data, admin);
 
         expect(telegram.payloads("answerCallbackQuery")).toEqual([REFUSAL, REFUSAL]);
         expect(await storedSettings(group)).toEqual(SETTINGS);
-        expect(buttons(menu).flat()).toContain("Повільний режим: Вимкнено");
+        expect(buttons(menu).flat()).not.toContain("Повільний режим: Вимкнено");
     });
 
     test("a click of a former admin changes nothing even if Telegram refuses the alert", async () => {

@@ -153,6 +153,7 @@ describe("access to the settings of an opened chat", () => {
             admins: [formerAdmin],
             settings: { stickers: false },
         });
+        await createGroup({ title: "Chess club", owner: formerAdmin, settings: { gif: false } });
         await sendMessage({ chat: group, from: formerAdmin, text: "Добрий день" }); // the bot now knows the admins
         const menu = await openMenu(formerAdmin, "Book club", "Медіа");
         await demote(group, formerAdmin);
@@ -162,10 +163,10 @@ describe("access to the settings of an opened chat", () => {
 
         expect(alerts()).toEqual([NOT_ADMIN_ANYMORE]);
         expect(await storedSettings(group)).toEqual({ stickers: false });
-        // BUG?: the guard tries to go back to the list of chats, but it runs before the menu plugin is installed, so
-        // the edit throws ("Cannot send menu") and the error is swallowed. The user keeps seeing the settings.
-        expect(telegram.payloads("editMessageText")).toEqual([]);
-        expect(label(menu, "Гіфки")).toBe("Гіфки 🟢");
+        expect(telegram.message(formerAdmin.id, menu.message_id)?.text).toBe("Налаштування");
+        expect(chatButtons(menu)).toEqual(["Chess club"]);
+        await clickButton(menu, "Chess club", formerAdmin); // the redrawn list works
+        expect(label(menu, "Медіа")).toBeDefined();
     });
 
     test("a demoted admin loses access to an open menu even when the bot had not loaded the admins yet", async () => {

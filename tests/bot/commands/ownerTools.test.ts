@@ -134,10 +134,10 @@ describe("!id", () => {
         expect(reply.trim()).toBe(`chat id: ${chat.id}\nuser id: ${botOwner.id}\nreply to user id: ${author.id}`);
     });
 
-    // BUG?: src/bot.ts registers it after the group handlers, and the text handler for groups never passes a message on.
-    test("in a group it never runs, although it is meant to show the id of the group", async () => {
-        await run(await newGroup(), "!id");
-        expect(actions()).toEqual([]);
+    test("in a group it shows the id of the group", async () => {
+        const group = await newGroup();
+        await run(group, "!id");
+        expect(textsTo(group).map((text) => text.trim())).toEqual([`chat id: ${group.id}\nuser id: ${botOwner.id}`]);
     });
 
     test("other people get no answer", async () => {
@@ -152,11 +152,10 @@ describe("!id", () => {
         expect(textsTo(chat)).toEqual([expect.stringContaining("gif uid: gif-7")]);
     });
 
-    // BUG?: the whole PhotoSize object is put into the text instead of its file_id.
-    test("does not show the id of a replied photo", async () => {
+    test("shows the file id of a replied photo", async () => {
         const photo = [{ file_id: "photo-7", file_unique_id: "7", width: 1, height: 1 }];
         await ask({ reply_to_message: existingMessage({ chat, from: botOwner, photo }) });
-        expect(textsTo(chat)).toEqual([expect.stringContaining("photo id: [object Object]")]);
+        expect(textsTo(chat)).toEqual([expect.stringContaining("photo id: photo-7")]);
     });
 });
 
@@ -187,13 +186,12 @@ describe("!owner and !admins", () => {
         expect(text).not.toContain("Petro");
     });
 
-    // BUG?: a missing username is printed as "@null".
-    test("a person without a username is shown as @null", async () => {
+    test("a person without a username is shown with a dash", async () => {
         const group = await newGroup();
         const other = await newGroup();
         await run(group, `!owner ${other.id}`);
         await run(group, `!admins ${other.id}`);
-        expect(textsTo(group)).toEqual([expect.stringMatching(/@null$/), expect.stringMatching(/@null$/)]);
+        expect(textsTo(group)).toEqual([expect.stringMatching(/\n@-$/), expect.stringMatching(/\n@-$/)]);
     });
 
     test("both stay silent when nobody fits", async () => {
@@ -260,16 +258,12 @@ describe("!setLocaleBotName", () => {
         expect(textsTo(group)).toEqual(["Bad Request: language code is invalid"]);
     });
 
-    // BUG?: the name ends at the first place where the language code occurs, not at the last word.
-    test("a name that contains the language code is cut off", async () => {
-        await run(await newGroup(), "!setLocaleBotName The Garden Helper en");
-        expect(telegram.payloads("setMyName")).toEqual([{ name: "The Gar", language_code: "en" }]);
-    });
-
-    // BUG?: same cause. "et" (Estonian) occurs in "!setLocaleBotName", and an empty name removes the current one.
-    test("a language code that occurs in the command itself resets the name", async () => {
-        await run(await newGroup(), "!setLocaleBotName Helper et");
-        expect(telegram.payloads("setMyName")).toEqual([{ name: "", language_code: "et" }]);
+    test.each([
+        ["The Garden Helper", "en"], // "en" is inside the name
+        ["Helper", "et"], // "et" is inside the command itself
+    ])("keeps the whole name %p when the text %p occurs earlier", async (name, language_code) => {
+        await run(await newGroup(), `!setLocaleBotName ${name} ${language_code}`);
+        expect(telegram.payloads("setMyName")).toEqual([{ name, language_code }]);
     });
 });
 
@@ -291,12 +285,16 @@ describe("!t, the list of Russian words", () => {
         expect(deletedIds()).toEqual([]);
     });
 
-    // BUG?: messages are compared in lower case, but the word is stored as typed. The bot still confirms it.
-    test("a word added with a capital letter has no effect", async () => {
+    test("a word added with a capital letter works, and can be removed in any case", async () => {
         const group = await newGroup();
         await run(group, "!t a Гугугуська");
         expect(textsTo(group)).toHaveLength(1);
-        await write(group, "Гугугуська");
+        const message = await write(group, "гугугуська");
+        expect(deletedIds()).toEqual([message.message_id]);
+
+        telegram.clearCalls();
+        await run(group, "!t r ГУГУГУСЬКА");
+        await write(group, "гугугуська");
         expect(deletedIds()).toEqual([]);
     });
 

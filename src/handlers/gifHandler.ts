@@ -28,7 +28,7 @@ export async function gifHandler(ctx: Filter<MyGroupContext, ":animation">): Pro
 
     if (isRestricted(file_unique_id)) {
         //TODO: ignore admins
-        restrictMember.settings_based(ctx);
+        restrictMember.settings_based(ctx, false);
 
         bot.api
             .deleteMessage(ctx.chat.id, ctx.msg.message_id || -1)
