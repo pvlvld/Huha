@@ -53,7 +53,7 @@ export async function askAndSetUserInputReply(conversation: MyConversation, ctx:
 
   ctx
     .reply(`Додано відповідь: ${insertMessageTemplate(newReply, ctx)}.`, {
-      parse_mode: "Markdown",
+      parse_mode: "HTML",
     })
     .catch(() => {});
 }

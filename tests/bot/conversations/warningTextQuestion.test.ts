@@ -71,11 +71,10 @@ describe("adding a text for warnings", () => {
         await reply(owner, question, { text: "%NAME%, українською!" });
 
         expect(await storedSettings(group)).toMatchObject({ reply_msg: ["Перша", "%NAME%, українською!"] });
-        // BUG?: the name is an HTML link, but the confirmation is sent as Markdown, so the user sees raw tags.
         expect(telegram.payloads("sendMessage")).toEqual([
             expect.objectContaining({
                 text: `Додано відповідь: <a href="tg://user?id=${owner.id}">Olena</a>, українською!.`,
-                parse_mode: "Markdown",
+                parse_mode: "HTML",
             }),
         ]);
     });
