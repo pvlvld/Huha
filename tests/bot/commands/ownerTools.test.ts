@@ -285,12 +285,16 @@ describe("!t, the list of Russian words", () => {
         expect(deletedIds()).toEqual([]);
     });
 
-    // BUG?: messages are compared in lower case, but the word is stored as typed. The bot still confirms it.
-    test("a word added with a capital letter has no effect", async () => {
+    test("a word added with a capital letter works, and can be removed in any case", async () => {
         const group = await newGroup();
         await run(group, "!t a Гугугуська");
         expect(textsTo(group)).toHaveLength(1);
-        await write(group, "Гугугуська");
+        const message = await write(group, "гугугуська");
+        expect(deletedIds()).toEqual([message.message_id]);
+
+        telegram.clearCalls();
+        await run(group, "!t r ГУГУГУСЬКА");
+        await write(group, "гугугуська");
         expect(deletedIds()).toEqual([]);
     });
 

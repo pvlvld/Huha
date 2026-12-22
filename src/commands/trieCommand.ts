@@ -9,7 +9,9 @@ export function trieCommand(ctx: Context) {
   const args = parseCmdArgs(ctx.msg.text);
   if (args.length !== 2) return;
 
-  if (args[0] === "a") ruWords.add(args[1]);
-  if (args[0] === "r") ruWords.delete(args[1]);
+  // Messages are lowercased before the lookup.
+  const word = args[1].toLowerCase();
+  if (args[0] === "a") ruWords.add(word);
+  if (args[0] === "r") ruWords.delete(word);
   ctx.reply(`😉🤙🏻💅🏻💅🏻💅🏻`);
 }
