@@ -35,7 +35,7 @@ export async function userHandler(ctx: MyGroupContext) {
 
     const settings = await getChatSettings(BigInt(ctx.chat.id), true);
     const isAdmin = await isFromAdmin(ctx);
-    if (settings.slow_mode && settings.slow_mode_minutes > 0 && !isAdmin) {
+    if (settings.slow_mode && settings.slow_mode_minutes > 0 && !isAdmin && !ctx.editedMessage) {
         const isRestricted = await redis.slow_isUserRestricted(Number(ctx.chat.id), Number(ctx.from.id));
         if (isRestricted) {
             ctx.deleteMessage().catch((e) => {});

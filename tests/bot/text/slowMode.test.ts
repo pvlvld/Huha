@@ -112,12 +112,24 @@ describe("slow mode", () => {
         expect(telegram.calls("deleteMessage")).toHaveLength(1); // the member's message only
     });
 
-    // BUG?: an edit is handled like a new message, so fixing a typo within the delay removes the message.
-    test("editing the only message within the delay removes it", async () => {
+    test("editing a message within the delay leaves it alone", async () => {
         const group = await chatWith(SLOW);
         const message = await sendMessage({ chat: group, from: createUser(), ...text });
         await editMessage(message, { text: `${UKRAINIAN} Все добре?` });
-        expect(isDeleted(message)).toBe(true);
+        expect(isDeleted(message)).toBe(false);
+        expect(sentTo(group)).toEqual([]);
+    });
+
+    test("an edit after the delay does not start a new one", async () => {
+        const group = await chatWith(SLOW);
+        const user = createUser();
+        const start = Date.now();
+        const message = await sendMessage({ chat: group, from: user, ...text });
+
+        setSystemTime(start + 6 * MINUTE);
+        await editMessage(message, { text: `${UKRAINIAN} Все добре?` });
+
+        expect(await removedOf(group, user, [text])).toEqual([false]);
     });
 
     // BUG?: Telegram delivers an album as one message per photo, so only the first photo survives.
