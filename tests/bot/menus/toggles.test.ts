@@ -292,8 +292,7 @@ describe("report to the chat owner", () => {
         expect(await storedSettings(group)).toMatchObject({ gif: false });
     });
 
-    test("the report names the first setting that is not at its default, not the changed one", async () => {
-        // BUG?: setChatSettings compares with a promise it forgot to await, so every stored setting looks changed.
+    test("the report names the changed setting", async () => {
         const admin = createUser();
         await createGroup({
             title: "Book club",
@@ -306,8 +305,7 @@ describe("report to the chat owner", () => {
         await clickButton(menu, "Гіфки", admin);
 
         const report = telegram.payloads("sendMessage")[0].text;
-        expect(report).not.toContain("gif");
-        expect(report).toContain("reply_msg:");
+        expect(report).toContain("\ngif: false\n");
     });
 
     test("someone who is not among the current admins is called just an admin", async () => {

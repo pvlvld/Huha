@@ -91,10 +91,7 @@ describe("copying settings from another chat", () => {
         expect(label(menu, "Гіфки")).toBe("Гіфки 🟢");
     });
 
-    test("has no effect until a restart when the bot had not loaded the settings of the changed chat yet", async () => {
-        // BUG?: setChatSettings starts getChatSettings without awaiting it. For a chat that is not cached, that call
-        // ends last and puts the old settings into the cache. The database is right, but the bot keeps working with
-        // the old settings, and the next change writes them back.
+    test("holds for a chat whose settings the bot had not loaded yet", async () => {
         const owner = createUser();
         const target = await createGroup({ title: "Book club", owner, settings: { gif: false } });
         await createGroup({ title: "Chess club", owner, settings: { stickers: false } });
@@ -107,8 +104,8 @@ describe("copying settings from another chat", () => {
         await clickButton(menu, "Ігнорування", owner);
         await clickButton(menu, "Ролі", owner);
         const stored = await storedSettings(target);
-        expect(stored).toMatchObject({ gif: false, ignore_roles: true });
-        expect(stored).not.toHaveProperty("stickers");
+        expect(stored).toMatchObject({ stickers: false, ignore_roles: true });
+        expect(stored).not.toHaveProperty("gif");
     });
 
     test("offers only chats of this admin", async () => {

@@ -58,14 +58,16 @@ export async function setChatSettings(
     admin_id?: bigint
 ) {
     const nonDefaultSettings = removeDefaultChatSettingsKeys(settings);
-    const oldSesstings = getChatSettings(chat.id);
+    // Must be read before the cache gets the new settings.
+    const oldSesstings = await getChatSettings(chat.id);
     let changes: any[] = [];
 
     for (const key in settings) {
+        // Compared as JSON because of the reply_msg list.
         //@ts-expect-error
-        if (nonDefaultSettings[key] !== oldSesstings[key]) {
+        if (JSON.stringify(settings[key]) !== JSON.stringify(oldSesstings[key])) {
             //@ts-expect-error
-            changes = [key, nonDefaultSettings[key]];
+            changes = [key, settings[key]];
             break;
         }
     }
@@ -73,7 +75,7 @@ export async function setChatSettings(
     CACHE.chat.settings.set(chat.id, nonDefaultSettings);
     dbUpsertGroup(chat, nonDefaultSettings);
 
-    if (!admin_id) {
+    if (!admin_id || !changes.length) {
         return;
     }
 
@@ -137,7 +139,7 @@ export async function updateChatSettingsParam(
 ) {
     const new_settings = Object.assign(await getChatSettings(chat_id), new_param);
 
-    setChatSettings(await formatChat(await bot.api.getChat(Number(chat_id))), new_settings, admin_id);
+    await setChatSettings(await formatChat(await bot.api.getChat(Number(chat_id))), new_settings, admin_id);
 }
 
 export async function toggleSetting(
@@ -147,7 +149,7 @@ export async function toggleSetting(
 ): Promise<boolean> {
     const settings = await getChatSettings(chat_id);
     settings[param] = !settings[param];
-    setChatSettings(await formatChat(await bot.api.getChat(Number(chat_id))), settings, admin_id);
+    await setChatSettings(await formatChat(await bot.api.getChat(Number(chat_id))), settings, admin_id);
     return settings[param];
 }
 

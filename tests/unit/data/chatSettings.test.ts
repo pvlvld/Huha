@@ -218,10 +218,28 @@ describe("telling the owner about a change", () => {
         expect(message.text).toContain(
             `<a href="tg://user?id=${admin.id}">Taras Koval</a> змінив налаштування чату Book club`,
         );
-        // BUG?: the changed setting is `gif`. The old settings are not awaited, so the message always names the first
-        // setting that is not default, and lists like reply_msg always count as such.
-        expect(message.text).toContain("\nreply_msg: ");
-        expect(message.text).not.toContain("gif");
+        expect(message.text).toContain("\ngif: false");
+    });
+
+    test.each([
+        ["put back to its default", { gif: true }, "gif: true"],
+        ["a list of texts", { reply_msg: ["Привіт"] }, "reply_msg: Привіт"],
+    ])("the message names a setting that is %s", async (_, change, line) => {
+        const group = await createGroup({ owner: createUser(), settings: { gif: false, ru_threshold: 5 } });
+
+        await updateChatSettingsParam(idOf(group), change, 1n);
+        await settle();
+
+        expect(telegram.payloads("sendMessage")[0].text).toContain(`\n${line}\n`);
+    });
+
+    test("nothing is sent when nothing changes", async () => {
+        const group = await createGroup({ owner: createUser(), settings: { ru_threshold: 5 } });
+
+        await updateChatSettingsParam(idOf(group), { ru_threshold: 5, reply_msg: (await getChatSettings(idOf(group))).reply_msg }, 1n);
+        await settle();
+
+        expect(telegram.payloads("sendMessage")).toEqual([]);
     });
 
     test("names are not escaped for HTML", async () => {
