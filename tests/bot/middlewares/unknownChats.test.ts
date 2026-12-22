@@ -1,5 +1,5 @@
-import { describe, expect, test } from "bun:test";
-import { createGroup, createUser, sendMessage, storedSettings, telegram } from "../../support/bot";
+import { describe, expect, test, jest } from "bun:test";
+import { createGroup, createUser, sendMessage, storedSettings, telegram, settle } from "../../support/bot";
 import { breakDatabase, db } from "../../support/fakePrisma";
 import { BLOCKED_STICKER_SET, sticker, wasDeleted } from "../updates/content";
 
@@ -44,16 +44,17 @@ describe("settings of the chat a message comes from", () => {
         expect(telegram.calls("banChatMember")).toEqual([]);
     });
 
-    // BUG?: the settings are requested before anything else, so if Telegram refuses the chat info of a new chat,
-    // its first message is not checked at all. The chat is also never stored, because the bot now counts it as known.
-    test("the first message of a new chat is lost when its info cannot be read", async () => {
+    test("the first message of a new chat is checked when its info cannot be read, and the chat is stored later", async () => {
+        jest.useFakeTimers();
         const group = await createGroup({ owner: createUser() });
-        const post = { chat: group, from: createUser(), ...sticker(BLOCKED_STICKER_SET) };
+        const post = () => ({ chat: group, from: createUser(), ...sticker(BLOCKED_STICKER_SET) });
         telegram.fail("getChat", { code: 400, description: "Bad Request: chat is unavailable" });
 
-        await expect(sendMessage(post)).rejects.toThrow("chat is unavailable");
-        expect(telegram.calls("deleteMessage")).toEqual([]);
+        expect(wasDeleted(await sendMessage(post()))).toBe(true);
+        jest.advanceTimersByTime(61_000);
+        await sendMessage(post());
+        await settle();
 
-        expect(wasDeleted(await sendMessage(post))).toBe(true);
+        expect(await storedSettings(group)).toBeDefined();
     });
 });

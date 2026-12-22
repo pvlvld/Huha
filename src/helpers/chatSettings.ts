@@ -43,7 +43,13 @@ export async function getChatSettings(chat_id: bigint, defaultsIfDbFails = false
     }
 
     CACHE.chat.settings.set(chat_id, "default");
-    dbUpsertGroup(await formatChat(await bot.api.getChat(Number(chat_id))), {});
+    try {
+        dbUpsertGroup(await formatChat(await bot.api.getChat(Number(chat_id))), {}).catch((e) => console.error(e));
+    } catch (e) {
+        console.error(e);
+        // Forgotten in a minute, so that the chat is registered later without a request for every message.
+        if (CACHE.chat.settings.get(chat_id) === "default") CACHE.chat.settings.set(chat_id, "default", 60);
+    }
     return DEFAULT_CHAT_SETTINGS_COPY;
 }
 

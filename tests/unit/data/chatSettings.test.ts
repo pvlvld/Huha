@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, jest, test } from "bun:test";
 import { createGroup, createUser, sendMessage, settle, storedSettings, telegram, type IGroup } from "../../support/bot";
 import { breakDatabase, db } from "../../support/fakePrisma";
 import {
@@ -114,15 +114,19 @@ describe("reading settings", () => {
         expect(await storedSettings(group)).toEqual({ cas_check: false, ru_threshold: 5 });
     });
 
-    test("a chat unknown to Telegram fails once, then gets defaults that are never stored", async () => {
+    test("a chat Telegram does not know gets the defaults, and is asked about once a minute", async () => {
+        jest.useFakeTimers();
         const id = -1_009_999_999_999n;
+        const requests = () => telegram.payloads("getChat").length;
 
-        await expect(getChatSettings(id)).rejects.toThrow("chat not found");
-        await settle();
-
-        // BUG?: the defaults are cached before the request to Telegram, so the bot does not try to store it again.
         expect(await getChatSettings(id)).toMatchObject({ gif: true });
+        expect(await getChatSettings(id)).toMatchObject({ gif: true });
+        expect(requests()).toBe(1);
+
+        jest.advanceTimersByTime(61_000);
+        await getChatSettings(id);
         await settle();
+        expect(requests()).toBe(2);
         expect(db.groups.has(id)).toBe(false);
     });
 

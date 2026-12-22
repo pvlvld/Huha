@@ -16,8 +16,8 @@ const MyCache = new NodeCache({
 
 const chat = {
     settings: {
-        set: (chat_id: bigint | number, settings: Partial<ChatSettings> | "default") => {
-            return MyCache.set(getCacheKey.settings(BigInt(chat_id)), settings, 0);
+        set: (chat_id: bigint | number, settings: Partial<ChatSettings> | "default", ttl_seconds = 0) => {
+            return MyCache.set(getCacheKey.settings(BigInt(chat_id)), settings, ttl_seconds);
         },
         get: (chat_id: bigint | number): Partial<ChatSettings> | "default" | undefined => {
             return MyCache.get(getCacheKey.settings(BigInt(chat_id)));
