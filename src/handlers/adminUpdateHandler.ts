@@ -6,6 +6,7 @@ import * as dbAdmin from "../db/admin";
 import { formatChatWithUniqueSettings } from "../helpers/chatSettings";
 import { bot } from "../bot";
 import CACHE from "../utils/cache";
+import cfg from "../cfg";
 
 export async function adminUpdateHandler(chatMember: ChatMemberUpdated): Promise<void> {
     if (

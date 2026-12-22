@@ -1,3 +1,4 @@
+import cfg from "../cfg";
 import { MyContext } from "../types/context";
 import getUserNameLink from "../utils/getUsernameLink";
 
@@ -10,7 +11,7 @@ async function textToMarkdown(ctx: MyContext) {
     text += (ctx.msg?.text || ctx.msg?.caption || "/md Так а де?").slice(3);
     await ctx.reply(text, { parse_mode: "Markdown" }).catch((e) => {
         console.error(e);
-        ctx.reply("Не вдалося надіслати повідомлення. Спробуйте ще раз або пінгоніть @pvlvld.").catch((e) => {});
+        ctx.reply(`Не вдалося надіслати повідомлення. Спробуйте ще раз${cfg.AUTHOR_USERNAME ? ` або пінгоніть @${cfg.AUTHOR_USERNAME}` : ""}.`).catch((e) => {});
     });
 }
 

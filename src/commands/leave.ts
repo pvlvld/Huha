@@ -2,7 +2,6 @@ import type { MyContext } from "../types/context";
 import { bot } from "../bot";
 import { DADDY } from "../consts/const";
 import { parseCmdArgs } from "../helpers/parseCmdArgs";
-import { CHAT_BLACKLIST } from "../handlers/botJoinHandler";
 
 export async function leave(ctx: MyContext) {
   if (ctx.from?.id !== DADDY) return;
@@ -22,9 +21,5 @@ export async function leave(ctx: MyContext) {
       )
       .catch(() => {});
   }
-  if (args[1] === "b") {
-    CHAT_BLACKLIST.push(parseInt(args[0]));
-  }
-
   ctx.api.leaveChat(args[0]).catch((err) => {});
 }

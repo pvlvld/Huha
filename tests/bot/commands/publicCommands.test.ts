@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { botOwner, createGroup, createUser, privateChat, sendMessage, storedSettings, telegram } from "../../support/bot";
+import { botOwner, buttons, createGroup, createUser, privateChat, sendMessage, storedSettings, telegram } from "../../support/bot";
 import { stubHttp } from "../../support/network";
 import { actions, deletedIds, existingMessage, textsTo } from "./helpers";
 
@@ -24,7 +24,7 @@ describe("/settings and /start", () => {
         expect(rest).toEqual([]);
         expect(message.text).toStartWith("Налаштування доступні в [діалозі з ботом.]");
         expect(message.reply_markup.inline_keyboard).toEqual([
-            [{ text: "Налаштування", url: expect.stringMatching(/^tg:\/\/resolve\?domain=/) }],
+            [{ text: "Налаштування", url: "tg://resolve?domain=test_cleaner_bot" }],
         ]);
     });
 
@@ -71,6 +71,15 @@ describe("/start, /settings and /uatg with extra text in a group", () => {
         await sendMessage({ chat: privateChat(user), from: user, text: "/start settings" });
         expect(textsTo(user)).toEqual(["🇺🇦 Налаштування чатів."]);
     });
+});
+
+test("the menu links are built from the bot's own username", async () => {
+    const user = createUser();
+    await sendMessage({ chat: privateChat(user), from: user, text: "/settings" });
+    const urls = buttons(telegram.lastBotMessage(user.id)).flat();
+    expect(urls).toContain("Додати бота в чат");
+    const [message] = telegram.payloads("sendMessage");
+    expect(JSON.stringify(message.reply_markup)).toContain("t.me/test_cleaner_bot?startgroup");
 });
 
 describe("/uatg", () => {

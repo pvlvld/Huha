@@ -7,7 +7,7 @@ export async function settings_cmd(ctx: MyContext) {
         await ctx.reply("🇺🇦 Налаштування чатів.", { reply_markup: menu_settings });
         return;
     }
-    await ctx.reply("Налаштування доступні в [діалозі з ботом.](tg://resolve?domain=ua_cleaner_bot)", {
+    await ctx.reply(`Налаштування доступні в [діалозі з ботом.](tg://resolve?domain=${ctx.me.username})`, {
         parse_mode: "Markdown",
         reply_markup: settings_button,
         link_preview_options: { is_disabled: true },

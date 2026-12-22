@@ -22,6 +22,7 @@ import settings_copy from "./settings-copy";
 import getBotPermissions from "../../../helpers/getBotPermissions";
 import settings_slow_mode from "./settings-slow-mode";
 import settings_cas from "./settings-cas";
+import cfg from "../../../cfg";
 
 export const menu_settings = new Menu<MyContext>("settings-main", {
     autoAnswer: false,
@@ -37,7 +38,9 @@ export const menu_settings = new Menu<MyContext>("settings-main", {
                 .text("?", () =>
                     ctx.answerCallbackQuery({
                         show_alert: true,
-                        text: "Якщо ви додали бота в чат, впевніться, що він має права адміністратора, а у вас є права на видалення повідомлень, обмеження учасників та вимкнена анонімність.\n\nЯкщо не працює, звертайтеся до @pvlvld",
+                        text:
+                            "Якщо ви додали бота в чат, впевніться, що він має права адміністратора, а у вас є права на видалення повідомлень, обмеження учасників та вимкнена анонімність." +
+                            (cfg.AUTHOR_USERNAME ? `\n\nЯкщо не працює, звертайтеся до @${cfg.AUTHOR_USERNAME}` : ""),
                     })
                 )
                 .row();
@@ -71,7 +74,7 @@ export const menu_settings = new Menu<MyContext>("settings-main", {
     })
     .url("Задонатити <3", "t.me/ua_cleaner/9")
     .row()
-    .url("Додати бота в чат", "t.me/ua_cleaner_bot?startgroup");
+    .url("Додати бота в чат", (ctx) => `t.me/${ctx.me.username}?startgroup`);
 
 menu_settings.register(settings_filters);
 

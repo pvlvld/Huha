@@ -65,6 +65,7 @@ import getUserNameLink from "./utils/getUsernameLink";
 import Escape from "./utils/escape";
 import { chatTitleUpdateHandler } from "./handlers/chatTitleUpdateHandler";
 import askAndSetChatSlowMode from "./UI/conversations/askAndSetChatSlowMode";
+import cfg from "./cfg";
 
 if (!process.env.BOT_TOKEN) throw new Error("Token required");
 
@@ -140,8 +141,8 @@ bot.on(":new_chat_title", chatTitleUpdateHandler);
 // A command that the sender may not use has to reach the moderation handlers, so check the rights with
 // `.filter()`: it passes the update on. A check inside the handler swallows the message.
 const isOwner = (ctx: MyContext) => ctx.from?.id === DADDY;
-// Admins may use !ban, !unban and !mute only in the Поліна і Дрочілки group.
-const isModerationChat = (ctx: MyGroupContext) => ctx.chat.id === -1001610224897;
+// Admins may use !ban, !unban and !mute only in this one chat.
+const isModerationChat = (ctx: MyGroupContext) => ctx.chat.id === cfg.PRIVILEGED_CHAT_ID;
 const mayBan = async (ctx: MyGroupContext) => (isModerationChat(ctx) || isOwner(ctx)) && (await isFromAdmin(ctx));
 const mayMute = async (ctx: MyGroupContext) => isModerationChat(ctx) && (await isFromAdmin(ctx));
 
@@ -318,7 +319,7 @@ gm.on(":new_chat_members:me", async (ctx) => {
     await ctx.reply("Слава Україні!").catch(() => {});
     await ctx
         .reply(
-            "За замовчуванням адміністратори чату ігноруються, змінити це та інші налаштування можна в [діалозі з ботом.](tg://resolve?domain=ua_cleaner_bot)",
+            `За замовчуванням адміністратори чату ігноруються, змінити це та інші налаштування можна в [діалозі з ботом.](tg://resolve?domain=${ctx.me.username})`,
             { parse_mode: "Markdown" }
         )
         .catch(() => {});

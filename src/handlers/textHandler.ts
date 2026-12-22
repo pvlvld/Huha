@@ -1,5 +1,6 @@
 import type { Message } from "@grammyjs/types";
 import { bot } from "../bot";
+import cfg from "../cfg";
 import { DADDY } from "../consts/const";
 import LANG_LETTERS from "../consts/langLetters";
 import { deleteMessage } from "../helpers/deleteMessage";
@@ -108,8 +109,6 @@ function removeVillageNames(message: string) {
     return message.replace(/с\.\p{Script=Cyrillic}+/giu, " ");
 }
 
-const HEART_REACTION_USER_IDS = [1000000502];
-
 // Logic
 export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
     const chatSettings = ctx.chat.settings;
@@ -130,13 +129,13 @@ export async function textHandler(ctx: GroupTextContext): Promise<boolean> {
         return false;
     }
 
-    if (HEART_REACTION_USER_IDS.indexOf(ctx.msg.from.id) !== -1) ctx.react("❤").catch((e) => {});
+    if (cfg.HEART_REACTION_USER_IDS.includes(ctx.msg.from.id)) ctx.react("❤").catch((e) => {});
 
-    if (messageText === "@pvlvld") {
-        void ctx.react("❤").catch((e) => {});
+    const author = cfg.AUTHOR_USERNAME?.toLowerCase();
+    if (author) {
+        if (messageText === `@${author}`) void ctx.react("❤").catch((e) => {});
+        if (messageText.includes(author)) ctx.react("👀").catch((e) => {});
     }
-
-    if (messageText.includes("pvlvld")) ctx.react("👀").catch((e) => {});
 
     // Not part of the language filter, so checked before its settings. Admins are exempt the same way.
     if (

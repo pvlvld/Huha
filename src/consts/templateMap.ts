@@ -5,6 +5,5 @@ type TemplateMap = {
 };
 
 export const TEMPLATE_MAP: TemplateMap = {
-  "%NAME%": getClickableName,
-  "%POLINA_RULES%": '<a href="https://t.me/c/1610224897/326265">правилами</a>'
+  "%NAME%": getClickableName
 } as const;

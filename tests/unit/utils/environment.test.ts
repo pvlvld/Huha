@@ -67,3 +67,46 @@ describe("cfg", () => {
         expect(cfg.ADV_TEXT.get()).toBe("Read more books");
     });
 });
+
+describe("optional cfg variables", () => {
+    const NAMES = [
+        "PRIVILEGED_CHAT_ID",
+        "HEART_REACTION_USER_IDS",
+        "AUTHOR_USERNAME",
+        "WELCOME_MESSAGES",
+    ] as const;
+    const loadCfg = async () => (await load("../../../src/cfg")).default;
+
+    test.each([undefined, ""])("%p turns every feature off", async (value) => {
+        for (const name of NAMES) {
+            if (value === undefined) delete process.env[name];
+            else process.env[name] = value;
+        }
+        expect(await loadCfg()).toMatchObject({
+            PRIVILEGED_CHAT_ID: undefined,
+            HEART_REACTION_USER_IDS: [],
+            AUTHOR_USERNAME: undefined,
+            WELCOME_MESSAGES: {},
+        });
+    });
+
+    test("lists may have spaces and a username may start with @", async () => {
+        process.env.HEART_REACTION_USER_IDS = "1, 2";
+        process.env.AUTHOR_USERNAME = "@Test_Author";
+        expect(await loadCfg()).toMatchObject({ HEART_REACTION_USER_IDS: [1, 2], AUTHOR_USERNAME: "Test_Author" });
+    });
+
+    test.each([
+        ["PRIVILEGED_CHAT_ID", "100"],
+        ["PRIVILEGED_CHAT_ID", "my chat"],
+        ["HEART_REACTION_USER_IDS", "1,x"],
+        ["AUTHOR_USERNAME", "two words"],
+        ["WELCOME_MESSAGES", "{"],
+        ["WELCOME_MESSAGES", "[]"],
+        ["WELCOME_MESSAGES", '{"chat":"hi"}'],
+        ["WELCOME_MESSAGES", '{"-100":5}'],
+    ])("%s=%s stops the start and names the variable", async (name, value) => {
+        process.env[name] = value;
+        await expect(loadCfg()).rejects.toThrow(name);
+    });
+});

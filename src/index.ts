@@ -89,36 +89,3 @@ async function shutdown() {
 }
 
 main();
-
-// IGNORE... that's i'm being lazy and don't want to write a script for this
-
-// bot.api.editMessageReplyMarkup(-1001000000513, 34, {
-//     reply_markup: {
-//         inline_keyboard: [
-//             [
-//                 {
-//                     text: "Взяти участь!",
-//                     url: "https://t.me/+9DDND0o-eW4yNmIy",
-//                 },
-//             ],
-//         ],
-//     },
-// });
-// bot.api.editMessageReplyMarkup(-1001000000513, 28, {
-//     reply_markup: {
-//         inline_keyboard: [
-//             [
-//                 {
-//                     text: "беру участь",
-//                     callback_data: "join_28",
-//                 },
-//             ],208.67.222.222
-//         ],
-//     },
-// });
-
-// bot.api.sendMediaGroup(-1001000000514, [
-//     {
-
-//     }
-// ])

@@ -2,6 +2,7 @@ import type { MessageEntity } from "@grammyjs/types";
 import { describe, expect, test } from "bun:test";
 import { createUser, sendMessage, telegram } from "../../support/bot";
 import { chatWith, isDeleted, post, RUSSIAN, sentTo } from "./helpers";
+import { HEART_USER_ID } from "../../support/env";
 
 const FILTER_OFF = { ru_letters: false };
 
@@ -75,21 +76,21 @@ describe("reactions", () => {
     });
 
     test("a mention of the bot author gets eyes, and a heart when there is nothing else", async () => {
-        await post("дякую @pvlvld", FILTER_OFF);
+        await post("дякую @test_author", FILTER_OFF);
         expect(reactions()).toEqual(["👀"]);
         telegram.clearCalls();
-        await post("@PVLVLD", FILTER_OFF);
+        await post("@TEST_AUTHOR", FILTER_OFF);
         expect(reactions()).toEqual(["❤", "👀"].sort());
     });
 
     test("one special user always gets a heart", async () => {
-        await post("Добрий вечір", FILTER_OFF, createUser({ id: 1000000502 }));
+        await post("Добрий вечір", FILTER_OFF, createUser({ id: HEART_USER_ID }));
         expect(reactions()).toEqual(["❤"]);
     });
 
     test("a failed reaction does not stop the check", async () => {
         telegram.fail("setMessageReaction", { code: 400, description: "Bad Request: REACTION_INVALID" });
-        const { message } = await post(`${RUSSIAN} @pvlvld`);
+        const { message } = await post(`${RUSSIAN} @test_author`);
         expect(telegram.calls("setMessageReaction")).toHaveLength(1);
         expect(isDeleted(message)).toBe(true);
     });

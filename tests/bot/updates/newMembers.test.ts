@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import type { User } from "@grammyjs/types";
-import { CHAT_WELCOME_MESSAGES } from "../../../src/consts/chatWelcomeMesages";
+import cfg from "../../../src/cfg";
 import { createGroup, createUser, sendMessage, telegram, type IGroup } from "../../support/bot";
 import { stubHttp } from "../../support/network";
 import { createCasListedPerson, wasDeleted } from "./content";
@@ -76,20 +76,20 @@ describe("people join a chat", () => {
 describe("chats with a welcome message", () => {
     const greeted: number[] = [];
 
-    /** Welcome messages are a constant in the source, listed by chat id. */
+    /** Welcome messages are read from the config, listed by chat id. */
     async function createGreetingGroup(text: string, settings = SETTINGS): Promise<IGroup> {
         const group = await createGroup({ owner: createUser(), settings });
-        CHAT_WELCOME_MESSAGES[group.id] = text;
+        cfg.WELCOME_MESSAGES[group.id] = text;
         greeted.push(group.id);
         return group;
     }
 
     afterEach(() => {
-        for (const id of greeted.splice(0)) delete CHAT_WELCOME_MESSAGES[id];
+        for (const id of greeted.splice(0)) delete cfg.WELCOME_MESSAGES[id];
     });
 
     test("a newcomer is greeted in reply to the join message", async () => {
-        const group = await createGreetingGroup("Welcome! Read %POLINA_RULES%.");
+        const group = await createGreetingGroup('Welcome! Read <a href="https://example.com/rules">the rules</a>.');
 
         const message = await join(group, [createUser()]);
 
@@ -100,7 +100,7 @@ describe("chats with a welcome message", () => {
             reply_to_message_id: message.message_id,
             parse_mode: "HTML",
         });
-        expect(greeting.text).toMatch(/^Welcome! Read <a href="https:\/\/t\.me\/.+">.+<\/a>\.$/);
+        expect(greeting.text).toBe('Welcome! Read <a href="https://example.com/rules">the rules</a>.');
     });
 
     test("the greeting links to the newcomer by name, also when somebody else added them", async () => {

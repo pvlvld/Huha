@@ -41,7 +41,7 @@ describe("the bot is added to a chat", () => {
 
         const [greeting, help, ...rest] = textsTo(group.id);
         expect(greeting).toBe("Слава Україні!");
-        expect(help).toContain("(tg://resolve?domain=ua_cleaner_bot)");
+        expect(help).toContain("(tg://resolve?domain=test_cleaner_bot)");
         expect(rest).toEqual([]);
     });
 

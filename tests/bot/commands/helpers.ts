@@ -10,6 +10,7 @@ import {
     type IGroup,
     type IMessageInput,
 } from "../../support/bot";
+import { PRIVILEGED_CHAT_ID } from "../../support/env";
 
 /** What the bot did in Telegram, without the requests that only read data. */
 export function actions(): string[] {
@@ -46,11 +47,11 @@ export function anonymousAdminOf(group: IGroup) {
 }
 
 /**
- * The one chat, hardcoded in src/bot.ts, whose admins may use !ban, !mute and similar commands.
+ * The one chat (PRIVILEGED_CHAT_ID) whose admins may use !ban, !mute and similar commands.
  * Its id is fixed and the bot caches chats by id, so the people in it are the same for the whole file.
  */
 export const privileged = {
-    group: { id: -1_001_610_224_897, type: "supergroup", title: "Privileged chat" } as IGroup,
+    group: { id: PRIVILEGED_CHAT_ID, type: "supergroup", title: "Privileged chat" } as IGroup,
     owner: createUser({ first_name: "Chat owner" }),
     moderator: createUser({ first_name: "Moderator" }),
     limitedAdmin: createUser({ first_name: "Limited admin" }),
