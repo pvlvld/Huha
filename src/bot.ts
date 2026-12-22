@@ -11,7 +11,7 @@ import { newChatMemberHandler } from "./handlers/newChatMemberHandler";
 import { textHandler } from "./handlers/textHandler";
 import { responseTimeLog } from "./middlewares/responseTimeLog";
 import { botPermissionHandler } from "./handlers/botPermissionHandler";
-import { banUser } from "./commands/banUser";
+import { banUser, parseTargetId } from "./commands/banUser";
 import { getChatOwner } from "./helpers/getChatOwner";
 import { isFromAdmin } from "./helpers/isFromAdmin";
 import { prepareStringForMarkdown } from "./helpers/prepareStringForMarkdown";
@@ -227,9 +227,14 @@ gm.hears(getCommandRegExp("ban")).filter(mayBan, async (ctx) => {
 });
 
 gm.hears(getCommandRegExp("unban")).filter(mayBan, async (ctx) => {
-    const userId = ctx.msg.reply_to_message?.from?.id;
-    if (!userId) return;
-    ctx.unbanChatMember(userId!).catch((e) => {});
+    const targetId = parseTargetId((ctx.msg.text ?? ctx.msg.caption)!, ctx.msg);
+    if (!targetId) return;
+    // Without `only_if_banned` Telegram removes a member who is not banned.
+    const unban =
+        targetId < 0
+            ? ctx.unbanChatSenderChat(targetId)
+            : ctx.unbanChatMember(targetId, { only_if_banned: true });
+    unban.catch((e) => {});
     ctx.deleteMessage();
 });
 

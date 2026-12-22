@@ -1,7 +1,6 @@
 import type { MyGroupContext } from "../types/context";
-import type { Message } from "@grammyjs/types";
 import { bot } from "../bot";
-import { isReply } from "../helpers/isReply";
+import { parseTargetId } from "./banUser";
 import { DADDY } from "../consts/const";
 
 export async function wipeUser(ctx: MyGroupContext) {
@@ -14,17 +13,12 @@ export async function wipeUser(ctx: MyGroupContext) {
 
   if (!target_id) return;
 
-  bot.api
-    .banChatMember(chat_id, target_id, { until_date: 0, revoke_messages: true })
-    .catch((error) => {
-      console.log(error);
-    });
-}
-
-function parseTargetId(command: string, message: Message): number | undefined {
-  const cmd_elements: any[] = command.split(/\s+/, 2);
-  if (!isNaN(cmd_elements[1])) return Number(cmd_elements[1]);
-  if (isReply(message)) return Number(message.reply_to_message?.from?.id);
-
-  return undefined;
+  // Telegram cannot delete the messages of a channel in bulk.
+  const ban =
+    target_id < 0
+      ? bot.api.banChatSenderChat(chat_id, target_id)
+      : bot.api.banChatMember(chat_id, target_id, { until_date: 0, revoke_messages: true });
+  ban.catch((error) => {
+    console.log(error);
+  });
 }
