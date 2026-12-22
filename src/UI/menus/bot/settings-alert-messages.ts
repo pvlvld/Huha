@@ -37,7 +37,7 @@ export const settings_alert_messages = new Menu<MyContext>("settings-alert-messa
             .row()
             .text("?", (ctx) => {
                 ctx.answerCallbackQuery({
-                    text: "Попередження обираються випадково.\n\nШаблони:\n%REASON%: виявлені рос слова\n%REASON_GT%: reason, як посилання на переклад\n%REASON_UK%: виявлені слова українською\n%USERNAME%: ім'я порушника",
+                    text: "Попередження обираються випадково.\n\nШаблони:\n%REASON%: виявлені рос слова\n%REASON_GT%: reason, як посилання на переклад\n%REASON_UK%: виявлені слова українською\n%NAME%: ім'я порушника",
                     show_alert: true,
                 });
             })
@@ -49,7 +49,8 @@ export const settings_alert_messages = new Menu<MyContext>("settings-alert-messa
                     ctx.reply(
                         group_settings.reply_msg[
                             Number(ctx.callbackQuery?.data?.charAt(ctx.callbackQuery?.data?.indexOf("/") + 1))
-                        ]
+                        ],
+                        { parse_mode: "HTML" }
                     );
                 })
                 .text("🗑", async (ctx) => {

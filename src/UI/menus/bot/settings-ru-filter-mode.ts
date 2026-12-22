@@ -27,6 +27,7 @@ const settings_ru_filter_mode = new Menu<MyContext>("settings-ru-filter-mode", {
                             {
                                 ru_vocabulary: false,
                                 ru_letters: !group_settings.ru_letters,
+                                ru_translit: false,
                             },
                             BigInt(ctx.from.id)
                         );

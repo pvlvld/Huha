@@ -13,21 +13,19 @@ async function askAndSetChatSlowMode(conversation: MyConversation, ctx: MyContex
     const userInputMsg = await conversation.wait();
     const chatIdMsg = userInputMsg?.msg?.reply_to_message;
     if (!chatIdMsg) return;
+    const chatIdMatch = chatIdMsg.text?.match(/-\d+$/);
+    if (!chatIdMatch) return;
 
     userInputMsg.deleteMessage().catch(() => {});
     ctx.api.deleteMessage(ctx.chat.id, chatIdMsg.message_id).catch(() => {});
 
-    let newRestrictionTime = parseInt(userInputMsg.msg.text || "0");
-    if (!newRestrictionTime) return;
+    let newRestrictionTime = parseInt(userInputMsg.msg.text || "");
+    if (Number.isNaN(newRestrictionTime)) return;
 
     newRestrictionTime = newRestrictionTime > 0 ? newRestrictionTime : 0;
     newRestrictionTime = newRestrictionTime > weekInMinutes ? weekInMinutes : newRestrictionTime;
 
-    const requestMsgText = chatIdMsg.text;
-    if (!requestMsgText) return;
-
-    const chat_id = BigInt(requestMsgText.substring(requestMsgText.lastIndexOf("-")));
-    if (!chat_id) return;
+    const chat_id = BigInt(chatIdMatch[0]);
 
     if (!(await isGroupAdmin(BigInt(ctx.chat.id), chat_id))) return;
 

@@ -77,9 +77,8 @@ describe("texts of warnings", () => {
         await clickButton(menu, "?", owner);
 
         expect(alerts()).toEqual([expect.stringContaining("%REASON_GT%")]);
-        // BUG?: the default text uses %NAME%, but the help names %USERNAME% instead, which nothing replaces.
-        expect(alerts()[0]).toContain("%USERNAME%");
-        expect(alerts()[0]).not.toContain("%NAME%");
+        expect(alerts()[0]).toContain("%NAME%");
+        expect(alerts()[0]).not.toContain("%USERNAME%");
     });
 
     test("with several texts, each one is shown by its own button", async () => {
@@ -88,8 +87,9 @@ describe("texts of warnings", () => {
 
         await clickButton(menu, "<b>Друга</b>", owner);
 
-        // BUG?: unlike a single text, this one is sent without parse_mode, so the user sees raw HTML tags.
-        expect(telegram.payloads("sendMessage")).toEqual([{ chat_id: owner.id, text: "<b>Друга</b>" }]);
+        expect(telegram.payloads("sendMessage")).toEqual([
+            { chat_id: owner.id, text: "<b>Друга</b>", parse_mode: "HTML" },
+        ]);
     });
 
     test("the bin deletes the text next to it, until one is left", async () => {
