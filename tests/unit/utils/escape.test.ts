@@ -28,12 +28,10 @@ describe("getUserNameLink", () => {
         expect(getUserNameLink.markdown("Taras_K", "someone", 42)).toBe("[Taras\\_K](tg://user?id=42)");
     });
 
-    // BUG?: the two kinds of links are swapped. Without a username the link leads to https://undefined.t.me,
-    // although the id is known, and an existing username is never used for a link.
-    test("links a user without a username to a page that does not exist", () => {
-        expect(getUserNameLink.html("Taras", undefined, 42)).toBe(`<a href="https://undefined.t.me">Taras</a>`);
-        expect(getUserNameLink.markdown("Taras", null, 42)).toBe("[Taras](https://null.t.me)");
+    test("links a user without a username by id too", () => {
+        expect(getUserNameLink.html("Taras", undefined, 42)).toBe(`<a href="tg://user?id=42">Taras</a>`);
+        expect(getUserNameLink.markdown("Taras", null, 42)).toBe("[Taras](tg://user?id=42)");
         // A missing username may be stored in the database as the text "null".
-        expect(getUserNameLink.html("Taras", "null", 42)).toBe(`<a href="https://null.t.me">Taras</a>`);
+        expect(getUserNameLink.html("Taras", "null", 42)).toBe(`<a href="tg://user?id=42">Taras</a>`);
     });
 });

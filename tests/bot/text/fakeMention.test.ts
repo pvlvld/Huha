@@ -60,10 +60,9 @@ describe("a link disguised as a @username (del_fake_username)", () => {
         expect(text.match(/<\/a>/g)).toHaveLength(1);
     });
 
-    // BUG?: the condition in getUserNameLink is inverted: people without a username get a t.me link built from it.
-    test("the author's link is broken for people without a username", async () => {
+    test("the author without a username is linked by id", async () => {
         const { group } = await post(FAKE);
-        expect(sentTo(group)[0].text).toContain('<a href="https://undefined.t.me">Olena</a>');
+        expect(sentTo(group)[0].text).toMatch(/<a href="tg:\/\/user\?id=\d+">Olena<\/a>/);
     });
 
     // BUG?: Telegram puts the entities of a caption into caption_entities, which is never looked at.
