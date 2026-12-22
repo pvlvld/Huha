@@ -72,6 +72,12 @@ export const upsertAdminWithGroup = async (adminWithPerm: AdminInputWithPerm, gr
         },
     });
 
+    // Connecting a known admin below does not change them, so their current name is saved here.
+    await prisma.admin.updateMany({
+        where: { id: adminWithPerm.id },
+        data: { name: adminWithPerm.name, username: adminWithPerm.username },
+    });
+
     if (admin_to_group) {
         await updateAdminWithGroup(adminWithPerm, group);
         return;

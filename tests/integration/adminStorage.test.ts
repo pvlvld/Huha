@@ -32,7 +32,7 @@ describeIntegration("admin rows in Postgres", () => {
         expect(groups.map((group) => group.id).sort()).toEqual([first.id, second.id].sort());
     });
 
-    test("new rights replace the old ones, but a new name and new group details are not saved", async () => {
+    test("new rights and new names replace the old ones, and the group is left as it was", async () => {
         const group = newGroup();
         const admin = newAdmin({ name: "Olena", username: "olena_test" });
         await dbAdmin.upsertAdminWithGroup(admin, group);
@@ -42,11 +42,20 @@ describeIntegration("admin rows in Postgres", () => {
             { ...group, name: "Film club" },
         );
 
-        // BUG?: names of admins and groups stay as they were when the row was created.
         expect(await dbAdmin.getManyWithPerm(group.id)).toEqual([
-            { ...admin, status: "creator", has_moder_perm: false },
+            { ...admin, name: "Olha", username: "olha_test", status: "creator", has_moder_perm: false },
         ]);
         expect((await dbGroup.get(group.id))?.name).toBe("Book club");
+    });
+
+    test("a known person added to another group gets their current name, and a dropped username is cleared", async () => {
+        const [first, second] = [newGroup(), newGroup()];
+        const admin = newAdmin({ name: "Olena", username: "olena_gone" });
+        await dbAdmin.upsertAdminWithGroup(admin, first);
+
+        await dbAdmin.upsertAdminWithGroup({ ...admin, name: "Olha", username: null }, second);
+
+        expect(await dbAdmin.getManyWithPerm(first.id)).toMatchObject([{ name: "Olha", username: null }]);
     });
 
     test("removing an admin from one group keeps the person and their other groups", async () => {

@@ -155,6 +155,12 @@ const models: Record<string, Record<string, (args: IArgs) => unknown>> = {
             }
             return admins.map((admin) => (args.select ? project(admin, args.select) : { ...admin }));
         },
+        updateMany: ({ where, data }) => {
+            pick(data, ["name", "username"], "admin.updateMany");
+            const admin = db.admins.get(BigInt(where.id));
+            if (admin) Object.assign(admin, defined(data));
+            return { count: admin ? 1 : 0 };
+        },
         delete: ({ where }) => {
             const admin = existing(db.admins, where.id);
             db.admins.delete(where.id);
