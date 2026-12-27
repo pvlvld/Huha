@@ -35,8 +35,7 @@ export const upsertGroupWithAdminsMany = async (
                     }),
                 },
             },
-            // A count of 0 means Telegram did not tell, so the stored one stays.
-            update: { ...group, member_count: group.member_count || undefined },
+            update: group,
             where: { id: group.id },
         })
         .catch((e) => {
@@ -50,7 +49,7 @@ export const update = async (group: IGroupInput) => {
         logger.info(`group.update ${stringify(group)}`);
     }
 
-    const { id, username, name, settings, member_count } = group;
+    const { id, username, name, settings } = group;
 
     return await prisma.group
         .update({
@@ -59,7 +58,6 @@ export const update = async (group: IGroupInput) => {
                 name,
                 settings,
                 username,
-                member_count: member_count || undefined,
             },
         })
         .catch((e) => {

@@ -45,7 +45,6 @@ describe("which chats a person can configure", () => {
             name: "Basic group",
             username: null,
             settings: "{}",
-            member_count: 3,
         });
         db.links.set(`${user.id}:-4000001`, {
             adminId: BigInt(user.id),
@@ -77,7 +76,6 @@ describe("rights are verified with Telegram when a chat is opened", () => {
         telegram.addChat({
             info: lost,
             members: new Map([[user.id, member(user)]]),
-            memberCount: 2,
         });
         await clickButton(menu, "Lost chat", user);
 

@@ -94,10 +94,10 @@ describe("how long values are kept", () => {
 
 test("a chat is found by its id both as a number and as a bigint", () => {
     CACHE.chat.settings.set(CHAT, DEFAULTS);
-    CACHE.chat.memberCount.set(BigInt(CHAT), 10, 60);
+    CACHE.chat.linkedChannel.set(BigInt(CHAT), -1009);
 
     expect(CACHE.chat.settings.get(BigInt(CHAT))).toBe(DEFAULTS);
-    expect(CACHE.chat.memberCount.get(CHAT)).toBe(10);
+    expect(CACHE.chat.linkedChannel.get(CHAT)).toBe(-1009);
 });
 
 test("a cached list of admins is shared, and nobody can change the admins in it", () => {
@@ -125,7 +125,6 @@ test("forgetting a chat clears its data, but not other chats", () => {
     for (const chat of [CHAT, other]) {
         CACHE.chat.settings.set(chat, GIF_OFF);
         CACHE.chat.linkedChannel.set(chat, -1009);
-        CACHE.chat.memberCount.set(chat, 10, 60);
     }
     CACHE.chat.admins.set(CHAT, listOf(newAdmin(1n)));
 
@@ -133,10 +132,9 @@ test("forgetting a chat clears its data, but not other chats", () => {
 
     expect(CACHE.chat.settings.get(CHAT)).toBeUndefined();
     expect(CACHE.chat.linkedChannel.get(CHAT)).toBeUndefined();
-    expect(CACHE.chat.memberCount.get(CHAT)).toBeUndefined();
     expect(CACHE.chat.admins.get(CHAT).size).toBe(0);
     expect(CACHE.chat.settings.get(other)).toBe(GIF_OFF);
-    expect(CACHE.chat.memberCount.get(other)).toBe(10);
+    expect(CACHE.chat.linkedChannel.get(other)).toBe(-1009);
 });
 
 test("a bot in thousands of chats can still write to the cache", () => {

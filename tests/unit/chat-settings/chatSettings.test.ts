@@ -30,7 +30,6 @@ function storeRawSettings(group: IGroup, settings: string): void {
         name: "Test group",
         username: null,
         settings,
-        member_count: 10,
     });
 }
 
@@ -41,7 +40,6 @@ describe("reading settings", () => {
             title: "Book club",
             username: "book_club",
             owner,
-            memberCount: 25,
         });
 
         expect(await getChatSettings(bot.api, idOf(group))).toMatchObject({
@@ -56,7 +54,6 @@ describe("reading settings", () => {
             name: "Book club",
             username: "book_club",
             settings: "{}",
-            member_count: 25,
         });
         expect([...db.links.values()]).toMatchObject([
             { adminId: BigInt(owner.id), status: "creator" },
@@ -270,20 +267,6 @@ describe("changing settings", () => {
         expect(await getChatSettings(bot.api, id)).toMatchObject({ gif: false, stickers: false });
         expect(await storedSettings(group)).toMatchObject({ gif: false, stickers: false });
     });
-
-    test("the stored member count is kept when Telegram does not give it", async () => {
-        const group = await createGroup({ settings: { ru_threshold: 5 }, memberCount: 25 });
-        telegram.fail(
-            "getChatMemberCount",
-            { code: 400, description: "Bad Request: chat not found" },
-            10,
-        );
-
-        await updateChatSettingsParam(bot.api, idOf(group), { gif: false });
-        await settle();
-
-        expect(storedRow(group)?.member_count).toBe(25);
-    });
 });
 
 describe("telling the owner about a change", () => {
@@ -404,12 +387,7 @@ describe("telling the owner about a change", () => {
             description: "Forbidden: bot was blocked by the user",
         });
 
-        await setChatSettings(
-            bot.api,
-            await formatChat(bot.api, group),
-            { gif: false },
-            BigInt(admin.id),
-        );
+        await setChatSettings(bot.api, formatChat(group), { gif: false }, BigInt(admin.id));
         await settle();
 
         expect(await storedSettings(group)).toEqual({ gif: false });
@@ -419,18 +397,17 @@ describe("telling the owner about a change", () => {
 test("a chat without a title or a username is described with dashes", async () => {
     const group = await createGroup({ title: "Book club" });
 
-    expect(await formatChat(bot.api, group)).toMatchObject({
+    expect(formatChat(group)).toMatchObject({
         id: idOf(group),
         name: "Book club",
         username: "-",
     });
-    expect(
-        await formatChat(bot.api, { id: createUser().id, type: "private", first_name: "Olena" }),
-    ).toMatchObject({
-        name: "-",
-        username: "-",
-        member_count: 2,
-    });
+    expect(formatChat({ id: createUser().id, type: "private", first_name: "Olena" })).toMatchObject(
+        {
+            name: "-",
+            username: "-",
+        },
+    );
 });
 
 test("only settings that are on or off can be toggled", () => {

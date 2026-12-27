@@ -69,5 +69,4 @@ telegram.addChat({
             administrator(BOT_USER),
         ].map((chatMember) => [chatMember.user.id, chatMember]),
     ),
-    memberCount: 10,
 });

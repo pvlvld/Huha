@@ -9,7 +9,6 @@ export function newGroup(overrides: Partial<IGroupInput> = {}): IGroupInput {
         name: "Book club",
         username: null,
         settings: "{}",
-        member_count: 10,
         ...overrides,
     };
 }

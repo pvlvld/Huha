@@ -36,7 +36,7 @@ export function createUser(overrides: Partial<User> = {}): User {
         first_name: "Olena",
         ...overrides,
     };
-    telegram.addChat({ info: privateChat(user), members: new Map(), memberCount: 2 });
+    telegram.addChat({ info: privateChat(user), members: new Map() });
     return user;
 }
 
@@ -57,7 +57,6 @@ interface IGroupOptions {
     members?: User[];
     /** Rights the bot has in the chat, or `false` when it is not an admin. */
     botRights?: Partial<ChatAdministratorRights> | false;
-    memberCount?: number;
     /** Every group has a linked channel by default. Pass `null` for a group without one. */
     linkedChannelId?: number | null;
     /**
@@ -75,7 +74,6 @@ export async function createGroup(options: IGroupOptions = {}): Promise<IGroup> 
         admins = [],
         members = [],
         botRights = {},
-        memberCount = 10,
     } = options;
     const linkedChannelId =
         options.linkedChannelId === undefined
@@ -97,7 +95,6 @@ export async function createGroup(options: IGroupOptions = {}): Promise<IGroup> 
     telegram.addChat({
         info: { ...group, ...(linkedChannelId && { linked_chat_id: linkedChannelId }) },
         members: new Map(all.map((chatMember) => [chatMember.user.id, chatMember])),
-        memberCount,
     });
 
     if (options.settings) {
@@ -109,7 +106,6 @@ export async function createGroup(options: IGroupOptions = {}): Promise<IGroup> 
                 name: title,
                 username,
                 settings: JSON.stringify(options.settings),
-                member_count: memberCount,
             },
         });
         for (const admin of all) {

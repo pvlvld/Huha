@@ -4,7 +4,6 @@ import { chatSettings } from "./chat-settings-hooks";
 
 const admins = new TtlCache<IChatAdmins>(6 * 60 * 60);
 const adminsFallback = new TtlCache<IChatAdmins>(60);
-const memberCount = new TtlCache<number>();
 const linkedChannel = new TtlCache<number>(6 * 60 * 60);
 const botPermissions = new TtlCache<Readonly<Partial<IGroupAdministratorPermissions>>>(180);
 
@@ -37,7 +36,6 @@ const chat = {
         get: (chat_id: number | bigint) => adminsFallback.get(chat_id),
     },
 
-    memberCount,
     linkedChannel,
 };
 
@@ -53,14 +51,12 @@ const bot = {
 export function forgetChat(chat_id: number | bigint) {
     chat.admins.del(chat_id);
     linkedChannel.delete(chat_id);
-    memberCount.delete(chat_id);
     botPermissions.delete(chat_id);
     chatSettings.forgetChat(chat_id);
 }
 
 export function clearChatsCache() {
-    for (const cache of [admins, adminsFallback, memberCount, linkedChannel, botPermissions])
-        cache.clear();
+    for (const cache of [admins, adminsFallback, linkedChannel, botPermissions]) cache.clear();
 }
 
 const CACHE = { chat, bot };

@@ -157,7 +157,6 @@ describe("rights granted to the bot while the menu is open", () => {
                 [owner.id, { status: "creator", user: owner, is_anonymous: false }],
                 [BOT_USER.id, administrator(BOT_USER)],
             ]),
-            memberCount: 2,
         });
         return { ...opened, wait: (minutes: number) => setSystemTime(start + minutes * MINUTE) };
     }

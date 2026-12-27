@@ -32,7 +32,6 @@ export interface IApiError {
 export interface ITestChat {
     info: Chat & { linked_chat_id?: number };
     members: Map<number, ChatMember>;
-    memberCount: number;
 }
 
 export const BOT_USER = {
@@ -175,7 +174,6 @@ const methods: Record<string, (payload: IPayload) => unknown> = {
         supports_inline_queries: false,
     }),
     getChat: ({ chat_id }) => chatById(chat_id).info,
-    getChatMemberCount: ({ chat_id }) => chatById(chat_id).memberCount,
     getChatAdministrators: ({ chat_id }) =>
         [...chatById(chat_id).members.values()].filter(
             (m) => m.status === "creator" || m.status === "administrator",

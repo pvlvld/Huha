@@ -2,12 +2,7 @@ import type { Chat, ChatFullInfo } from "@grammyjs/types";
 import type { Api } from "grammy";
 import { shareRunning } from "../../core/cache";
 import { logger } from "../../core/logger";
-import {
-    dbGroup,
-    type IGroupInput,
-    type IGroupInputWithoutSettings,
-    getChatMemberCount,
-} from "../chats";
+import { dbGroup, type IGroupInput, type IGroupInputWithoutSettings } from "../chats";
 import { settingsCache } from "./cache";
 import { parseSettings, saveGroup, withoutDefaults } from "./chat-settings.repository";
 import { DEFAULT_CHAT_SETTINGS } from "./chat-settings.defaults";
@@ -74,7 +69,7 @@ export async function getChatSettings(
 
     settingsCache.set(chat_id, DEFAULTS);
     try {
-        const chat = await formatChat(api, await api.getChat(Number(chat_id)));
+        const chat = formatChat(await api.getChat(Number(chat_id)));
         // Not awaited: this may run inside a turn of the same chat. Saves what the chat has by then.
         inTurn(chat_id, () => {
             const current = settingsCache.get(chat_id) ?? DEFAULTS;
@@ -144,7 +139,7 @@ export async function updateChatSettingsParam(
         Partial<ChatSettings> | ((current: ChatSettings) => Partial<ChatSettings> | undefined),
     admin_id?: bigint,
 ): Promise<boolean> {
-    const chat = await formatChat(api, await api.getChat(Number(chat_id)));
+    const chat = formatChat(await api.getChat(Number(chat_id)));
 
     return inTurn(chat.id, async () => {
         const settings = await getChatSettings(api, chat_id);
@@ -161,7 +156,7 @@ export async function toggleSetting(
     param: BooleanSettingKey,
     admin_id?: bigint,
 ): Promise<boolean> {
-    const chat = await formatChat(api, await api.getChat(Number(chat_id)));
+    const chat = formatChat(await api.getChat(Number(chat_id)));
 
     return inTurn(chat.id, async () => {
         const settings = await getChatSettings(api, chat_id);
@@ -171,15 +166,11 @@ export async function toggleSetting(
     });
 }
 
-export async function formatChat(
-    api: Api,
-    chat: ChatFullInfo | Chat,
-): Promise<IGroupInputWithoutSettings> {
+export function formatChat(chat: ChatFullInfo | Chat): IGroupInputWithoutSettings {
     return {
         id: BigInt(chat.id),
         name: `${"title" in chat ? chat.title : "-"}`,
         username: `${"username" in chat ? chat.username : "-"}`,
-        member_count: await getChatMemberCount(api, chat.id),
     };
 }
 
@@ -194,7 +185,6 @@ async function formatChatWithUniqueSettings(
         settings: JSON.stringify(
             withoutDefaults(await getChatSettings(api, BigInt(chat.id), true)),
         ),
-        member_count: await getChatMemberCount(api, chat.id),
     };
 }
 

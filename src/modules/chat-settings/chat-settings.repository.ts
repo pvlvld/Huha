@@ -50,7 +50,6 @@ export async function saveGroup(
             id: chat.id,
             name: chat.name,
             username: chat.username,
-            member_count: chat.member_count,
             settings: json,
         });
     }

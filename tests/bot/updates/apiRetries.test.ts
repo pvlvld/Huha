@@ -128,15 +128,13 @@ describe("requests Telegram refuses for the moment", () => {
         expect(attempts("answerCallbackQuery")).toBe(2);
     });
 
-    test("the first message of a new chat waits for the chat info and the member count", async () => {
+    test("the first message of a new chat waits for the chat info", async () => {
         jest.useFakeTimers();
         const group = await createGroup({
             title: "Book club",
             owner: createUser(),
-            memberCount: 42,
         });
         telegram.fail("getChat", tooManyRequests(2));
-        telegram.fail("getChatMemberCount", tooManyRequests(2));
 
         const received = sendMessage({
             chat: group,
@@ -149,7 +147,6 @@ describe("requests Telegram refuses for the moment", () => {
 
         expect(db.groups.get(BigInt(group.id))).toMatchObject({
             name: "Book club",
-            member_count: 42,
         });
         expect(telegram.calls("deleteMessage")).toHaveLength(1);
     });

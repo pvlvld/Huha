@@ -178,7 +178,6 @@ describe("who may press them", () => {
         telegram.addChat({
             info: group,
             members: new Map(members.map((m) => [m.user.id, m])),
-            memberCount: 10,
         });
 
         await clickButton(warning, "Видалити", newAdmin);
@@ -197,7 +196,6 @@ describe("who may press them", () => {
         telegram.addChat({
             info: group,
             members: new Map(members.map((m) => [m.user.id, m])),
-            memberCount: 10,
         });
 
         await clickButton(warning, "Видалити", newAdmin);

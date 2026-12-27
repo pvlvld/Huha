@@ -9,9 +9,7 @@ const autoRetryTransformer = autoRetry({
 
 /** Only calls that are safe to repeat and worth waiting for. */
 export const retrySomeMethods: Transformer = async (prev, method, payload, signal) => {
-    if (
-        ["getChat", "getChatMemberCount", "deleteMessage", "answerCallbackQuery"].includes(method)
-    ) {
+    if (["getChat", "deleteMessage", "answerCallbackQuery"].includes(method)) {
         return autoRetryTransformer(prev, method, payload, signal);
     }
 

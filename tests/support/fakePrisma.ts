@@ -74,15 +74,13 @@ function insertGroup(data: IArgs): Group {
         name,
         username = null,
         settings,
-        member_count = 0,
-    } = pick(data, ["id", "name", "username", "settings", "member_count"], "group.create");
+    } = pick(data, ["id", "name", "username", "settings"], "group.create");
     if (typeof settings !== "string") throw new Error("Argument `settings` is missing.");
     return insert(db.groups, BigInt(id), {
         id: BigInt(id),
         name,
         username,
         settings,
-        member_count,
     });
 }
 
@@ -138,7 +136,7 @@ const models: Record<string, Record<string, (args: IArgs) => unknown>> = {
         },
         count: () => db.groups.size,
         update: ({ where, data }) => {
-            pick(data, ["id", "name", "username", "settings", "member_count"], "group.update");
+            pick(data, ["id", "name", "username", "settings"], "group.update");
             return { ...Object.assign(existing(db.groups, where.id), defined(data)) };
         },
         upsert: ({ where, create, update }) => {

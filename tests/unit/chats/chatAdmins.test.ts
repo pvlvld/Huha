@@ -201,7 +201,6 @@ describe("a forced refresh of admins", () => {
                         admin,
                     ]),
                 ),
-                memberCount: 10,
             });
         promote();
         expect(await refreshChatAdmins(bot.api, id)).toBe(true);
@@ -249,7 +248,6 @@ describe("changes of admins reported by Telegram", () => {
         telegram.addChat({
             info: group,
             members: new Map(admins.map((admin) => [admin.user.id, admin])),
-            memberCount: 10,
         });
 
     test("do not leave the stored list cached when saving a promotion fails", async () => {

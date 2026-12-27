@@ -12,7 +12,6 @@ model Group {
   username     String?
   settings     String
   admins       AdminToGroup[]
-  member_count Int            @default(0)
 }
 
 model Admin {

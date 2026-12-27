@@ -34,7 +34,6 @@ describeIntegration("group rows in Postgres", () => {
             ...group,
             name: "Film club",
             settings: '{"gif":false}',
-            member_count: 25,
         };
         await dbGroup.upsertGroupWithAdminsMany(renamed, new Set([newAdmin()]));
 

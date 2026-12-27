@@ -115,7 +115,6 @@ describe("messages sent on behalf of a chat", () => {
         telegram.addChat({
             info: { ...chat, linked_chat_id: someChannel.id },
             members: new Map([[admin.id, administrator(admin)]]),
-            memberCount: 10,
         });
         expect(await post()).toBe(true);
 

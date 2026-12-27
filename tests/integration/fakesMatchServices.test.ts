@@ -45,8 +45,8 @@ async function expectSameOutcomes(...steps: IQuery[]): Promise<unknown[]> {
     return expected;
 }
 
-const GROUP = { id: -1001n, name: "Book club", username: null, settings: "{}", member_count: 10 };
-const OTHER_GROUP = { ...GROUP, id: -1002n, name: "Film club", member_count: 5 };
+const GROUP = { id: -1001n, name: "Book club", username: null, settings: "{}" };
+const OTHER_GROUP = { ...GROUP, id: -1002n, name: "Film club" };
 const ADMIN = { id: 7_000_000_001n, name: "Olena", username: "olena_test" };
 
 const addAdmin =

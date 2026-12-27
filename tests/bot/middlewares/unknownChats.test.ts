@@ -15,7 +15,6 @@ describe("settings of the chat a message comes from", () => {
         const group = await createGroup({
             title: "Book club",
             owner: createUser(),
-            memberCount: 42,
         });
 
         const message = await sendMessage({
@@ -29,7 +28,6 @@ describe("settings of the chat a message comes from", () => {
         expect(await storedSettings(group)).toBeDefined();
         expect(db.groups.get(BigInt(group.id))).toMatchObject({
             name: "Book club",
-            member_count: 42,
         });
     });
 

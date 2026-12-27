@@ -6,7 +6,7 @@ import * as dbGroup from "../../src/modules/chats/chats.repository";
 import { getChatAdmins } from "../../src/modules/chats";
 import { getChatSettings } from "../../src/modules/chat-settings";
 
-const GROUP = { id: -1001n, name: "Book club", username: null, settings: "{}", member_count: 1 };
+const GROUP = { id: -1001n, name: "Book club", username: null, settings: "{}" };
 const ADMIN = {
     id: 1n,
     name: "Olena",

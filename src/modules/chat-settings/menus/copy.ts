@@ -17,7 +17,7 @@ export const copyMenu = new Menu<MyContext>("settings-copy", { autoAnswer: false
                 .text(chats[id], async (ctx) => {
                     const settings = await getChatSettings(ctx.api, BigInt(id));
                     const target = await ctx.api.getChat(Number(chatId));
-                    await setChatSettings(ctx.api, await formatChat(ctx.api, target), settings);
+                    await setChatSettings(ctx.api, formatChat(target), settings);
                     ctx.answerCallbackQuery(`Успішно застосовано налаштування ${chats[id]}`).catch(
                         (e) => logger.error(e),
                     );

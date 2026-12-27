@@ -37,7 +37,7 @@ describeIntegration("chat settings in Postgres", () => {
         });
         const id = BigInt(group.id);
         const old = (await dbGroup.get(id))!;
-        await dbGroup.update({ ...old, name: "Old title", username: "old_name", member_count: 1 });
+        await dbGroup.update({ ...old, name: "Old title", username: "old_name" });
 
         await toggleSetting(bot.api, id, "stickers");
 
@@ -45,7 +45,6 @@ describeIntegration("chat settings in Postgres", () => {
             expect(await dbGroup.get(id)).toMatchObject({
                 name: "New title",
                 username: "new_name",
-                member_count: 10,
             });
         });
     });
