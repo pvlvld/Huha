@@ -23,12 +23,10 @@ type ICASResponse =
 /** Bans a sender that Combot Anti-Spam lists. True if their message was removed for it. */
 export async function enforceCas(ctx: MyGroupContext): Promise<boolean> {
     if (!ctx.chat.settings.cas_check || (await isSenderAdmin(ctx))) return false;
-    const { id, first_name, last_name } = ctx.from!;
+    const { id, first_name } = ctx.from!;
     if (!(await checkCAS(id))) return false;
 
-    logger.info(
-        `CAS restricted user ${id} (${first_name} ${last_name || ""}) in chat ${ctx.chat.id}`,
-    );
+    logger.info(`CAS: banning user ${id} in chat ${ctx.chat.id}`);
     const ban = ctx.banChatMember(id).catch(() => false);
     ctx.deleteMessage().catch(() => {});
     if (!(await ban)) return true;

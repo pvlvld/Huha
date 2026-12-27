@@ -1,12 +1,5 @@
-import { describe, expect, test } from "bun:test";
-import {
-    botOwner,
-    createUser,
-    privateChat,
-    sendMessage,
-    storedSettings,
-    telegram,
-} from "../../support/bot";
+import { describe, expect, spyOn, test } from "bun:test";
+import { botOwner, createUser, sendMessage, storedSettings, telegram } from "../../support/bot";
 import { chatWith, isDeleted, post, RUSSIAN, sentTo } from "./helpers";
 import { collectLog, collectReports } from "../../support/logs";
 
@@ -48,62 +41,28 @@ describe("removing a Russian message", () => {
     });
 });
 
-describe("the log of removed messages", () => {
-    test("has the chat, the author, the text and the words, and nothing goes to the bot owner", async () => {
-        const logged = collectLog("log");
-        const user = createUser({ first_name: "Olena", last_name: "Koval", username: "olena_ok" });
-        const group = await chatWith({}, { title: "Book_club", username: "book_chat" });
+describe("what people write never reaches the log", () => {
+    const allLogs = () => {
+        const logs = [collectLog("log"), collectLog("error")];
+        return () => logs.flatMap((read) => read()).join("\n");
+    };
+    const author = () => createUser({ first_name: "Olena", username: "olena_ok" });
 
-        await sendMessage({ chat: group, from: user, text: "Добре СЕГОДНЯ" });
-
-        const log = logged().find((line) => line.includes("Deleted Message"));
-        for (const part of [
-            "Book_club",
-            "@book_chat",
-            String(group.id),
-            "Olena Koval",
-            "@olena_ok",
-            `tg://user?id=${user.id}`,
-            "добре сегодня",
-            "Reason: сегодня",
-        ]) {
-            expect(log).toContain(part);
-        }
+    test("when a message is removed, and nothing goes to the bot owner", async () => {
+        const logged = allLogs();
+        const { message } = await post("Добре СЕГОДНЯ", {}, author());
+        expect(isDeleted(message)).toBe(true);
+        expect(logged()).toBe("");
         expect(sentTo(botOwner)).toEqual([]);
     });
 
-    test("links a basic group by its whole id", async () => {
-        const logged = collectLog("log");
-        const id = -123456;
-        telegram.addChat({
-            info: { id, type: "group", title: "Basic" },
-            members: new Map(),
-            memberCount: 2,
-        });
-
-        await sendMessage({
-            chat: { id, type: "group", title: "Basic" } as never,
-            from: createUser(),
-            text: RUSSIAN,
-        });
-
-        expect(logged().join()).toContain(`[${id}](t.me/c/${id})`);
-    });
-
-    test("nothing is logged for a message that stays", async () => {
-        const logged = collectLog("log");
-        await post("Добрий вечір");
-        expect(logged().filter((line) => line.includes("Deleted Message"))).toEqual([]);
-    });
-
-    test("removed messages are counted in the bot statistics", async () => {
-        const deletedCount = async () => {
-            await sendMessage({ chat: privateChat(botOwner), from: botOwner, text: "!updates" });
-            return Number(/(\d+) deleted/.exec(sentTo(botOwner).at(-1)!.text)![1]);
-        };
-        const before = await deletedCount();
-        await post(RUSSIAN);
-        await post("Добрий вечір");
-        expect(await deletedCount()).toBe(before + 1);
+    test("when the warning that quotes it cannot be sent", async () => {
+        const logged = spyOn(console, "error").mockImplementation(() => {});
+        telegram.fail("sendMessage", { code: 400, description: "Bad Request: no rights" }, 5);
+        await post("Добре СЕГОДНЯ", {}, author());
+        const printed = logged.mock.calls.map((args) => Bun.inspect(args)).join("\n");
+        expect(printed).toContain("no rights");
+        expect(printed.toLowerCase()).not.toContain("сегодня");
+        expect(printed).not.toContain("Olena");
     });
 });

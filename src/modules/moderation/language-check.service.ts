@@ -28,28 +28,5 @@ export function removeRussian(ctx: GroupTextContext, text: string): boolean {
         logger.error("Can`t warn about a removed message", e),
     );
     MessageStats.countDeletedMessage();
-    logRemoval(ctx, verdict.text, verdict.words);
     return true;
-}
-
-/** For checking false positives. */
-function logRemoval(ctx: GroupTextContext, text: string, words: string[]) {
-    const report = `
-  Deleted Message:
-
-  Chat:
-    Title: ${ctx.chat.title}
-    @${ctx.chat.type !== "group" ? ctx.chat?.username : "-"}
-    ID: [${ctx.chat.id}](t.me/c/${ctx.chat.id.toString().replace(/^-100/, "")})
-
-  From:
-    Name: [${ctx.from.full_name}](tg://user?id=${ctx.from.id})
-    Tag: @${ctx.from?.username ?? "-"}
-    ID: ${ctx.from.id}
-
-  Message:
-    ${text}
-  Reason: ${words.join(", ")}`;
-
-    logger.info(report);
 }

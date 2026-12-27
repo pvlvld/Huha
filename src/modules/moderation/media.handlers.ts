@@ -16,14 +16,11 @@ export async function gifHandler(ctx: Filter<MyGroupContext, ":animation">): Pro
 
     const restricted = RU_GIFS.has(file_unique_id);
     if (config.DEBUG) {
-        logger.debug(
-            `\nGIF ID: ${file_unique_id}\nFromID: ${ctx.from.id} username: ${ctx.from?.username}\nRestricted: ${restricted}`,
-        );
+        logger.debug(`\nGIF ID: ${file_unique_id}\nRestricted: ${restricted}`);
     }
     if (!restricted) return false;
 
     removeBlocked(ctx, gifHandler.name);
-    logger.info(`Restricted GIF\nFrom: ${JSON.stringify(ctx.from)}`);
     return true;
 }
 
@@ -36,14 +33,11 @@ export async function stickerHandler(ctx: Filter<MyGroupContext, ":sticker">): P
     const set_name = ctx.msg.sticker.set_name.toLowerCase();
     const restricted = RU_STICKERS.has(set_name);
     if (config.DEBUG) {
-        logger.debug(
-            `\nSTICKER SET: ${set_name}\nFromID: ${ctx.from?.id} username: ${ctx.from?.username}\nRestricted: ${restricted}`,
-        );
+        logger.debug(`\nSTICKER SET: ${set_name}\nRestricted: ${restricted}`);
     }
     if (!restricted) return false;
 
     removeBlocked(ctx, stickerHandler.name);
-    logger.info(`Stick: ${set_name}\nFrom: ${JSON.stringify(ctx.from)}`);
     return true;
 }
 
