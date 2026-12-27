@@ -190,7 +190,7 @@ test("benchmark", async () => {
             name: "owner_command",
             chat,
             from: botOwner,
-            content: { text: "!ping" },
+            content: { text: "!echo hi" },
             expected: ["sendMessage"],
         },
         {

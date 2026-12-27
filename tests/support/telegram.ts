@@ -220,10 +220,8 @@ const methods: Record<string, (payload: IPayload) => unknown> = {
     banChatMember: succeed,
     banChatSenderChat: succeed,
     declineChatJoinRequest: succeed,
-    leaveChat: succeed,
     restrictChatMember: succeed,
     setMessageReaction: succeed,
-    setMyName: succeed,
     unbanChatMember: succeed,
     unbanChatSenderChat: succeed,
 };

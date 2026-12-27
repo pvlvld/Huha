@@ -3,15 +3,8 @@ import { bangCommands } from "../../core/commands";
 import type { MyContext, MyGroupContext } from "../../core/context";
 import { logger } from "../../core/logger";
 import { isOwner } from "../../core/permissions";
-import { forwardToChat, ping, setLocaleBotName } from "./bot.handlers";
-import {
-    cleanGroups,
-    leaveChat,
-    logChatInfo,
-    showIds,
-    showModerators,
-    showOwner,
-} from "./chats.handlers";
+import { echo } from "./echo.handlers";
+import { cleanGroups, showIds } from "./chats.handlers";
 import { banStickerPack, deleteMessage, editRuWords, wipeUser } from "./moderation.handlers";
 
 /**
@@ -25,24 +18,18 @@ export function createOwnerToolsModule() {
     composer.use(
         bangCommands(isOwner, {
             id: showIds,
-            leave: leaveChat,
             rs: banStickerPack,
-            setLocaleBotName,
         }),
     );
 
     composer.chatType(["group", "supergroup"]).use(
         bangCommands<MyGroupContext>(isOwner, {
-            owner: showOwner,
-            admins: showModerators,
-            chat_info: logChatInfo,
             // Takes minutes, so the update does not wait: that would hold up a shutdown.
             clean_groups: (ctx) => void cleanGroups(ctx).catch((e) => logger.error(e)),
             wipe: wipeUser,
             del: deleteMessage,
             t: editRuWords,
-            ping,
-            hforward: forwardToChat,
+            echo,
         }),
     );
 

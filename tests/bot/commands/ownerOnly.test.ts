@@ -21,32 +21,14 @@ interface IOwnerCommand {
 }
 
 const OWNER_COMMANDS: IOwnerCommand[] = [
-    {
-        name: "!leave",
-        text: (target) => `!leave ${target}`,
-        effect: "leaveChat",
-        worksInPrivateChat: true,
-    },
-    {
-        name: "!setLocaleBotName",
-        text: () => "!setLocaleBotName Helper uk",
-        effect: "setMyName",
-        worksInPrivateChat: true,
-    },
     { name: "!wipe", text: () => "!wipe", effect: "banChatMember" },
     { name: "!ban", text: () => "!ban", effect: "banChatMember" },
     { name: "!unban", text: () => "!unban", effect: "unbanChatMember" },
     { name: "!del", text: () => "!del", effect: "deleteMessage" },
     { name: "!toggle", text: (target) => `!toggle ${target} gif`, effect: "sendMessage" },
-    { name: "!owner", text: (target) => `!owner ${target}`, effect: "sendMessage" },
-    { name: "!admins", text: (target) => `!admins ${target}`, effect: "sendMessage" },
-    { name: "!chat_info", text: () => "!chat_info", effect: "deleteMessage" },
     { name: "!clean_groups", text: () => "!clean_groups", effect: "sendMessage" },
-    { name: "!ping", text: () => "!ping", effect: "sendMessage" },
     { name: "!t", text: () => "!t a qwertyuiop", effect: "sendMessage" },
-    { name: "!r", text: () => "!r 👍", effect: "setMessageReaction" },
-    { name: "!e", text: () => "!e hello", effect: "sendMessage" },
-    { name: "!hforward", text: (target) => `!hforward ${target}`, effect: "forwardMessage" },
+    { name: "!echo", text: () => "!echo hello", effect: "sendMessage" },
 ];
 
 /** A group with a message to reply to, and another group to use as the target of a command. */

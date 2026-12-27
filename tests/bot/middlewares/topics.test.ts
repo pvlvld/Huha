@@ -56,44 +56,4 @@ describe("chats with topics", () => {
         expect(sent.filter((call) => call.chat_id === botOwner.id)).toEqual([]);
         expect(telegram.payloads("deleteMessage").map(threadOf)).toEqual([undefined]);
     });
-
-    // The list of methods contains "forwardMessage " with a trailing space, so forwards never get a topic
-    // and land in the general one.
-    test("a message forwarded into the same chat leaves the topic", async () => {
-        const group = await createGroup({ owner: createUser(), settings: SETTINGS });
-        const original = await sendMessage({ chat: group, from: botOwner, text: "ok", ...TOPIC });
-
-        await sendMessage({
-            chat: group,
-            from: botOwner,
-            text: `!hforward ${group.id}`,
-            reply_to_message: original as never,
-            ...TOPIC,
-        });
-
-        const [forward] = telegram.payloads("forwardMessage");
-        expect(forward).toMatchObject({
-            chat_id: String(group.id),
-            message_id: original.message_id,
-        });
-        expect(forward).not.toHaveProperty("message_thread_id");
-    });
-
-    test("a message forwarded to another chat does not take the topic along", async () => {
-        const group = await createGroup({ owner: createUser(), settings: SETTINGS });
-        const target = await createGroup({ owner: createUser(), settings: SETTINGS });
-        const original = await sendMessage({ chat: group, from: botOwner, text: "ok", ...TOPIC });
-
-        await sendMessage({
-            chat: group,
-            from: botOwner,
-            text: `!hforward ${target.id}`,
-            reply_to_message: original as never,
-            ...TOPIC,
-        });
-
-        const [forward] = telegram.payloads("forwardMessage");
-        expect(forward).toMatchObject({ chat_id: String(target.id), from_chat_id: group.id });
-        expect(forward).not.toHaveProperty("message_thread_id");
-    });
 });

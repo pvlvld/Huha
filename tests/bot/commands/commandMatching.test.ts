@@ -14,17 +14,17 @@ const newGroup = () => createGroup({ settings: { cas_check: false } });
 describe("recognizing a command", () => {
     test("the case of letters does not matter", async () => {
         const group = await newGroup();
-        await sendMessage({ chat: group, from: botOwner, text: "!PiNg" });
-        expect(textsTo(group)).toContain("Понг 🏓");
+        await sendMessage({ chat: group, from: botOwner, text: "!EcHo hi" });
+        expect(textsTo(group)).toEqual(["hi"]);
     });
 
     test("a command must be at the start of the message", async () => {
         const group = await newGroup();
-        await sendMessage({ chat: group, from: botOwner, text: "try !ping" });
+        await sendMessage({ chat: group, from: botOwner, text: "try !echo hi" });
         expect(actions()).toEqual([]);
     });
 
-    test.each(["!delicious food", "!pingвін", "!statusreport"])(
+    test.each(["!delicious food", "!echoно hi", "!echoes hi"])(
         "a longer word is not the command: %s",
         async (text) => {
             const group = await newGroup();
@@ -36,13 +36,13 @@ describe("recognizing a command", () => {
     test("a message edited into a command does not run it", async () => {
         const group = await newGroup();
         const message = await sendMessage({ chat: group, from: botOwner, text: "hello" });
-        await editMessage(message, { text: "!ping" });
+        await editMessage(message, { text: "!echo hi" });
         expect(actions()).toEqual([]);
     });
 
-    test("!e works in the caption of a photo", async () => {
+    test("!echo works in the caption of a photo", async () => {
         const group = await newGroup();
-        await sendMessage({ chat: group, from: botOwner, caption: "!e hello" });
+        await sendMessage({ chat: group, from: botOwner, caption: "!echo hello" });
         expect(textsTo(group)).toEqual(["hello"]);
     });
 
@@ -56,14 +56,9 @@ describe("recognizing a command", () => {
 
 /** Commands that not everybody may use. */
 const RESTRICTED = [
-    "!leave",
     "!rs",
-    "!setLocaleBotName",
     "/ru_remove",
     "!wipe",
-    "!owner",
-    "!admins",
-    "!chat_info",
     "!del",
     "!clean_groups",
     "!ban",
@@ -71,11 +66,8 @@ const RESTRICTED = [
     "!mute",
     "!id",
     "!toggle",
-    "!ping",
     "!t",
-    "!r",
-    "!e",
-    "!hforward",
+    "!echo",
 ];
 
 describe("a command from somebody who may not use it is an ordinary message", () => {
@@ -101,7 +93,6 @@ describe("a command from somebody who may not use it is an ordinary message", ()
         });
         const from = createUser();
 
-        // "!r" and "!e" match only with an argument.
         const text = `${command} 1`;
 
         await sendMessage({ chat: group, from, text });

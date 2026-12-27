@@ -115,16 +115,15 @@ The image sets `NODE_ENV=production`, so without `REDIS_URL` Redis must listen o
 
 ## Commands
 
-| Who             | Command                   | What it does                                                                              |
-| --------------- | ------------------------- | ----------------------------------------------------------------------------------------- |
-| anyone          | `/settings`, `/start`     | Settings menu in private; in a group, a button leading there                              |
-| anyone          | `/uatg` (groups)          | Link that switches Telegram's interface to Ukrainian                                      |
-| anyone          | `!мова`                   | Interface language of the replied user, or your own                                       |
-| anyone          | `,kz`, `cerf` (reply)     | Retypes a message written with the English keyboard layout                                |
-| anyone, private | `/md text`                | Sends the text back with Markdown applied                                                 |
-| chat admins     | `/ru_remove`              | Turns removal of Russian messages on or off                                               |
-| chat admins     | buttons under a warning   | Delete the message (if removal is off) or ban the author                                  |
-| special chat    | `!ban`, `!unban`, `!mute` | By id (`!ban` and `!unban` also by reply); admins of the one chat in `PRIVILEGED_CHAT_ID` |
+| Who          | Command                   | What it does                                                                              |
+| ------------ | ------------------------- | ----------------------------------------------------------------------------------------- |
+| anyone       | `/settings`, `/start`     | Settings menu in private; in a group, a button leading there                              |
+| anyone       | `/uatg` (groups)          | Link that switches Telegram's interface to Ukrainian                                      |
+| anyone       | `!мова`                   | Interface language of the replied user, or your own                                       |
+| anyone       | `,kz`, `cerf` (reply)     | Retypes a message written with the English keyboard layout                                |
+| chat admins  | `/ru_remove`              | Turns removal of Russian messages on or off                                               |
+| chat admins  | buttons under a warning   | Delete the message (if removal is off) or ban the author                                  |
+| special chat | `!ban`, `!unban`, `!mute` | By id (`!ban` and `!unban` also by reply); admins of the one chat in `PRIVILEGED_CHAT_ID` |
 
 Chat admins need the rights to delete messages and ban members to use the menus and buttons. The bot owner (`DADDY`)
 may use `!ban` and `!unban` in any group, and has maintenance commands

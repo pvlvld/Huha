@@ -2,18 +2,9 @@ import { autoRetry } from "@grammyjs/auto-retry";
 import { GrammyError, type HearsContext } from "grammy";
 import config from "../../config";
 import type { MyContext, MyGroupContext } from "../../core/context";
-import Escape from "../../core/escape";
 import { logger } from "../../core/logger";
-import { parseCmdArgs } from "../../core/parse-cmd-args";
-import { userLink } from "../../core/user-link";
 import prisma from "../../infra/prisma";
-import { dbAdmin, dbGroup, forgetChat, getChatAdmins } from "../chats";
-import { deleteMessage } from "../moderation";
-import { LEAVE_REASON } from "./owner-tools.texts";
-
-/** A file the original bot has uploaded. Other bots are refused it and say only the words. */
-const LEAVE_PHOTO_ID =
-    "AgACAgIAAxkBAAIEM2TNvLEnY0ug9kSzWkfdblyBJ8qSAAJcyzEbcdVxSjL1AkiIh9rXAQADAgADeAADLwQ";
+import { dbAdmin, dbGroup, forgetChat } from "../chats";
 
 export async function showIds(ctx: HearsContext<MyContext>) {
     const reply = ctx.msg.reply_to_message;
@@ -31,47 +22,6 @@ ${photoId ? `photo id: ${photoId}` : ""}
 ${animationId ? `gif uid: ${animationId}` : ""}`,
         )
         .catch(() => {});
-}
-
-/** Admins of the chat named after the command, or undefined when no chat id is there. */
-async function adminsOfNamedChat(ctx: HearsContext<MyContext>) {
-    const [chatId] = parseCmdArgs(ctx.msg.text ?? "");
-    if (!/^-?\d+$/.test(chatId ?? "")) return;
-    return [...(await getChatAdmins(ctx.api, BigInt(chatId))).values()];
-}
-
-const clickable = (admin: { id: unknown; name: string; username?: string | null }) =>
-    `${userLink.html(admin.name, String(admin.id))}\n@${Escape.html(admin.username || "-")}`;
-
-export async function showOwner(ctx: HearsContext<MyContext>) {
-    const owner = (await adminsOfNamedChat(ctx))?.find((admin) => admin.status === "creator");
-    if (owner) await ctx.reply(clickable(owner), { parse_mode: "HTML" });
-}
-
-export async function showModerators(ctx: HearsContext<MyContext>) {
-    const moderators = (await adminsOfNamedChat(ctx))?.filter((admin) => admin.has_moder_perm);
-    if (!moderators?.length) return;
-    const list = moderators.map((admin) => `\n\n${clickable(admin)}`).join("");
-    await ctx.reply(list, { parse_mode: "HTML" });
-}
-
-export async function logChatInfo(ctx: HearsContext<MyGroupContext>) {
-    deleteMessage(ctx.api, BigInt(ctx.chat.id), ctx.msg.message_id);
-    logger.info(ctx.chat);
-    logger.info(await ctx.getChatMember(ctx.me.id));
-}
-
-/** `!leave <chat id> [q]`: `q` leaves without saying why. */
-export async function leaveChat(ctx: HearsContext<MyContext>) {
-    const [chatId, flag] = parseCmdArgs(ctx.msg.text ?? "");
-    if (!chatId || Number.isNaN(parseInt(chatId))) return;
-
-    if (flag !== "q") {
-        await ctx.api
-            .sendPhoto(chatId, LEAVE_PHOTO_ID, { caption: LEAVE_REASON })
-            .catch(() => ctx.api.sendMessage(chatId, LEAVE_REASON).catch(() => {}));
-    }
-    ctx.api.leaveChat(chatId).catch(() => {});
 }
 
 /** Forgets the groups the bot is no longer in. */

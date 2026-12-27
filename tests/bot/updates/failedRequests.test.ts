@@ -35,23 +35,17 @@ describe("a refused request reaches the error handler", () => {
         await expect(delivery).rejects.toThrow(REFUSED.description);
     });
 
-    test.each([
-        "!t a слово",
-        "!rs pack",
-        "!ping",
-        "!setLocaleBotName x",
-        "!owner",
-        "!мова",
-        "!toggle -1001 cas_check",
-    ])("%s", async (text) => {
-        const group = await createGroup({ owner: createUser() });
-        const command = text === "!owner" ? `!owner ${group.id}` : text;
-        telegram.fail(text.startsWith("!toggle") ? "getChat" : "sendMessage", REFUSED, 5);
+    test.each(["!t a слово", "!rs pack", "!мова", "!toggle -1001 cas_check"])(
+        "%s",
+        async (text) => {
+            const group = await createGroup({ owner: createUser() });
+            telegram.fail(text.startsWith("!toggle") ? "getChat" : "sendMessage", REFUSED, 5);
 
-        await expect(sendMessage({ chat: group, from: botOwner, text: command })).rejects.toThrow(
-            REFUSED.description,
-        );
-    });
+            await expect(sendMessage({ chat: group, from: botOwner, text })).rejects.toThrow(
+                REFUSED.description,
+            );
+        },
+    );
 
     test("/ru_remove", async () => {
         const owner = createUser();
