@@ -3,9 +3,11 @@ module.exports = {
     apps: [
         {
             name: "huha",
-            script: "src/main.ts",
-            interpreter: "bun",
-            interpreter_args: "--env-file=.env",
+            // Runs bun itself: pm2 7 loads `interpreter: "bun"` scripts through require().
+            cwd: __dirname,
+            script: "bun",
+            interpreter: "none",
+            args: "--env-file=.env src/main.ts",
             env: { NODE_ENV: "production" },
             // One process only: two would poll Telegram with the same token.
             instances: 1,
