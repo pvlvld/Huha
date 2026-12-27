@@ -68,7 +68,7 @@ describe("cfg", () => {
 });
 
 describe("optional cfg variables", () => {
-    const NAMES = ["PRIVILEGED_CHAT_ID", "HEART_REACTION_USER_IDS", "AUTHOR_USERNAME"] as const;
+    const NAMES = ["HEART_REACTION_USER_IDS", "AUTHOR_USERNAME"] as const;
     const loadCfg = async () => (await load("../../../src/config/index.ts")).default;
 
     test.each([undefined, ""])("%p turns every feature off", async (value) => {
@@ -77,7 +77,6 @@ describe("optional cfg variables", () => {
             else process.env[name] = value;
         }
         expect(await loadCfg()).toMatchObject({
-            PRIVILEGED_CHAT_ID: undefined,
             HEART_REACTION_USER_IDS: [],
             AUTHOR_USERNAME: undefined,
         });
@@ -93,8 +92,6 @@ describe("optional cfg variables", () => {
     });
 
     test.each([
-        ["PRIVILEGED_CHAT_ID", "100"],
-        ["PRIVILEGED_CHAT_ID", "my chat"],
         ["HEART_REACTION_USER_IDS", "1,x"],
         ["AUTHOR_USERNAME", "two words"],
     ])("%s=%s stops the start and names the variable", async (name, value) => {

@@ -1,7 +1,5 @@
-import config from "../../config";
 import type { MyGroupContext } from "../../core/context";
-import { isOwner } from "../../core/permissions";
-import { canModerate, isFromAdmin } from "../chats";
+import { isFromAdmin } from "../chats";
 
 const answers = new WeakMap<MyGroupContext, Promise<boolean>>();
 
@@ -15,10 +13,3 @@ export function isSenderAdmin(ctx: MyGroupContext): Promise<boolean> {
     if (!answer) answers.set(ctx, (answer = isFromAdmin(ctx)));
     return answer;
 }
-
-// Admins may use !ban, !unban and !mute only in this one chat.
-const isModerationChat = (ctx: MyGroupContext) => ctx.chat.id === config.PRIVILEGED_CHAT_ID;
-export const mayBan = async (ctx: MyGroupContext) =>
-    (isModerationChat(ctx) || isOwner(ctx)) && (await canModerate(ctx));
-export const mayMute = async (ctx: MyGroupContext) =>
-    isModerationChat(ctx) && (await canModerate(ctx));

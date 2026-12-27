@@ -1,9 +1,9 @@
 import { Composer, type Filter, type MiddlewareFn } from "grammy";
 import { bangCommands } from "../../core/commands";
 import type { GroupTextContext, MyContext, MyGroupContext } from "../../core/context";
-import { banUser, muteUser, unbanUser } from "./commands.handlers";
+import { isFromChatOwner } from "../chats";
+import { banUser, deleteReplied, unbanUser, wipeUser } from "./commands.handlers";
 import { gifHandler, stickerHandler } from "./media.handlers";
-import { mayBan, mayMute } from "./permissions";
 import { textHandler } from "./text.handlers";
 import { newChatMemberHandler, userHandler } from "./user.handlers";
 import warningButtons from "./warning-buttons.menu";
@@ -21,20 +21,14 @@ export function createModerationModule({ textReactions }: IModerationDeps) {
     const commands = new Composer<MyContext>();
     const groupCommands = commands.chatType(["group", "supergroup"]);
     groupCommands.use(
-        bangCommands<MyGroupContext>(mayBan, {
+        bangCommands<MyGroupContext>(isFromChatOwner, {
             ban: async (ctx) => {
                 await banUser(ctx);
                 await ctx.deleteMessage().catch(() => {});
             },
             unban: async (ctx) => unbanUser(ctx),
-        }),
-    );
-    groupCommands.use(
-        bangCommands<MyGroupContext>(mayMute, {
-            mute: async (ctx) => {
-                await muteUser(ctx);
-                await ctx.deleteMessage().catch(() => {});
-            },
+            wipe: wipeUser,
+            del: deleteReplied,
         }),
     );
 

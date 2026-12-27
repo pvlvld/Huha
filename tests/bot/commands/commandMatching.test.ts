@@ -7,7 +7,7 @@ import {
     sendMessage,
     telegram,
 } from "../../support/bot";
-import { actions, deletedIds, privileged, textsTo } from "./helpers";
+import { actions, deletedIds, roleChat, textsTo } from "./helpers";
 
 const newGroup = () => createGroup({ settings: { cas_check: false } });
 
@@ -47,8 +47,8 @@ describe("recognizing a command", () => {
     });
 
     test("!ban in a caption bans nobody, but the message is deleted", async () => {
-        const { group, moderator } = privileged;
-        const message = await sendMessage({ chat: group, from: moderator, caption: "!ban 12345" });
+        const { group } = roleChat;
+        const message = await sendMessage({ chat: group, from: botOwner, caption: "!ban 12345" });
         expect(telegram.calls("banChatMember")).toEqual([]);
         expect(deletedIds()).toEqual([message.message_id]);
     });
@@ -63,7 +63,6 @@ const RESTRICTED = [
     "!clean_groups",
     "!ban",
     "!unban",
-    "!mute",
     "!id",
     "!toggle",
     "!t",
@@ -99,15 +98,6 @@ describe("a command from somebody who may not use it is an ordinary message", ()
         const second = await sendMessage({ chat: group, from, text });
 
         expect(deletedIds()).toEqual([second.message_id]);
-    });
-
-    test.each(["!ban", "!unban", "!mute"])("also in the privileged chat: %s", async (command) => {
-        const message = await sendMessage({
-            chat: privileged.group,
-            from: privileged.member,
-            text: `${command} это ты`,
-        });
-        expect(deletedIds()).toEqual([message.message_id]);
     });
 });
 

@@ -1,16 +1,21 @@
 import type { MyGroupContext } from "../../core/context";
 import { isOwner } from "../../core/permissions";
-import { getChatAdmins } from "./admins.service";
+import { getChatAdmins, getChatOwner } from "./admins.service";
 import { getLinkedChannel } from "./linked-channel.service";
 
 // `ignore_roles` gives no rights: it only makes moderation skip any admin, whatever their permissions. Whatever
-// acts with the bot's rights (warning buttons, /ru_remove, !ban and the like) asks `canModerate`.
+// acts with the bot's rights (warning buttons, /ru_remove) asks `canModerate`.
 
 /** May delete and restrict: the bot owner, an admin with these rights, the chat itself or its linked channel. */
 export const canModerate = (ctx: MyGroupContext) => isTrusted(ctx, false);
 
 /** Whom moderation leaves alone: also any other admin when the chat has `ignore_roles` on. */
 export const isFromAdmin = (ctx: MyGroupContext) => isTrusted(ctx, ctx.chat.settings.ignore_roles);
+
+/** The bot owner in any chat, the chat's owner in their own. An owner who writes anonymously is not recognized. */
+export const isFromChatOwner = async (ctx: MyGroupContext) =>
+    isOwner(ctx) ||
+    (await getChatOwner(ctx.api, BigInt(ctx.chat.id)))?.id === BigInt(ctx.from?.id ?? 0);
 
 async function isTrusted(ctx: MyGroupContext, anyAdmin: boolean): Promise<boolean> {
     return (

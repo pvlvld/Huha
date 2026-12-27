@@ -5,7 +5,7 @@ import { logger } from "../../core/logger";
 import { isOwner } from "../../core/permissions";
 import { echo } from "./echo.handlers";
 import { cleanGroups, showIds } from "./chats.handlers";
-import { banStickerPack, deleteMessage, editRuWords, wipeUser } from "./moderation.handlers";
+import { banStickerPack, editRuWords } from "./moderation.handlers";
 
 /**
  * The bot owner's "!" commands. Only `bangCommands` checks who is asking: the handlers must not be
@@ -26,8 +26,6 @@ export function createOwnerToolsModule() {
         bangCommands<MyGroupContext>(isOwner, {
             // Takes minutes, so the update does not wait: that would hold up a shutdown.
             clean_groups: (ctx) => void cleanGroups(ctx).catch((e) => logger.error(e)),
-            wipe: wipeUser,
-            del: deleteMessage,
             t: editRuWords,
             echo,
         }),

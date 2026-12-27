@@ -17,8 +17,6 @@ export const casBannedText = (userId: number, firstName: string) =>
 
 export const BAN_USAGE = `Не вдалося розпізнати ID.\nКоманда повинна мати формат: !ban 123456..\nОтримати ID можна через бота:\n@chatIDrobot`;
 export const BAN_FAILED = `Не вдалося заблокувати вказаний ID.\nОтримати ID можна через бота:\n@chatIDrobot`;
-// Sent as Markdown, where a bare "_" must be escaped.
-export const MUTE_USAGE = `Не вдалося розпізнати ID.\nКоманда повинна мати формат: !mute 123456..\nОтримати ID можна через бота:\n@Get\\_Channel\\_User\\_Telegram\\_ID\\_Bot`;
 
 export const MODERATORS_ONLY = "Лише для адміністраторів з правом видалення повідомлень та бану.";
 export const NO_METADATA = "Не вдалось знайти дані повідомлення.";

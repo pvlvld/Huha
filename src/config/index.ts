@@ -20,7 +20,6 @@ function parseId(value: string, pattern: RegExp) {
 }
 
 const USER_ID = /^[1-9]\d*$/;
-const CHAT_ID = /^-[1-9]\d*$/;
 
 function parseUserIds(value: string) {
     const ids = value.split(",").map((id) => parseId(id.trim(), USER_ID));
@@ -55,12 +54,6 @@ function parseConfig() {
         PRODUCTION: process.env.NODE_ENV === "production",
         /** Unset: the local socket in production, localhost otherwise. */
         REDIS_URL: redisUrl(),
-        /** The chat whose admins may use !ban, !unban and !mute. */
-        PRIVILEGED_CHAT_ID: optional(
-            "PRIVILEGED_CHAT_ID",
-            "a group id such as -1001234567890",
-            (v) => parseId(v, CHAT_ID),
-        ),
         /** Users whose every message gets a heart. */
         HEART_REACTION_USER_IDS: Object.freeze(
             optional("HEART_REACTION_USER_IDS", "user ids separated by commas", parseUserIds) ?? [],

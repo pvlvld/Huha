@@ -1,6 +1,7 @@
 import type { NextFunction } from "grammy";
 import type { MyContext, MyGroupContext } from "../../core/context";
 import { parseCmdArgs } from "../../core/parse-cmd-args";
+import { isOwner } from "../../core/permissions";
 import { getChatSettings, isBooleanKey, toggleSetting } from "./chat-settings.service";
 import { ruRemoveState, SETTINGS_TITLE, settingsInPrivate } from "./chat-settings.texts";
 import { mainMenu, settingsButton } from "./menus";
@@ -34,12 +35,13 @@ export async function switchRuRemove(ctx: MyGroupContext) {
     ctx.deleteMessage().catch(() => {});
 }
 
-/** `!toggle <chat_id> <setting>`, for the bot owner. */
+/** `!toggle <setting>` in the group itself. Only the bot owner may name another: `!toggle <chat_id> <setting>`. */
 export async function toggleAnySetting(ctx: MyGroupContext) {
-    if (!ctx.msg?.text) return;
-
-    const [chat_id, setting] = parseCmdArgs(ctx.msg.text);
-    if (!setting || !isBooleanKey(setting)) return;
+    const args = parseCmdArgs(ctx.msg?.text ?? "");
+    const setting = args.pop();
+    const chat_id = args.pop() ?? String(ctx.chat.id);
+    if (!setting || !isBooleanKey(setting) || !/^-?\d+$/.test(chat_id)) return;
+    if (chat_id !== String(ctx.chat.id) && !isOwner(ctx)) return;
 
     const status = await toggleSetting(ctx.api, BigInt(chat_id), setting);
     await ctx.reply(`Toggled ${setting} to ${status}`);

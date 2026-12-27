@@ -115,19 +115,28 @@ The image sets `NODE_ENV=production`, so without `REDIS_URL` Redis must listen o
 
 ## Commands
 
-| Who          | Command                   | What it does                                                                              |
-| ------------ | ------------------------- | ----------------------------------------------------------------------------------------- |
-| anyone       | `/settings`, `/start`     | Settings menu in private; in a group, a button leading there                              |
-| anyone       | `/uatg` (groups)          | Link that switches Telegram's interface to Ukrainian                                      |
-| anyone       | `!мова`                   | Interface language of the replied user, or your own                                       |
-| anyone       | `,kz`, `cerf` (reply)     | Retypes a message written with the English keyboard layout                                |
-| chat admins  | `/ru_remove`              | Turns removal of Russian messages on or off                                               |
-| chat admins  | buttons under a warning   | Delete the message (if removal is off) or ban the author                                  |
-| special chat | `!ban`, `!unban`, `!mute` | By id (`!ban` and `!unban` also by reply); admins of the one chat in `PRIVILEGED_CHAT_ID` |
+| Who         | Command                 | What it does                                                         |
+| ----------- | ----------------------- | -------------------------------------------------------------------- |
+| anyone      | `/settings`, `/start`   | Settings menu in private; in a group, a button leading there         |
+| anyone      | `/uatg`                 | Link that switches Telegram's interface to Ukrainian                 |
+| anyone      | `!мова`                 | Interface language of the replied user, or your own                  |
+| anyone      | `,kz`, `cerf` (reply)   | Retypes a message written with the English keyboard layout           |
+| chat admins | `/ru_remove`            | Turns removal of Russian messages on or off                          |
+| chat admins | buttons under a warning | Delete the message (if removal is off) or ban the author             |
+| chat owner  | `!ban`, `!unban`        | By id or by reply                                                    |
+| chat owner  | `!wipe`                 | Bans by id or by reply and deletes everything the person wrote       |
+| chat owner  | `!del` (reply)          | Deletes the message                                                  |
+| chat owner  | `!toggle <setting>`     | Switches one on/off setting of this chat, e.g. `!toggle ru_translit` |
 
-Chat admins need the rights to delete messages and ban members to use the menus and buttons. The bot owner (`DADDY`)
-may use `!ban` and `!unban` in any group, and has maintenance commands
-starting with `!` (`src/modules/owner-tools/`).
+Everything but `/settings` and `/start` works in groups; `,kz`, `cerf`, `!id` and `!rs` work in private too. Chat admins need
+the rights to delete messages and ban members to use the menus, the buttons and `/ru_remove`. A chat owner who writes anonymously is not
+recognized as the owner.
+
+### What the bot owner can do in your chat
+
+The person who runs the bot (`DADDY` in `.env`) can use the chat owner's commands in **every** chat the bot is in, without
+being its admin, and can change the settings of any chat with `!toggle <chat id> <setting>`. The author is a member of many
+chats with this bot and uses this to help during raids and the like. If you do not want that, run your own copy.
 
 ## Development
 

@@ -10,7 +10,6 @@ import {
     type IGroup,
     type IMessageInput,
 } from "../../support/bot";
-import { PRIVILEGED_CHAT_ID } from "../../support/env";
 
 /** What the bot did in Telegram, without the requests that only read data. */
 export function actions(): string[] {
@@ -47,11 +46,11 @@ export function anonymousAdminOf(group: IGroup) {
 }
 
 /**
- * The one chat (PRIVILEGED_CHAT_ID) whose admins may use !ban, !mute and similar commands.
+ * A chat with one person of every role, to check who may use a command.
  * Its id is fixed and the bot caches chats by id, so the people in it are the same for the whole file.
  */
-export const privileged = {
-    group: { id: PRIVILEGED_CHAT_ID, type: "supergroup", title: "Privileged chat" } as IGroup,
+export const roleChat = {
+    group: { id: -1_003_000_000_100, type: "supergroup", title: "Chat with roles" } as IGroup,
     owner: createUser({ first_name: "Chat owner" }),
     moderator: createUser({ first_name: "Moderator" }),
     limitedAdmin: createUser({ first_name: "Limited admin" }),
@@ -59,13 +58,13 @@ export const privileged = {
 };
 
 telegram.addChat({
-    info: { ...privileged.group, linked_chat_id: -1_002_999_999_999 },
+    info: { ...roleChat.group, linked_chat_id: -1_002_999_999_999 },
     members: new Map(
         [
-            creator(privileged.owner),
-            administrator(privileged.moderator),
-            administrator(privileged.limitedAdmin, { can_restrict_members: false }),
-            member(privileged.member),
+            creator(roleChat.owner),
+            administrator(roleChat.moderator),
+            administrator(roleChat.limitedAdmin, { can_restrict_members: false }),
+            member(roleChat.member),
             administrator(BOT_USER),
         ].map((chatMember) => [chatMember.user.id, chatMember]),
     ),

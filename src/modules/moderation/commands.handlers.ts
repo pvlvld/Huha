@@ -2,7 +2,8 @@ import type { Message } from "@grammyjs/types";
 import type { MyGroupContext } from "../../core/context";
 import { reportError } from "../../core/errors";
 import { isReply } from "../../core/is-reply";
-import { BAN_FAILED, BAN_USAGE, MUTE_USAGE } from "./moderation.texts";
+import { logger } from "../../core/logger";
+import { BAN_FAILED, BAN_USAGE } from "./moderation.texts";
 import { sendMessage } from "./send-message.service";
 
 // Who may use these is checked where they are mounted.
@@ -38,27 +39,38 @@ export function unbanUser(ctx: MyGroupContext) {
             ? ctx.unbanChatSenderChat(targetId)
             : ctx.unbanChatMember(targetId, { only_if_banned: true });
     unban.catch(() => {});
-    return ctx.deleteMessage();
+    return ctx.deleteMessage().catch(() => {});
 }
 
-export async function muteUser(ctx: MyGroupContext) {
-    if (!ctx.msg?.text) return;
+/** Bans the target and deletes everything they wrote. */
+export function wipeUser(ctx: MyGroupContext) {
+    if (!ctx.msg!.text) return;
+    const targetId = parseTargetId(ctx.msg!.text, ctx.msg!);
+    if (!targetId) return;
 
-    // Unlike `!ban`, takes the id only from the command, never from a replied message.
-    const target_id = Number(ctx.msg.text.split(" ", 2)[1]);
+    // Telegram cannot delete the messages of a channel in bulk.
+    const ban =
+        targetId < 0
+            ? ctx.api.banChatSenderChat(ctx.chat.id, targetId)
+            : ctx.api.banChatMember(ctx.chat.id, targetId, {
+                  until_date: 0,
+                  revoke_messages: true,
+              });
+    ban.catch((error) => logger.error(error));
+}
 
-    if (!target_id) {
-        await sendMessage(ctx.msg.message_id, ctx, MUTE_USAGE, ctx.chat.settings.reply_remove, 30);
-        return;
-    }
+/** Deletes the command and the message it replies to. */
+export function deleteReplied(ctx: MyGroupContext) {
+    ctx.deleteMessage().catch((err) => reportError(err, ctx.chat, deleteReplied.name));
 
+    if (!isReply(ctx.msg!)) return;
     ctx.api
-        .restrictChatMember(ctx.chat.id, target_id, { can_send_messages: false })
-        .catch(() => {});
+        .deleteMessage(ctx.chat.id, ctx.msg!.reply_to_message!.message_id)
+        .catch((error) => logger.error(error));
 }
 
 /** An id in the command wins over the replied message. A negative id is a channel. */
-export function parseTargetId(command: string, message: Message): number | undefined {
+function parseTargetId(command: string, message: Message): number | undefined {
     const argument = Number(command.split(/\s+/, 2)[1]);
     if (!Number.isNaN(argument)) return argument;
     if (!isReply(message)) return undefined;

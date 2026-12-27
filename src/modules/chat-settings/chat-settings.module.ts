@@ -2,8 +2,7 @@ import { type Api, Composer } from "grammy";
 import { bangCommands, hasExtraText } from "../../core/commands";
 import type { MyContext, MyGroupContext } from "../../core/context";
 import { answerCallbackQueryIfNotAnswered } from "../../core/middlewares/answer-callback-query";
-import { isOwner } from "../../core/permissions";
-import { canModerate } from "../chats";
+import { canModerate, isFromChatOwner } from "../chats";
 import {
     addGroupSettings,
     showSettings,
@@ -50,7 +49,7 @@ export function createChatSettingsModule({ api }: { api: Api }) {
 
     commands
         .chatType(["group", "supergroup"])
-        .use(bangCommands<MyGroupContext>(isOwner, { toggle: toggleAnySetting }));
+        .use(bangCommands<MyGroupContext>(isFromChatOwner, { toggle: toggleAnySetting }));
 
     return { questions, menus, commands, forChats: chatSettingsForChats };
 }

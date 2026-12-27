@@ -2,7 +2,6 @@
 export const OWNER_ID = 900_000_001;
 
 // Fake values for the optional variables, see .env.example.
-export const PRIVILEGED_CHAT_ID = -1_003_000_000_100;
 export const HEART_USER_ID = 900_000_002;
 export const AUTHOR_USERNAME = "Test_Author";
 
@@ -14,7 +13,6 @@ export const TEST_ENV = {
     DADDY: String(OWNER_ID),
     // Any non-empty value turns on logging in the repositories.
     DEBUG: "",
-    PRIVILEGED_CHAT_ID: String(PRIVILEGED_CHAT_ID),
     HEART_REACTION_USER_IDS: String(HEART_USER_ID),
     AUTHOR_USERNAME,
 };

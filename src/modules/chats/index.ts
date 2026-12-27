@@ -1,7 +1,7 @@
 export { createChatsModule } from "./chats.module";
 export { forgetChat } from "./cache";
 export { getChatAdmins, getChatOwner, refreshChatAdmins } from "./admins.service";
-export { canModerate, isFromAdmin } from "./permissions";
+export { canModerate, isFromAdmin, isFromChatOwner } from "./permissions";
 export { getBotPermissions } from "./bot-permissions.service";
 export { connectChatSettings } from "./chat-settings-hooks";
 export type { IAdminGroups } from "./chats.types";

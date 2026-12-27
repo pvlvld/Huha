@@ -21,11 +21,6 @@ interface IOwnerCommand {
 }
 
 const OWNER_COMMANDS: IOwnerCommand[] = [
-    { name: "!wipe", text: () => "!wipe", effect: "banChatMember" },
-    { name: "!ban", text: () => "!ban", effect: "banChatMember" },
-    { name: "!unban", text: () => "!unban", effect: "unbanChatMember" },
-    { name: "!del", text: () => "!del", effect: "deleteMessage" },
-    { name: "!toggle", text: (target) => `!toggle ${target} gif`, effect: "sendMessage" },
     { name: "!clean_groups", text: () => "!clean_groups", effect: "sendMessage" },
     { name: "!t", text: () => "!t a qwertyuiop", effect: "sendMessage" },
     { name: "!echo", text: () => "!echo hello", effect: "sendMessage" },
