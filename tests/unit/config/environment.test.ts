@@ -22,6 +22,11 @@ describe("cfg", () => {
         });
     }
 
+    test("without SUPPORT_USERNAME there is no contact", async () => {
+        process.env.SUPPORT_USERNAME = "";
+        expect((await loadCfg()).SUPPORT_USERNAME).toBeUndefined();
+    });
+
     test.each([
         ["BOT_TOKEN", ""],
         ["DATABASE_URL", "  "],
@@ -64,38 +69,5 @@ describe("cfg", () => {
         const cfg = await loadCfg();
 
         expect(() => Object.assign(cfg, { BOT_TOKEN: "other" })).toThrow(TypeError);
-    });
-});
-
-describe("optional cfg variables", () => {
-    const NAMES = ["HEART_REACTION_USER_IDS", "AUTHOR_USERNAME"] as const;
-    const loadCfg = async () => (await load("../../../src/config/index.ts")).default;
-
-    test.each([undefined, ""])("%p turns every feature off", async (value) => {
-        for (const name of NAMES) {
-            if (value === undefined) delete process.env[name];
-            else process.env[name] = value;
-        }
-        expect(await loadCfg()).toMatchObject({
-            HEART_REACTION_USER_IDS: [],
-            AUTHOR_USERNAME: undefined,
-        });
-    });
-
-    test("lists may have spaces and a username may start with @", async () => {
-        process.env.HEART_REACTION_USER_IDS = "1, 2";
-        process.env.AUTHOR_USERNAME = "@Test_Author";
-        expect(await loadCfg()).toMatchObject({
-            HEART_REACTION_USER_IDS: [1, 2],
-            AUTHOR_USERNAME: "Test_Author",
-        });
-    });
-
-    test.each([
-        ["HEART_REACTION_USER_IDS", "1,x"],
-        ["AUTHOR_USERNAME", "two words"],
-    ])("%s=%s stops the start and names the variable", async (name, value) => {
-        process.env[name] = value;
-        await expect(loadCfg()).rejects.toThrow(name);
     });
 });

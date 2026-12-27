@@ -21,7 +21,7 @@ export const mainMenu = new Menu<MyContext>("settings-main", { autoAnswer: false
             range
                 .text("Чатів не знайдено")
                 .row()
-                .text("?", explain(noChatsHelp(config.AUTHOR_USERNAME)))
+                .text("?", explain(noChatsHelp(config.SUPPORT_USERNAME)))
                 .row();
         } else {
             for (const key in groups) {

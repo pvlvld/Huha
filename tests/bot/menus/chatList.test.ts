@@ -56,6 +56,7 @@ describe("list of chats in /settings", () => {
 
         expect(alerts()).toHaveLength(1);
         expect(alerts()[0]).toContain("впевніться, що він має права адміністратора");
+        expect(alerts()[0]).toEndWith("звертайтеся до @support_ok");
     });
 
     test("in a group the command shows a link to the private chat instead of the settings", async () => {

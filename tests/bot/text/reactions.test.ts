@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { createUser, telegram } from "../../support/bot";
+import { telegram } from "../../support/bot";
 import { isDeleted, post, RUSSIAN } from "./helpers";
-import { HEART_USER_ID } from "../../support/env";
 
 const FILTER_OFF = { ru_letters: false };
 
@@ -28,6 +27,11 @@ describe("reactions", () => {
         },
     );
 
+    test("another ending of the phrase gets nothing", async () => {
+        await post("смерть русніх", FILTER_OFF);
+        expect(reactions()).toEqual([]);
+    });
+
     test("the phrase inside a longer message gets nothing", async () => {
         await post("Кажуть, смерть русні", FILTER_OFF);
         await post("Смерть русні завтра", FILTER_OFF);
@@ -35,16 +39,11 @@ describe("reactions", () => {
     });
 
     test("a mention of the bot author gets eyes, and a heart when there is nothing else", async () => {
-        await post("дякую @test_author", FILTER_OFF);
+        await post("дякую @pvlvld", FILTER_OFF);
         expect(reactions()).toEqual(["👀"]);
         telegram.clearCalls();
-        await post("@TEST_AUTHOR", FILTER_OFF);
+        await post("@PVLVLD", FILTER_OFF);
         expect(reactions()).toEqual(["❤", "👀"].sort());
-    });
-
-    test("one special user always gets a heart", async () => {
-        await post("Добрий вечір", FILTER_OFF, createUser({ id: HEART_USER_ID }));
-        expect(reactions()).toEqual(["❤"]);
     });
 
     test("a failed reaction does not stop the check", async () => {
@@ -52,7 +51,7 @@ describe("reactions", () => {
             code: 400,
             description: "Bad Request: REACTION_INVALID",
         });
-        const { message } = await post(`${RUSSIAN} @test_author`);
+        const { message } = await post(`${RUSSIAN} @pvlvld`);
         expect(telegram.calls("setMessageReaction")).toHaveLength(1);
         expect(isDeleted(message)).toBe(true);
     });

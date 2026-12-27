@@ -12,9 +12,9 @@ export const BOT_LACKS_RIGHT = {
     can_restrict_members: "Боту потрібні права на обмеження учасників.",
     can_invite_users: "Боту потрібні права на запрошення учасників.",
 };
-export const noChatsHelp = (author_username?: string) =>
+export const noChatsHelp = (support_username?: string) =>
     "Якщо ви додали бота в чат, впевніться, що він має права адміністратора, а у вас є права на видалення повідомлень, обмеження учасників та вимкнена анонімність." +
-    (author_username ? `\n\nЯкщо не працює, звертайтеся до @${author_username}` : "");
+    (support_username ? `\n\nЯкщо не працює, звертайтеся до @${support_username}` : "");
 
 /** What the "?" buttons explain. */
 export const help = {
