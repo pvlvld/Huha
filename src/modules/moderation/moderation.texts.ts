@@ -5,9 +5,6 @@ moment.locale("uk");
 
 export const ADV_LINK = `<a href="https://t.me/DecolonizationUkraine/23911">деколонізація</a>`;
 
-export const fakeUsernameText = (userLink: string) =>
-    `Повідомлення ${userLink} було видалено через використання фейкового посилання з юзернеймом.`;
-
 export const slowModeText = (minutes: number) =>
     `⏳ Будь ласка, зачекайте перед надсиланням наступного повідомлення.\n\nВ чаті діє затримка в ${moment
         .duration(minutes, "minutes")

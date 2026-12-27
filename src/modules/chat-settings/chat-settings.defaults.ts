@@ -54,8 +54,6 @@ export const DEFAULT_CHAT_SETTINGS = {
 
     moderation_buttons: true,
 
-    del_fake_username: true,
-
     slow_mode: false,
     slow_mode_minutes: 0,
     slow_mode_notification: true,
