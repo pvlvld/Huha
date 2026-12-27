@@ -31,9 +31,9 @@
         "@prisma/client": "7.10.1",
         "@vitalets/google-translate-api": "^9.2.1",
         "cyrillic-to-translit-js": "3.2.1",
-        "grammy": "^1.48.0",
+        "grammy": "^1.48.1",
         "ioredis": "^6.2.0",
-        "lru-cache": "^11.6.6",
+        "lru-cache": "^11.6.8",
         "moment": "^2.31.0",
         "prisma": "7.10.1"
     },
