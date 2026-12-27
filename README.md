@@ -23,6 +23,9 @@ Settings can be copied between chats. The settings menu lists supergroups only, 
 A warning template
 with `%REASON_UK%` sends the found words to Google Translate (or perevod.i.ua).
 
+Every warning about Russian ends with a link to a Telegram post about decolonization. To change or
+remove it in your copy, edit `ADV_LINK` in `src/modules/moderation/moderation.texts.ts`.
+
 ## How detection works
 
 The text is lowercased and cleaned: links, usernames and, by default, quoted text are dropped. Then words are
@@ -115,18 +118,22 @@ as user 1000, which must be able to write to `data/`: `!t` and `!rs` save there.
 
 ## Commands
 
-| Who         | Command                 | What it does                                                         |
-| ----------- | ----------------------- | -------------------------------------------------------------------- |
-| anyone      | `/settings`, `/start`   | Settings menu in private; in a group, a button leading there         |
-| anyone      | `/uatg`                 | Link that switches Telegram's interface to Ukrainian                 |
-| anyone      | `!мова`                 | Interface language of the replied user, or your own                  |
-| anyone      | `,kz`, `cerf` (reply)   | Retypes a message written with the English keyboard layout           |
-| chat admins | `/ru_remove`            | Turns removal of Russian messages on or off                          |
-| chat admins | buttons under a warning | Delete the message (if removal is off) or ban the author             |
-| chat owner  | `!ban`, `!unban`        | By id or by reply                                                    |
-| chat owner  | `!wipe`                 | Bans by id or by reply and deletes everything the person wrote       |
-| chat owner  | `!del` (reply)          | Deletes the message                                                  |
-| chat owner  | `!toggle <setting>`     | Switches one on/off setting of this chat, e.g. `!toggle ru_translit` |
+| Who         | Command                      | What it does                                                         |
+| ----------- | ---------------------------- | -------------------------------------------------------------------- |
+| anyone      | `/settings`, `/start`        | Settings menu in private; in a group, a button leading there         |
+| anyone      | `/uatg`                      | Link that switches Telegram's interface to Ukrainian                 |
+| anyone      | `!мова`                      | Interface language of the replied user, or your own                  |
+| anyone      | `,kz`, `cerf` (reply)        | Retypes a message written with the English keyboard layout           |
+| chat admins | `/ru_remove`                 | Turns removal of Russian messages on or off                          |
+| chat admins | buttons under a warning      | Delete the message (if removal is off) or ban the author             |
+| chat owner  | `!ban`, `!unban`             | By id or by reply                                                    |
+| chat owner  | `!wipe`                      | Bans by id or by reply and deletes everything the person wrote       |
+| chat owner  | `!del` (reply)               | Deletes the message                                                  |
+| chat owner  | `!toggle <setting>`          | Switches one on/off setting of this chat, e.g. `!toggle ru_translit` |
+| bot owner   | `!t a <word>`, `!t r <word>` | Adds a word to the Russian dictionary or removes it                  |
+| bot owner   | `!rs <sticker pack>`         | Blocks a sticker pack                                                |
+| bot owner   | `!echo <text>`               | The bot says it                                                      |
+| bot owner   | `!id`, `!clean_groups`       | Ids for debugging; forgets the chats the bot is no longer in         |
 
 Everything but `/settings` and `/start` works in groups; `,kz`, `cerf`, `!id` and `!rs` work in private too. Chat admins need
 the rights to delete messages and ban members to use the menus, the buttons and `/ru_remove`. A chat owner who writes anonymously is not
@@ -137,6 +144,12 @@ recognized as the owner.
 The person who runs the bot (`DADDY` in `.env`) can use the chat owner's commands in **every** chat the bot is in, without
 being its admin, and can change the settings of any chat with `!toggle <chat id> <setting>`. The author is a member of many
 chats with this bot and uses this to help during raids and the like. If you do not want that, run your own copy.
+
+### Privacy
+
+The bot does not log or store what people write. The database holds only chats, their settings and their admins; Redis
+holds user ids for slow mode until they expire. User ids are looked up at Combot Anti-Spam when the CAS check is on, and
+the found words go to a translation service only with `%REASON_UK%`.
 
 ## Development
 
