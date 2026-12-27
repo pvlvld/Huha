@@ -2,3 +2,4 @@
 data/
 bun.lock
 prisma/migrations/
+export/

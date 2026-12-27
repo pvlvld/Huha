@@ -8,7 +8,7 @@ describeIntegration("migrations", () => {
     test("applied to an empty database, they give exactly the tables that schema.prisma describes", async () => {
         const diff = Bun.spawn(
             [
-                `${ROOT}/node_modules/.bin/prisma`,
+                ...[process.execPath, "--bun", `${ROOT}/node_modules/prisma/build/index.js`],
                 ...["migrate", "diff", "--exit-code"],
                 "--from-config-datasource",
                 ...["--to-schema", `${ROOT}/prisma/schema.prisma`],

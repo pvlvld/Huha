@@ -5,7 +5,7 @@ return values. It is the safety net for refactoring, so a test that breaks on a 
 
 ## Running
 
-You need [Bun](https://bun.sh) on your `PATH` and installed dependencies (`bun install && bunx prisma generate`).
+You need [Bun](https://bun.sh) on your `PATH` and installed dependencies (`bun install && bun run prisma generate`).
 
 | Command                    | What it does                                                              |
 | -------------------------- | ------------------------------------------------------------------------- |

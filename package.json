@@ -10,7 +10,7 @@
         "docker:start": "docker compose up -d --build",
         "docker:stop": "docker compose down",
         "docker:logs": "docker compose logs -f --tail=100",
-        "dev": "DEV=true bun --env-file=.env --watch src/main.ts",
+        "dev": "bun --env-file=.env --watch src/main.ts",
         "prisma": "bun --env-file=.env --bun node_modules/prisma/build/index.js",
         "typecheck": "bun check -p tests/tsconfig.json",
         "test": "bun test --isolate",

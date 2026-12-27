@@ -23,6 +23,7 @@ npm-debug.log*
 # local scratch
 posts/
 filtering/
+export/
 
 # test coverage
 coverage/
