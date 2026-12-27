@@ -107,8 +107,8 @@ docker compose run --rm bot bunx --bun prisma migrate deploy
 bun run docker:start              # docker:logs, docker:stop
 ```
 
-The image sets `NODE_ENV=production`, so without `REDIS_URL` Redis must listen on the socket. A `NODE_ENV` line in
-`.env` overrides the image.
+Without `REDIS_URL` in `.env`, compose uses Redis on `localhost:6379`. The host network needs Linux. The container runs
+as user 1000, which must be able to write to `data/`: `!t` and `!rs` save there.
 
 **pm2** (installed globally): after the install, generate and migrate steps, `bun run start`. This sets
 `NODE_ENV=production`, so without `REDIS_URL` Redis must listen on the socket.

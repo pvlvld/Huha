@@ -10,4 +10,6 @@ RUN bunx --bun prisma generate
 COPY src ./src
 COPY data ./data
 # .env is not baked into the image (.dockerignore); compose passes it via env_file.
+# Uid 1000, so that the files the bot rewrites in the mounted data/ do not become root's.
+USER bun
 CMD ["bun", "src/main.ts"]

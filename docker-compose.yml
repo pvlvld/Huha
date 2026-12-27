@@ -5,7 +5,9 @@ services:
         restart: unless-stopped
         network_mode: host
         env_file: .env
+        environment:
+            REDIS_URL: ${REDIS_URL:-redis://localhost:6379}
         volumes:
-            # redis unix socket, used when NODE_ENV=production
-            - /run/redis:/run/redis
+            # !t and !rs edit the word and block lists
+            - ./data:/usr/src/app/data
         stop_grace_period: 30s
