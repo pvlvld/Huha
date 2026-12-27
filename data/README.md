@@ -1,7 +1,7 @@
 # Data
 
 - `ru_words.txt`: Russian word forms, one per line. No comments: every line is read as a word.
-- `blocked_gifs.txt`, `blocked_sticker_sets.txt`, `spam_links.json`: block lists.
+- `blocked_gifs.txt` and `blocked_sticker_sets.txt`: block lists.
 
 ## ru_words.txt
 

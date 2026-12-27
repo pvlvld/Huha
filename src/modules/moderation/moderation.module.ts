@@ -4,7 +4,6 @@ import type { GroupTextContext, MyContext, MyGroupContext } from "../../core/con
 import { banUser, muteUser, unbanUser } from "./commands.handlers";
 import { gifHandler, stickerHandler } from "./media.handlers";
 import { mayBan, mayMute } from "./permissions";
-import { isSpamUrlMessage } from "./spam-links.service";
 import { textHandler } from "./text.handlers";
 import { newChatMemberHandler, userHandler } from "./user.handlers";
 import warningButtons from "./warning-buttons.menu";
@@ -43,14 +42,6 @@ export function createModerationModule({ textReactions }: IModerationDeps) {
     const messages = new Composer<MyContext>();
     const gm = messages.chatType(["group", "supergroup"]);
     gm.on("message:new_chat_members", async (ctx) => newChatMemberHandler(ctx));
-
-    gm.on(["::url", "edited_message::url"], async (ctx, next) => {
-        if (isSpamUrlMessage(ctx)) {
-            ctx.deleteMessage().catch(() => {});
-            return;
-        }
-        await next();
-    });
 
     // Text, caption, poll, checklist or rich message: whatever has words in it is moderated.
     gm.on(["message", "edited_message"]).filter(

@@ -2,7 +2,7 @@ import { Composer } from "grammy";
 import config from "../../config";
 import type { MyContext } from "../../core/context";
 
-/** Emoji on group messages. Moderation runs it, so that removed spam gets none. */
+/** Emoji on group messages. Moderation runs it before its checks, so a message about to be removed can get one too. */
 export function createTextReactions() {
     const composer = new Composer<MyContext>();
 

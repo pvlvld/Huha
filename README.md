@@ -11,7 +11,7 @@ The bot speaks Ukrainian. In a group where it is an admin with the rights to del
 
 - finds messages in Russian (text, captions, polls, checklists, rich messages, edits), replies with a warning and
   deletes them. It can also mute or ban the author (off by default);
-- removes stickers and GIFs from block lists, links shown as `@name` that lead elsewhere, and known spam links;
+- removes stickers and GIFs from block lists, and links shown as `@name` that lead elsewhere;
 - bans users listed by [Combot Anti-Spam](https://cas.chat) (CAS);
 - enforces a slow mode with any delay up to a week;
 - approves or declines join requests by the applicant's interface language (off by default).
