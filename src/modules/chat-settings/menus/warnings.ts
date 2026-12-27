@@ -85,12 +85,7 @@ export const warningTextsMenu = new Menu<MyContext>("settings-alert-messages", {
         });
 
     if (reply_msg.length === 1) {
-        preview(range, reply_msg[0])
-            .row()
-            .text("➕", ask("askAndSetUserInputReply", prompt))
-            .row()
-            .text("?", explain(help.replyTemplates))
-            .row();
+        preview(range, reply_msg[0]).row().text("➕", ask("askAndSetUserInputReply", prompt)).row();
     } else {
         for (const text of reply_msg) {
             preview(range, text)
@@ -110,6 +105,7 @@ export const warningTextsMenu = new Menu<MyContext>("settings-alert-messages", {
         }
     }
 
+    range.text("?", explain(help.replyTemplates)).row();
     range.back("🔙 Назад");
     return range;
 });

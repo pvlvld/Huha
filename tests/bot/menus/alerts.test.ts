@@ -100,11 +100,12 @@ describe("texts of warnings", () => {
         const { owner, menu } = await ownerInMenu(PATH, {
             reply_msg: ["Перша", "<b>Друга</b>", "Третя"],
         });
-        expect(buttons(menu).slice(0, 4)).toEqual([
+        expect(buttons(menu).slice(0, 5)).toEqual([
             ["Перша", "🗑"],
             ["<b>Друга</b>", "🗑"],
             ["Третя", "🗑"],
             ["➕"],
+            ["?"],
         ]);
 
         await clickButton(menu, "<b>Друга</b>", owner);
@@ -153,7 +154,7 @@ describe("texts of warnings", () => {
             reply_max_amount: 3,
         });
 
-        expect(buttons(menu)).toEqual([["1", "🗑"], ["2", "🗑"], ["3", "🗑"], ["🔙 Назад"]]);
+        expect(buttons(menu)).toEqual([["1", "🗑"], ["2", "🗑"], ["3", "🗑"], ["?"], ["🔙 Назад"]]);
     });
 
     /** The data of the bin in `row`, as the menu showed it before anything else happened. */
