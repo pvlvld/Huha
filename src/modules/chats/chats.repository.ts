@@ -6,7 +6,7 @@ import { splitRecord } from "./admins.repository";
 import { stringify } from "../../core/stringify";
 import config from "../../config";
 
-const DEBUG = config.DB_DEBUG;
+const DEBUG = config.DEBUG;
 
 export const upsertGroupWithAdminsMany = async (
     group: IGroupInput,

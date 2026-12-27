@@ -27,6 +27,11 @@ describe("cfg", () => {
         expect((await loadCfg()).SUPPORT_USERNAME).toBeUndefined();
     });
 
+    test("DEBUG=false leaves the extra logging off", async () => {
+        process.env.DEBUG = "false";
+        expect((await loadCfg()).DEBUG).toBe(false);
+    });
+
     test.each([
         ["BOT_TOKEN", ""],
         ["DATABASE_URL", "  "],

@@ -5,7 +5,7 @@ import prisma from "../../infra/prisma";
 import config from "../../config";
 import { stringify } from "../../core/stringify";
 
-const DEBUG = config.DB_DEBUG;
+const DEBUG = config.DEBUG;
 
 /** The record as its two rows: the person, and their role in one chat. */
 export function splitRecord({ status, has_moder_perm, ...admin }: IAdminRecord) {

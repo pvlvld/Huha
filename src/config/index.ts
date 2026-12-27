@@ -31,10 +31,8 @@ function parseConfig() {
         DATABASE_URL: process.env.DATABASE_URL!,
         /** The bot owner's user id. */
         DADDY: owner,
-        /** Time every update and print the media checks. */
+        /** Time every update, print the media checks and log every database query. */
         DEBUG: process.env.DEBUG === "true" || process.argv.includes("DEBUG"),
-        /** Log every database query. Any non-empty DEBUG turns it on. */
-        DB_DEBUG: !!process.env.DEBUG,
         /** Whom help texts name as the contact, without "@". Unset: nobody. */
         SUPPORT_USERNAME: process.env.SUPPORT_USERNAME?.trim().replace(/^@/, "") || undefined,
         PRODUCTION: process.env.NODE_ENV === "production",

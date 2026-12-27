@@ -7,7 +7,6 @@ export const TEST_ENV = {
     TZ: "UTC",
     BOT_TOKEN: "100000001:TEST-TOKEN",
     DADDY: String(OWNER_ID),
-    // Any non-empty value turns on logging in the repositories.
     DEBUG: "",
     SUPPORT_USERNAME: "@support_ok",
 };
