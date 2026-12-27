@@ -108,14 +108,15 @@ describeIntegration("admin rows in Postgres", () => {
         const former = [newAdmin(), newAdmin(), newAdmin()];
         for (const admin of [active, ...former]) await dbAdmin.upsertAdminWithGroup(admin, group);
         for (const admin of former) await dbAdmin.remove(admin.id, group.id);
-        expect(await dbAdmin.get(former[0].id)).not.toBeNull();
+        expect(await prisma.admin.findUnique({ where: { id: former[0].id } })).not.toBeNull();
 
         await Promise.all([
             dbAdmin.removeAdminsWithoutGroups(),
             dbAdmin.removeAdminsWithoutGroups(),
         ]);
 
-        for (const admin of former) expect(await dbAdmin.get(admin.id)).toBeNull();
+        for (const admin of former)
+            expect(await prisma.admin.findUnique({ where: { id: admin.id } })).toBeNull();
         expect(await dbAdmin.getManyWithPerm(group.id)).toEqual([active]);
     });
 

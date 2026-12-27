@@ -17,7 +17,6 @@ const ADMIN = {
 beforeEach(() => breakDatabase());
 
 test.each([
-    ["an admin", null, () => dbAdmin.get(ADMIN.id)],
     ["admins of a group", [], () => dbAdmin.getManyWithPerm(GROUP.id)],
     ["groups of an admin", [], () => dbAdmin.getAdminGroups(ADMIN.id)],
 ] as [string, unknown, () => Promise<unknown>][])(

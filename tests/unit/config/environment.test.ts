@@ -68,11 +68,7 @@ describe("cfg", () => {
 });
 
 describe("optional cfg variables", () => {
-    const NAMES = [
-        "PRIVILEGED_CHAT_ID",
-        "HEART_REACTION_USER_IDS",
-        "AUTHOR_USERNAME",
-    ] as const;
+    const NAMES = ["PRIVILEGED_CHAT_ID", "HEART_REACTION_USER_IDS", "AUTHOR_USERNAME"] as const;
     const loadCfg = async () => (await load("../../../src/config/index.ts")).default;
 
     test.each([undefined, ""])("%p turns every feature off", async (value) => {

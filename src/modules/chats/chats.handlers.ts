@@ -1,6 +1,5 @@
 import type { Api, ChatTypeContext, Filter } from "grammy";
 import type { ChatMember, ChatMemberUpdated } from "grammy/types";
-import config from "../../config";
 import type { MyContext } from "../../core/context";
 import { reportError } from "../../core/errors";
 import { logger } from "../../core/logger";

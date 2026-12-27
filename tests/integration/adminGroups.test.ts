@@ -12,6 +12,7 @@ import { describeIntegration, eventually } from "../support/integration";
 import { getAdminGroups } from "../../src/modules/chat-settings/settings-access.service";
 import * as dbAdmin from "../../src/modules/chats/admins.repository";
 import * as dbGroup from "../../src/modules/chats/chats.repository";
+import prisma from "../../src/infra/prisma";
 import redis from "../../src/infra/redis";
 
 describeIntegration("admins and groups in Postgres", () => {
@@ -69,7 +70,7 @@ describeIntegration("admins and groups in Postgres", () => {
         await dbAdmin.removeAdminsWithoutGroups();
 
         expect(await dbGroup.get(BigInt(removed.id))).toBeNull();
-        expect(await dbAdmin.get(BigInt(onlyHere.id))).toBeNull();
+        expect(await prisma.admin.findUnique({ where: { id: BigInt(onlyHere.id) } })).toBeNull();
         expect(await dbAdmin.getManyWithPerm(BigInt(kept.id))).toEqual([
             {
                 id: BigInt(elsewhereToo.id),
@@ -123,6 +124,6 @@ describeIntegration("admins and groups in Postgres", () => {
         expect(await storedSettings(gone)).toEqual({ gif: false });
         expect(await dbAdmin.getManyWithPerm(BigInt(gone.id))).toEqual([]);
         expect(await dbAdmin.getManyWithPerm(BigInt(kept.id))).toHaveLength(1);
-        expect(await dbAdmin.get(BigInt(onlyHere.id))).toBeNull();
+        expect(await prisma.admin.findUnique({ where: { id: BigInt(onlyHere.id) } })).toBeNull();
     });
 });
