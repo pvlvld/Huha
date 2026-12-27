@@ -7,8 +7,15 @@ export function fixSpaces(text: string) {
     return text.replace(SPACE_LIKE_REGEXP, " ");
 }
 
-// "ьı" is a way to type "ы" without the letter itself.
+// Soft hyphens, zero-width and direction characters, and combining marks: invisible or barely visible,
+// they cut a word in two. NFC goes first, so "й", "ї" and "ё" typed with a separate mark survive.
+// The Hangul fillers are blank, yet count as letters.
+const HIDDEN_REGEXP = /[\p{Cf}\p{Mn}\p{Me}\u115f\u3164\uffa0]/gu;
+
 export function fixDisguisedLetters(text: string) {
+    // Most messages hide nothing: they pay one scan, not a normalization too.
+    if (text.search(HIDDEN_REGEXP) !== -1) text = text.normalize().replace(HIDDEN_REGEXP, "");
+    // "ьı" is a way to type "ы" without the letter itself.
     return text.replace(/ьı/g, "ы");
 }
 

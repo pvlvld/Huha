@@ -72,6 +72,23 @@ describe("detect", () => {
         expect(words("рьıба", { ru_translit: true })).toEqual(["рыба"]);
     });
 
+    test("sees through invisible characters and added marks, only with translit on", () => {
+        const settings = { ru_translit: true, ru_vocabulary: true };
+
+        for (const message of ["при\u00adвет", "при\u200bвет", "приве\u0336т"]) {
+            expect(words(message, settings)).toEqual(["привет"]);
+            expect(words(message, { ru_vocabulary: true })).toEqual([]);
+        }
+    });
+
+    test("does not take ordinary words with Latin letters or digits for disguised ones", () => {
+        const found = createDetector({ words: new Set(["сор", "кит", "ач", "зд"]) });
+        const settings = { ...OFF, ru_translit: true, ru_vocabulary: true };
+
+        expect(found("cop кiт а4 3d covid19", settings).words).toEqual([]);
+        expect(createDetector({ words: new Set(["и"]) })("ℹ️ новини", settings).words).toEqual([]);
+    });
+
     test("lets through a message with letters of a chosen language", () => {
         expect(words("рыба і", { ignore_ua_letters: true })).toEqual([]);
         expect(words("рыба ў", { ignore_bel_letters: true })).toEqual([]);

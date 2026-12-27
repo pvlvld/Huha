@@ -37,4 +37,41 @@ describe("translitToCyrillic", () => {
     test("does not fail on emoji and other scripts", () => {
         expect(translitToCyrillic(["👍", "日本"])).toEqual(["👍", "日本"]);
     });
+
+    test("reads Latin and Armenian letters by their look in a word that has Cyrillic ones", () => {
+        expect(translitToCyrillic(["cобaкa", "пpивeт", "хoрoшo", "чтօ"])).toEqual([
+            "собака",
+            "привет",
+            "хорошо",
+            "что",
+        ]);
+        expect(translit("приvet")).toBe("привет"); // "v" looks like nothing: read by sound
+    });
+
+    test("keeps reading a Latin word, or a Latin part of a word, by its sound", () => {
+        expect(translitToCyrillic(["top", "top-менеджер"])).toEqual(["топ", "топ-менеджер"]);
+        expect(translit("по-pусски")).toBe("по-русски");
+    });
+
+    test("does not turn a Ukrainian word typed with a Latin i into a Russian one", () => {
+        expect(translitToCyrillic(["кiт", "лiс"])).toEqual(["кіт", "ліс"]);
+    });
+
+    test("replaces lookalikes of any script, accented and styled ones too", () => {
+        expect(translit("χάρτα")).toBe("харта");
+        expect(translit("ϲон")).toBe("сон");
+        expect(translit("ᴘыᴇ")).toBe("рые");
+        expect(translit("ӧкнӧ")).toBe("окно");
+        expect(translit("𝐩𝐫𝐢𝐯𝐞𝐭")).toBe("привет");
+        expect(translit("ｐｒｉｖｅｔ")).toBe("привет");
+    });
+
+    test("reads digits as letters only between Cyrillic ones", () => {
+        expect(translitToCyrillic(["хор0ш0", "при4ина", "ра3ный"])).toEqual([
+            "хорош0",
+            "причина",
+            "разный",
+        ]);
+        for (const word of ["а4", "3м", "6-й", "в2в", "ту-134"]) expect(translit(word)).toBe(word);
+    });
 });
