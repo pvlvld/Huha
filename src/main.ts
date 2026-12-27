@@ -5,7 +5,6 @@ import config from "./config";
 import { logger } from "./core/logger";
 import sleep from "./core/sleep";
 import prisma from "./infra/prisma";
-import { markColdStart } from "./modules/moderation";
 
 /** Less than pm2's kill_timeout of 30 s, so that the bot exits on its own. */
 const SHUTDOWN_LIMIT_MS = 25_000;
@@ -25,7 +24,6 @@ process.on("unhandledRejection", (error) => logger.error("Unhandled rejection:",
 
 const bot = createApp({ token: config.BOT_TOKEN });
 const runner = run(bot, { runner: { fetch: { allowed_updates } } });
-markColdStart("polling started");
 logger.info("Bot is started.");
 
 // The runner gives up only on what it cannot get over, e.g. a revoked token: exit, pm2 restarts the bot.

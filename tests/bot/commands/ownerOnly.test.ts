@@ -21,7 +21,6 @@ interface IOwnerCommand {
 }
 
 const OWNER_COMMANDS: IOwnerCommand[] = [
-    { name: "!updates", text: () => "!updates", effect: "sendMessage", worksInPrivateChat: true },
     {
         name: "!leave",
         text: (target) => `!leave ${target}`,
@@ -43,7 +42,6 @@ const OWNER_COMMANDS: IOwnerCommand[] = [
     { name: "!admins", text: (target) => `!admins ${target}`, effect: "sendMessage" },
     { name: "!chat_info", text: () => "!chat_info", effect: "deleteMessage" },
     { name: "!clean_groups", text: () => "!clean_groups", effect: "sendMessage" },
-    { name: "!status", text: () => "!status", effect: "sendMessage" },
     { name: "!ping", text: () => "!ping", effect: "sendMessage" },
     { name: "!t", text: () => "!t a qwertyuiop", effect: "sendMessage" },
     { name: "!r", text: () => "!r 👍", effect: "setMessageReaction" },

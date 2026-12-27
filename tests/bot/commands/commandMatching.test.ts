@@ -56,7 +56,6 @@ describe("recognizing a command", () => {
 
 /** Commands that not everybody may use. */
 const RESTRICTED = [
-    "!updates",
     "!leave",
     "!rs",
     "!setLocaleBotName",
@@ -71,7 +70,6 @@ const RESTRICTED = [
     "!unban",
     "!mute",
     "!id",
-    "!status",
     "!toggle",
     "!ping",
     "!t",

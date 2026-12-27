@@ -7,16 +7,19 @@ import { mock } from "bun:test";
 /** Duration of every Russian-text check since the last `splice`, in µs. */
 export const detectionTimes: number[] = [];
 
-// The bot times the check itself with this module; here the same two points are recorded precisely.
-// It must be mocked before the bot is imported.
-mock.module("../src/modules/moderation/perf-metrics.service", () => ({
-    markColdStart: () => {},
-    startTimer: () => {
-        const start = Bun.nanoseconds();
-        return () => void detectionTimes.push((Bun.nanoseconds() - start) / 1000);
+// Times the detector from the outside. It must be mocked before the bot is imported.
+const detection = { ...(await import("../src/detection")) };
+mock.module("../src/detection", () => ({
+    ...detection,
+    createDetector: (deps: Parameters<typeof detection.createDetector>[0]) => {
+        const detect = detection.createDetector(deps);
+        return (...args: Parameters<typeof detect>) => {
+            const start = Bun.nanoseconds();
+            const verdict = detect(...args);
+            detectionTimes.push((Bun.nanoseconds() - start) / 1000);
+            return verdict;
+        };
     },
-    resetMetrics: () => {},
-    getStatusText: () => "",
 }));
 
 export const { bot, telegram, botOwner, createGroup, createMessage, createUser, settle } =

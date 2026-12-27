@@ -3,7 +3,6 @@ import config from "../../config";
 import type { MyGroupContext } from "../../core/context";
 import { reportError } from "../../core/errors";
 import { logger } from "../../core/logger";
-import { MessageStats } from "../stats";
 import { RU_GIFS, RU_STICKERS } from "./blocklists.repository";
 import { isExempt } from "./permissions";
 import { restrictMember } from "./restrict-member.service";
@@ -47,5 +46,4 @@ function removeBlocked(ctx: MyGroupContext, reporter: string) {
     ctx.api
         .deleteMessage(ctx.chat.id, ctx.msg!.message_id)
         .catch((err) => reportError(err, ctx.chat, reporter));
-    MessageStats.countDeletedMessage();
 }

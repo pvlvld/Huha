@@ -1,4 +1,4 @@
-import { describe, expect, setSystemTime, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import {
     administrator,
     botOwner,
@@ -367,47 +367,6 @@ describe("!t, the list of Russian words", () => {
 });
 
 describe("statistics", () => {
-    test("!status counts checked messages, and !status reset starts from zero", async () => {
-        const group = await newGroup();
-        await run(group, "!status reset");
-        await sendMessage({ chat: group, from: createUser(), text: "добрий день" });
-        const command = await run(group, "!status");
-        await run(group, "!status RESET");
-        await run(group, "!status");
-
-        const [reset, afterMessage, , afterReset] = textsTo(group);
-        expect(reset).toBe("metrics reset");
-        expect(afterMessage).toContain("ru detection, last 1 of 1 msgs");
-        expect(afterReset).toContain("ru detection, last 0 of 0 msgs");
-        expect(telegram.payloads("sendMessage")[1].reply_parameters).toEqual({
-            message_id: command.message_id,
-        });
-    });
-
-    test("!updates counts today's messages and those deleted for Russian", async () => {
-        setSystemTime(new Date().setHours(12, 0, 0, 0));
-        const group = await newGroup();
-        const read = async () => {
-            telegram.clearCalls();
-            const command = await run(group, "!updates");
-            expect(deletedIds()).toEqual([command.message_id]);
-            const [, total, average, deleted] =
-                /^(\d+) messages in 12\.00h\navg ([\d.]+) per hour\n(\d+) deleted$/.exec(
-                    textsTo(group)[0],
-                )!;
-            return { total: Number(total), average, deleted: Number(deleted) };
-        };
-
-        const before = await read();
-        await sendMessage({ chat: group, from: createUser(), text: "добрий день" });
-        await sendMessage({ chat: group, from: createUser(), caption: "это ты" });
-        const after = await read();
-
-        expect(after.total - before.total).toBe(3); // the command is a message too
-        expect(after.deleted - before.deleted).toBe(1);
-        expect(after.average).toBe((after.total / 12).toFixed(2));
-    });
-
     test("!ping answers twice: at once, then with the time it took", async () => {
         const group = await newGroup();
         await run(group, "!ping");

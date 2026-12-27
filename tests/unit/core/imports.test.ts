@@ -90,9 +90,8 @@ test("a module is imported from outside only through its index.ts", () => {
 /** Which modules each module may import: the order is chats, chat-settings, moderation, then the rest. */
 const MAY_USE: Record<string, string[]> = {
     chats: [],
-    stats: ["chats"],
     "chat-settings": ["chats"],
-    moderation: ["chats", "chat-settings", "stats"],
+    moderation: ["chats", "chat-settings"],
     "owner-tools": ["chats", "chat-settings", "moderation"],
     extras: ["chats", "chat-settings", "moderation"],
     "join-requests": ["chats", "chat-settings", "moderation"],

@@ -14,7 +14,6 @@ import { createExtrasModule, createTextReactions } from "./modules/extras";
 import { createJoinRequestsModule } from "./modules/join-requests";
 import { createModerationModule } from "./modules/moderation";
 import { createOwnerToolsModule } from "./modules/owner-tools";
-import { createStatsModule } from "./modules/stats";
 
 export interface IAppDeps {
     token: string;
@@ -30,7 +29,6 @@ export function createApp({ token }: IAppDeps) {
     // Chats lies under the settings, yet has to read and forget them.
     connectChatSettings(chatSettings.forChats);
     const moderation = createModerationModule({ textReactions: createTextReactions() });
-    const stats = createStatsModule();
 
     bot.use(ignoreOldMessages);
     // PLUGINS
@@ -65,7 +63,6 @@ export function createApp({ token }: IAppDeps) {
 
     bot.use(chatSettings.menus);
     bot.use(moderation.menus);
-    bot.use(stats.counter);
     bot.use(autoThread());
     bot.use(fixChannelID);
     bot.use(addFullNameField);
@@ -73,7 +70,6 @@ export function createApp({ token }: IAppDeps) {
 
     // COMMANDS, all of them before the group handlers below: those do not pass a message on.
     bot.use(chatSettings.commands);
-    bot.use(stats.commands);
     bot.use(createOwnerToolsModule());
     bot.use(createExtrasModule());
     bot.use(moderation.commands);

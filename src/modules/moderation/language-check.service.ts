@@ -1,9 +1,7 @@
 import type { GroupTextContext } from "../../core/context";
 import { logger } from "../../core/logger";
 import { createDetector } from "../../detection";
-import { MessageStats } from "../stats";
 import { ruWords } from "./ru-words";
-import { markColdStart, startTimer } from "./perf-metrics.service";
 import { restrictMember } from "./restrict-member.service";
 import { warnAndDelete } from "./warning.service";
 
@@ -17,16 +15,12 @@ export function isLanguageChecked(ctx: GroupTextContext): boolean {
 
 /** Punishes, warns and deletes if the lowercased `text` is Russian. None of it is waited for. */
 export function removeRussian(ctx: GroupTextContext, text: string): boolean {
-    markColdStart("first message checked");
-    const stopTimer = startTimer();
     const verdict = detect(text, ctx.chat.settings);
-    stopTimer();
     if (!verdict.isRussian) return false;
 
     restrictMember(ctx);
     warnAndDelete(ctx, verdict.words).catch((e) =>
         logger.error("Can`t warn about a removed message", e),
     );
-    MessageStats.countDeletedMessage();
     return true;
 }

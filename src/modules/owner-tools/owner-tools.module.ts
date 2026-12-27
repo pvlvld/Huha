@@ -3,7 +3,7 @@ import { bangCommands } from "../../core/commands";
 import type { MyContext, MyGroupContext } from "../../core/context";
 import { logger } from "../../core/logger";
 import { isOwner } from "../../core/permissions";
-import { forwardToChat, ping, setLocaleBotName, showStatus } from "./bot.handlers";
+import { forwardToChat, ping, setLocaleBotName } from "./bot.handlers";
 import {
     cleanGroups,
     leaveChat,
@@ -41,7 +41,6 @@ export function createOwnerToolsModule() {
             wipe: wipeUser,
             del: deleteMessage,
             t: editRuWords,
-            status: showStatus,
             ping,
             hforward: forwardToChat,
         }),

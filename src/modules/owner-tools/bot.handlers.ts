@@ -2,20 +2,7 @@ import type { LanguageCode } from "@grammyjs/types";
 import { GrammyError, type HearsContext } from "grammy";
 import type { MyContext, MyGroupContext } from "../../core/context";
 import { logger } from "../../core/logger";
-import { getStatusText, resetMetrics } from "../moderation";
 import { BOT_NAME_FORMAT, botNameUpdated, PONG, pingTime } from "./owner-tools.texts";
-
-/** `!status` shows the detection speed, `!status reset` clears the samples. */
-export async function showStatus(ctx: HearsContext<MyGroupContext>) {
-    const reset = ctx.message?.text?.trim().split(/\s+/)[1]?.toLowerCase() === "reset";
-    if (reset) resetMetrics();
-
-    await ctx
-        .reply(reset ? "metrics reset" : getStatusText(), {
-            reply_parameters: { message_id: ctx.msg.message_id },
-        })
-        .catch(() => {});
-}
 
 export async function ping(ctx: HearsContext<MyGroupContext>) {
     const start = Date.now();

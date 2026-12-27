@@ -54,8 +54,8 @@ pass a message on, so commands come first.
 ```mermaid
 flowchart TD
     A[skip old messages] --> B[settings questions] --> C[skip linked channel posts]
-    C --> D[chat settings and menus] --> E[warning buttons, counters, context fixes]
-    E --> F["commands: settings, stats, owner, extras, moderation"]
+    C --> D[chat settings and menus] --> E[warning buttons, context fixes]
+    E --> F["commands: settings, owner, extras, moderation"]
     F --> G[bot and admin membership] --> H[join requests] --> I[group message checks]
 ```
 
