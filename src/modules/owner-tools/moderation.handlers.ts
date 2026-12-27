@@ -1,26 +1,37 @@
 import type { HearsContext } from "grammy";
 import type { MyContext, MyGroupContext } from "../../core/context";
+import { logger } from "../../core/logger";
 import { parseCmdArgs } from "../../core/parse-cmd-args";
 import { addRuWord, banStickerSet, removeRuWord } from "../moderation";
-import { DONE } from "./owner-tools.texts";
+import { DONE, NOT_SAVED } from "./owner-tools.texts";
 
-/** `!rs <sticker pack link or name>`, until the restart. */
-export function banStickerPack(ctx: HearsContext<MyContext>) {
+/** `!rs <sticker pack link or name>` */
+export async function banStickerPack(ctx: HearsContext<MyContext>) {
     const [pack] = parseCmdArgs(ctx.txt!);
-    if (!pack) return;
+    const name = pack?.slice(pack.lastIndexOf("/") + 1).toLowerCase();
+    if (!name || !/^\w+$/.test(name)) return;
 
-    banStickerSet(pack.slice(pack.lastIndexOf("/") + 1).toLocaleLowerCase());
-    return ctx.reply(DONE);
+    return replyWhenSaved(ctx, banStickerSet(name));
 }
 
-/** `!t a <word>` adds a Russian word, `!t r <word>` removes one, until the restart. */
-export function editRuWords(ctx: HearsContext<MyGroupContext>) {
+/** `!t a <word>` adds a Russian word, `!t r <word>` removes one. */
+export async function editRuWords(ctx: HearsContext<MyGroupContext>) {
     const args = parseCmdArgs(ctx.msg.text ?? "");
     if (args.length !== 2) return;
 
     // Messages are lowercased before the lookup.
     const word = args[1].toLowerCase();
-    if (args[0] === "a") addRuWord(word);
-    if (args[0] === "r") removeRuWord(word);
+    if (!word) return;
+    if (args[0] === "a") return replyWhenSaved(ctx, addRuWord(word));
+    if (args[0] === "r") return replyWhenSaved(ctx, removeRuWord(word));
+}
+
+async function replyWhenSaved(ctx: MyContext, saving: Promise<void>) {
+    try {
+        await saving;
+    } catch (error) {
+        logger.error(error);
+        return ctx.reply(NOT_SAVED);
+    }
     return ctx.reply(DONE);
 }

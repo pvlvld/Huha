@@ -8,6 +8,7 @@ import { services } from "./mode";
 import { takeFaults } from "./faults";
 import { clearHttpStubs, installNetworkGuard } from "./network";
 import { TEST_ENV } from "./env";
+import { savedLines } from "./savedLines";
 
 Object.assign(process.env, TEST_ENV, {
     // Nothing listens on port 1. Unit tests use a fake client and never open a connection.
@@ -44,6 +45,11 @@ if (services) {
     mock.module("ioredis", () => ({ default: FakeRedis, Redis: FakeRedis }));
 }
 
+// Tests must not edit the real files in data/.
+mock.module("../../src/infra/list-file", () => ({
+    saveLine: async (...line: (typeof savedLines)[number]) => void savedLines.push(line),
+}));
+
 const file = Bun.main;
 
 beforeEach(() => {
@@ -59,6 +65,7 @@ afterEach(() => {
     setSystemTime();
     clearHttpStubs();
     resetFakes();
+    savedLines.length = 0;
     const faults = takeFaults();
     if (faults.length) throw new Error(faults.join("\n"));
 });

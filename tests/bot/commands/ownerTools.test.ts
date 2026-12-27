@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import {
     botOwner,
     createGroup,
@@ -9,6 +9,7 @@ import {
     type IGroup,
 } from "../../support/bot";
 import { actions, deletedIds, existingMessage, textsTo } from "./helpers";
+import { savedLines } from "../../support/savedLines";
 
 // Who may run these commands is covered in ownerOnly.test.ts. Here the bot owner runs all of them.
 
@@ -128,11 +129,48 @@ describe("!t, the list of Russian words", () => {
         expect(deletedIds()).toEqual([]);
     });
 
-    test.each(["!t", "!t a", "!t a two words"])(
-        "%p has the wrong number of arguments and gets no answer",
+    test("both changes are saved to the file, but not what changes nothing", async () => {
+        const group = await newGroup();
+        for (const text of [
+            "!t a Дудудуська",
+            "!t a дудудуська",
+            "!t r дудудуська",
+            "!t r дудудуська",
+        ])
+            await run(group, text);
+        expect(savedLines).toEqual([
+            ["./data/ru_words.txt", "дудудуська", "add"],
+            ["./data/ru_words.txt", "дудудуська", "remove"],
+        ]);
+    });
+
+    test("a word that could not be saved is not added, and the owner is told", async () => {
+        const group = await newGroup();
+        const push = spyOn(savedLines, "push").mockImplementation(() => {
+            throw new Error("EACCES");
+        });
+        await run(group, "!t a жужужуська");
+        push.mockRestore();
+        await write(group, "жужужуська");
+
+        expect(textsTo(group)).toEqual(["Не вдалося зберегти у файл, нічого не змінено."]);
+        expect(deletedIds()).toEqual([]);
+    });
+
+    test.each(["!t", "!t a", "!t a two words", "!t x слово"])(
+        "%p is not a valid edit and gets no answer",
         async (text) => {
             await run(await newGroup(), text);
             expect(actions()).toEqual([]);
         },
     );
 });
+
+test.each(["!rs", "!rs https://t.me/addstickers/", "!rs a#b"])(
+    "%p names no sticker pack: nothing is saved",
+    async (text) => {
+        await run(await newGroup(), text);
+        expect(actions()).toEqual([]);
+        expect(savedLines).toEqual([]);
+    },
+);

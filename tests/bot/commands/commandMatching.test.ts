@@ -8,6 +8,7 @@ import {
     telegram,
 } from "../../support/bot";
 import { actions, deletedIds, roleChat, textsTo } from "./helpers";
+import { savedLines } from "../../support/savedLines";
 
 const newGroup = () => createGroup({ settings: { cas_check: false } });
 
@@ -118,4 +119,5 @@ test("!rs adds a sticker pack to the block list", async () => {
     const message = await sendMessage({ chat: group, from: createUser(), sticker });
 
     expect(deletedIds()).toContain(message.message_id);
+    expect(savedLines).toEqual([["./data/blocked_sticker_sets.txt", "some_test_pack", "add"]]);
 });

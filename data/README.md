@@ -3,6 +3,8 @@
 - `ru_words.txt`: Russian word forms, one per line. No comments: every line is read as a word.
 - `blocked_gifs.txt` and `blocked_sticker_sets.txt`: block lists.
 
+The bot edits these files itself: `!t` adds and removes words, `!rs` adds sticker sets.
+
 ## ru_words.txt
 
 The base words come from several vocabularies. pymorphy2 generated their word forms (December 2022), every form that
