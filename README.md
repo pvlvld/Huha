@@ -5,6 +5,11 @@ A Telegram bot that keeps Ukrainian-language chats Ukrainian: [@ua_cleaner_bot](
 The name, roughly "the mossy Khukha", comes from Vasyl Koroliv-Staryi's Ukrainian tale of the same name (collection
 _Nechysta syla_, 1923): a Khukha is a small, kind forest creature, and this one has fur like moss.
 
+Running since July 2022. It began as a filter for the comment chat of Polina Maiko, a Ukrainian YouTuber
+([Хочу гратися](https://www.youtube.com/@hochuhratysya/),
+[Хочу гратися - Перехочеш](https://www.youtube.com/@young_and_b)), and now guards about 2,000 chats. How it got there,
+from raids to false positives, is in a [series of short posts](https://pvlvld.dev/blog/first-commit).
+
 ## What it does
 
 The bot speaks Ukrainian. In a group where it is an admin with the rights to delete messages and restrict members, it:
@@ -38,13 +43,17 @@ counted as Russian if they:
 
 The author built the dictionary: the base words come from several vocabularies, pymorphy2 generated their word forms
 (December 2022), every form that also exists in Ukrainian was removed, and thousands of words have been added by hand
-over the years.
+over the years. [Why it is every word form, not a hand-kept list](https://pvlvld.dev/blog/trie-909993-lines).
 
 One such word is enough by default; a chat can ask for more words, or for a percentage of the message. It can also
 let through any message that has Ukrainian, Belarusian, Polish or Czech letters.
 
 **Limitation:** this is a word lookup, not language understanding. A Russian sentence made of words that are not in
 the dictionary and have no telltale letters passes: «я не знаю» and «кот спит на столе» are not caught.
+
+More on the details: [one-letter words](https://pvlvld.dev/blog/one-letter-words),
+[Latin and Greek lookalikes](https://pvlvld.dev/blog/bypass-arms-race),
+[English words that turned out "Russian"](https://pvlvld.dev/blog/adidas-bonaparte-druid).
 
 ## Architecture
 
@@ -85,6 +94,9 @@ after the 2026 refactor, in microseconds (median of 3 runs, Ryzen 7 5700X, Bun 1
 | Russian message, fully handled         |      128.1 |    90.0 |      205.8 |   141.3 |
 | Ukrainian message, chat with 50 admins |       78.9 |    35.2 |      120.6 |    52.3 |
 | Russian until delete, 50 admins        |      136.5 |    80.6 |      206.2 |   122.8 |
+
+Older decisions, measured again: [the Trie lost to a Set](https://pvlvld.dev/blog/trie-vs-set-benchmark). That post
+describes the Node.js version, before the move to Bun.
 
 ## Quick start
 
@@ -166,6 +178,10 @@ bun run test:integration
 ```
 
 See [tests/README.md](tests/README.md) before writing a test.
+
+## Author
+
+[Vlad Pavlenko](https://pvlvld.dev). More of my work: [projects](https://pvlvld.dev/projects).
 
 ## License
 
