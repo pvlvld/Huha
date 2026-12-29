@@ -1,9 +1,9 @@
+import { ownerInMenu } from "../menus/menuHelpers";
 import { describe, expect, jest, test } from "bun:test";
 import {
     clickButton,
     createGroup,
     createUser,
-    privateChat,
     sendMessage,
     settle,
     telegram,
@@ -115,11 +115,10 @@ describe("requests Telegram refuses for the moment", () => {
 
     test("an answer to a pressed button is repeated", async () => {
         jest.useFakeTimers();
-        const user = createUser();
-        await sendMessage({ chat: privateChat(user), from: user, text: "/settings" });
+        const { owner: user } = await ownerInMenu([], { gif: false });
         telegram.fail("answerCallbackQuery", tooManyRequests(2));
 
-        const pressed = clickButton(telegram.lastBotMessage(user.id), "?", user);
+        const pressed = clickButton(telegram.lastBotMessage(user.id), "Спам і медіа", user);
         await settle();
         expect(attempts("answerCallbackQuery")).toBe(1);
         await pass(2);

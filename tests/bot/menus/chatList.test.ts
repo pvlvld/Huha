@@ -4,20 +4,17 @@ import {
     clickButton,
     createGroup,
     createUser,
+    findButton,
+    privateChat,
+    pressRaw,
     sendMessage,
+    shown,
     storedSettings,
     telegram,
 } from "../../support/bot";
-import {
-    alerts,
-    BACK,
-    demote,
-    label,
-    NOT_ADMIN_ANYMORE,
-    openMenu,
-    openSettings,
-    pressRaw,
-} from "./menuHelpers";
+import { alerts, demote, isOn, NOT_ADMIN_ANYMORE, openMenu, openSettings } from "./menuHelpers";
+
+const GIFS = "Видаляти ворожі гіфки";
 
 const chatButtons = (menu: Parameters<typeof buttons>[0]) =>
     buttons(menu)
@@ -43,57 +40,52 @@ describe("list of chats in /settings", () => {
 
         const menu = await openSettings(admin);
 
-        expect(menu.text).toBe("🇺🇦 Налаштування чатів.");
+        expect(shown(menu)).toStartWith("Ваші чати");
         expect(chatButtons(menu).sort()).toEqual(["Book club", "Chess club"]);
     });
 
     test("a user without chats gets a hint how to make a chat appear", async () => {
-        const user = createUser();
+        const menu = await openSettings(createUser());
 
-        const menu = await openSettings(user);
-        expect(chatButtons(menu)).toEqual(["Чатів не знайдено", "?"]);
-        await clickButton(menu, "?", user);
-
-        expect(alerts()).toHaveLength(1);
-        expect(alerts()[0]).toContain("впевніться, що він має права адміністратора");
-        expect(alerts()[0]).toEndWith("звертайтеся до @support_ok");
+        expect(chatButtons(menu)).toEqual([]);
+        expect(shown(menu)).toContain("Поки немає чатів, які ви можете налаштувати.");
+        expect(shown(menu)).toContain("Бот має бути в ньому адміністратором");
+        expect(shown(menu)).toContain("@support_ok");
     });
 
-    test("in a group the command shows a link to the private chat instead of the settings", async () => {
+    test("many chats are shown by pages", async () => {
         const owner = createUser();
-        const group = await createGroup({ owner, settings: { gif: false } });
+        const titles = Array.from({ length: 17 }, (_, i) => `Club ${i + 1}.`);
+        for (const title of titles) await createGroup({ title, owner, settings: { gif: false } });
 
-        await sendMessage({ chat: group, from: owner, text: "/settings" });
+        const menu = await openSettings(owner);
+        expect(chatButtons(menu)).toEqual([...titles.slice(0, 15), "Наступні ›"]);
+        await clickButton(menu, "Наступні ›", owner);
 
-        expect(buttons(telegram.lastBotMessage(group.id))).toEqual([["Налаштування"]]);
-        expect(telegram.payloads("sendMessage")).toHaveLength(1);
-        expect(
-            telegram.payloads("sendMessage")[0].reply_markup.inline_keyboard[0][0].url,
-        ).toStartWith("tg://resolve");
+        expect(chatButtons(menu)).toEqual([...titles.slice(15), "‹ Попередні"]);
+        await clickButton(menu, "‹ Попередні", owner);
+        expect(chatButtons(menu)).toContain("Club 1.");
     });
 });
 
 describe("opening a chat", () => {
-    test("shows the title and id of the chat and all sections", async () => {
+    test("shows the title of the chat, what the bot does there and all sections", async () => {
         const owner = createUser();
-        const group = await createGroup({ title: "Book club", owner, settings: { gif: false } });
+        await createGroup({ title: "Book club", owner, settings: { gif: false } });
 
         const menu = await openMenu(owner, "Book club");
 
-        expect(telegram.message(owner.id, menu.message_id)?.text).toBe(
-            `Налаштування: "Book club"\nid: ${group.id}`,
-        );
-        expect(buttons(menu).flat()).toEqual([
-            "російська",
-            "Попередження",
-            "CAS / Спам",
-            "Медіа",
-            "Запити на вступ",
-            "Ігнорування",
-            "Повільний режим",
-            "Копіювати налаштування",
-            "Скинути налаштування",
-            BACK,
+        expect(shown(menu)).toStartWith("Book club\nЗа російську видаляє і попереджає.");
+        expect(buttons(menu)).toEqual([
+            ["✓ Видаляти", "✓ Попереджати"],
+            ["Російська: помірно ›"],
+            ["Попередження: на 30 с ›"],
+            ["Спам і медіа: CAS, стікери ›"],
+            ["Повільний режим: вимкнено ›"],
+            ["Винятки: модератори ›"],
+            ["Запити на вступ: вручну ›"],
+            ["Копіювати чи скинути ›"],
+            ["‹ Чати"],
         ]);
     });
 
@@ -102,9 +94,8 @@ describe("opening a chat", () => {
         await createGroup({ title: "Book club", owner, settings: { gif: false } });
         const menu = await openMenu(owner, "Book club");
 
-        await clickButton(menu, BACK, owner);
+        await clickButton(menu, "‹ Чати", owner);
 
-        expect(telegram.message(owner.id, menu.message_id)?.text).toBe("Налаштування");
         expect(chatButtons(menu)).toEqual(["Book club"]);
     });
 
@@ -168,18 +159,18 @@ describe("access to the settings of an opened chat", () => {
         });
         await createGroup({ title: "Chess club", owner: formerAdmin, settings: { gif: false } });
         await sendMessage({ chat: group, from: formerAdmin, text: "Добрий день" }); // the bot now knows the admins
-        const menu = await openMenu(formerAdmin, "Book club", "Медіа");
+        const menu = await openMenu(formerAdmin, "Book club", "Спам і медіа");
         await demote(group, formerAdmin);
         telegram.clearCalls();
 
-        await clickButton(menu, "Гіфки", formerAdmin);
+        await clickButton(menu, GIFS, formerAdmin);
 
         expect(alerts()).toEqual([NOT_ADMIN_ANYMORE]);
         expect(await storedSettings(group)).toEqual({ stickers: false });
-        expect(telegram.message(formerAdmin.id, menu.message_id)?.text).toBe("Налаштування");
+        expect(shown(menu)).toStartWith("Ваші чати");
         expect(chatButtons(menu)).toEqual(["Chess club"]);
         await clickButton(menu, "Chess club", formerAdmin); // the redrawn list works
-        expect(label(menu, "Медіа")).toBeDefined();
+        expect(findButton(menu, "Спам і медіа")).toBeDefined();
     });
 
     test("a demoted admin loses access to an open menu even when the bot had not loaded the admins yet", async () => {
@@ -190,10 +181,10 @@ describe("access to the settings of an opened chat", () => {
             admins: [formerAdmin],
             settings: { stickers: false },
         });
-        const menu = await openMenu(formerAdmin, "Book club", "Медіа");
+        const menu = await openMenu(formerAdmin, "Book club", "Спам і медіа");
         await demote(group, formerAdmin);
 
-        await clickButton(menu, "Гіфки", formerAdmin);
+        await clickButton(menu, GIFS, formerAdmin);
 
         expect(alerts()).toEqual([NOT_ADMIN_ANYMORE]);
         expect(await storedSettings(group)).toEqual({ stickers: false });
@@ -207,54 +198,82 @@ describe("access to the settings of an opened chat", () => {
             owner: createUser(),
             settings: { stickers: false },
         });
-        const menu = await openMenu(intruder, "Own chat", "Медіа");
-        const current = telegram.message(intruder.id, menu.message_id)!;
-        const button = current
-            .reply_markup!.inline_keyboard.flat()
-            .find((b) => b.text.startsWith("Гіфки"))!;
-
-        const forged = {
-            ...current,
-            text: `Налаштування: "Book club"\nid: ${victim.id}`,
-        } as typeof menu;
-        await pressRaw(forged, (button as { callback_data: string }).callback_data, intruder);
+        const menu = await openMenu(intruder, "Own chat", "Спам і медіа");
+        const data = findButton(menu, GIFS)!.data!.replace(/-\d+/, String(victim.id));
+        await pressRaw(menu, data, intruder);
 
         expect(alerts()).toEqual([NOT_ADMIN_ANYMORE]);
         expect(await storedSettings(victim)).toEqual({ stickers: false });
     });
 
-    test("a press on an outdated copy of the menu refreshes it instead of switching the setting back", async () => {
+    test("a press on an outdated copy of the menu never switches the setting back", async () => {
         const owner = createUser();
         const group = await createGroup({
             title: "Book club",
             owner,
             settings: { stickers: false },
         });
-        const first = await openMenu(owner, "Book club", "Медіа");
-        const second = await openMenu(owner, "Book club", "Медіа");
-        await clickButton(first, "Гіфки", owner);
-        expect(buttons(second)[1][0]).toBe("Гіфки 🟢");
+        const first = await openMenu(owner, "Book club", "Спам і медіа");
+        const second = await openMenu(owner, "Book club", "Спам і медіа");
+        await clickButton(first, GIFS, owner);
+        expect(isOn(second, GIFS)).toBe(true);
 
-        await clickButton(second, "Гіфки", owner);
+        await clickButton(second, GIFS, owner);
 
-        expect(buttons(second)[1][0]).toBe("Гіфки 🔴");
+        expect(isOn(second, GIFS)).toBe(false);
         expect(await storedSettings(group)).toMatchObject({ gif: false });
     });
 
-    // The data of the "Book club" button as sent while the menu also had a donation button. The menu plugin
-    // hashes the whole layout into it.
-    test("a press on a copy of the menu from an older layout redraws it", async () => {
+    test("a button of the menu the bot had before opens the new one", async () => {
         const owner = createUser();
         await createGroup({ title: "Book club", owner, settings: {} });
-        const menu = await openSettings(owner);
+        const old = await sendMessage({ chat: privateChat(owner), from: owner, text: "old menu" });
         telegram.clearCalls();
 
-        await pressRaw(menu, "settings-main/0/0//h\uFFFDCw4", owner);
+        await pressRaw(old, "settings-main/0/0//h\uFFFDCw4", owner);
 
-        expect(telegram.calls("editMessageReplyMarkup")).toHaveLength(1);
-        expect(telegram.calls("editMessageText")).toEqual([]);
-        await clickButton(menu, "Book club", owner);
-        expect(telegram.lastBotMessage(owner.id).text).toContain('Налаштування: "Book club"');
+        expect(chatButtons(old)).toEqual(["Book club"]);
+        expect(telegram.calls("answerCallbackQuery")).toHaveLength(1);
+    });
+
+    // For a message older than 48 hours Telegram sends only its id and chat with a button press.
+    test("a button of an old message still works", async () => {
+        const owner = createUser();
+        const group = await createGroup({
+            title: "Book club",
+            owner,
+            settings: { stickers: false },
+        });
+        const menu = await openMenu(owner, "Book club", "Спам і медіа");
+        const { data } = findButton(menu, GIFS)!;
+
+        const inaccessible = { message_id: menu.message_id, chat: menu.chat, date: 0 };
+        await pressRaw(inaccessible as typeof menu, data!, owner);
+
+        expect(isOn(menu, GIFS)).toBe(false);
+        expect(await storedSettings(group)).toMatchObject({ gif: false });
+    });
+
+    test.each([
+        "s.spam:zz=1",
+        "s.spam:mg=2",
+        "s.spam:mg",
+        "s.spam:xm=kill",
+        "s.spam:tm=-5",
+        "s.nowhere:mg=no",
+        "act.spam:explode",
+        "act.spam:type:everything",
+        "act.spam:close",
+        "go:constructor",
+    ])("made-up data (%p) changes nothing", async (data) => {
+        const owner = createUser();
+        const group = await createGroup({ title: "Book club", owner, settings: { gif: false } });
+        const menu = await openMenu(owner, "Book club");
+
+        await pressRaw(menu, `st:${group.id}/${data}`, owner);
+
+        expect(await storedSettings(group)).toEqual({ gif: false });
+        expect(telegram.calls("answerCallbackQuery")).toHaveLength(1);
     });
 
     test("two open menus change only their own chat", async () => {
@@ -269,10 +288,10 @@ describe("access to the settings of an opened chat", () => {
             owner,
             settings: { stickers: false },
         });
-        const booksMenu = await openMenu(owner, "Book club", "Медіа");
-        await openMenu(owner, "Chess club", "Медіа");
+        const booksMenu = await openMenu(owner, "Book club", "Спам і медіа");
+        await openMenu(owner, "Chess club", "Спам і медіа");
 
-        await clickButton(booksMenu, "Гіфки", owner);
+        await clickButton(booksMenu, GIFS, owner);
 
         expect(await storedSettings(books)).toMatchObject({ gif: false });
         expect((await storedSettings(chess))?.gif).toBeUndefined();

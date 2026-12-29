@@ -34,7 +34,7 @@ The bot speaks Ukrainian. In a group where it is an admin with the rights to del
 - enforces a slow mode with any delay up to a week;
 - approves or declines join requests by the applicant's interface language (off by default).
 
-Each chat has its own settings, changed through inline menus in a private chat with the bot: filter strictness,
+Each chat has its own settings, changed through a menu right in the chat, visible only to the admin who opened it, or in a private chat with the bot: filter strictness,
 exceptions, warning texts, punishments, who is exempt. Admins and forwarded messages are left alone by default.
 Settings can be copied between chats. The settings menu lists supergroups only, not basic groups.
 
@@ -145,7 +145,7 @@ as user 1000, which must be able to write to `data/`: `!t` and `!rs` save there.
 
 | Who         | Command                      | What it does                                                         |
 | ----------- | ---------------------------- | -------------------------------------------------------------------- |
-| anyone      | `/settings`, `/start`        | Settings menu in private; in a group, a button leading there         |
+| anyone      | `/settings`, `/start`        | Settings menu; in a group, only the admin who asked sees it          |
 | anyone      | `/uatg`                      | Link that switches Telegram's interface to Ukrainian                 |
 | anyone      | `!мова`                      | Interface language of the replied user, or your own                  |
 | anyone      | `,kz`, `cerf` (reply)        | Retypes a message written with the English keyboard layout           |

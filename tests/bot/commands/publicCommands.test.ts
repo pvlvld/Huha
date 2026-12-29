@@ -1,11 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import {
     botOwner,
-    buttons,
     createGroup,
     createUser,
+    findButton,
     privateChat,
     sendMessage,
+    shown,
     storedSettings,
     telegram,
 } from "../../support/bot";
@@ -20,10 +21,10 @@ describe("/settings and /start", () => {
         const user = createUser();
         await sendMessage({ chat: privateChat(user), from: user, text });
 
-        const [message, ...rest] = telegram.payloads("sendMessage");
+        const [message, ...rest] = telegram.payloads("sendRichMessage");
         expect(rest).toEqual([]);
-        expect(message).toMatchObject({ chat_id: user.id, text: "🇺🇦 Налаштування чатів." });
-        expect(message.reply_markup.inline_keyboard.flat().length).toBeGreaterThan(0);
+        expect(message.chat_id).toBe(user.id);
+        expect(message.rich_message.html).toContain("Ваші чати");
     });
 
     test.each(["/settings", "/start"])(
@@ -34,9 +35,14 @@ describe("/settings and /start", () => {
 
             const [message, ...rest] = telegram.payloads("sendMessage");
             expect(rest).toEqual([]);
-            expect(message.text).toStartWith("Налаштування доступні в [діалозі з ботом.]");
+            expect(message.text).toStartWith("Налаштування доступні в діалозі з ботом.");
             expect(message.reply_markup.inline_keyboard).toEqual([
-                [{ text: "Налаштування", url: "tg://resolve?domain=test_cleaner_bot" }],
+                [
+                    {
+                        text: "Налаштування",
+                        url: `https://t.me/test_cleaner_bot?start=home_${-group.id}`,
+                    },
+                ],
             ]);
         },
     );
@@ -99,17 +105,16 @@ describe("/start, /settings and /uatg with extra text in a group", () => {
     test("a deep-link payload in a private chat still opens the menu", async () => {
         const user = createUser();
         await sendMessage({ chat: privateChat(user), from: user, text: "/start settings" });
-        expect(textsTo(user)).toEqual(["🇺🇦 Налаштування чатів."]);
+        expect(shown(telegram.lastBotMessage(user.id))).toStartWith("Ваші чати");
     });
 });
 
 test("the menu links are built from the bot's own username", async () => {
     const user = createUser();
     await sendMessage({ chat: privateChat(user), from: user, text: "/settings" });
-    const urls = buttons(telegram.lastBotMessage(user.id)).flat();
-    expect(urls).toContain("Додати бота в чат");
-    const [message] = telegram.payloads("sendMessage");
-    expect(JSON.stringify(message.reply_markup)).toContain("t.me/test_cleaner_bot?startgroup");
+    expect(findButton(telegram.lastBotMessage(user.id), "Додати бота в чат")?.url).toStartWith(
+        "https://t.me/test_cleaner_bot?startgroup&admin=",
+    );
 });
 
 describe("/uatg", () => {

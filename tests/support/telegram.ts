@@ -3,12 +3,14 @@ import { fault } from "./faults";
 import { parseFormatted } from "./formatting";
 import { services } from "./mode";
 import { serveTelegram } from "./network";
+import { richHtmlProblem } from "./richHtml";
 
 /**
  * A small fake Telegram server. It answers the HTTP requests grammY makes, so everything above the wire
  * (plugins, API transformers, auto-retry, error classes) is the real code.
  *
  * Formatted and over-long texts are refused as Telegram would refuse them.
+ * A rich message keeps its HTML in `rich_html`, which Telegram does not have: `buttons` and `shown` read it.
  *
  * It is not a full simulation: banning or restricting a user is recorded as a call but does not change
  * the member list, and message text is kept as sent, with its Markdown or HTML markup.
@@ -41,8 +43,13 @@ export const BOT_USER = {
     username: "test_cleaner_bot",
 } as const;
 
+/** A message of the fake server. A hidden (ephemeral) one has the id 0 and an id of its own. */
+export type IStoredMessage = Message & { rich_html?: string };
+
 const chats = new Map<number, ITestChat>();
-const messages = new Map<string, Message>();
+const messages = new Map<string, IStoredMessage>();
+const hiddenKey = (chatId: unknown, userId: unknown, id: unknown) =>
+    `${chatId}:${userId}:hidden:${id}`;
 const calls: IApiCall[] = [];
 const failures = new Map<
     string,
@@ -74,11 +81,27 @@ export const telegram = {
         failures.set(method, { error, times, chatId });
     },
     /** The current state of a message, after all edits. Undefined when it was deleted. */
-    message: (chatId: number, messageId: number): Message | undefined =>
+    message: (chatId: number, messageId: number): IStoredMessage | undefined =>
         messages.get(`${chatId}:${messageId}`),
-    lastBotMessage(chatId: number): Message {
+    /** `message`, for a hidden message too. */
+    current: (message: Message): IStoredMessage | undefined =>
+        "ephemeral_message_id" in message
+            ? messages.get(
+                  hiddenKey(
+                      message.chat.id,
+                      message.receiver_user?.id,
+                      message.ephemeral_message_id,
+                  ),
+              )
+            : telegram.message(message.chat.id, message.message_id),
+    /** The last message in the chat that only this user sees. */
+    lastHiddenMessage: (chatId: number, userId: number): IStoredMessage | undefined =>
+        [...messages.values()].findLast(
+            (m) => m.chat.id === chatId && "receiver_user" in m && m.receiver_user?.id === userId,
+        ),
+    lastBotMessage(chatId: number): IStoredMessage {
         const found = [...messages.values()].findLast(
-            (m) => m.chat.id === chatId && m.from?.id === BOT_USER.id,
+            (m) => m.chat.id === chatId && m.from?.id === BOT_USER.id && !("receiver_user" in m),
         );
         if (!found) throw new Error(`The bot has no message in chat ${chatId}`);
         return found;
@@ -130,6 +153,49 @@ function checkText({ text, caption, parse_mode }: IPayload) {
     }
 }
 
+/** A broken screen is a bug of the bot, never something a test wants: hence a fault and not only a refusal. */
+function checkRich({ rich_message }: IPayload) {
+    if (!rich_message) return;
+    const problem = richHtmlProblem(rich_message.html);
+    if (!problem) return;
+    fault(`A broken rich message: ${problem}`);
+    throw new ApiFailure({ code: 400, description: `Bad Request: ${problem}` });
+}
+
+function sendRichMessage(payload: IPayload): Message {
+    checkRich(payload);
+    const { rich_message, ephemeral_message_parameters: hidden, ...rest } = payload;
+    if (!hidden) {
+        const message = { ...sendMessage(rest), rich_html: rich_message.html } as IStoredMessage;
+        telegram.storeMessage(message);
+        return message;
+    }
+    const chat = chatById(payload.chat_id);
+    if (chat.members.get(BOT_USER.id)?.status !== "administrator")
+        throw new ApiFailure({ code: 400, description: "Bad Request: not enough rights" });
+    const receiver = chat.members.get(hidden.receiver_user_id);
+    if (!receiver) throw new ApiFailure({ code: 400, description: "Bad Request: user not found" });
+    const message = {
+        message_id: 0,
+        ephemeral_message_id: nextId(),
+        receiver_user: receiver.user,
+        date: Math.floor(Date.now() / 1000),
+        chat: chat.info,
+        from: BOT_USER,
+        rich_html: rich_message.html,
+    } as unknown as IStoredMessage & { ephemeral_message_id: number };
+    messages.set(hiddenKey(chat.info.id, receiver.user.id, message.ephemeral_message_id), message);
+    return message;
+}
+
+function hiddenMessage({ chat_id, receiver_user_id, ephemeral_message_id }: IPayload) {
+    const key = hiddenKey(chat_id, receiver_user_id, ephemeral_message_id);
+    const message = messages.get(key);
+    if (!message)
+        throw new ApiFailure({ code: 400, description: "Bad Request: message not found" });
+    return { key, message };
+}
+
 function sendMessage(payload: IPayload): Message {
     const chat = chatById(payload.chat_id);
     const { text, caption, reply_markup } = payload;
@@ -153,11 +219,19 @@ function editMessage(payload: IPayload): Message {
         throw new ApiFailure({ code: 400, description: "Bad Request: message to edit not found" });
     const { text, caption, reply_markup } = payload;
     checkText(payload);
+    checkRich(payload);
+    const rich_html = payload.rich_message?.html;
+    if (rich_html !== undefined && rich_html === message.rich_html)
+        throw new ApiFailure({
+            code: 400,
+            description: "Bad Request: message is not modified",
+        });
     // Like Telegram, an edit without reply_markup removes the keyboard.
     const edited = {
         ...message,
         ...(text !== undefined && { text }),
         ...(caption !== undefined && { caption }),
+        ...(rich_html !== undefined && { rich_html, text: undefined }),
         reply_markup,
     };
     telegram.storeMessage(edited as Message);
@@ -184,6 +258,19 @@ const methods: Record<string, (payload: IPayload) => unknown> = {
             user: { id: Number(user_id), is_bot: false, first_name: "Stranger" },
         },
     sendMessage,
+    sendRichMessage,
+    editEphemeralMessageText: (payload) => {
+        checkRich(payload);
+        const { key, message } = hiddenMessage(payload);
+        if (message.rich_html === payload.rich_message.html)
+            throw new ApiFailure({
+                code: 400,
+                description: "Bad Request: message is not modified",
+            });
+        messages.set(key, { ...message, rich_html: payload.rich_message.html });
+        return true;
+    },
+    deleteEphemeralMessage: (payload) => messages.delete(hiddenMessage(payload).key),
     sendPhoto: sendMessage,
     sendMediaGroup: (payload) =>
         payload.media.map((item: object) => sendMessage({ chat_id: payload.chat_id, ...item })),

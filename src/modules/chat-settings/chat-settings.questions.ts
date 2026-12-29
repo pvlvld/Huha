@@ -3,7 +3,6 @@
  */
 import { createConversation } from "@grammyjs/conversations";
 import { type Api, GrammyError } from "grammy";
-import moment from "moment";
 import type { MyContext, MyConversation } from "../../core/context";
 import { logger } from "../../core/logger";
 import {
@@ -12,8 +11,11 @@ import {
     updateChatSettingsParam,
 } from "./chat-settings.service";
 import { answered } from "./chat-settings.texts";
+import type { ChatSettings } from "./chat-settings.types";
 import { insertMessageTemplate } from "./message-template.service";
-import { clamp } from "./clamp";
+import { allowed } from "./menu/change";
+import { type ScreenId, span } from "./menu/screens";
+import { asRichMessage, renderChatScreen } from "./menu/view";
 import { refuseSettings } from "./settings-access.service";
 
 export type QuestionId =
@@ -68,27 +70,52 @@ const numberAs = (allow: (number: number) => number) => (text: string | undefine
     return Number.isNaN(number) ? undefined : allow(number);
 };
 
-// Telegram restricts forever when the term is under 30 seconds or over 366 days, which is stored as 0.
-// https://core.telegram.org/bots/api#restrictchatmember
-const restrictionTime = numberAs((seconds) => (seconds > 29 && seconds <= 31622400 ? seconds : 0));
-
-const WEEK_IN_MINUTES = 7 * 24 * 60;
-
 /** `api` is the bot's own, not `ctx.api`: the plugin would record and replay the calls of the latter. */
 export function createQuestions(api: Api) {
-    const punishmentTime = (id: QuestionId, key: "ru_restrict_time" | "media_restrict_time") =>
-        question(id, restrictionTime, async ({ value, chat_id, admin_id, ctx }) => {
-            await updateChatSettingsParam(api, chat_id, { [key]: value }, admin_id);
-            ctx.reply(answered.punishmentTime(value), { parse_mode: "Markdown" }).catch((e) =>
-                logger.error(e),
+    /** Shows where the value went, so that nobody has to look for the menu again. */
+    const showScreen = async (
+        { ctx, chat_id }: IAnswer<unknown>,
+        screen: ScreenId,
+        saved?: string,
+    ) => {
+        const { me } = ctx;
+        const admin_id = ctx.chat!.id;
+        const html = await renderChatScreen(
+            { api, me, admin_id, chat_id: Number(chat_id), inPrivate: true },
+            screen,
+        );
+        await ctx.replyWithRichMessage(
+            asRichMessage((saved ? `<p>${answered.saved(saved)}</p>` : "") + html),
+        );
+    };
+
+    const numberQuestion = <K extends keyof typeof allowed>(
+        id: QuestionId,
+        key: K,
+        screen: ScreenId,
+        show: (value: number) => string,
+        /** What the typed value makes no sense without. */
+        together: (value: number) => Partial<ChatSettings> = () => ({}),
+    ) =>
+        question(id, numberAs(allowed[key]), async (answer) => {
+            const { value, chat_id, admin_id } = answer;
+            await updateChatSettingsParam(
+                api,
+                chat_id,
+                { [key]: value, ...together(value) },
+                admin_id,
             );
+            if (key === "slow_mode_minutes")
+                liftSlowModeRestrictions(chat_id).catch((e) => logger.error(e));
+            await showScreen(answer, screen, show(value)).catch((e) => logger.error(e));
         });
 
     return [
         question(
             "askAndSetUserInputReply",
             (text) => text || undefined,
-            async ({ value: reply, chat_id, admin_id, ctx }) => {
+            async (answer) => {
+                const { value: reply, chat_id, admin_id, ctx } = answer;
                 const settings = await getChatSettings(api, chat_id);
 
                 if (reply.length > settings.reply_max_length) {
@@ -141,39 +168,34 @@ export function createQuestions(api: Api) {
                             .catch(() => {});
                     }
                     ctx.reply(limitReached).catch((e) => logger.error(e));
+                    return;
                 }
+                await showScreen(answer, "texts").catch((e) => logger.error(e));
             },
         ),
-        question(
-            "askAndSetUserInputTtl",
-            numberAs((seconds) => clamp(seconds, 5, 1800)),
-            async ({ value, chat_id, admin_id, ctx }) => {
-                await updateChatSettingsParam(api, chat_id, { reply_ttl: value }, admin_id);
-                ctx.reply(answered.ttl(value), { parse_mode: "MarkdownV2" }).catch(() => {});
-            },
-        ),
-        question(
+        numberQuestion("askAndSetUserInputTtl", "reply_ttl", "warn", span, () => ({
+            reply_remove: true,
+        })),
+        numberQuestion(
             "askAndSetUserInputThreshold",
-            numberAs((percent) => clamp(percent, 1, 100)),
-            async ({ value, chat_id, admin_id, ctx }) => {
-                await updateChatSettingsParam(api, chat_id, { ru_threshold: value }, admin_id);
-                ctx.reply(answered.threshold(value), { parse_mode: "MarkdownV2" }).catch(() => {});
-            },
+            "ru_threshold",
+            "ru",
+            (percent) => `${percent}%`,
+            () => ({ ru_threshold_type: "percent" }),
         ),
-        punishmentTime("askAndSetUserInputMediaRestrictionTime", "media_restrict_time"),
-        punishmentTime("askAndSetUserInputRuRestrictionTime", "ru_restrict_time"),
-        question(
+        numberQuestion(
+            "askAndSetUserInputMediaRestrictionTime",
+            "media_restrict_time",
+            "spam",
+            span,
+        ),
+        numberQuestion("askAndSetUserInputRuRestrictionTime", "ru_restrict_time", "ru", span),
+        numberQuestion(
             "askAndSetChatSlowMode",
-            numberAs((minutes) => clamp(minutes, 0, WEEK_IN_MINUTES)),
-            async ({ value, chat_id, admin_id, ctx }) => {
-                await updateChatSettingsParam(api, chat_id, { slow_mode_minutes: value }, admin_id);
-                moment.locale("uk");
-                const text = value
-                    ? answered.slowMode(moment.duration(value, "minutes").humanize())
-                    : answered.slowModeOff;
-                ctx.reply(text, { parse_mode: "Markdown" }).catch((e) => logger.error(e));
-                liftSlowModeRestrictions(chat_id).catch((e) => logger.error(e));
-            },
+            "slow_mode_minutes",
+            "slow",
+            (minutes) => (minutes ? span(minutes * 60) : answered.slowModeOff),
+            (minutes) => ({ slow_mode: minutes > 0 }),
         ),
     ];
 }

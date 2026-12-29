@@ -113,7 +113,7 @@ async function saveChatSettings(
     // Must be read before the cache gets the new settings.
     const old = await getChatSettings(api, chat.id);
     // Compared as JSON because of the reply_msg list.
-    const changed = (Object.keys(settings) as (keyof ChatSettings)[]).find(
+    const changed = (Object.keys(settings) as (keyof ChatSettings)[]).filter(
         (key) => JSON.stringify(settings[key]) !== JSON.stringify(old[key]),
     );
 
@@ -121,10 +121,15 @@ async function saveChatSettings(
     // Awaited, so that the writes of one chat reach the database in order.
     await saveGroup(api, chat, own).catch((e) => logger.error(e));
 
-    if (!admin_id || !changed) return;
+    if (!admin_id || !changed.length) return;
 
     await notifyOwner(api, chat.id, Number(admin_id), (admin_name) =>
-        ownerNotice.changed(Number(admin_id), admin_name, chat.name, changed, settings[changed]),
+        ownerNotice.changed(
+            Number(admin_id),
+            admin_name,
+            chat.name,
+            changed.map((key) => [key, settings[key]]),
+        ),
     );
 }
 

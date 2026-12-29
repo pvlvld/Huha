@@ -96,9 +96,9 @@ test("the owner opens the settings of a chat", async () => {
 
     await sendMessage({ chat: privateChat(owner), from: owner, text: "/settings" });
     const menu = telegram.lastBotMessage(owner.id);
-    await clickButton(menu, "Book club", owner); // exact label, or the start of it
+    await clickButton(menu, "Book club", owner); // the label or its start, without the ✓
 
-    expect(buttons(menu).flat()).toContain("🔙 Назад"); // always the current state, after edits
+    expect(buttons(menu).flat()).toContain("‹ Чати"); // always the current state, after edits
 });
 ```
 

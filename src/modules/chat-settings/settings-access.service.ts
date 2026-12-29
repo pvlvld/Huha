@@ -16,11 +16,6 @@ export async function getAdminGroups(admin_id: bigint) {
     return convertGroupsToAdminGroups(groups);
 }
 
-/** Chats left out of the list because the user is an admin there without the needed rights. */
-export async function hasGroupsWithoutRights(admin_id: bigint): Promise<boolean> {
-    return (await dbAdmin.getAdminGroups(admin_id)).some((group) => !mayConfigure(admin_id, group));
-}
-
 /** Asks Telegram. Returns why the user may not open the settings of the chat, or nothing if they may. */
 export async function verifyGroupAdmin(
     api: Api,

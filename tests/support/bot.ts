@@ -3,7 +3,6 @@ import type {
     CallbackQuery,
     Chat,
     ChatAdministratorRights,
-    InlineKeyboardButton,
     Message,
     MessageEntity,
     Update,
@@ -13,7 +12,16 @@ import { createApp } from "../../src/app";
 import prisma from "../../src/infra/prisma";
 import type { ChatSettings } from "../../src/modules/chat-settings/chat-settings.types";
 import { OWNER_ID, TEST_ENV } from "./env";
-import { administrator, BOT_USER, creator, member, nextId, telegram } from "./telegram";
+import { richButtons, richText } from "./richHtml";
+import {
+    administrator,
+    BOT_USER,
+    creator,
+    type IStoredMessage,
+    member,
+    nextId,
+    telegram,
+} from "./telegram";
 
 export const bot = createApp({ token: TEST_ENV.BOT_TOKEN });
 export { telegram };
@@ -185,34 +193,65 @@ export async function editMessage(message: Message, changes: Partial<Message>): 
     await sendUpdate({ edited_message: structuredClone(edited) } as Partial<Update>);
 }
 
-/** Labels of a message's inline keyboard, row by row, after all edits. */
+/** Labels of a message's buttons, row by row, after all edits. */
 export function buttons(message: Message): string[][] {
     return keyboard(message).map((row) => row.map((button) => button.text));
 }
 
-function keyboard(message: Message): InlineKeyboardButton[][] {
-    return (
-        telegram.message(message.chat.id, message.message_id)?.reply_markup?.inline_keyboard ?? []
+/** What a rich message says now, without its buttons. */
+export const shown = (message: Message): string =>
+    richText(telegram.current(message)?.rich_html ?? "");
+
+export interface IButton {
+    text: string;
+    data?: string;
+    url?: string;
+    style?: string;
+}
+
+export function keyboard(message: Message): IButton[][] {
+    const current = telegram.current(message);
+    if (current?.rich_html !== undefined) return richButtons(current.rich_html);
+    return (current?.reply_markup?.inline_keyboard ?? []).map((row) =>
+        row.map((button) => ({
+            text: button.text,
+            data: "callback_data" in button ? button.callback_data : undefined,
+            url: "url" in button ? button.url : undefined,
+        })),
     );
 }
 
-/** Presses the button whose label is or starts with `label`, on the current state of the message. */
-export async function clickButton(message: Message, label: string, from: User): Promise<void> {
+/** The button with this label, or the first one that starts with it. The state mark in front does not count. */
+export function findButton(message: Message, label: string): IButton | undefined {
     const all = keyboard(message).flat();
-    const button = all.find((b) => b.text === label) ?? all.find((b) => b.text.startsWith(label));
-    if (!button || !("callback_data" in button)) {
+    const bare = (button: IButton) => button.text.replace(/^[✓✗] /, "");
+    return (
+        all.find((b) => b.text === label) ??
+        all.find((b) => bare(b) === label) ??
+        all.find((b) => bare(b).startsWith(label))
+    );
+}
+
+/** Presses a button, see `findButton`, on the current state of the message. */
+export async function clickButton(message: Message, label: string, from: User): Promise<void> {
+    const button = findButton(message, label);
+    if (button?.data === undefined)
         throw new Error(
-            `No clickable button "${label}". Buttons: ${all.map((b) => b.text).join(" | ")}`,
+            `No clickable button "${label}". Buttons: ${buttons(message).flat().join(" | ")}`,
         );
-    }
-    const current = structuredClone(telegram.message(message.chat.id, message.message_id)!);
+    await pressRaw(telegram.current(message)!, button.data, from);
+}
+
+/** Delivers a button press with an explicit message and data, for messages that are not in their latest state. */
+export async function pressRaw(message: Message, data: string, from: User): Promise<void> {
+    const { rich_html, ...delivered } = structuredClone(message) as IStoredMessage;
     await sendUpdate({
         callback_query: {
             id: String(nextId()),
             from: { ...from },
             chat_instance: "test",
-            message: current,
-            data: button.callback_data,
+            message: delivered,
+            data,
         } as CallbackQuery,
     });
 }

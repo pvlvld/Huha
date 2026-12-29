@@ -11,10 +11,11 @@ import {
     creator,
     type IGroup,
     sendMessage,
+    pressRaw,
     telegram,
 } from "../../support/bot";
 import { db } from "../../support/fakePrisma";
-import { alerts, pressRaw } from "./menuHelpers";
+import { alerts } from "./menuHelpers";
 
 type IGroupOptions = NonNullable<Parameters<typeof createGroup>[0]>;
 

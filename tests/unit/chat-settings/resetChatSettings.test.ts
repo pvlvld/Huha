@@ -19,7 +19,8 @@ test("resetting a chat brings every setting back to its default", async () => {
     await sendMessage({ chat: privateChat(owner), from: owner, text: "/settings" });
     const menu = telegram.lastBotMessage(owner.id);
     await clickButton(menu, "Book club", owner);
-    await clickButton(menu, "Скинути налаштування", owner);
+    for (const button of ["Копіювати чи скинути", "Скинути все", "Скинути"])
+        await clickButton(menu, button, owner);
 
     const { reply_msg, ...rest } = (await storedSettings(chat))!;
     expect(rest).toEqual({});

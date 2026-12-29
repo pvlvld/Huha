@@ -9,6 +9,7 @@ import {
     member,
     privateChat,
     sendMessage,
+    shown,
     telegram,
 } from "../../support/bot";
 import { db } from "../../support/fakePrisma";
@@ -49,7 +50,7 @@ describe("the rights of the bot change", () => {
         const menu = await openChatSettings(owner, "Book club");
 
         expect(telegram.payloads("answerCallbackQuery")).not.toContainEqual(NEEDS_ADMIN);
-        expect(telegram.message(owner.id, menu.message_id)?.text).toContain(String(group.id));
+        expect(shown(menu)).toStartWith("Book club");
     });
 
     test("settings are refused as soon as the bot is demoted", async () => {

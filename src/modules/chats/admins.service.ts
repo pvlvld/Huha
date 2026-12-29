@@ -78,8 +78,15 @@ function createChatAdmins(describeChat: (api: Api, chat_id: bigint) => Promise<I
 const chatAdmins = createChatAdmins((api, chat_id) => chatSettings.describeChat(api, chat_id));
 export const { getChatAdmins, getChatOwner } = chatAdmins;
 
-/** Re-fetch admins from the API, at most once per minute per chat. Returns false if throttled or failed. */
-export async function refreshChatAdmins(api: Api, chat_id: bigint): Promise<boolean> {
+/**
+ * Re-fetch admins from the API, at most once per minute per chat. Returns false if throttled or failed.
+ * `untilStored` waits for the database too, which the settings menu asks. A pressed button should not wait for it.
+ */
+export async function refreshChatAdmins(
+    api: Api,
+    chat_id: bigint,
+    untilStored = false,
+): Promise<boolean> {
     const key = chat_id.toString();
     if (adminsRefreshThrottle.has(key)) return false;
     adminsRefreshThrottle.set(key, true);
@@ -88,11 +95,11 @@ export async function refreshChatAdmins(api: Api, chat_id: bigint): Promise<bool
     if (!admins) return false;
 
     CACHE.chat.admins.set(chat_id, admins);
-    // The settings menus ask the database. Not awaited: a pressed button is waiting for this answer.
-    chatAdmins
+    const stored = chatAdmins
         .upsertAdminsToDb(api, admins, chat_id)
         .then(() => removeFormerAdmins(chat_id))
         .catch((e) => logger.error(e));
+    if (untilStored) await stored;
     return true;
 }
 

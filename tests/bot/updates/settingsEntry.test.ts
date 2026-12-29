@@ -8,6 +8,7 @@ import {
     member,
     privateChat,
     sendMessage,
+    shown,
     telegram,
 } from "../../support/bot";
 import { db } from "../../support/fakePrisma";
@@ -95,8 +96,6 @@ describe("rights are verified with Telegram when a chat is opened", () => {
         expect(buttons(menu).flat()).toContain("Own chat");
 
         await clickButton(menu, "Own chat", user);
-        expect(telegram.message(user.id, menu.message_id)?.text).toContain(
-            'Налаштування: "Own chat"',
-        );
+        expect(shown(menu)).toStartWith("Own chat");
     });
 });

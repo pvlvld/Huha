@@ -77,7 +77,7 @@ describe("messages that were sent while the bot was not running", () => {
         setSystemTime(new Date((NOW + 24 * 3600) * 1000));
         await clickButton(menu, "Book club", owner);
 
-        expect(buttons(menu).flat()).toContain("🔙 Назад");
+        expect(buttons(menu).flat()).toContain("‹ Чати");
     });
 
     test("role changes are not messages and always count", async () => {

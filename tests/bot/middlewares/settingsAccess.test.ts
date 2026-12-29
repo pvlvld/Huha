@@ -7,13 +7,14 @@ import {
     createGroup,
     createUser,
     member,
+    findButton,
+    pressRaw,
     privateChat,
     sendMessage,
     storedSettings,
     telegram,
 } from "../../support/bot";
 import { breakDatabase } from "../../support/fakePrisma";
-import { pressRaw } from "../menus/menuHelpers";
 import { changeMember } from "../updates/content";
 
 const REFUSAL = expect.objectContaining({
@@ -46,16 +47,14 @@ describe("buttons inside the settings of a chat", () => {
         await changeMember(group, owner, administrator(admin), member(admin));
 
         const stale = structuredClone(telegram.message(admin.id, menu.message_id)!);
-        const toggle = stale
-            .reply_markup!.inline_keyboard.flat()
-            .find((button) => button.text.startsWith("Повільний режим"))!;
+        const { data } = findButton(menu, "5 хв")!;
 
-        await clickButton(menu, "Повільний режим", admin);
-        await pressRaw(stale, (toggle as { callback_data: string }).callback_data, admin);
+        await clickButton(menu, "5 хв", admin);
+        await pressRaw(stale, data!, admin);
 
         expect(telegram.payloads("answerCallbackQuery")).toEqual([REFUSAL, REFUSAL]);
         expect(await storedSettings(group)).toEqual(SETTINGS);
-        expect(buttons(menu).flat()).not.toContain("Повільний режим: Вимкнено");
+        expect(buttons(menu).flat()).not.toContain("5 хв");
     });
 
     test("a click of a former admin changes nothing even if Telegram refuses the alert", async () => {
@@ -74,7 +73,7 @@ describe("buttons inside the settings of a chat", () => {
             description: "Bad Request: query is too old",
         });
 
-        await clickButton(menu, "Повільний режим", admin);
+        await clickButton(menu, "5 хв", admin);
 
         expect(telegram.calls("answerCallbackQuery")).toHaveLength(1);
         expect(await storedSettings(group)).toEqual(SETTINGS);
@@ -85,7 +84,7 @@ describe("buttons inside the settings of a chat", () => {
         const group = await createGroup({ title: "Book club", owner, settings: SETTINGS });
         const menu = await openSlowModePage(owner, "Book club");
 
-        await clickButton(menu, "Повільний режим", owner);
+        await clickButton(menu, "5 хв", owner);
 
         expect(await storedSettings(group)).toMatchObject({ slow_mode: true });
         expect(telegram.calls("getChatMember")).toEqual([]);
@@ -98,7 +97,7 @@ describe("buttons inside the settings of a chat", () => {
         const menu = await openSlowModePage(owner, "Book club");
         breakDatabase();
 
-        await clickButton(menu, "Повільний режим", owner);
+        await clickButton(menu, "5 хв", owner);
 
         expect(telegram.payloads("answerCallbackQuery")).toEqual([REFUSAL]);
     });

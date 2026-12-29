@@ -5,6 +5,7 @@ import { Context, MiddlewareFn } from "grammy";
 
 const METHODS = new Set([
     "sendMessage",
+    "sendRichMessage",
     "sendPhoto",
     "sendVideo",
     "sendAnimation",

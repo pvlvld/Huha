@@ -1,10 +1,11 @@
-import type { NextFunction } from "grammy";
+import { type CommandContext, InlineKeyboard, type NextFunction } from "grammy";
+import { hasExtraText } from "../../core/commands";
 import type { MyContext, MyGroupContext } from "../../core/context";
 import { parseCmdArgs } from "../../core/parse-cmd-args";
 import { isOwner } from "../../core/permissions";
 import { getChatSettings, isBooleanKey, toggleSetting } from "./chat-settings.service";
-import { ruRemoveState, SETTINGS_TITLE, settingsInPrivate } from "./chat-settings.texts";
-import { mainMenu, settingsButton } from "./menus";
+import { ruRemoveState, SETTINGS_IN_PRIVATE } from "./chat-settings.texts";
+import { openInGroup, openLink, sendChatList } from "./menu";
 
 export async function addGroupSettings(ctx: MyContext, next: NextFunction) {
     if (ctx.chat?.type === "group" || ctx.chat?.type === "supergroup") {
@@ -14,16 +15,24 @@ export async function addGroupSettings(ctx: MyContext, next: NextFunction) {
     await next();
 }
 
-/** /settings: the menu in the private chat, a way there in a group. */
-export async function showSettings(ctx: MyContext) {
-    if (ctx.chat?.type === "private") {
-        await ctx.reply(SETTINGS_TITLE, { reply_markup: mainMenu });
+/** /settings: the menu itself, hidden from the others in a group, or a way to the private chat. */
+export async function showSettings(ctx: CommandContext<MyContext>) {
+    if (ctx.chat.type === "private") {
+        if (!(await openLink(ctx, ctx.match))) await sendChatList(ctx);
         return;
     }
-    await ctx.reply(settingsInPrivate(ctx.me.username), {
-        parse_mode: "Markdown",
-        reply_markup: settingsButton,
-        link_preview_options: { is_disabled: true },
+    if (await openInGroup(ctx)) {
+        // A command Telegram already hides from the others has no message to delete.
+        if (!hasExtraText(ctx) && ctx.msg.message_id) ctx.deleteMessage().catch(() => {});
+        return;
+    }
+    const payload =
+        ctx.chat.type === "supergroup" ? `?start=home_${String(ctx.chat.id).slice(1)}` : "";
+    await ctx.reply(SETTINGS_IN_PRIVATE, {
+        reply_markup: new InlineKeyboard().url(
+            "Налаштування",
+            `https://t.me/${ctx.me.username}${payload}`,
+        ),
     });
 }
 

@@ -9,6 +9,7 @@ import {
     createUser,
     type IGroup,
     sendUpdate,
+    shown,
     storedSettings,
     telegram,
 } from "../../support/bot";
@@ -17,7 +18,6 @@ import { alerts, openMenu, openSettings } from "./menuHelpers";
 
 const RIGHTS =
     "Налаштування доступні лише власнику чату та адмінам, які мають права видаляти повідомлення та обмежувати учасників.";
-const HIDDEN = "Не бачите чат?";
 const MISSING = ["can_delete_messages", "can_restrict_members"] as const;
 
 /** Telegram changes the rights of an admin. `notify` is the chat_member update the bot normally gets. */
@@ -46,7 +46,7 @@ const chatButtons = (menu: Parameters<typeof buttons>[0]) => buttons(menu).flat(
 
 describe("who may configure a chat", () => {
     for (const right of MISSING) {
-        test(`an admin without ${right} does not get the chat and is told which rights are needed`, async () => {
+        test(`an admin without ${right} does not get the chat and reads which rights are needed`, async () => {
             const weak = createUser();
             await createGroup({
                 title: "Book club",
@@ -57,9 +57,9 @@ describe("who may configure a chat", () => {
 
             const menu = await openSettings(weak);
             expect(chatButtons(menu)).not.toContain("Book club");
-            await clickButton(menu, HIDDEN, weak);
-
-            expect(alerts()).toEqual([RIGHTS]);
+            expect(shown(menu)).toContain(
+                "у вас мають бути права «Видалення повідомлень» і «Блокування користувачів»",
+            );
         });
 
         test(`losing ${right} unnoticed closes the chat on entry`, async () => {
@@ -88,11 +88,11 @@ describe("who may configure a chat", () => {
             admins: [admin],
             settings: { gif: false },
         });
-        const menu = await openMenu(admin, "Book club", "Медіа");
+        const menu = await openMenu(admin, "Book club", "Спам і медіа");
         await setRights(group, admin, { can_restrict_members: false });
         telegram.clearCalls();
 
-        await clickButton(menu, "Гіфки", admin);
+        await clickButton(menu, "Видаляти ворожі гіфки", admin);
 
         expect(alerts()).toEqual([RIGHTS]);
         expect(await storedSettings(group)).toEqual({ gif: false });
@@ -106,8 +106,8 @@ describe("who may configure a chat", () => {
             admins: [admin],
             settings: { reply_ttl: 40 },
         });
-        const menu = await openMenu(admin, "Book club", "Попередження", "Затримка видалення");
-        await clickButton(menu, "Змінити", admin);
+        const menu = await openMenu(admin, "Book club", "Попередження");
+        await clickButton(menu, "40 с", admin);
         const asked = telegram.lastBotMessage(admin.id);
         await setRights(group, admin, { can_delete_messages: false });
         telegram.clearCalls();
@@ -131,7 +131,7 @@ describe("who may configure a chat", () => {
 
         for (const user of [owner, anonymous]) {
             const menu = await openMenu(user, "Book club");
-            expect(chatButtons(menu)).toContain("Медіа");
+            expect(chatButtons(menu)).toContain("Копіювати чи скинути ›");
         }
     });
 
@@ -148,8 +148,8 @@ describe("who may configure a chat", () => {
             settings: { gif: false },
         });
 
-        const menu = await openMenu(botOwner, "Book club", "Медіа");
-        await clickButton(menu, "Гіфки", botOwner);
+        const menu = await openMenu(botOwner, "Book club", "Спам і медіа");
+        await clickButton(menu, "Видаляти ворожі гіфки", botOwner);
 
         // A default value is not stored.
         expect(await storedSettings(group)).not.toHaveProperty("gif");

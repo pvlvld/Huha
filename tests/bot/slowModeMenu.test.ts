@@ -10,6 +10,7 @@ import {
     telegram,
 } from "../support/bot";
 import { redisStore } from "../support/fakeRedis";
+import { isOn } from "./menus/menuHelpers";
 
 /** Opens /settings in a private chat and walks to the slow mode menu of the group. */
 async function openSlowModeMenu(admin: ReturnType<typeof createUser>, title: string) {
@@ -22,7 +23,7 @@ async function openSlowModeMenu(admin: ReturnType<typeof createUser>, title: str
 }
 
 describe("slow mode settings", () => {
-    test("the toggle button saves the new state and shows it", async () => {
+    test("a delay switches it on and is shown", async () => {
         const owner = createUser();
         const group = await createGroup({
             title: "Book club",
@@ -30,15 +31,15 @@ describe("slow mode settings", () => {
             settings: { slow_mode_minutes: 5 },
         });
         const menu = await openSlowModeMenu(owner, "Book club");
-        expect(buttons(menu)[0]).toEqual(["Повільний режим: Вимкнено"]);
+        expect(isOn(menu, "Вимк.")).toBe(true);
 
-        await clickButton(menu, "Повільний режим", owner);
+        await clickButton(menu, "5 хв", owner);
 
         expect(await storedSettings(group)).toMatchObject({
             slow_mode: true,
             slow_mode_minutes: 5,
         });
-        expect(buttons(menu)[0]).toEqual(["Повільний режим: Увімкнено"]);
+        expect(isOn(menu, "5 хв")).toBe(true);
     });
 
     test("turning it off frees only the waiting members of that chat", async () => {
@@ -52,9 +53,25 @@ describe("slow mode settings", () => {
         redisStore.set("chat:-1009999:user_slow_mode:1", "1", 300);
         const menu = await openSlowModeMenu(owner, "Book club");
 
-        await clickButton(menu, "Повільний режим", owner);
+        await clickButton(menu, "Вимк.", owner);
 
         expect(redisStore.keys()).toEqual(["chat:-1009999:user_slow_mode:1"]);
+    });
+
+    test("changing the notice frees nobody", async () => {
+        const owner = createUser();
+        const group = await createGroup({
+            title: "Book club",
+            owner,
+            settings: { slow_mode: true, slow_mode_minutes: 5 },
+        });
+        redisStore.set(`chat:${group.id}:user_slow_mode:1`, "1", 300);
+        const menu = await openSlowModeMenu(owner, "Book club");
+
+        await clickButton(menu, "Писати учаснику", owner);
+
+        expect(await storedSettings(group)).toMatchObject({ slow_mode_notification: false });
+        expect(redisStore.keys()).toHaveLength(1);
     });
 
     test("the bot asks for a delay and saves the answer, at most one week", async () => {
@@ -66,7 +83,7 @@ describe("slow mode settings", () => {
         });
         const menu = await openSlowModeMenu(owner, "Book club");
 
-        await clickButton(menu, "Змінити", owner);
+        await clickButton(menu, "Інше", owner);
         const question = telegram.lastBotMessage(owner.id);
         const answer = await sendMessage({
             chat: privateChat(owner),
@@ -101,6 +118,6 @@ describe("slow mode settings", () => {
                 show_alert: true,
             }),
         );
-        expect(buttons(menu)[0]).toEqual(["Чатів не знайдено"]);
+        expect(buttons(menu)).toEqual([["Додати бота в чат"]]);
     });
 });

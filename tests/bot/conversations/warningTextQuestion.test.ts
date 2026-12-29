@@ -4,6 +4,7 @@ import {
     clickButton,
     createGroup,
     createUser,
+    shown,
     storedSettings,
     telegram,
 } from "../../support/bot";
@@ -11,8 +12,8 @@ import { openMenu } from "../menus/menuHelpers";
 import { askedFor, reply, sentTexts } from "./conversationHelpers";
 import { updateChatSettingsParam } from "../../../src/modules/chat-settings";
 
-const PATH = ["Попередження", "Повідомлення"];
-const ask = (texts: readonly string[]) => askedFor(PATH, "➕", { reply_msg: [...texts] });
+const PATH = ["Попередження", "Тексти"];
+const ask = (texts: readonly string[]) => askedFor(PATH, "Додати текст", { reply_msg: [...texts] });
 
 describe("adding a text for warnings", () => {
     test("the question names the limits and the chat", async () => {
@@ -38,6 +39,7 @@ describe("adding a text for warnings", () => {
 
             expect(await storedSettings(group)).toMatchObject({ reply_msg: after });
             expect(sentTexts()).toEqual(["Додано відповідь: Нова."]);
+            expect(shown(telegram.lastBotMessage(owner.id))).toContain("Нова");
             expect(telegram.message(owner.id, question.message_id)).toBeUndefined();
             expect(telegram.message(owner.id, answer.message_id)).toBeUndefined();
         },
@@ -94,11 +96,11 @@ describe("adding a text for warnings", () => {
         const second = createUser();
         const { owner, group, question } = await askedFor(
             PATH,
-            "➕",
+            "Додати текст",
             { reply_max_amount: maxAmount },
             { admins: [second] },
         );
-        await clickButton(await openMenu(second, "Book club", ...PATH), "➕", second);
+        await clickButton(await openMenu(second, "Book club", ...PATH), "Додати текст", second);
         const secondQuestion = telegram.lastBotMessage(second.id);
         telegram.clearCalls();
 
@@ -169,7 +171,7 @@ describe("adding a text for warnings", () => {
         const { owner, group, question } = await ask(["Перша"]);
         telegram.clearCalls();
 
-        const other = { ...question, text: "🇺🇦 Налаштування чатів." } as typeof question;
+        const other = { ...question, text: "Ваші чати" } as typeof question;
         const answer = await reply(owner, other, { text: "Нова" });
 
         expect(await storedSettings(group)).toEqual({ reply_msg: ["Перша"] });

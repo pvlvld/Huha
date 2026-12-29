@@ -81,11 +81,11 @@ describe("after the bot is removed", () => {
     test("a press in an open submenu is refused and changes nothing", async () => {
         const owner = createUser();
         const group = await createGroup({ title: "Book club", owner, settings: SETTINGS });
-        const menu = await openMenu(owner, "Book club", "Медіа");
+        const menu = await openMenu(owner, "Book club", "Спам і медіа");
 
         await byRole(group, owner);
         telegram.clearCalls();
-        await clickButton(menu, "Гіфки", owner);
+        await clickButton(menu, "Видаляти ворожі гіфки", owner);
 
         expect(alerts()).toHaveLength(1);
         expect(await storedSettings(group)).toEqual(SETTINGS);

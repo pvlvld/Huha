@@ -14,7 +14,7 @@ describe("chats with topics", () => {
 
         await sendMessage({ chat: group, from: user, text: "/settings", ...TOPIC });
 
-        expect(telegram.payloads("sendMessage")).toEqual([
+        expect(telegram.payloads("sendRichMessage")).toEqual([
             expect.objectContaining({ chat_id: group.id, message_thread_id: 77 }),
         ]);
     });
@@ -33,7 +33,7 @@ describe("chats with topics", () => {
         });
         await sendMessage({ chat: group, from: user, text: "/settings" });
 
-        expect(telegram.payloads("sendMessage").map(threadOf)).toEqual([77, 78, undefined]);
+        expect(telegram.payloads("sendRichMessage").map(threadOf)).toEqual([77, 78, undefined]);
     });
 
     test("a thread of replies in a chat without topics is not a topic", async () => {
@@ -42,7 +42,7 @@ describe("chats with topics", () => {
 
         await sendMessage({ chat: group, from: user, text: "/settings", message_thread_id: 77 });
 
-        const [answer] = telegram.payloads("sendMessage");
+        const [answer] = telegram.payloads("sendRichMessage");
         expect(answer).not.toHaveProperty("message_thread_id");
     });
 

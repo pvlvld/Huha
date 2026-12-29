@@ -1,17 +1,18 @@
 import { describe, expect, spyOn, test } from "bun:test";
 import type { ChatSettings } from "../../../src/modules/chat-settings/chat-settings.types";
 import {
-    buttons,
     clickButton,
     createGroup,
     createUser,
+    findButton,
     privateChat,
     sendMessage,
+    shown,
     storedSettings,
     telegram,
 } from "../../support/bot";
 import { redisStore } from "../../support/fakeRedis";
-import { demote, openMenu } from "../menus/menuHelpers";
+import { demote, isOn, openMenu } from "../menus/menuHelpers";
 import { askedFor, reply, sentTexts } from "./conversationHelpers";
 
 const PUNISHMENT_TIMES: [string, number][] = [
@@ -27,17 +28,20 @@ const PUNISHMENT_TIMES: [string, number][] = [
 
 interface IQuestionCase {
     path: string[];
+    /** Shows the current value and asks for another. */
+    button: string;
     setting: keyof ChatSettings;
     before: Partial<ChatSettings>;
     byDefault: number;
     /** Text the user sends, and the value the bot saves. */
     answers: [string, number][];
-    confirmation: RegExp;
+    confirmation: string;
 }
 
 const QUESTIONS: IQuestionCase[] = [
     {
-        path: ["російська", "Налаштування фільтру", "Поріг"],
+        path: ["Російська"],
+        button: "40%",
         setting: "ru_threshold",
         before: { ru_threshold_type: "percent", ru_threshold: 40 },
         byDefault: 1,
@@ -50,10 +54,11 @@ const QUESTIONS: IQuestionCase[] = [
             ["25%", 25],
             ["7.9", 7],
         ],
-        confirmation: /^Встановлено поріг \\55%/,
+        confirmation: "55%",
     },
     {
-        path: ["Попередження", "Затримка видалення"],
+        path: ["Попередження"],
+        button: "40 с",
         setting: "reply_ttl",
         before: { reply_ttl: 40 },
         byDefault: 30,
@@ -65,28 +70,31 @@ const QUESTIONS: IQuestionCase[] = [
             ["1801", 1800],
             ["-5", 5],
         ],
-        confirmation: /^Встановлено затримку \\55с/,
+        confirmation: "55 с",
     },
     {
-        path: ["російська", "Покарання", "Термін покарання"],
+        path: ["Російська"],
+        button: "40 с",
         setting: "ru_restrict_time",
-        before: { ru_restrict_time: 40 },
+        before: { ru_restrict_type: "mute", ru_restrict_time: 40 },
         byDefault: 0,
         answers: PUNISHMENT_TIMES,
-        confirmation: /^Встановлено час покарання 55с\.$/,
+        confirmation: "55 с",
     },
     {
-        path: ["Медіа", "Покарання", "Термін покарання"],
+        path: ["Спам і медіа"],
+        button: "40 с",
         setting: "media_restrict_time",
         before: { media_restrict_time: 40 },
         byDefault: 60,
         answers: PUNISHMENT_TIMES,
-        confirmation: /^Встановлено час покарання 55с\.$/,
+        confirmation: "55 с",
     },
     {
         path: ["Повільний режим"],
+        button: "40 хв",
         setting: "slow_mode_minutes",
-        before: { slow_mode_minutes: 40 },
+        before: { slow_mode: true, slow_mode_minutes: 40 },
         byDefault: 0,
         answers: [
             ["1", 1],
@@ -95,13 +103,13 @@ const QUESTIONS: IQuestionCase[] = [
             ["-5", 0],
             ["0", 0],
         ],
-        confirmation: /^Встановлено час затримки годину\.$/,
+        confirmation: "55 хв",
     },
 ];
 
 describe.each(QUESTIONS)("question about $setting", (example) => {
-    const { path, setting, before, byDefault, answers, confirmation } = example;
-    const ask = () => askedFor(path, "Змінити", before);
+    const { path, button, setting, before, byDefault, answers, confirmation } = example;
+    const ask = () => askedFor(path, button, before);
 
     test("names the chat and asks for a reply", async () => {
         const { group } = await ask();
@@ -127,7 +135,9 @@ describe.each(QUESTIONS)("question about $setting", (example) => {
 
         const answer = await reply(owner, question, { text: "55" });
 
-        expect(sentTexts()).toEqual([expect.stringMatching(confirmation)]);
+        const menu = telegram.lastBotMessage(owner.id);
+        expect(shown(menu)).toStartWith(`✓ Збережено: ${confirmation}.`);
+        expect(findButton(menu, confirmation)?.text).toBe(`✓ ${confirmation}`);
         expect(telegram.message(owner.id, question.message_id)).toBeUndefined();
         expect(telegram.message(owner.id, answer.message_id)).toBeUndefined();
     });
@@ -135,7 +145,7 @@ describe.each(QUESTIONS)("question about $setting", (example) => {
     test("the value is saved even when the confirmation cannot be sent and nothing can be deleted", async () => {
         const log = spyOn(console, "error").mockImplementation(() => {});
         const { owner, group, question } = await ask();
-        telegram.fail("sendMessage", {
+        telegram.fail("sendRichMessage", {
             code: 403,
             description: "Forbidden: bot was blocked by the user",
         });
@@ -169,7 +179,7 @@ describe.each(QUESTIONS)("question about $setting", (example) => {
         const { owner, group, question } = await ask();
         telegram.clearCalls();
 
-        const other = { ...question, text: "🇺🇦 Налаштування чатів." } as typeof question;
+        const other = { ...question, text: "Ваші чати" } as typeof question;
         const answer = await reply(owner, other, { text: "55" });
 
         expect(await storedSettings(group)).toEqual(before);
@@ -187,7 +197,7 @@ describe.each(QUESTIONS)("question about $setting", (example) => {
         });
         await sendMessage({ chat: group, from: admin, text: "Добрий день" }); // the bot now knows the admins
         const menu = await openMenu(admin, "Book club", ...path);
-        await clickButton(menu, "Змінити", admin);
+        await clickButton(menu, button, admin);
         const question = telegram.lastBotMessage(admin.id);
         await demote(group, admin);
         telegram.clearCalls();
@@ -218,8 +228,7 @@ describe.each(QUESTIONS)("question about $setting", (example) => {
 });
 
 describe("leaving a question unanswered", () => {
-    const PATH = ["Попередження", "Затримка видалення"];
-    const ask = () => askedFor(PATH, "Змінити", { reply_ttl: 40 });
+    const ask = () => askedFor(["Попередження"], "40 с", { reply_ttl: 40 });
 
     test("a message that is not a reply ends it, so a later reply is ignored", async () => {
         const { owner, group, question } = await ask();
@@ -238,7 +247,7 @@ describe("leaving a question unanswered", () => {
         telegram.clearCalls();
 
         await sendMessage({ chat: privateChat(owner), from: owner, text: "/settings" });
-        expect(sentTexts()).toEqual(["🇺🇦 Налаштування чатів."]);
+        expect(shown(telegram.lastBotMessage(owner.id))).toStartWith("Ваші чати");
 
         await reply(owner, question, { text: "55" });
         expect(await storedSettings(group)).toEqual({ reply_ttl: 40 });
@@ -251,7 +260,7 @@ describe("leaving a question unanswered", () => {
 
         await reply(owner, question, { text: "/settings" });
 
-        expect(sentTexts()).toEqual(["🇺🇦 Налаштування чатів."]);
+        expect(shown(telegram.lastBotMessage(owner.id))).toStartWith("Ваші чати");
         expect(await storedSettings(group)).toEqual({ reply_ttl: 40 });
     });
 
@@ -259,9 +268,9 @@ describe("leaving a question unanswered", () => {
         const { owner, menu } = await ask();
         telegram.clearCalls();
 
-        await clickButton(menu, "🔙 Назад", owner);
+        await clickButton(menu, "‹ Головна", owner);
 
-        expect(buttons(menu)[0]).toEqual(["Надсилати 🟢", "?"]);
+        expect(shown(menu)).toStartWith("Book club");
     });
 
     test("a reply to a message without text changes nothing", async () => {
@@ -278,19 +287,24 @@ describe("leaving a question unanswered", () => {
 test.each(["0", "-5"])(
     "a slow mode delay of %p is answered with slow mode being off",
     async (text) => {
-        const { owner, question } = await askedFor(["Повільний режим"], "Змінити", {
+        const { owner, group, question } = await askedFor(["Повільний режим"], "40 хв", {
+            slow_mode: true,
             slow_mode_minutes: 40,
         });
         telegram.clearCalls();
 
         await reply(owner, question, { text });
 
-        expect(sentTexts()).toEqual(["Затримка 0: повільний режим вимкнено."]);
+        const menu = telegram.lastBotMessage(owner.id);
+        expect(shown(menu)).toStartWith("✓ Збережено: повільний режим вимкнено.");
+        expect(isOn(menu, "Вимк.")).toBe(true);
+        expect(await storedSettings(group)).not.toHaveProperty("slow_mode");
     },
 );
 
 test("a new slow mode delay frees the waiting members of that chat only", async () => {
-    const { owner, group, question } = await askedFor(["Повільний режим"], "Змінити", {
+    const { owner, group, question } = await askedFor(["Повільний режим"], "40 хв", {
+        slow_mode: true,
         slow_mode_minutes: 40,
     });
     redisStore.set(`chat:${group.id}:user_slow_mode:1`, "1", 300);
@@ -301,13 +315,33 @@ test("a new slow mode delay frees the waiting members of that chat only", async 
     expect(redisStore.keys()).toEqual(["chat:-1009999:user_slow_mode:1"]);
 });
 
-test("the open menu keeps the old value until it is pressed", async () => {
-    const path = ["Попередження", "Затримка видалення"];
-    const { owner, menu, question } = await askedFor(path, "Змінити", { reply_ttl: 40 });
+test("a delay typed while slow mode is off switches it on", async () => {
+    const { owner, group, question } = await askedFor(["Повільний режим"], "Інше", { gif: false });
+
+    await reply(owner, question, { text: "10" });
+
+    expect(await storedSettings(group)).toMatchObject({ slow_mode: true, slow_mode_minutes: 10 });
+});
+
+test("a percent typed while words are counted switches to percent", async () => {
+    const { owner, group, question } = await askedFor(["Російська"], "Інший відсоток", {
+        ru_threshold: 3,
+    });
+
+    await reply(owner, question, { text: "20" });
+
+    expect(await storedSettings(group)).toMatchObject({
+        ru_threshold_type: "percent",
+        ru_threshold: 20,
+    });
+});
+
+test("a time typed while warnings stay switches their removal on", async () => {
+    const { owner, group, question } = await askedFor(["Попередження"], "Інше", {
+        reply_remove: false,
+    });
 
     await reply(owner, question, { text: "55" });
-    expect(buttons(menu)[0]).toEqual(["Затримка: 40 секунд"]);
-    await clickButton(menu, "Затримка", owner);
 
-    expect(buttons(menu)[0]).toEqual(["Затримка: 55 секунд"]);
+    expect(await storedSettings(group)).not.toHaveProperty("reply_remove");
 });

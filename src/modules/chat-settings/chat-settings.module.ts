@@ -11,8 +11,7 @@ import {
 } from "./chat-settings.handlers";
 import { createQuestions } from "./chat-settings.questions";
 import { chatSettingsForChats } from "./chat-settings.service";
-import { mainMenu, settingsButton } from "./menus";
-import { settingsAccessGuard } from "./settings-access.middleware";
+import { settingsMenu } from "./menu";
 
 export function createChatSettingsModule({ api }: { api: Api }) {
     /** The conversations that ask for a setting's value. Needs the conversations plugin in front. */
@@ -26,13 +25,11 @@ export function createChatSettingsModule({ api }: { api: Api }) {
     });
     questions.use(...createQuestions(api));
 
-    /** Gives a group update its settings, then the settings menus. */
+    /** Gives a group update its settings, then the settings menu. */
     const menus = new Composer<MyContext>();
     menus.use(addGroupSettings);
     menus.use(answerCallbackQueryIfNotAnswered);
-    menus.use(settingsAccessGuard);
-    menus.use(mainMenu);
-    menus.use(settingsButton);
+    menus.use(settingsMenu);
 
     const commands = new Composer<MyContext>();
     // A command that the sender may not use has to reach the moderation handlers, so check the rights with

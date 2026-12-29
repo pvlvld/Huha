@@ -1,20 +1,19 @@
 import type { Message, User } from "@grammyjs/types";
 import {
     administrator,
-    buttons,
     clickButton,
     createGroup,
     createUser,
+    findButton,
     type IGroup,
     privateChat,
     sendMessage,
     sendUpdate,
     telegram,
 } from "../../support/bot";
-import { nextId } from "../../support/telegram";
 
 export const NOT_ADMIN_ANYMORE = "Схоже, що ти вже не адмін в цій групі :(";
-export const BACK = "🔙 Назад";
+export const BACK = "‹ Головна";
 
 /** Sends /settings in the private chat and returns the menu message. */
 export async function openSettings(admin: User): Promise<Message> {
@@ -49,28 +48,6 @@ export async function ownerInMenu(
     return { owner, group, menu: await openMenu(owner, "Book club", ...path) };
 }
 
-/** Presses the "?" button in the row of the button that starts with `label`. */
-export async function clickHelp(menu: Message, label: string, from: User): Promise<void> {
-    const current = telegram.message(menu.chat.id, menu.message_id)!;
-    const row = current.reply_markup!.inline_keyboard.find((r) => r[0].text.startsWith(label));
-    const help = row?.find((button) => button.text === "?");
-    if (!help || !("callback_data" in help)) throw new Error(`No "?" button next to "${label}"`);
-    await pressRaw(current, help.callback_data, from);
-}
-
-/** Delivers a button press with an explicit message and data, for messages that are not in their latest state. */
-export async function pressRaw(message: Message, data: string, from: User): Promise<void> {
-    await sendUpdate({
-        callback_query: {
-            id: String(nextId()),
-            from: { ...from },
-            chat_instance: "test",
-            message: structuredClone(message),
-            data,
-        },
-    } as Parameters<typeof sendUpdate>[0]);
-}
-
 /** Texts of the pop-up windows shown to the user, in order. */
 export const alerts = (): string[] =>
     telegram
@@ -78,11 +55,19 @@ export const alerts = (): string[] =>
         .filter((answer) => answer.show_alert)
         .map((answer) => answer.text);
 
-/** The label of the first button that starts with `text`, or undefined. */
-export const label = (menu: Message, text: string): string | undefined =>
-    buttons(menu)
-        .flat()
-        .find((button) => button.startsWith(text));
+/** Short answers to button presses, which do not have to be closed. */
+export const toasts = (): string[] =>
+    telegram
+        .payloads("answerCallbackQuery")
+        .filter((answer) => answer.text && !answer.show_alert)
+        .map((answer) => answer.text);
+
+/** Whether a switch is on, or a choice is the current one. */
+export const isOn = (menu: Message, label: string): boolean => {
+    const button = findButton(menu, label);
+    if (!button) throw new Error(`No button "${label}"`);
+    return button.text.startsWith("✓ ") && button.style === "success";
+};
 
 /** An admin loses the role, and Telegram tells the bot about it. */
 export async function demote(group: IGroup, user: User): Promise<void> {

@@ -72,18 +72,18 @@ describe("a refused request reaches the error handler", () => {
         ).rejects.toThrow(REFUSED.description);
     });
 
-    test.each([
-        ["CAS / Спам", "cas_check"],
-        ["Попередження", "reply_send"],
-    ] as const)("a button that sends a text, in %s", async (section) => {
-        const { owner, menu } = await ownerInMenu(
-            section === "CAS / Спам" ? [section] : [section, "Повідомлення"],
-            { reply_msg: ["Текст"] },
-        );
+    test("a button that asks for a value", async () => {
+        const { owner, menu } = await ownerInMenu(["Попередження"], { reply_ttl: 40 });
         telegram.fail("sendMessage", REFUSED);
 
-        const label = section === "CAS / Спам" ? "?" : "Текст";
-        await expect(clickButton(menu, label, owner)).rejects.toThrow(REFUSED.description);
+        await expect(clickButton(menu, "40 с", owner)).rejects.toThrow(REFUSED.description);
+    });
+
+    test("a button that shows another screen", async () => {
+        const { owner, menu } = await ownerInMenu([], { reply_ttl: 40 });
+        telegram.fail("editMessageText", REFUSED);
+
+        await expect(clickButton(menu, "Попередження", owner)).rejects.toThrow(REFUSED.description);
     });
 
     test("the rights check of a new chat: its failure is logged", async () => {
@@ -104,11 +104,11 @@ describe("a refused request reaches the error handler", () => {
 
     test("an answer in a conversation is only logged", async () => {
         const errors = spyOn(console, "error").mockImplementation(() => {});
-        const { owner, menu } = await ownerInMenu(["Попередження", "Повідомлення"], {
+        const { owner, menu } = await ownerInMenu(["Попередження", "Тексти"], {
             reply_msg: ["Текст"],
             reply_max_length: 3,
         });
-        await clickButton(menu, "➕", owner);
+        await clickButton(menu, "Додати текст", owner);
         const asked = telegram.lastBotMessage(owner.id);
         telegram.fail("sendMessage", REFUSED);
 
