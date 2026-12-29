@@ -104,6 +104,17 @@ async function open(ctx: Press, chat_id: number) {
     await drawChat(ctx, chat_id, "home");
 }
 
+/** Tells the admin when the change is not saved. Resolves to nothing then. */
+async function saving<T>(ctx: Press, change: Promise<T>): Promise<{ result: T } | undefined> {
+    try {
+        return { result: await change };
+    } catch (e) {
+        logger.error(e);
+        await alert(ctx, toast.notSaved);
+        return undefined;
+    }
+}
+
 /** Nobody has to wait out the delay the chat had before. */
 const freeWaiting = (chat_id: number) =>
     void liftSlowModeRestrictions(BigInt(chat_id)).catch((e) => logger.error(e));
@@ -128,33 +139,42 @@ async function save(ctx: Press, chat_id: number, screen: ScreenId, data: string)
 
     const id = BigInt(chat_id);
     let wasFirstMute = false;
-    const isSaved = await updateChatSettingsParam(
-        ctx.api,
-        id,
-        (now) => {
-            wasFirstMute = isFirstMute(now, change, "ru") || isFirstMute(now, change, "media");
-            return completeChange(now, change);
-        },
-        BigInt(ctx.from.id),
+    const saved = await saving(
+        ctx,
+        updateChatSettingsParam(
+            ctx.api,
+            id,
+            (now) => {
+                wasFirstMute = isFirstMute(now, change, "ru") || isFirstMute(now, change, "media");
+                return completeChange(now, change);
+            },
+            BigInt(ctx.from.id),
+        ),
     );
-    if (isSaved && ("slow_mode" in change || "slow_mode_minutes" in change)) freeWaiting(chat_id);
+    if (!saved) return;
+    if (saved.result && ("slow_mode" in change || "slow_mode_minutes" in change))
+        freeWaiting(chat_id);
 
     await say(ctx, wasFirstMute ? toast.muted(span(FIRST_MUTE_SECONDS)) : toast.saved);
     await drawChat(ctx, chat_id, screen);
 }
 
 async function deleteText(ctx: Press, chat_id: number, id: string) {
-    const isDeleted = await updateChatSettingsParam(
-        ctx.api,
-        BigInt(chat_id),
-        ({ reply_msg }) => {
-            const index = reply_msg.findIndex((text) => textId(text) === id);
-            if (index < 0 || reply_msg.length < 2) return undefined;
-            return { reply_msg: reply_msg.toSpliced(index, 1) };
-        },
-        BigInt(ctx.from.id),
+    const saved = await saving(
+        ctx,
+        updateChatSettingsParam(
+            ctx.api,
+            BigInt(chat_id),
+            ({ reply_msg }) => {
+                const index = reply_msg.findIndex((text) => textId(text) === id);
+                if (index < 0 || reply_msg.length < 2) return undefined;
+                return { reply_msg: reply_msg.toSpliced(index, 1) };
+            },
+            BigInt(ctx.from.id),
+        ),
     );
-    await (isDeleted ? say(ctx, toast.textDeleted) : alert(ctx, toast.textIsGone));
+    if (!saved) return;
+    await (saved.result ? say(ctx, toast.textDeleted) : alert(ctx, toast.textIsGone));
     await drawChat(ctx, chat_id, "texts");
 }
 
@@ -165,7 +185,8 @@ async function copy(ctx: Press, chat_id: number, source_id: number) {
     if (source === undefined) return alert(ctx, NOT_ADMIN_ANYMORE);
 
     const settings = await getChatSettings(ctx.api, BigInt(source_id));
-    await setChatSettings(ctx.api, formatChat(await ctx.api.getChat(chat_id)), settings);
+    const target = formatChat(await ctx.api.getChat(chat_id));
+    if (!(await saving(ctx, setChatSettings(ctx.api, target, settings)))) return;
     freeWaiting(chat_id);
     await say(ctx, toast.copied);
     await drawChat(ctx, chat_id, "home");
@@ -175,11 +196,12 @@ async function copy(ctx: Press, chat_id: number, source_id: number) {
 }
 
 async function reset(ctx: Press, chat_id: number) {
-    const isReset = await resetChatSettings(ctx.api, BigInt(chat_id));
+    const saved = await saving(ctx, resetChatSettings(ctx.api, BigInt(chat_id)));
+    if (!saved) return;
     freeWaiting(chat_id);
     await say(ctx, toast.reset);
     await drawChat(ctx, chat_id, "home");
-    if (!isReset) return;
+    if (!saved.result) return;
     const chats = await getAdminGroups(BigInt(ctx.from.id));
     await notifyOwner(ctx.api, BigInt(chat_id), ctx.from.id, (admin_name) =>
         ownerNotice.reset(chats[chat_id] ?? String(chat_id), admin_name),
@@ -195,12 +217,12 @@ async function recheck(ctx: Press, chat_id: number, screen: ScreenId) {
 /** Asks for a value as a forced reply and starts the conversation that waits for it. */
 async function askFor(ctx: MyContext, chat_id: number, input: InputId) {
     const { ask, conversation } = INPUTS[input];
-    await ctx.reply(ask(chat_id, await getChatSettings(ctx.api, BigInt(chat_id))), {
+    const asked = await ctx.reply(ask(chat_id, await getChatSettings(ctx.api, BigInt(chat_id))), {
         reply_markup: { force_reply: true },
         parse_mode: "HTML",
         link_preview_options: { is_disabled: true },
     });
-    await ctx.conversation.enter(conversation);
+    await ctx.conversation.enter(conversation, chat_id, asked.message_id, input);
 }
 
 async function act(ctx: Press, chat_id: number, screen: ScreenId, data: string) {

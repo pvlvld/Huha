@@ -43,3 +43,11 @@ export function reply(from: User, question: Message, content: Partial<Message>):
 
 /** Texts the bot sent to the user since the last `telegram.clearCalls()`. */
 export const sentTexts = (): string[] => telegram.payloads("sendMessage").map((sent) => sent.text);
+
+/** The refusal the bot sent last: its text, and the message to press the button of. */
+export function lastRefusal(user: User): { text: string | undefined; message: Message } {
+    const message = telegram.lastBotMessage(user.id);
+    return { text: message.text, message };
+}
+
+export const ASK_AGAIN = "Ввести ще раз";

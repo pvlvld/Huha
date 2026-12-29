@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
+import prisma from "../../../src/infra/prisma";
 import type { ChatSettings } from "../../../src/modules/chat-settings/chat-settings.types";
 import {
     administrator,
@@ -451,4 +452,22 @@ test("the row of a chat's own choices never hides the others", async () => {
         ["1 год", "6 год", "1 день", "7 днів"],
         ["✓ 1 год 10 хв"],
     ]);
+});
+
+test("a change the database did not take is not called saved", async () => {
+    const log = spyOn(console, "error").mockImplementation(() => {});
+    const { owner, group, menu } = await ownerInMenu(SPAM, { slow_mode_minutes: 7 });
+    const write = spyOn(prisma.group, "update").mockRejectedValue(new Error("down"));
+
+    await clickButton(menu, GIFS, owner);
+    write.mockRestore();
+    log.mockRestore();
+
+    expect(alerts()).toEqual(["Не вдалося зберегти. Спробуйте ще раз трохи згодом."]);
+    expect(toasts()).toEqual([]);
+    expect(isOn(menu, GIFS)).toBe(true);
+    expect(await storedSettings(group)).toEqual({ slow_mode_minutes: 7 });
+
+    await clickButton(menu, GIFS, owner);
+    expect(await storedSettings(group)).toMatchObject({ gif: false });
 });

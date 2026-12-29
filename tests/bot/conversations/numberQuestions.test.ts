@@ -1,9 +1,11 @@
 import { describe, expect, spyOn, test } from "bun:test";
 import type { ChatSettings } from "../../../src/modules/chat-settings/chat-settings.types";
 import {
+    bot,
     clickButton,
     createGroup,
     createUser,
+    editMessage,
     findButton,
     privateChat,
     sendMessage,
@@ -11,9 +13,11 @@ import {
     storedSettings,
     telegram,
 } from "../../support/bot";
+import prisma from "../../../src/infra/prisma";
+import { getChatSettings } from "../../../src/modules/chat-settings";
 import { redisStore } from "../../support/fakeRedis";
 import { demote, isOn, openMenu } from "../menus/menuHelpers";
-import { askedFor, reply, sentTexts } from "./conversationHelpers";
+import { ASK_AGAIN, askedFor, lastRefusal, reply, sentTexts } from "./conversationHelpers";
 
 const PUNISHMENT_TIMES: [string, number][] = [
     ["30", 30],
@@ -164,22 +168,31 @@ describe.each(QUESTIONS)("question about $setting", (example) => {
     test.each([
         { name: "words", content: { text: "багато" } },
         { name: "a message without text", content: { caption: "55" } },
-    ])("$name instead of a number: nothing is saved or answered", async ({ content }) => {
+    ])(
+        "$name instead of a number: the admin is told, keeps the message and can try again",
+        async ({ content }) => {
+            const { owner, group, question } = await ask();
+            telegram.clearCalls();
+
+            const answer = await reply(owner, question, content);
+
+            expect(await storedSettings(group)).toEqual(before);
+            expect(telegram.message(owner.id, answer.message_id)).toBeDefined();
+            const { text, message } = lastRefusal(owner);
+            expect(text).toStartWith("Потрібне ціле число");
+            expect(telegram.message(owner.id, question.message_id)).toBeUndefined();
+
+            await clickButton(message, ASK_AGAIN, owner);
+            await reply(owner, telegram.lastBotMessage(owner.id), { text: "55" });
+            expect(await storedSettings(group)).toMatchObject({ [setting]: 55 });
+        },
+    );
+
+    test("a reply to another message changes and deletes nothing", async () => {
         const { owner, group, question } = await ask();
         telegram.clearCalls();
 
-        await reply(owner, question, content);
-
-        expect(await storedSettings(group)).toEqual(before);
-        expect(sentTexts()).toEqual([]);
-        expect(telegram.message(owner.id, question.message_id)).toBeUndefined();
-    });
-
-    test("a reply to a message without a chat id changes and deletes nothing", async () => {
-        const { owner, group, question } = await ask();
-        telegram.clearCalls();
-
-        const other = { ...question, text: "Ваші чати" } as typeof question;
+        const other = { ...question, message_id: 1, text: "Ваші чати" } as typeof question;
         const answer = await reply(owner, other, { text: "55" });
 
         expect(await storedSettings(group)).toEqual(before);
@@ -208,22 +221,20 @@ describe.each(QUESTIONS)("question about $setting", (example) => {
         expect(sentTexts()).toEqual(["Схоже, що ти вже не адмін в цій групі :("]);
     });
 
-    test("an answer to a message about a foreign chat changes nothing there", async () => {
+    test("the chat is the one the question was asked about, whatever the message says", async () => {
         const foreign = await createGroup({
             title: "Foreign",
             owner: createUser(),
             settings: before,
         });
         const { owner, group, question } = await ask();
-        telegram.clearCalls();
 
         await reply(owner, { ...question, text: `id: ${foreign.id}` } as typeof question, {
             text: "55",
         });
 
         expect(await storedSettings(foreign)).toEqual(before);
-        expect(await storedSettings(group)).toEqual(before);
-        expect(sentTexts()).toEqual(["Схоже, що ти вже не адмін в цій групі :("]);
+        expect(await storedSettings(group)).toMatchObject({ [setting]: 55 });
     });
 });
 
@@ -273,14 +284,51 @@ describe("leaving a question unanswered", () => {
         expect(shown(menu)).toStartWith("Book club");
     });
 
-    test("a reply to a message without text changes nothing", async () => {
-        const { owner, group, question } = await ask();
+    test("editing an earlier message does not end it", async () => {
+        const { owner, group, menu } = await ask();
+        const earlier = await sendMessage({
+            chat: privateChat(owner),
+            from: owner,
+            text: "привіт",
+        });
+        await clickButton(menu, "40 с", owner);
+        const question = telegram.lastBotMessage(owner.id);
+
+        await editMessage(earlier, { text: "вітаю" });
+        await reply(owner, question, { text: "55" });
+
+        expect(await storedSettings(group)).toMatchObject({ reply_ttl: 55 });
+    });
+
+    test("an answer to an older question does not go to the setting asked about last", async () => {
+        const { owner, group, menu, question } = await ask();
+        await clickButton(menu, "Тексти", owner);
+        await clickButton(menu, "Додати текст", owner);
         telegram.clearCalls();
 
-        await reply(owner, { ...question, text: undefined } as typeof question, { text: "55" });
+        const answer = await reply(owner, question, { text: "60" });
 
         expect(await storedSettings(group)).toEqual({ reply_ttl: 40 });
-        expect(sentTexts()).toEqual([]);
+        const { text, message } = lastRefusal(owner);
+        expect(text).toStartWith("Це відповідь на старе питання");
+        expect(telegram.message(owner.id, answer.message_id)).toBeDefined();
+        await clickButton(message, ASK_AGAIN, owner);
+        expect(sentTexts().at(-1)).toStartWith("Надішліть нову відповідь");
+    });
+
+    test("a value the database did not take is not called saved", async () => {
+        const log = spyOn(console, "error").mockImplementation(() => {});
+        const { owner, group, question } = await ask();
+        const write = spyOn(prisma.group, "update").mockRejectedValue(new Error("down"));
+
+        const answer = await reply(owner, question, { text: "55" });
+        write.mockRestore();
+        log.mockRestore();
+
+        expect(lastRefusal(owner).text).toStartWith("Не вдалося зберегти");
+        expect(telegram.message(owner.id, answer.message_id)).toBeDefined();
+        expect(await storedSettings(group)).toEqual({ reply_ttl: 40 });
+        expect(await getChatSettings(bot.api, BigInt(group.id))).toMatchObject({ reply_ttl: 40 });
     });
 });
 

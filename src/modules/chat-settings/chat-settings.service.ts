@@ -117,9 +117,9 @@ async function saveChatSettings(
         (key) => JSON.stringify(settings[key]) !== JSON.stringify(old[key]),
     );
 
+    // The database first: a change it does not have would be gone after a restart, so it must fail for the admin too.
+    await saveGroup(api, chat, own);
     settingsCache.set(chat.id, resolveSettings(own));
-    // Awaited, so that the writes of one chat reach the database in order.
-    await saveGroup(api, chat, own).catch((e) => logger.error(e));
 
     if (!admin_id || !changed.length) return;
 

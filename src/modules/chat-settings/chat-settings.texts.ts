@@ -23,6 +23,7 @@ export type BotRight = keyof typeof RIGHT_NAMES;
 export const toast = {
     saved: "Збережено",
     muted: (time: string) => `Мут на ${time}`,
+    notSaved: "Не вдалося зберегти. Спробуйте ще раз трохи згодом.",
     textDeleted: "Текст видалено",
     textIsGone: "Цього тексту вже немає.",
     copied: "Скопійовано",
@@ -54,6 +55,10 @@ export const ruRemoveState = (on: boolean) =>
 
 /** What an admin reads after answering a question. */
 export const answered = {
+    notNumber: "Потрібне ціле число, наприклад 60. Нічого не збережено.",
+    notText: "Потрібен текст. Нічого не збережено.",
+    oldQuestion: "Це відповідь на старе питання, тож нічого не збережено.",
+    askAgain: "Ввести ще раз",
     replyTooLong: (length: number, max: number) =>
         `Довжина відповіді ${length}. Максимальна довжина ${max}`,
     replyLimit: (max: number) =>

@@ -2,7 +2,7 @@
  * The conversations that wait for an admin to type the value of a setting. A menu asks the question and enters one.
  */
 import { createConversation } from "@grammyjs/conversations";
-import { type Api, GrammyError } from "grammy";
+import { type Api, GrammyError, InlineKeyboard } from "grammy";
 import type { MyContext, MyConversation } from "../../core/context";
 import { logger } from "../../core/logger";
 import {
@@ -10,10 +10,11 @@ import {
     liftSlowModeRestrictions,
     updateChatSettingsParam,
 } from "./chat-settings.service";
-import { answered } from "./chat-settings.texts";
+import { answered, toast } from "./chat-settings.texts";
 import type { ChatSettings } from "./chat-settings.types";
 import { insertMessageTemplate } from "./message-template.service";
 import { allowed } from "./menu/change";
+import type { InputId } from "./menu/inputs";
 import { type ScreenId, span } from "./menu/screens";
 import { asRichMessage, renderChatScreen } from "./menu/view";
 import { refuseSettings } from "./settings-access.service";
@@ -35,33 +36,72 @@ interface IAnswer<T> {
 }
 
 /**
- * Waits for the reply to the bot's question, which names the chat, and removes both messages. An answer that
- * `parse` rejects is dropped, and so is one from somebody who may no longer change the settings.
+ * Waits for the reply to the question the bot has asked about the chat, and removes both messages once the value is
+ * saved. Otherwise the admin is told why it is not, and keeps what they typed.
  */
 function question<T>(
     id: QuestionId,
     parse: (text: string | undefined) => T | undefined,
-    apply: (answer: IAnswer<T>) => Promise<unknown>,
+    invalid: string,
+    /** Resolves to the reason when the value cannot be saved. */
+    apply: (answer: IAnswer<T>) => Promise<string | void>,
 ) {
-    return createConversation(async (conversation: MyConversation, ctx: MyContext) => {
-        if (ctx.chat?.type !== "private") return;
+    return createConversation(
+        async (
+            conversation: MyConversation,
+            ctx: MyContext,
+            chat: number,
+            question_id: number,
+            input: InputId,
+        ) => {
+            if (ctx.chat?.type !== "private") return;
 
-        const answer = await conversation.wait();
-        const asked = answer.msg?.reply_to_message;
-        const chatIdMatch = asked?.text?.match(/-\d+$/);
-        if (!asked || !chatIdMatch) return;
+            // An edited message or the like is not an answer, and the question stays open.
+            const answer = await conversation.waitFor("message", { next: true });
+            const asked = answer.message.reply_to_message;
+            if (!asked) return;
 
-        answer.deleteMessage().catch(() => {});
-        ctx.api.deleteMessage(ctx.chat.id, asked.message_id).catch(() => {});
+            const refuse = (reason: string) =>
+                ctx
+                    .reply(reason, {
+                        reply_markup: new InlineKeyboard().text(
+                            answered.askAgain,
+                            `st:${chat}/act:type:${input}`,
+                        ),
+                    })
+                    .catch((e) => logger.error(e));
 
-        const value = parse(answer.msg?.text);
-        if (value === undefined) return;
+            if (asked.message_id !== question_id) {
+                // Without this the value would go to the setting asked about last.
+                if (asked.from?.id === ctx.me.id && /id: -\d+$/.test(asked.text ?? ""))
+                    await refuse(answered.oldQuestion);
+                return;
+            }
 
-        const chat_id = BigInt(chatIdMatch[0]);
-        if (await refuseSettings(ctx, chat_id)) return;
+            ctx.api.deleteMessage(ctx.chat.id, question_id).catch(() => {});
+            const chat_id = BigInt(chat);
+            if (await refuseSettings(ctx, chat_id)) return;
 
-        await apply({ value, chat_id, admin_id: BigInt(ctx.chat.id), ctx });
-    }, id);
+            const value = parse(answer.message.text);
+            if (value === undefined) {
+                await refuse(invalid);
+                return;
+            }
+
+            const problem = await apply({
+                value,
+                chat_id,
+                admin_id: BigInt(ctx.chat.id),
+                ctx,
+            }).catch((e) => {
+                logger.error(e);
+                return toast.notSaved;
+            });
+            if (problem) await refuse(problem);
+            else answer.deleteMessage().catch(() => {});
+        },
+        id,
+    );
 }
 
 /** Reads a whole number and brings it into the allowed values. */
@@ -97,7 +137,7 @@ export function createQuestions(api: Api) {
         /** What the typed value makes no sense without. */
         together: (value: number) => Partial<ChatSettings> = () => ({}),
     ) =>
-        question(id, numberAs(allowed[key]), async (answer) => {
+        question(id, numberAs(allowed[key]), answered.notNumber, async (answer) => {
             const { value, chat_id, admin_id } = answer;
             await updateChatSettingsParam(
                 api,
@@ -114,21 +154,18 @@ export function createQuestions(api: Api) {
         question(
             "askAndSetUserInputReply",
             (text) => text || undefined,
+            answered.notText,
             async (answer) => {
                 const { value: reply, chat_id, admin_id, ctx } = answer;
                 const settings = await getChatSettings(api, chat_id);
 
                 if (reply.length > settings.reply_max_length) {
-                    ctx.reply(answered.replyTooLong(reply.length, settings.reply_max_length)).catch(
-                        (e) => logger.error(e),
-                    );
-                    return;
+                    return answered.replyTooLong(reply.length, settings.reply_max_length);
                 }
 
                 const limitReached = answered.replyLimit(settings.reply_max_amount);
                 if (settings.reply_msg.length >= settings.reply_max_amount) {
-                    ctx.reply(limitReached).catch((e) => logger.error(e));
-                    return;
+                    return limitReached;
                 }
 
                 // The confirmation shows the text as a warning would, so Telegram itself checks its HTML before
@@ -144,8 +181,7 @@ export function createQuestions(api: Api) {
                         e instanceof GrammyError &&
                         e.description.includes("can't parse entities")
                     ) {
-                        await ctx.reply(answered.replyBadHtml(e.description)).catch(() => {});
-                        return;
+                        return answered.replyBadHtml(e.description);
                     }
                     logger.error(e);
                 }
@@ -167,8 +203,7 @@ export function createQuestions(api: Api) {
                             .deleteMessage(preview.chat.id, preview.message_id)
                             .catch(() => {});
                     }
-                    ctx.reply(limitReached).catch((e) => logger.error(e));
-                    return;
+                    return limitReached;
                 }
                 await showScreen(answer, "texts").catch((e) => logger.error(e));
             },

@@ -1,15 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import {
-    bot,
-    clickButton,
-    createGroup,
-    createUser,
-    shown,
-    storedSettings,
-    telegram,
-} from "../../support/bot";
+import { bot, clickButton, createUser, shown, storedSettings, telegram } from "../../support/bot";
 import { openMenu } from "../menus/menuHelpers";
-import { askedFor, reply, sentTexts } from "./conversationHelpers";
+import { ASK_AGAIN, askedFor, lastRefusal, reply, sentTexts } from "./conversationHelpers";
 import { updateChatSettingsParam } from "../../../src/modules/chat-settings";
 
 const PATH = ["Попередження", "Тексти"];
@@ -140,14 +132,36 @@ describe("adding a text for warnings", () => {
         expect(sentTexts()).toEqual(["Довжина відповіді 151. Максимальна довжина 150"]);
     });
 
-    test("a message without text is ignored", async () => {
+    test("a message without text is refused", async () => {
         const { owner, group, question } = await ask(["Перша"]);
         telegram.clearCalls();
 
         await reply(owner, question, { caption: "Нова" });
 
         expect(await storedSettings(group)).toEqual({ reply_msg: ["Перша"] });
-        expect(sentTexts()).toEqual([]);
+        expect(sentTexts()).toEqual(["Потрібен текст. Нічого не збережено."]);
+    });
+
+    test("a text that starts with a slash is a text, a bare command is a command", async () => {
+        const text = "/rules: спілкуйтесь українською!";
+        const { owner, group, question } = await ask(["Перша"]);
+        await reply(owner, question, { text });
+        expect(await storedSettings(group)).toMatchObject({ reply_msg: ["Перша", text] });
+
+        const next = await ask(["Перша"]);
+        await reply(next.owner, next.question, { text: "/start home_1" });
+        await reply(next.owner, next.question, { text: "Нова" });
+        expect(await storedSettings(next.group)).toEqual({ reply_msg: ["Перша"] });
+    });
+
+    test("a refused text stays in the chat, so that it can be corrected", async () => {
+        const { owner, question } = await ask(["Перша"]);
+
+        const answer = await reply(owner, question, { text: "я".repeat(151) });
+
+        expect(telegram.message(owner.id, answer.message_id)).toBeDefined();
+        await clickButton(lastRefusal(owner).message, ASK_AGAIN, owner);
+        expect(sentTexts().at(-1)).toStartWith("Надішліть нову відповідь");
     });
 
     test("the name template is saved as it is, and the confirmation shows it filled in", async () => {
@@ -167,32 +181,15 @@ describe("adding a text for warnings", () => {
         ]);
     });
 
-    test("a reply to a message without a chat id changes and deletes nothing", async () => {
+    test("a reply to another message changes and deletes nothing", async () => {
         const { owner, group, question } = await ask(["Перша"]);
         telegram.clearCalls();
 
-        const other = { ...question, text: "Ваші чати" } as typeof question;
+        const other = { ...question, message_id: 1, text: "Ваші чати" } as typeof question;
         const answer = await reply(owner, other, { text: "Нова" });
 
         expect(await storedSettings(group)).toEqual({ reply_msg: ["Перша"] });
         expect(telegram.calls()).toEqual([]);
         expect(telegram.message(owner.id, answer.message_id)).toBeDefined();
-    });
-
-    test("an answer to a message about a foreign chat changes nothing there", async () => {
-        const foreign = await createGroup({
-            title: "Foreign",
-            owner: createUser(),
-            settings: { reply_msg: ["Чужа"] },
-        });
-        const { owner, question } = await ask(["Перша"]);
-        telegram.clearCalls();
-
-        await reply(owner, { ...question, text: `id: ${foreign.id}` } as typeof question, {
-            text: "Нова",
-        });
-
-        expect(await storedSettings(foreign)).toEqual({ reply_msg: ["Чужа"] });
-        expect(sentTexts()).toEqual(["Схоже, що ти вже не адмін в цій групі :("]);
     });
 });

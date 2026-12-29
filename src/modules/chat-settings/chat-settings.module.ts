@@ -19,7 +19,12 @@ export function createChatSettingsModule({ api }: { api: Api }) {
     // A command or a button press abandons an unanswered question, otherwise the waiting conversation swallows it.
     questions.use(async (ctx, next) => {
         const entity = ctx.message?.entities?.[0];
-        const isCommand = entity?.type === "bot_command" && entity.offset === 0;
+        // A text for warnings may start with a "/word" too. The commands answered here have no text after them,
+        // except the links to the settings.
+        const isCommand =
+            entity?.type === "bot_command" &&
+            entity.offset === 0 &&
+            (!hasExtraText(ctx) || /^\/(?:start|settings)\b/.test(ctx.txt ?? ""));
         if (isCommand || ctx.callbackQuery) await ctx.conversation.exitAll();
         await next();
     });

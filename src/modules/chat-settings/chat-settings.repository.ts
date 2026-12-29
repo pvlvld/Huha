@@ -35,7 +35,7 @@ export function withoutDefaults(settings: Partial<ChatSettings>): Partial<ChatSe
     );
 }
 
-/** Writes the settings of a chat, adding the chat and its admins if it is not stored yet. */
+/** Writes the settings of a chat, adding the chat and its admins if it is not stored yet. Throws if it fails. */
 export async function saveGroup(
     api: Api,
     chat: IGroupInputWithoutSettings,
@@ -45,16 +45,17 @@ export async function saveGroup(
     const existingGroup = await dbGroup.get(chat.id).catch((e) => logger.error(e));
     const json = JSON.stringify(settings);
 
-    if (existingGroup) {
-        return dbGroup.update({
-            id: chat.id,
-            name: chat.name,
-            username: chat.username,
-            settings: json,
-        });
-    }
-    return dbGroup.upsertGroupWithAdminsMany(
-        { ...chat, settings: json },
-        (await getChatAdmins(api, chat.id)).values(),
-    );
+    const saved = existingGroup
+        ? await dbGroup.update({
+              id: chat.id,
+              name: chat.name,
+              username: chat.username,
+              settings: json,
+          })
+        : await dbGroup.upsertGroupWithAdminsMany(
+              { ...chat, settings: json },
+              (await getChatAdmins(api, chat.id)).values(),
+          );
+    // The queries log what went wrong and give nothing.
+    if (!saved) throw new Error(`The settings of chat ${chat.id} are not saved`);
 }
