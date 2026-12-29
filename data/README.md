@@ -7,6 +7,10 @@ The bot edits these files itself: `!t` adds and removes words, `!rs` adds sticke
 
 ## ru_words.txt
 
+This list is for detecting the language of a text, so that communities can enforce their own language rules. It is
+not a list of offensive words and says nothing about the people who use them. It was made to protect Ukrainian chats
+from the raids that followed Russia's full-scale invasion in 2022.
+
 The base words come from several vocabularies. pymorphy2 generated their word forms (December 2022), every form that
 also exists in Ukrainian was removed, and the author has added thousands of words by hand over the years.
 

@@ -10,6 +10,19 @@ Running since July 2022. It began as a filter for the comment chat of Polina Mai
 [Хочу гратися - Перехочеш](https://www.youtube.com/@young_and_b)), and now guards about 2,000 chats. How it got there,
 from raids to false positives, is in a [series of short posts](https://pvlvld.dev/blog/first-commit).
 
+## Why it exists
+
+The bot was made for Ukrainian chats after Russia's full-scale invasion of Ukraine in 2022. Raids on Ukrainian
+communities surged at the time: groups of accounts flooded the chats with abuse and prohibited content. Some
+communities had to close, and others were blocked by Telegram because of what the raiders had posted.
+
+It is a defensive moderation tool. The owner of a chat chooses to add it, sets its rules and can turn any filter off,
+just as other communities have English-only rules. It works only in the chats it was added to.
+
+The language filter looks at the language of a message, not at who wrote it. It does not try to determine anyone's
+nationality, ethnicity or views. Many of the people it warns are Ukrainians who are still switching to their native
+language and make mistakes along the way: the warnings help them learn it.
+
 ## What it does
 
 The bot speaks Ukrainian. In a group where it is an admin with the rights to delete messages and restrict members, it:
