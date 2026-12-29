@@ -11,7 +11,9 @@ const DEBUG = config.DEBUG;
 export const upsertGroupWithAdminsMany = async (
     group: IGroupInput,
     admins: Iterable<IAdminRecord>,
+    retries = 2,
 ): Promise<Group | null> => {
+    const records = [...admins];
     if (DEBUG) {
         logger.info(`group.upsertGroupWithAdminsMany\n${stringify(group)}\n`);
     }
@@ -21,7 +23,7 @@ export const upsertGroupWithAdminsMany = async (
             create: {
                 ...group,
                 admins: {
-                    connectOrCreate: [...admins].map((record) => {
+                    connectOrCreate: records.map((record) => {
                         const { admin, role } = splitRecord(record);
                         return {
                             where: { adminId_groupId: { adminId: record.id, groupId: group.id } },
@@ -39,6 +41,9 @@ export const upsertGroupWithAdminsMany = async (
             where: { id: group.id },
         })
         .catch((e) => {
+            // Someone else inserted the same admin or group first. It exists now, so the next try finds it.
+            if (retries && e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")
+                return upsertGroupWithAdminsMany(group, records, retries - 1);
             logger.error(e);
             return null;
         });

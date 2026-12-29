@@ -4,6 +4,7 @@ import { describeIntegration, eventually } from "../support/integration";
 import { services } from "../support/mode";
 import { newAdmin, newGroup } from "./records";
 import * as dbAdmin from "../../src/modules/chats/admins.repository";
+import * as dbGroup from "../../src/modules/chats/chats.repository";
 import { getChatAdminsCache } from "../../src/modules/chats/admins.service";
 import { getChatSettings } from "../../src/modules/chat-settings";
 
@@ -51,6 +52,25 @@ describeIntegration("admins stored at the same time", () => {
 
         expect(await dbAdmin.getManyWithPerm(group.id)).toHaveLength(admins.length);
     });
+
+    test.each(["Group", "Admin"])(
+        "a new chat is stored with its settings and admins when its %s appears at the same moment",
+        async (table) => {
+            const group = { ...newGroup(), settings: '{"gif":false}' };
+            const admins = [newAdmin(), newAdmin()];
+            const rival =
+                table === "Group"
+                    ? `INSERT INTO "Group" (id, name, settings) VALUES (${group.id}, 'Old', '{}')`
+                    : `INSERT INTO "Admin" (id, name) VALUES (${admins[0].id}, 'Olena')`;
+
+            await whileInserting(rival, 1, () => dbGroup.upsertGroupWithAdminsMany(group, admins));
+
+            expect(await dbGroup.get(group.id)).toMatchObject({ settings: group.settings });
+            // Whoever inserted the group stores its admins too.
+            if (table === "Admin")
+                expect(await dbAdmin.getManyWithPerm(group.id)).toHaveLength(admins.length);
+        },
+    );
 
     test("an admin new to the bot is stored when another group adds them at the same moment", async () => {
         const group = newGroup();
