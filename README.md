@@ -194,7 +194,9 @@ See [tests/README.md](tests/README.md) before writing a test.
 
 ## Author
 
-[Vlad Pavlenko](https://pvlvld.dev). More of my work: [projects](https://pvlvld.dev/projects).
+[Vlad Pavlenko](https://pvlvld.dev). I also develop [Sunflower (Соняшник)](https://sunstats.app), a feature-rich
+statistics bot for Telegram chats with no paywalls or message limits. More of my work:
+[projects](https://pvlvld.dev/projects).
 
 ## License
 
